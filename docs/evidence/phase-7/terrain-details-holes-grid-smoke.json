@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "terrain-details-holes-grid-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu managed worker, warm policy",
+    "frontend": "manou CLI generic call (native Rust routing)",
+    "terrainPluginFixes": [
+      "set-holes region (xBase,yBase,2D holes)",
+      "script-created TerrainData detailResolution=1024"
+    ]
+  },
+  "assertions": [
+    "terrain-create creates the fixture terrain",
+    "script-created terrain initializes a usable detail resolution (1024)",
+    "terrain info reports size and empty prototypes before detail work",
+    "add-detail-prototype installs the first prefab prototype",
+    "terrain info reports the added detail prototype",
+    "detail layer starts empty at resolution 1024",
+    "paint-detail accepts the documented detailIndex and brush settings",
+    "paint-detail writes non-zero density into the detail layer",
+    "scatter-detail paints deterministic coverage",
+    "scatter-detail leaves a populated detail layer",
+    "clear-detail accepts the documented detailIndex",
+    "clear-detail empties the detail layer",
+    "set-holes applies an xBase/yBase/holes region of the documented shape",
+    "set-holes reports two cut holes in the mixed 2x2 region",
+    "hole-map readback matches true/false rows from the requested region",
+    "readback reports the terrain holes resolution",
+    "circle-form set-holes remains supported for fill operations",
+    "create-grid creates four terrain tiles",
+    "create-grid names tiles by baseName and grid coordinates",
+    "set-neighbors assigns the requested directional neighbors and leaves bottom unset",
+    "Terrain neighbor readback matches the assignment",
+    "grid-created terrain data also initializes detail resolution 1024"
+  ],
+  "assertionsPassed": 22,
+  "results": {
+    "details": {
+      "detailResolution": 1024,
+      "prototypeIndex": 0,
+      "paintedSum": 832,
+      "scatterPixels": 262167,
+      "scatterSum": 1048668,
+      "clearedSum": 0
+    },
+    "holes": {
+      "region": {
+        "startX": 0,
+        "startZ": 0,
+        "width": 2,
+        "height": 2,
+        "cut": 2
+      },
+      "readback": "True,False,False,True;res=128",
+      "circleFill": true
+    },
+    "grid": {
+      "tiles": 4,
+      "neighborReadback": "L=ManoTerrainGrid-1798068034184_1_1;T=ManoTerrainGrid-1798068034184_0_1;R=ManoTerrainGrid-1798068034184_1_0;B=none",
+      "tileDetailResolution": 1024
+    }
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_scene_save",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 130
+    },
+    {
+      "tool": "unity_terrain_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 229
+    },
+    {
+      "tool": "unity_terrain_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 480
+    },
+    {
+      "tool": "unity_terrain_add_detail_prototype",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 79
+    },
+    {
+      "tool": "unity_terrain_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 624
+    },
+    {
+      "tool": "unity_execute_code",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 66
+    },
+    {
+      "tool": "unity_terrain_paint_detail",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 110
+    },
+    {
+      "tool": "unity_execute_code",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 68
+    },
+    {
+      "tool": "unity_terrain_scatter_detail",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 128
+    },
+    {
+      "tool": "unity_execute_code",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 72
+    },
+    {
+      "tool": "unity_terrain_clear_detail",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 58
+    },
+    {
+      "tool": "unity_execute_code",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 66
+    },
+    {
+      "tool": "unity_terrain_set_holes",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 110
+    },
+    {
+      "tool": "unity_execute_code",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 81
+    },
+    {
+      "tool": "unity_terrain_set_holes",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 93
+    },
+    {
+      "tool": "unity_terrain_create_grid",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 535
+    },
+    {
+      "tool": "unity_terrain_set_neighbors",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 231
+    },
+    {
+      "tool": "unity_execute_code",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 166
+    },
+    {
+      "tool": "unity_terrain_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 480
+    }
+  ],
+  "limitations": [
+    "Details verification used one prefab prototype, one paint brush, one seeded scatter configuration and one clear call; billboard textures, dry/healthy colors, other densities/radii, multiple prototypes and runtime rendering were not exercised.",
+    "Holes region verification covered only a 2x2 region at the origin and a circle fill fallback; other offsets/resolutions, malformed-region error paths and large regions were not exercised by this smoke.",
+    "Grid verification used a 2x2 tile grid and one neighbor assignment with Terrain left/top/right/bottom readback; LOD seams, cross-tile collision and multi-grid layouts were not exercised.",
+    "Detail-layer and hole-map readback used unity_execute_code for verification; only Windows 11 x64 and Unity 6000.6.0f1 were tested."
+  ]
+}

@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 84,
-    "verified": 275,
+    "implementedUnverified": 77,
+    "verified": 282,
     "blocked": 1
   },
   "entries": [
@@ -8238,16 +8238,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:34e3ac8464b1c2254f284eabb8841dfdc7b4f96fb32c9cb2017c6f7a0bc92ed0;handler:addTerrainDetailPrototype",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: added a prefab detail prototype to a script-created terrain after the new detail-resolution initialization; returned prototypeIndex 0/totalPrototypes 1 and terrain info listed the prototype prefab.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_add_detail_prototype",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_add_detail_prototype]"
-      ]
+      "nativeTestId": "native:phase7:terrain-details-holes-grid-smoke:unity_terrain_add_detail_prototype",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_add_detail_prototype]docs/evidence/phase-7/terrain-details-holes-grid-smoke.jsonscripts/headless-terrain-details-holes-grid-smoke.mjsdocs/evidence/phase-7/rust-checks-terrain-holes.json",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 on a batch-gpu worker; terrain fixes initialize detailResolution 1024 and support holes regions.",
+        "Only one prefab prototype was verified; texture billboard mode, dry/healthy colors, sizes and duplicate handling were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_paint_detail",
@@ -8258,16 +8263,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:be03a5ddb9e4ed928bbc5097e4b01c321c955d914ec8eb3cbab1252fdde6d8c0;handler:paintTerrainDetail",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: paint-detail accepted detailIndex (mapped to prototypeIndex), painted a radius-10/density-8 brush at the terrain center and the detail-layer readback sum became 832 at resolution 1024.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_paint_detail",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_paint_detail]"
-      ]
+      "nativeTestId": "native:phase7:terrain-details-holes-grid-smoke:unity_terrain_paint_detail",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_paint_detail]docs/evidence/phase-7/terrain-details-holes-grid-smoke.jsonscripts/headless-terrain-details-holes-grid-smoke.mjsdocs/evidence/phase-7/rust-checks-terrain-holes.json",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 on a batch-gpu worker; terrain fixes initialize detailResolution 1024 and support holes regions.",
+        "Only one prototype and one brush configuration were verified; falloff shape, edges, out-of-range indices and runtime rendering were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_scatter_detail",
@@ -8278,16 +8288,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:519e69b33a654a0aa6a535fcb713be0e1ab1cb0f77b43fb95b0d3ee5da1106ab;handler:scatterTerrainDetail",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: scatter-detail with density 4, coverage 0.25 and seed 123 reported 262,167 painted pixels at resolution 1024; execute-code readback showed a populated layer (sum 1,048,668).",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_scatter_detail",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_scatter_detail]"
-      ]
+      "nativeTestId": "native:phase7:terrain-details-holes-grid-smoke:unity_terrain_scatter_detail",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_scatter_detail]docs/evidence/phase-7/terrain-details-holes-grid-smoke.jsonscripts/headless-terrain-details-holes-grid-smoke.mjsdocs/evidence/phase-7/rust-checks-terrain-holes.json",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 on a batch-gpu worker; terrain fixes initialize detailResolution 1024 and support holes regions.",
+        "Only one seeded scatter configuration was verified; other seeds/coverage, steepness filtering and multiple prototypes were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_clear_detail",
@@ -8298,16 +8313,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:2314ba1971810d8b3317163b382ee2d3b84421c1b596449b470ef73a4af83d41;handler:clearTerrainDetail",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: clear-detail with detailIndex 0 returned success/resolution 1024 and execute-code readback of the detail layer was 0.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_clear_detail",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_clear_detail]"
-      ]
+      "nativeTestId": "native:phase7:terrain-details-holes-grid-smoke:unity_terrain_clear_detail",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_clear_detail]docs/evidence/phase-7/terrain-details-holes-grid-smoke.jsonscripts/headless-terrain-details-holes-grid-smoke.mjsdocs/evidence/phase-7/rust-checks-terrain-holes.json",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 on a batch-gpu worker; terrain fixes initialize detailResolution 1024 and support holes regions.",
+        "Only clearing one prototype index was verified; omitting the index to clear all prototypes was not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_set_holes",
@@ -8318,16 +8338,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:2af2def65e411b4076aa2eecfdbb8b64e3e572aa182261c46dc696b8592e86f7;handler:setTerrainHoles",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: set-holes accepted xBase 0/yBase 0 with 2D holes [[true,false],[false,true]], reported holesCut 2 and GetHoles readback True,False,False,True at resolution 128; circle-form fill remained supported.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_set_holes",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_set_holes]"
-      ]
+      "nativeTestId": "native:phase7:terrain-details-holes-grid-smoke:unity_terrain_set_holes",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_set_holes]docs/evidence/phase-7/terrain-details-holes-grid-smoke.jsonscripts/headless-terrain-details-holes-grid-smoke.mjsdocs/evidence/phase-7/rust-checks-terrain-holes.json",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 on a batch-gpu worker; terrain fixes initialize detailResolution 1024 and support holes regions.",
+        "Only a 2x2 region at origin and circle fill were verified; invalid-row rejection is covered by Rust unit tests, other offsets/resolutions and rendered holes were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_set_settings",
@@ -8389,16 +8414,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:cf31e18dc54234bf4c141f8694462f0098ea9e059aa834cbe1a74e8513ba81b0;handler:createTerrainGrid",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: create-grid (rows 2, cols 2, 20-unit tiles, resolution 33) created four correctly named tiles and returned totalTiles 4; a tile reported detailResolution 1024.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_create_grid",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_create_grid]"
-      ]
+      "nativeTestId": "native:phase7:terrain-details-holes-grid-smoke:unity_terrain_create_grid",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_create_grid]docs/evidence/phase-7/terrain-details-holes-grid-smoke.jsonscripts/headless-terrain-details-holes-grid-smoke.mjsdocs/evidence/phase-7/rust-checks-terrain-holes.json",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 on a batch-gpu worker; terrain fixes initialize detailResolution 1024 and support holes regions.",
+        "Only a 2x2 grid was verified; automatically wired neighbor arrays at creation, LOD seams and other grid sizes were not asserted."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_set_neighbors",
@@ -8409,16 +8439,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:16d92d626c9eb42dea5ff92254001f6bb93b71c0b277c8fe70efe1f611f0e659;handler:setTerrainNeighbors",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: set-neighbors assigned left/top/right to a tile while leaving bottom unset; Terrain neighbor readback returned exactly those names/none.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_set_neighbors",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_set_neighbors]"
-      ]
+      "nativeTestId": "native:phase7:terrain-details-holes-grid-smoke:unity_terrain_set_neighbors",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_set_neighbors]docs/evidence/phase-7/terrain-details-holes-grid-smoke.jsonscripts/headless-terrain-details-holes-grid-smoke.mjsdocs/evidence/phase-7/rust-checks-terrain-holes.json",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 on a batch-gpu worker; terrain fixes initialize detailResolution 1024 and support holes regions.",
+        "Only one tile assignment was verified; null clearing, asymmetrical neighbor graphs and multi-grid neighbor graphs were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_import_heightmap",

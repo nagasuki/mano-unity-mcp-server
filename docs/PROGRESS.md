@@ -28,7 +28,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and nine additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene/ui previews and runtime capture); compile-error/reload recovery verified; full action-error matrix still partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
-| 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs, physics/particles, audio/globals, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas, core utilities, memory/agent/preview metadata and ProBuilder (14/14), Shader Graph (14/14), Input System (8/8), MPPM (10/10) and package-manager list/info verified (349 assertions across listed smokes); 147 advanced tools plus 8 additive Mano management tools promoted (`verified` 275); terrain details/holes/grid, lighting, package mutations and debugger-event families remain pending |
+| 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs, physics/particles, audio/globals, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas, core utilities, memory/agent/preview metadata and ProBuilder (14/14), Shader Graph (14/14), Input System (8/8), MPPM (10/10), terrain details/holes/grid (7/7) and package-manager list/info verified (371 assertions across listed smokes); 154 advanced tools plus 8 additive Mano management tools promoted (`verified` 282); lighting, package mutations, UMA/Amplify/VFX and debugger-event families remain pending |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); empty-scenes error path verified; other targets/variants, interactive input, PlayMode step/pause, async package ops, multiplayer and test pagination/cancellation pending |
 | 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build/bench, release packaging and optional VS Code companion are implemented; companion passes 23 mocked-host assertions and a 21-assertion VSIX package/isolated-install/list/uninstall smoke; live extension-host activation, installer/clean-machine rollback remain pending |
 | 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness (mock legacy + 5 ms-poll queue, optional warm batch-gpu worker reads); 41-assertion smoke with actual P50/P95/P99/variance/RSS; Node/GUI/batch-cpu/private-memory/1080p-capture/50-capture matrices and full release gate pending |
@@ -1324,6 +1324,35 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   - Limits: batch-gpu mode with Play Mode entry skipped; no Multiplayer Roles,
     separate virtual-editor process/window inspection, interactive input,
     other roles/slots or restart persistence checks.
+- Terrain details/holes/grid smoke:
+  `scripts/headless-terrain-details-holes-grid-smoke.mjs` — **22 assertions
+  passed**, evidence
+  `docs/evidence/phase-7/terrain-details-holes-grid-smoke.json`; Rust checks
+  85/85 (release 2m19s), evidence
+  `docs/evidence/phase-7/rust-checks-terrain-holes.json`; decision D-019.
+  - Fixed `terrain/set-holes` to apply the documented xBase/yBase/2D-holes
+    region (server flattens/validates; plugin applies start/width/height and
+    keeps the circle fallback). Readback after the mixed 2x2 region:
+    True,False,False,True at holes resolution 128 with two holes cut; the circle
+    fill path still succeeds.
+  - Fixed script-created TerrainData detailResolution: create/grid now call
+    `SetDetailResolution(1024, 16)` and add-detail-prototype defensively
+    initializes zero resolution. Before this, paint/scatter returned success but
+    stored no cells. After the fix: paint sum 832; seeded scatter 262,167
+    painted pixels/sum 1,048,668; clear sum 0.
+  - Verified prefab detail prototype add/info, paint-detail detailIndex mapping,
+    scatter, clear, 2x2 terrain grid creation (four named tiles, detail
+    resolution 1024), and set-neighbors with Terrain neighbor readback
+    (left/top/right assigned, bottom none).
+  - Promoted 7 tools: `unity_terrain_add_detail_prototype`,
+    `unity_terrain_paint_detail`, `unity_terrain_scatter_detail`,
+    `unity_terrain_clear_detail`, `unity_terrain_set_holes`,
+    `unity_terrain_create_grid`, `unity_terrain_set_neighbors`. Final matrix:
+    **verified 282, implemented_unverified 77, unverified 2, blocked 1**.
+  - Not exercised: billboard texture details/colors, other brushes/seeds,
+    clear-all, holes outside the origin/other resolutions, automatically wired
+    grid neighbors, LOD seams/collision, malformed-region HTTP paths (server
+    unit tests cover invalid rows).
 - Still pending in this family: `profiler_frame_data`,
   `playerprefs_delete_all` (intentionally not called to avoid wiping prefs),
   Play Mode live rendering profiler data, Frame Debugger event/event-detail
@@ -1332,8 +1361,8 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   Unity 6000.6.0f1), layer-mask/trigger/
   non-box physics cases, particle/audio Play Mode playback and rendering, audio
   clip/spatial-listener behavior, custom collision-layer pairs, and category
-  testing of all other advanced families (terrain details, holes, grid/neighbors,
-  raw8/texture heightmap variants, normal/mask terrain-layer maps, sprite-atlas
+  testing of all other advanced families (raw8/texture heightmap variants,
+  normal/mask terrain-layer maps, sprite-atlas
   packing/variants, graphic previews/captures, lighting, deeper optional-package
   operations (ProBuilder boolean subtract/intersect and advanced editing,
   package add/remove/search) and UMA/Amplify/VFX families, MPPM live Play

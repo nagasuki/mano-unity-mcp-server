@@ -297,6 +297,25 @@ tests or benchmarks. Statuses are explicit.
 - Evidence: `docs/evidence/phase-7/rust-checks-worker-readiness.json`,
   `docs/evidence/phase-7/optional-packages-smoke.json`.
 
+## D-019 — Terrain set-holes and detail tools now match the advertised contract
+- Status: implemented and verified (2026-12-24).
+- `terrain/set-holes` now supports the advertised `xBase`/`yBase`/2D `holes`
+  region. The server validates/flattens the boolean rows to the same
+  start/width/height convention used for terrain heights; the plugin applies the
+  region in one `TerrainData.SetHoles` call, enforces bounds against
+  `holesResolution`, keeps the legacy `x`/`z`/`radius`/`fill` circle fallback,
+  and rejects malformed rows. The plugin commit is `b17714b`.
+- Script-created TerrainData (single terrain and grid tiles) now initializes
+  detail resolution 1024/patch 16; `terrain/add-detail-prototype` also
+  initializes zero resolution defensively. Previously paint/scatter returned
+  success with `detailResolution:0` and stored no cells.
+- Verified by 22-assertion terrain smoke with detail-layer/GetHoles/Terrain
+  neighbor readback; Rust fmt/Clippy, **85/85 tests** and release build 2m19s.
+  Plugin changes compiled inside the Unity batch worker.
+- Evidence: `docs/evidence/phase-7/terrain-details-holes-grid-smoke.json`,
+  `docs/evidence/phase-7/rust-checks-terrain-holes.json`,
+  `scripts/headless-terrain-details-holes-grid-smoke.mjs`.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

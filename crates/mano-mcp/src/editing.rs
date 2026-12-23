@@ -876,16 +876,58 @@ fn prepare_route_params(route: &str, args: &Map<String, Value>) -> Result<Value,
             with_plugin_keys(&mut params, &[("terrain", "name")]);
         }
         "terrain/set-holes" => {
-            // The Node check is !== undefined, not truthiness: any present x/z
-            // pair without a `holes` key is a circle request.
+            // A x/z pair without `holes` is the legacy circle request and is
+            // passed through unchanged. The documented xBase/yBase/holes
+            // region is flattened into the same start/width/height shape used
+            // for terrain heights; the plugin applies it atomically.
             if !params.contains_key("holes") && params.contains_key("x") && params.contains_key("z")
             {
                 return Ok(Value::Object(params));
             }
+            if params.contains_key("holes") {
+                with_plugin_keys(&mut params, &[("xBase", "startX"), ("yBase", "startZ")]);
+                let rows = params.get("holes").and_then(Value::as_array).cloned();
+                let Some(rows) = rows else {
+                    return Err(json!({
+                        "success": false,
+                        "code": "invalid_holes_region",
+                        "error": "holes must be a non-empty 2D boolean array [row][col]."
+                    }));
+                };
+                let width = rows
+                    .first()
+                    .and_then(Value::as_array)
+                    .map(Vec::len)
+                    .unwrap_or(0);
+                let valid = width > 0
+                    && rows.iter().all(|row| {
+                        row.as_array().is_some_and(|row| {
+                            row.len() == width && row.iter().all(Value::is_boolean)
+                        })
+                    });
+                if !valid {
+                    return Err(json!({
+                        "success": false,
+                        "code": "invalid_holes_region",
+                        "error": "holes must be a 2D boolean array [row][col] whose rows are non-empty and of equal length."
+                    }));
+                }
+                let height = rows.len();
+                let mut flat = Vec::new();
+                for row in rows {
+                    if let Some(row) = row.as_array() {
+                        flat.extend(row.iter().cloned());
+                    }
+                }
+                params.insert("holes".into(), Value::Array(flat));
+                params.insert("width".into(), json!(width));
+                params.insert("heightSize".into(), json!(height));
+                return Ok(Value::Object(params));
+            }
             return Err(json!({
                 "success": false,
-                "code": "terrain_holes_region_unsupported",
-                "error": "The Unity plugin cannot apply an xBase/yBase/holes region: it would ignore it and cut a hole at the terrain centre. No change was made. To cut or fill a circle instead, pass x and z (normalized 0-1), radius (holes-map pixels) and fill (true restores the surface), without holes."
+                "code": "invalid_holes_request",
+                "error": "Pass a xBase/yBase/holes region, or the circle form with x, z, optional radius and fill."
             }));
         }
         "terrain/import-heightmap" | "terrain/export-heightmap" => {
@@ -1064,10 +1106,29 @@ mod tests {
     }
 
     #[test]
-    fn set_holes_refuses_region_form_and_allows_circle() {
-        let region = json!({"holes": [1, 2]}).as_object().cloned().unwrap();
-        let error = prepare_route_params("terrain/set-holes", &region).unwrap_err();
-        assert_eq!(error["code"], "terrain_holes_region_unsupported");
+    fn set_holes_flattens_region_and_allows_circle() {
+        let region = json!({"xBase": 1, "yBase": 2, "holes": [[true, false], [false, true]]})
+            .as_object()
+            .cloned()
+            .unwrap();
+        let prepared = prepare_route_params("terrain/set-holes", &region).unwrap();
+        assert_eq!(prepared["startX"], 1);
+        assert_eq!(prepared["startZ"], 2);
+        assert_eq!(prepared["holes"], json!([true, false, false, true]));
+        assert_eq!(prepared["width"], 2);
+        assert_eq!(prepared["heightSize"], 2);
+
+        for bad in [
+            json!({"holes": [1, 2]}),
+            json!({"holes": [[true, false], [false]]}),
+            json!({"holes": [[true, "x"]]}),
+            json!({"holes": []}),
+        ] {
+            let error =
+                prepare_route_params("terrain/set-holes", bad.as_object().unwrap()).unwrap_err();
+            assert_eq!(error["code"], "invalid_holes_region");
+        }
+
         let circle = json!({"x": 0.5, "z": 0.5, "radius": 10, "fill": false})
             .as_object()
             .cloned()

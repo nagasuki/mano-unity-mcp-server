@@ -1,0 +1,30 @@
+{
+  "updatedTests": [
+    "editing::tests::set_holes_flattens_region_and_allows_circle"
+  ],
+  "phase": 7,
+  "testsPassed": 85,
+  "toolchain": "1.95.0-x86_64-pc-windows-gnu",
+  "notes": [
+    "terrain/set-holes now flattens the documented xBase/yBase/holes region and removes the prior region refusal; circle form remains supported.",
+    "Plugin changes were compiled by Unity in a managed batch-gpu worker and verified by the terrain details/holes/grid smoke (22 assertions)."
+  ],
+  "testsFailed": 0,
+  "component": "rust-checks-terrain-holes",
+  "commands": [
+    "cargo fmt --all -- --check",
+    "cargo clippy --workspace --all-targets --all-features -- -D warnings",
+    "cargo test --workspace --all-features",
+    "cargo build --workspace --release"
+  ],
+  "releaseBuild": "2m 19s",
+  "sourceChanges": [
+    "crates/mano-mcp/src/editing.rs",
+    "mano-unity-mcp-plugin/Editor/MCPTerrainCommands.cs"
+  ],
+  "schemaVersion": 1,
+  "evidence": [
+    "docs/evidence/phase-7/terrain-details-holes-grid-smoke.json"
+  ],
+  "result": "PASS"
+}
