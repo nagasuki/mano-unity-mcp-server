@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "advanced-graphics-texture-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu",
+    "pluginVersion": "2.42.0",
+    "frontend": "manou CLI advanced-tool gateway through the shared supervisor"
+  },
+  "assertions": [
+    "generated a source PNG for import",
+    "asset import placed the PNG in Assets",
+    "texture info returned the imported 1x1 asset",
+    "texture set-import accepted the settings",
+    "texture set-import reported updated sRGB",
+    "texture set-import reported updated readable",
+    "texture set-import reported updated mipmapEnabled",
+    "texture set-import reported updated filterMode",
+    "texture set-import reported updated wrapMode",
+    "texture set-import reported updated maxTextureSize",
+    "texture set-import reported updated textureCompression",
+    "texture set-import reported updated anisoLevel",
+    "texture info reflects the updated import settings",
+    "texture reimport succeeded",
+    "graphics texture info returned the expected 1x1 asset and dimensions",
+    "graphics texture info reflects filter/wrap/aniso/readability and importer settings",
+    "texture set-sprite switched to Sprite/Single",
+    "texture info reflects Sprite/Single and 64 pixels per unit",
+    "texture set-normalmap switched to NormalMap",
+    "texture info reflects NormalMap mode",
+    "material create made a Standard material asset",
+    "graphics material info returned a Standard shader and render queue",
+    "material fixture cube created",
+    "renderer set-material assigned slot 0",
+    "graphics renderer info lists the assigned material",
+    "generated texture and material assets were deleted"
+  ],
+  "assertionsPassed": 26,
+  "graphics": {
+    "texture": {
+      "path": "Assets/ManoAdvGfxSmokeTexture.png",
+      "imported": "Assets/ManoAdvGfxSmokeTexture.png",
+      "before": {
+        "width": 1,
+        "height": 1,
+        "textureType": "Default"
+      },
+      "setImport": {
+        "updated": [
+          "textureType",
+          "sRGB",
+          "readable",
+          "mipmapEnabled",
+          "filterMode",
+          "wrapMode",
+          "maxTextureSize",
+          "textureCompression",
+          "anisoLevel"
+        ]
+      },
+      "after": {
+        "readable": true,
+        "mipmapEnabled": false,
+        "filterMode": "Bilinear",
+        "wrapMode": "Clamp",
+        "anisoLevel": 4,
+        "maxTextureSize": 256,
+        "textureCompression": "Uncompressed"
+      },
+      "reimported": "Assets/ManoAdvGfxSmokeTexture.png",
+      "graphicsInfo": {
+        "name": "ManoAdvGfxSmokeTexture",
+        "format": "RGBA32",
+        "importSettings": {
+          "textureType": "Default",
+          "spriteMode": "None",
+          "sRGB": true,
+          "alphaSource": "FromInput",
+          "alphaIsTransparency": false,
+          "mipmapEnabled": false,
+          "readWriteEnabled": true,
+          "maxTextureSize": 256,
+          "textureCompression": "Uncompressed",
+          "npotScale": "ToNearest"
+        }
+      },
+      "sprite": {
+        "textureType": "Sprite",
+        "spriteMode": "Single",
+        "spritePixelsPerUnit": 64
+      },
+      "normalMap": {
+        "textureType": "NormalMap"
+      }
+    },
+    "material": {
+      "path": "Assets/ManoAdvGfxSmokeMaterial.mat",
+      "create": {
+        "shader": "Standard"
+      },
+      "info": {
+        "name": "ManoAdvGfxSmokeMaterial",
+        "shaderName": "Standard",
+        "renderQueue": 2000
+      },
+      "assignedTo": "ManoAdvGfxSmokeCube",
+      "rendererInfoMaterials": [
+        {
+          "name": "ManoAdvGfxSmokeMaterial",
+          "assetPath": "Assets/ManoAdvGfxSmokeMaterial.mat"
+        }
+      ]
+    },
+    "cleanup": {
+      "textureDeleted": true,
+      "materialDeleted": true
+    }
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_scene_save",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 114
+    },
+    {
+      "tool": "unity_asset_import",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 91
+    },
+    {
+      "tool": "unity_texture_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 432
+    },
+    {
+      "tool": "unity_texture_set_import",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 218
+    },
+    {
+      "tool": "unity_texture_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 432
+    },
+    {
+      "tool": "unity_texture_reimport",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 83
+    },
+    {
+      "tool": "unity_graphics_texture_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 541
+    },
+    {
+      "tool": "unity_texture_set_sprite",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 128
+    },
+    {
+      "tool": "unity_texture_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 484
+    },
+    {
+      "tool": "unity_texture_set_normalmap",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 109
+    },
+    {
+      "tool": "unity_texture_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 458
+    },
+    {
+      "tool": "unity_material_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 104
+    },
+    {
+      "tool": "unity_graphics_material_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 2416
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 145
+    },
+    {
+      "tool": "unity_renderer_set_material",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 122
+    },
+    {
+      "tool": "unity_graphics_renderer_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 760
+    },
+    {
+      "tool": "unity_asset_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 148
+    },
+    {
+      "tool": "unity_asset_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 149
+    }
+  ],
+  "knownLimitations": [
+    "Texture coverage used a 1x1 imported PNG; larger textures, sprite extraction, texture compression effects and preview rendering remain unverified.",
+    "Material coverage used one Standard material and one renderer slot; property conversion, non-Standard or URP shaders, preview thumbnails and multi-material renderers remain unverified.",
+    "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+  ]
+}

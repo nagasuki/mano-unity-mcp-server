@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 183,
-    "verified": 176,
+    "implementedUnverified": 173,
+    "verified": 186,
     "blocked": 1
   },
   "entries": [
@@ -1389,16 +1389,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:573aa94f12eb1fced523b269b3106e454106b157b732d03cf91c43319cd314d6;handler:createMaterial",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: created a Standard material asset with a red color and returned success/path/shader; graphics material info read back name, Standard shader and renderQueue 2000. Other shaders, property conversion and overwrite guard behavior remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_material_create",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_material_create]"
-      ]
+      "nativeTestId": "native:phase7:graphics-texture-smoke:unity_material_create",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_material_create]docs/evidence/phase-7/graphics-texture-smoke.jsonscripts/headless-graphics-texture-smoke.mjs",
+      "knownLimitations": [
+        "Verified one Standard shader asset; URP/HDRP shaders, shader properties, ignored-property reporting and overwrite guard were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_renderer_set_material",
@@ -1409,16 +1414,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:3162506e93155c4fce85ca34d2ea58182349749523bd3fddcc919e140beb7878;handler:setMaterial",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: assigning the created Standard material to slot 0 of a Cube renderer returned success/gameObject/material/index; graphics renderer info then listed the material asset. Other slots, renderer types and invalid paths remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_renderer_set_material",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_renderer_set_material]"
-      ]
+      "nativeTestId": "native:phase7:graphics-texture-smoke:unity_renderer_set_material",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_renderer_set_material]docs/evidence/phase-7/graphics-texture-smoke.jsonscripts/headless-graphics-texture-smoke.mjs",
+      "knownLimitations": [
+        "Verified slot 0 on a MeshRenderer cube; multi-slot assignment, invalid indexes and non-Mesh renderers were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_build",
@@ -7413,16 +7423,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:1ce816cd39628fa8d50007b917f3dee743b0dbd96ddb20a4a81bca501739149a;handler:getMaterialInfo",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker with includePreview=false: returned material name, Standard shaderName and renderQueue 2000. Property lists, texture values, keywords and preview thumbnails remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_graphics_material_info",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_graphics_material_info]"
-      ]
+      "nativeTestId": "native:phase7:graphics-texture-smoke:unity_graphics_material_info",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_graphics_material_info]docs/evidence/phase-7/graphics-texture-smoke.jsonscripts/headless-graphics-texture-smoke.mjs",
+      "knownLimitations": [
+        "Verified the non-preview info path for one Standard material; shader properties, texture references and preview output were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_graphics_texture_info",
@@ -7433,16 +7448,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:763b49eb85fb16075929599360acda82218b89d5873a2ac418681e7f7e9ac4ed;handler:getTextureInfoGraphics",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker (previewSize 0): returned name/assetPath/1x1 dimensions/filterMode/wrapMode/anisoLevel/format RGBA32/isReadable and importer settings including readWriteEnabled/textureType/maxTextureSize/compression. Preview thumbnails and large textures remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_graphics_texture_info",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_graphics_texture_info]"
-      ]
+      "nativeTestId": "native:phase7:graphics-texture-smoke:unity_graphics_texture_info",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_graphics_texture_info]docs/evidence/phase-7/graphics-texture-smoke.jsonscripts/headless-graphics-texture-smoke.mjs",
+      "knownLimitations": [
+        "Verified the metadata path with previewSize 0 on a 1x1 texture; preview generation and larger/compressed textures were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_graphics_renderer_info",
@@ -7453,16 +7473,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:3fdd9707433b1a8fbce68831213e217a7b989e8d6774a6a564a5bba45229c268;handler:getRendererInfo",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: querying the cube returned renderer/materials data and listed the assigned Standard material with its assetPath. Bounds/animation/light-probe fields and skinned/other renderers remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_graphics_renderer_info",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_graphics_renderer_info]"
-      ]
+      "nativeTestId": "native:phase7:graphics-texture-smoke:unity_graphics_renderer_info",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_graphics_renderer_info]docs/evidence/phase-7/graphics-texture-smoke.jsonscripts/headless-graphics-texture-smoke.mjs",
+      "knownLimitations": [
+        "Verified material-listing on one MeshRenderer; bounds, lightmaps, skinned renderers and other renderer fields were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_graphics_lighting_summary",
@@ -8585,16 +8610,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:e02820f72607f0843d8e1a8c391d46e6942d6364b2c2c85f9625438a45974d79;handler:getTextureInfo",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: returned importer/texture fields for a 1x1 PNG (path/name/width/height/type/mode/settings), and reflected updated readable/mipmap/filter/wrap/aniso/max-size/compression, Sprite/64 PPU and NormalMap modes. Larger textures and compression variants remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_texture_info",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_texture_info]"
-      ]
+      "nativeTestId": "native:phase7:graphics-texture-smoke:unity_texture_info",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_texture_info]docs/evidence/phase-7/graphics-texture-smoke.jsonscripts/headless-graphics-texture-smoke.mjs",
+      "knownLimitations": [
+        "Verified a 1x1 PNG through Default, Sprite and NormalMap modes; larger/multichannel textures and platform compression behavior were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_texture_set_import",
@@ -8605,16 +8635,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:7b1079ab60f5b2386ccfa722e32cb6feb9e95a8bb6983b1e2d1e2d0cbe4a14ec;handler:setTextureImportSettings",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: updating textureType/sRGB/readable/mipmapEnabled/filterMode/wrapMode/maxTextureSize/textureCompression/anisoLevel returned success, path and the updated field list; the next texture_info reflected all values. Other supported fields and invalid enum values remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_texture_set_import",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_texture_set_import]"
-      ]
+      "nativeTestId": "native:phase7:graphics-texture-smoke:unity_texture_set_import",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_texture_set_import]docs/evidence/phase-7/graphics-texture-smoke.jsonscripts/headless-graphics-texture-smoke.mjs",
+      "knownLimitations": [
+        "Verified the listed import fields on one asset; spriteMode, pixels-per-unit, alpha/npot and invalid values were not exercised via this tool.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_texture_reimport",
@@ -8625,16 +8660,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:e02820f72607f0843d8e1a8c391d46e6942d6364b2c2c85f9625438a45974d79;handler:reimportTexture",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: reimport of the imported PNG returned success/path and graphics texture info still reflected the settings. Invalid paths and forced reimport of large assets remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_texture_reimport",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_texture_reimport]"
-      ]
+      "nativeTestId": "native:phase7:graphics-texture-smoke:unity_texture_reimport",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_texture_reimport]docs/evidence/phase-7/graphics-texture-smoke.jsonscripts/headless-graphics-texture-smoke.mjs",
+      "knownLimitations": [
+        "Verified one small PNG reimport; invalid paths, missing importer and large assets were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_texture_set_sprite",
@@ -8645,16 +8685,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:470eaa056326698f493636dfae378f5ca6d6b472a773e6b07d3be300a4a45509;handler:setTextureAsSprite",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: switching the PNG to Sprite/Single with pixelsPerUnit 64 returned success/textureType Sprite/spriteMode Single; texture_info readback confirmed spritePixelsPerUnit 64. Multiple sprite mode and sprite slicing remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_texture_set_sprite",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_texture_set_sprite]"
-      ]
+      "nativeTestId": "native:phase7:graphics-texture-smoke:unity_texture_set_sprite",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_texture_set_sprite]docs/evidence/phase-7/graphics-texture-smoke.jsonscripts/headless-graphics-texture-smoke.mjs",
+      "knownLimitations": [
+        "Verified Single mode and 64 PPU only; Multiple/Polygon modes, slicing and rendering were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_texture_set_normalmap",
@@ -8665,16 +8710,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:e02820f72607f0843d8e1a8c391d46e6942d6364b2c2c85f9625438a45974d79;handler:setTextureAsNormalMap",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: switching the PNG to NormalMap returned success/textureType NormalMap and texture_info readback confirmed NormalMap mode. Normal-map conversion quality, importer fields and rendering remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_texture_set_normalmap",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_texture_set_normalmap]"
-      ]
+      "nativeTestId": "native:phase7:graphics-texture-smoke:unity_texture_set_normalmap",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_texture_set_normalmap]docs/evidence/phase-7/graphics-texture-smoke.jsonscripts/headless-graphics-texture-smoke.mjs",
+      "knownLimitations": [
+        "Verified mode switch/readback only; normal-map conversion settings and actual shading were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_navmesh_bake",
