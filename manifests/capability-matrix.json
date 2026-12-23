@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 144,
-    "verified": 215,
+    "implementedUnverified": 132,
+    "verified": 227,
     "blocked": 1
   },
   "entries": [
@@ -2693,16 +2693,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:4dedcc75e4dc0da37cd930341e986923012f0b4ff68b8cf1c26e1e034cb58c32;handler:getAgentLog",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "batch-gpu worker; asset/pixel checks recorded in evidence",
+      "requirements": "Verified natively with agentId=anonymous: returned a non-empty log array of action strings; no per-agent isolation or pagination behavior was verified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_agent_log",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_agent_log]"
-      ]
+      "nativeTestId": "native:phase7:core-extras-smoke:unity_agent_log",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_agent_log]docs/evidence/phase-7/core-extras-smoke.jsonscripts/headless-core-extras-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; other platforms and GUI-only variants were not exercised.",
+        "Only the anonymous agent was read."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_list_advanced_tools",
@@ -5766,16 +5771,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:3d3fb963551b696ce36b7759c28ee7a83088cb799232ab0e4f7d85d546af1e6f;handler:enableProfiler",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "batch-gpu worker; asset/pixel checks recorded in evidence",
+      "requirements": "Verified natively: enabled with deepProfile=false reported profilerEnabled:true; disabled reported false. Profiler frame data (no Play Mode frames in this run) and deep-profile behavior were not verified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_profiler_enable",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_profiler_enable]"
-      ]
+      "nativeTestId": "native:phase7:core-extras-smoke:unity_profiler_enable",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_profiler_enable]docs/evidence/phase-7/core-extras-smoke.jsonscripts/headless-core-extras-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; other platforms and GUI-only variants were not exercised.",
+        "Enable/disable toggles were verified; frame-data/deep-profile behavior was not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_profiler_stats",
@@ -5881,16 +5891,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:79179612ffaeb3c1c2c0b62a9f68e7b791ac7b7c904d3f707d98efdbedd886ca;handler:enableFrameDebugger",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "batch-gpu worker; asset/pixel checks recorded in evidence",
+      "requirements": "Verified natively: enabled and disabled the Frame Debugger and reported enabled:true/false. Frame events/details require a rendered frame and were not captured in this edit-mode run.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_debugger_enable",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_debugger_enable]"
-      ]
+      "nativeTestId": "native:phase7:core-extras-smoke:unity_debugger_enable",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_debugger_enable]docs/evidence/phase-7/core-extras-smoke.jsonscripts/headless-core-extras-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; other platforms and GUI-only variants were not exercised.",
+        "Only enable/disable toggles were verified; frame events require a rendered frame."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_debugger_events",
@@ -5947,16 +5962,21 @@
           "dispatchable": false
         }
       ],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "batch-gpu worker; asset/pixel checks recorded in evidence",
+      "requirements": "Verified natively: returned positive quickSummary memory totals, availableCommands including profiler/memory-breakdown, and memoryProfilerPackageInstalled:false for this fixture. Memory Profiler package-present behavior was not exercised.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_memory_status",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_memory_status]"
-      ]
+      "nativeTestId": "native:phase7:core-extras-smoke:unity_memory_status",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_memory_status]docs/evidence/phase-7/core-extras-smoke.jsonscripts/headless-core-extras-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; other platforms and GUI-only variants were not exercised.",
+        "Built-in summary was verified; Memory Profiler package-present behavior was not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_memory_breakdown",
@@ -5973,16 +5993,21 @@
           "dispatchable": false
         }
       ],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "batch-gpu worker; asset/pixel checks recorded in evidence",
+      "requirements": "Verified natively with includeDetails=false: returned category counts including textures, scannedAssetTotalMB > 0 and systemMemory totals. Per-category includeDetails=true asset lists were not verified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_memory_breakdown",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_memory_breakdown]"
-      ]
+      "nativeTestId": "native:phase7:core-extras-smoke:unity_memory_breakdown",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_memory_breakdown]docs/evidence/phase-7/core-extras-smoke.jsonscripts/headless-core-extras-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; other platforms and GUI-only variants were not exercised.",
+        "Only includeDetails=false was verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_memory_top_assets",
@@ -5999,16 +6024,21 @@
           "dispatchable": false
         }
       ],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "batch-gpu worker; asset/pixel checks recorded in evidence",
+      "requirements": "Verified natively with count=5: returned five assets from a scanned set of 348 with name, type and size fields plus totals. Type filters and other counts were not verified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_memory_top_assets",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_memory_top_assets]"
-      ]
+      "nativeTestId": "native:phase7:core-extras-smoke:unity_memory_top_assets",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_memory_top_assets]docs/evidence/phase-7/core-extras-smoke.jsonscripts/headless-core-extras-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; other platforms and GUI-only variants were not exercised.",
+        "Only count=5 and the default type filter were verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_memory_snapshot",
@@ -7419,16 +7449,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:093343244b89c7b8f78d94f62ae641612880ad3e7054097332c6ed4601aad512;handler:captureAssetPreview",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "batch-gpu worker; asset/pixel checks recorded in evidence",
+      "requirements": "Verified natively for Assets/AuthoringCube.prefab at 128x128: returned image + metadata content, and the PNG decoded as 128x128 with non-transparent pixels. Golden-image comparison, other assets/sizes and rotation/padding behavior were not verified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_graphics_asset_preview",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_graphics_asset_preview]"
-      ]
+      "nativeTestId": "native:phase7:core-extras-smoke:unity_graphics_asset_preview",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_graphics_asset_preview]docs/evidence/phase-7/core-extras-smoke.jsonscripts/headless-core-extras-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; other platforms and GUI-only variants were not exercised.",
+        "One prefab and one size were verified; no golden pixel comparison."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_graphics_prefab_render",
@@ -7439,16 +7474,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:9484a85f325842da33f9ad6289ae80d9353e6ddf3e4ce7d9ebb44742f65455fa;handler:renderPrefabPreview",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "batch-gpu worker; asset/pixel checks recorded in evidence",
+      "requirements": "Verified natively for Assets/AuthoringCube.prefab at 128x128: returned image + metadata content, and the PNG decoded as 128x128 with non-transparent pixels. Golden-image comparison, other prefabs/sizes and ignored rotation/padding arguments were not verified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_graphics_prefab_render",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_graphics_prefab_render]"
-      ]
+      "nativeTestId": "native:phase7:core-extras-smoke:unity_graphics_prefab_render",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_graphics_prefab_render]docs/evidence/phase-7/core-extras-smoke.jsonscripts/headless-core-extras-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; other platforms and GUI-only variants were not exercised.",
+        "One prefab and one size were verified; no golden pixel comparison."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_graphics_mesh_info",
@@ -7459,16 +7499,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:4a12946e8df8362674227f81df4f0ca4df715efe0dad8c45d1316327133c2843;handler:getMeshInfo",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "batch-gpu worker; asset/pixel checks recorded in evidence",
+      "requirements": "Verified natively via objectPath on a created cube: returned name Cube, vertexCount 24, triangleCount 12, subMeshCount 1, bounds and normals/readability metadata. The assetPath form and other mesh types were not verified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_graphics_mesh_info",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_graphics_mesh_info]"
-      ]
+      "nativeTestId": "native:phase7:core-extras-smoke:unity_graphics_mesh_info",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_graphics_mesh_info]docs/evidence/phase-7/core-extras-smoke.jsonscripts/headless-core-extras-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; other platforms and GUI-only variants were not exercised.",
+        "Only the objectPath form on a primitive cube was verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_graphics_material_info",
@@ -9298,16 +9343,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:90640170e573a9efcb14f58cb66009da6d8d0e55ff2b00eeae1783101f81361f;handler:getEditorPref",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "batch-gpu worker; asset/pixel checks recorded in evidence",
+      "requirements": "Verified natively with set/get/delete round-trips for string, int, float and bool under unique keys; deletion reports existed:true and a following get reports exists:false. Other preference types and concurrent writers were not exercised.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_editorprefs_get",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_editorprefs_get]"
-      ]
+      "nativeTestId": "native:phase7:core-extras-smoke:unity_editorprefs_get",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_editorprefs_get]docs/evidence/phase-7/core-extras-smoke.jsonscripts/headless-core-extras-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; other platforms and GUI-only variants were not exercised.",
+        "Only four scalar types and these unique keys were exercised; no global reset/delete-all tool was used."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_editorprefs_set",
@@ -9318,16 +9368,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:be438bd912c3014d2bfc36ea8af38e0c70d6e57635259dcafa5f7fadfa96e221;handler:setEditorPref",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "batch-gpu worker; asset/pixel checks recorded in evidence",
+      "requirements": "Verified natively: setting string, int, float and bool keys returned success and each subsequent get returned the stored value. Other preference types were not exercised.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_editorprefs_set",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_editorprefs_set]"
-      ]
+      "nativeTestId": "native:phase7:core-extras-smoke:unity_editorprefs_set",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_editorprefs_set]docs/evidence/phase-7/core-extras-smoke.jsonscripts/headless-core-extras-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; other platforms and GUI-only variants were not exercised.",
+        "Only four scalar types were exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_editorprefs_delete",
@@ -9338,16 +9393,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:9e36a9bd3feff5225a7709f65c25b4677723d4a478ce4669a1991d4363859634;handler:deleteEditorPref",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "batch-gpu worker; asset/pixel checks recorded in evidence",
+      "requirements": "Verified natively: deleting each of four unique keys returned success and existed:true; a following get returned exists:false. Deleting absent keys and concurrent access were not verified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_editorprefs_delete",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_editorprefs_delete]"
-      ]
+      "nativeTestId": "native:phase7:core-extras-smoke:unity_editorprefs_delete",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_editorprefs_delete]docs/evidence/phase-7/core-extras-smoke.jsonscripts/headless-core-extras-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; other platforms and GUI-only variants were not exercised.",
+        "Deleting absent keys was not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_playerprefs_get",

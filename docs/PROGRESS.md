@@ -28,7 +28,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and nine additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene/ui previews and runtime capture); compile-error/reload recovery verified; full action-error matrix still partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
-| 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs, physics/particles, audio/globals, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas and core bridge/routing utilities verified (198 assertions across listed smokes); 87 advanced tools plus 8 additive Mano management tools promoted (`verified` 215); terrain details/holes/grid, lighting/optional-package/debugger families remain pending |
+| 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs, physics/particles, audio/globals, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas and core bridge/routing utilities, EditorPrefs, memory summaries, agent log, profiler/Frame Debugger toggles, mesh metadata and decoded asset/prefab previews verified (235 assertions across listed smokes); 99 advanced tools plus 8 additive Mano management tools promoted (`verified` 227); terrain details/holes/grid, lighting, optional-package and debugger-event families remain pending |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); empty-scenes error path verified; other targets/variants, interactive input, PlayMode step/pause, async package ops, multiplayer and test pagination/cancellation pending |
 | 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build/bench, release packaging and optional VS Code companion are implemented; companion passes 23 mocked-host assertions and a 21-assertion VSIX package/isolated-install/list/uninstall smoke; live extension-host activation, installer/clean-machine rollback remain pending |
 | 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness (mock legacy + 5 ms-poll queue, optional warm batch-gpu worker reads); 41-assertion smoke with actual P50/P95/P99/variance/RSS; Node/GUI/batch-cpu/private-memory/1080p-capture/50-capture matrices and full release gate pending |
@@ -1206,9 +1206,35 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   `docs/evidence/phase-8/player-capture-helper-smoke.json` plus the
   `scripts/headless-*` MCP/UI/runtime smoke sources. Final matrix:
   **verified 215, implemented_unverified 144, unverified 2, blocked 1**.
-- Still pending in this family: `profiler_enable`, `profiler_frame_data`,
+- Core extras smoke: `scripts/headless-core-extras-smoke.mjs` — **37 assertions
+  passed**, evidence `docs/evidence/phase-7/core-extras-smoke.json`.
+  - EditorPrefs set/get/delete round-tripped string/int/float/bool under unique
+    keys and cleaned them up.
+  - Memory status/breakdown/top-assets read built-in Unity data (332.2 MB
+    allocated summary, 348 scanned assets, 5 top assets); memory snapshot
+    correctly returned the structured `com.unity.memoryprofiler` package-absent
+    guard and was not promoted.
+  - Anonymous agent log returned 48 action entries; profiler enable/disable and
+    Frame Debugger enable/disable toggled cleanly and were restored.
+  - Mesh info reported Cube 24 vertices/12 triangles/normals/bounds; graphics
+    asset-preview and prefab-render for the same prefab returned image+text
+    content whose PNGs decoded at 128x128 (1,874 bytes, 55 sampled unique
+    colors, non-transparent) for one asset/size — not a golden-image check.
+  - Promoted 12 tools: `unity_editorprefs_get`, `unity_editorprefs_set`,
+    `unity_editorprefs_delete`, `unity_memory_status`,
+    `unity_memory_breakdown`, `unity_memory_top_assets`, `unity_agent_log`,
+    `unity_profiler_enable`, `unity_debugger_enable`,
+    `unity_graphics_mesh_info`, `unity_graphics_asset_preview`,
+    `unity_graphics_prefab_render`. Final matrix: **verified 227,
+    implemented_unverified 132, unverified 2, blocked 1**.
+  - Not exercised: profiler frame data/Frame Debugger events (need a rendered
+    Play Mode frame), memory snapshot (package absent), deep profiling, other
+    mesh forms/assets/sizes and pixel-accurate preview comparisons.
+- Still pending in this family: `profiler_frame_data`,
   `playerprefs_delete_all` (intentionally not called to avoid wiping prefs),
-  Play Mode live rendering profiler data, debugger routes, layer-mask/trigger/
+  Play Mode live rendering profiler data, Frame Debugger event/event-detail
+  routes after a rendered frame, memory snapshot (requires
+  `com.unity.memoryprofiler`), layer-mask/trigger/
   non-box physics cases, particle/audio Play Mode playback and rendering, audio
   clip/spatial-listener behavior, custom collision-layer pairs, and category
   testing of all other advanced families (terrain details, holes, grid/neighbors,

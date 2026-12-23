@@ -1,0 +1,400 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "core-extras-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu worker, warm policy",
+    "pluginVersion": "2.42.0",
+    "frontend": "manou CLI generic call (native Rust routing)"
+  },
+  "assertions": [
+    "EditorPrefs string key exists after set",
+    "EditorPrefs string round-trips",
+    "EditorPrefs string delete reports the key existed",
+    "EditorPrefs string key is absent after delete",
+    "EditorPrefs int key exists after set",
+    "EditorPrefs int round-trips",
+    "EditorPrefs int delete reports the key existed",
+    "EditorPrefs int key is absent after delete",
+    "EditorPrefs float key exists after set",
+    "EditorPrefs float round-trips",
+    "EditorPrefs float delete reports the key existed",
+    "EditorPrefs float key is absent after delete",
+    "EditorPrefs bool key exists after set",
+    "EditorPrefs bool round-trips",
+    "EditorPrefs bool delete reports the key existed",
+    "EditorPrefs bool key is absent after delete",
+    "memory status reports positive total allocated memory",
+    "memory status reports built-in commands and absent Memory Profiler package",
+    "memory breakdown returns texture category counts",
+    "memory breakdown returns scanned-asset and system memory totals",
+    "memory top-assets returns up to five assets from a scanned set",
+    "memory top-assets entries include name, type and size",
+    "memory snapshot returns the structured package-absent guard",
+    "agent log returns a non-empty action list for the anonymous agent",
+    "profiler enable reports profilerEnabled true",
+    "profiler disable reports profilerEnabled false",
+    "Frame Debugger enable reports enabled true",
+    "Frame Debugger disable reports enabled false",
+    "mesh metadata fixture cube created",
+    "mesh info reports cube mesh topology",
+    "mesh info reports normals, bounds and readability",
+    "asset preview returned at least one image block",
+    "asset preview PNG decodes at 128x128",
+    "asset preview contains non-transparent pixels",
+    "prefab render returned at least one image block",
+    "prefab render PNG decodes at 128x128",
+    "prefab render contains non-transparent pixels"
+  ],
+  "assertionsPassed": 37,
+  "results": {
+    "editorPrefs": {
+      "roundTrippedTypes": [
+        "string",
+        "int",
+        "float",
+        "bool"
+      ],
+      "allDeleted": true
+    },
+    "memoryStatus": {
+      "totalAllocatedMB": 332.2,
+      "memoryProfilerPackageInstalled": false
+    },
+    "memoryBreakdown": {
+      "scannedAssetTotalMB": 42.93,
+      "categories": [
+        "textures",
+        "renderTextures",
+        "meshes",
+        "materials",
+        "shaders",
+        "audioClips",
+        "animationClips",
+        "fonts",
+        "scriptableObjects"
+      ]
+    },
+    "memoryTopAssets": {
+      "totalScannedAssets": 348,
+      "returnedCount": 5,
+      "sample": [
+        {
+          "name": "GizmoIconAtlas_pix32",
+          "type": "Texture2D",
+          "sizeMB": 13.356
+        },
+        {
+          "name": "Nature/Terrain/Diffuse",
+          "type": "Shader",
+          "sizeMB": 1.783
+        }
+      ]
+    },
+    "memorySnapshot": {
+      "packageInstalled": false,
+      "guard": "com.unity.memoryprofiler package is not installed"
+    },
+    "agentLog": {
+      "agentId": "anonymous",
+      "entries": 48,
+      "sample": [
+        "[22:14:27] mano/worker-info",
+        "[22:14:30] ping",
+        "[22:14:30] ping"
+      ]
+    },
+    "profiler": {
+      "enable": true,
+      "disable": false
+    },
+    "debugger": {
+      "enable": true,
+      "disable": false
+    },
+    "meshInfo": {
+      "name": "Cube",
+      "vertexCount": 24,
+      "triangleCount": 12,
+      "subMeshCount": 1,
+      "bounds": {
+        "center": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "size": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        },
+        "extents": {
+          "x": 0.5,
+          "y": 0.5,
+          "z": 0.5
+        },
+        "min": {
+          "x": -0.5,
+          "y": -0.5,
+          "z": -0.5
+        },
+        "max": {
+          "x": 0.5,
+          "y": 0.5,
+          "z": 0.5
+        }
+      },
+      "hasNormals": true
+    },
+    "assetPreview": {
+      "width": 128,
+      "height": 128,
+      "bytes": 1874,
+      "nonTransparentRatio": 1,
+      "sampledUniqueColors": 55,
+      "contentTypes": [
+        "image",
+        "text"
+      ]
+    },
+    "prefabRender": {
+      "width": 128,
+      "height": 128,
+      "bytes": 1874,
+      "nonTransparentRatio": 1,
+      "sampledUniqueColors": 55,
+      "contentTypes": [
+        "image",
+        "text"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 50,
+      "images": 0
+    },
+    {
+      "tool": "unity_scene_save",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 122,
+      "images": 0
+    },
+    {
+      "tool": "unity_editorprefs_set",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 116,
+      "images": 0
+    },
+    {
+      "tool": "unity_editorprefs_get",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 115,
+      "images": 0
+    },
+    {
+      "tool": "unity_editorprefs_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 99,
+      "images": 0
+    },
+    {
+      "tool": "unity_editorprefs_get",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 113,
+      "images": 0
+    },
+    {
+      "tool": "unity_editorprefs_set",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 105,
+      "images": 0
+    },
+    {
+      "tool": "unity_editorprefs_get",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 104,
+      "images": 0
+    },
+    {
+      "tool": "unity_editorprefs_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 96,
+      "images": 0
+    },
+    {
+      "tool": "unity_editorprefs_get",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 107,
+      "images": 0
+    },
+    {
+      "tool": "unity_editorprefs_set",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 110,
+      "images": 0
+    },
+    {
+      "tool": "unity_editorprefs_get",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 109,
+      "images": 0
+    },
+    {
+      "tool": "unity_editorprefs_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 98,
+      "images": 0
+    },
+    {
+      "tool": "unity_editorprefs_get",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 111,
+      "images": 0
+    },
+    {
+      "tool": "unity_editorprefs_set",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 109,
+      "images": 0
+    },
+    {
+      "tool": "unity_editorprefs_get",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 108,
+      "images": 0
+    },
+    {
+      "tool": "unity_editorprefs_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 97,
+      "images": 0
+    },
+    {
+      "tool": "unity_editorprefs_get",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 109,
+      "images": 0
+    },
+    {
+      "tool": "unity_memory_status",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 256,
+      "images": 0
+    },
+    {
+      "tool": "unity_memory_breakdown",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 743,
+      "images": 0
+    },
+    {
+      "tool": "unity_memory_top_assets",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 788,
+      "images": 0
+    },
+    {
+      "tool": "unity_memory_snapshot",
+      "isError": true,
+      "exitCode": 1,
+      "resultBytes": 413,
+      "images": 0
+    },
+    {
+      "tool": "unity_agent_log",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 931,
+      "images": 0
+    },
+    {
+      "tool": "unity_profiler_enable",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 116,
+      "images": 0
+    },
+    {
+      "tool": "unity_profiler_enable",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 117,
+      "images": 0
+    },
+    {
+      "tool": "unity_debugger_enable",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 87,
+      "images": 0
+    },
+    {
+      "tool": "unity_debugger_enable",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 88,
+      "images": 0
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 144,
+      "images": 0
+    },
+    {
+      "tool": "unity_graphics_mesh_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 472,
+      "images": 0
+    },
+    {
+      "tool": "unity_graphics_asset_preview",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 132,
+      "images": 1
+    },
+    {
+      "tool": "unity_graphics_prefab_render",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 132,
+      "images": 1
+    }
+  ],
+  "limitations": [
+    "EditorPrefs CRUD used four unique keys and removed them; other preference types and concurrent agents were not exercised.",
+    "Memory snapshot is unavailable without com.unity.memoryprofiler and returned a structured package-absent guard (not promoted as a successful tool). Profiler/frame-debugger frame data, events and Play Mode capture remain unverified.",
+    "Graphics asset/prefab previews were verified as decoded 128x128 PNGs with non-transparent pixels for one prefab; pixel-accurate/golden visual comparisons, other sizes/assets and rotation/padding compatibility arguments were not exercised.",
+    "Only Windows 11 x64, Unity 6000.6.0f1 was exercised."
+  ]
+}
