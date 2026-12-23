@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "phase": 5,
+  "scope": "independent tooling/evidence work while Phase-5 GUI verification is blocked",
+  "commands": [
+    "cargo fmt --all -- --check",
+    "cargo clippy --workspace --all-targets --all-features -- -D warnings",
+    "cargo test --workspace --all-features",
+    "cargo build --workspace --release"
+  ],
+  "result": "PASS",
+  "tests": {
+    "totalPassed": 76,
+    "totalFailed": 0,
+    "ignored": 0,
+    "newThisRound": [
+      "structured_mode_required_maps_to_exit_4",
+      "ordinary_tool_error_stays_exit_1"
+    ],
+    "breakdown": [
+      { "suite": "manou CLI binary unit", "passed": 3 },
+      { "suite": "manou CLI integration (mcp_stdio)", "passed": 16 },
+      { "suite": "mano_contracts unit", "passed": 4 },
+      { "suite": "mano_mcp unit", "passed": 20 },
+      { "suite": "mano_mock_bridge unit", "passed": 1 },
+      { "suite": "mano_observability unit", "passed": 1 },
+      { "suite": "mano_registry unit", "passed": 10 },
+      { "suite": "mano_supervisor unit", "passed": 5 },
+      { "suite": "mano_transport unit", "passed": 16 }
+    ]
+  },
+  "formatCheck": "PASS",
+  "clippy": "PASS (-D warnings) after collapsible-if auto-fixes in the new recursive error-code extractor",
+  "releaseBuild": {
+    "result": "PASS",
+    "elapsed": "2m 44s",
+    "pinnedToolchain": "1.95.0-x86_64-pc-windows-gnu"
+  },
+  "notes": "Rust CLI now maps structured mode_required/gui_required/package_required/version_required tool results to exit code 4 and outcome_unknown to exit code 5; MCP response content is unchanged."
+}

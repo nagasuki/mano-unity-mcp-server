@@ -701,11 +701,60 @@ async fn run_call(args: CallArgs) -> Result<i32, ManoError> {
             }
         }
     }
-    Ok(if response.is_error {
-        ExitCode::OperationFailed.as_i32()
-    } else {
-        ExitCode::Success.as_i32()
-    })
+    let content_value = serde_json::to_value(&response.content).ok();
+    Ok(tool_error_exit_code(
+        response.is_error,
+        content_value.as_ref(),
+    ))
+}
+
+/// Map structured native mode/package rejections and unknown outcomes to the
+/// CLI's documented result codes. Ordinary tool errors remain 1.
+fn tool_error_exit_code(is_error: bool, content: Option<&Value>) -> i32 {
+    if !is_error {
+        return ExitCode::Success.as_i32();
+    }
+    match content.and_then(find_tool_error_code).as_deref() {
+        Some("mode_required" | "gui_required" | "package_required" | "version_required") => {
+            ExitCode::ModeOrPackageRequired.as_i32()
+        }
+        Some("outcome_unknown") => ExitCode::OutcomeUnknown.as_i32(),
+        _ => ExitCode::OperationFailed.as_i32(),
+    }
+}
+
+fn find_tool_error_code(value: &Value) -> Option<String> {
+    match value {
+        Value::Object(object) => {
+            if let Some(code) = object.get("code").and_then(Value::as_str)
+                && matches!(
+                    code,
+                    "mode_required"
+                        | "gui_required"
+                        | "package_required"
+                        | "version_required"
+                        | "outcome_unknown"
+                )
+            {
+                return Some(code.to_string());
+            }
+            for (key, child) in object {
+                if key == "text" {
+                    if let Some(text) = child.as_str()
+                        && let Ok(parsed) = serde_json::from_str::<Value>(text)
+                        && let Some(code) = find_tool_error_code(&parsed)
+                    {
+                        return Some(code);
+                    }
+                } else if let Some(code) = find_tool_error_code(child) {
+                    return Some(code);
+                }
+            }
+            None
+        }
+        Value::Array(items) => items.iter().find_map(find_tool_error_code),
+        _ => None,
+    }
 }
 
 fn format_bytes(bytes: u64) -> String {
@@ -1095,5 +1144,34 @@ mod tests {
     #[test]
     fn cli_definition_is_valid() {
         Cli::command().debug_assert();
+    }
+
+    #[test]
+    fn structured_mode_required_maps_to_exit_4() {
+        let content = json!([
+            {
+                "type": "text",
+                "text": "{\"success\":true,\"data\":{\"success\":false,\"code\":\"mode_required\",\"requiredMode\":\"gui\"}}"
+            }
+        ]);
+        assert_eq!(
+            tool_error_exit_code(true, Some(&content)),
+            ExitCode::ModeOrPackageRequired.as_i32()
+        );
+        assert_eq!(
+            tool_error_exit_code(false, Some(&content)),
+            ExitCode::Success.as_i32()
+        );
+    }
+
+    #[test]
+    fn ordinary_tool_error_stays_exit_1() {
+        let content = json!([
+            {"type": "text", "text": "{\"success\":true,\"data\":{\"error\":\"plain failure\"}}"}
+        ]);
+        assert_eq!(
+            tool_error_exit_code(true, Some(&content)),
+            ExitCode::OperationFailed.as_i32()
+        );
     }
 }

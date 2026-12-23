@@ -39,6 +39,8 @@ const checkById = new Map((report.checks || []).map((entry) => [entry.id, entry]
 let promotedTools = 0;
 let promotedRoutes = 0;
 for (const entry of matrix.entries) {
+  // Contract evidence must never downgrade native or explicitly blocked states.
+  if (entry.status === "verified" || entry.status === "blocked") continue;
   if (entry.surface === "upstream-tool") {
     const result = toolByName.get(entry.id);
     if (!result?.ok) continue;
@@ -83,5 +85,7 @@ matrix.contractEvidence = {
   note: "Status implemented_unverified means code exists and the mock/contract oracle matched. It does not mean native Unity parity is verified.",
 };
 writeFileSync(matrixPath, `${JSON.stringify(matrix, null, 2)}\n`);
-console.log(`Promoted ${promotedTools} tools and ${promotedRoutes} routes to implemented_unverified; verified native entries remain 0.`);
+console.log(
+  `Contract pass applied to ${promotedTools} tools and ${promotedRoutes} routes; existing verified/blocked entries were left unchanged.`,
+);
 console.log(JSON.stringify(summary));

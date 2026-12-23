@@ -1,0 +1,258 @@
+{
+  "schemaVersion": 1,
+  "phase": 5,
+  "status": "pass",
+  "component": "native-edge-cases-smoke",
+  "environment": {
+    "workerGeneration": 1,
+    "protocolVersion": 3,
+    "upmPackage": "com.manostudio.unity-mcp@2.42.0",
+    "unity": "6000.6.0f1",
+    "fixture": ".work/phase5-upm-fixture",
+    "supervisor": "isolated p5edge daemon",
+    "workerPluginVersion": "2.42.0",
+    "mode": "batch-gpu"
+  },
+  "summary": {
+    "stepCount": 31,
+    "assertions": 12,
+    "uniqueToolsThisRun": 10
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "label": "unity_scene_new",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_scene_save",
+      "label": "unity_scene_save",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 100
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "label": "unity_gameobject_create",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 133
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "label": "unity_gameobject_create",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 133
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "label": "unity_gameobject_create",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 133
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "label": "unity_gameobject_create",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 133
+    },
+    {
+      "tool": "unity_gameobject_info",
+      "label": "unity_gameobject_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 759
+    },
+    {
+      "tool": "unity_gameobject_info",
+      "label": "unity_gameobject_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 765
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "label": "unity_gameobject_create",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 129
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "label": "unity_gameobject_create",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 129
+    },
+    {
+      "tool": "unity_gameobject_set_transform",
+      "label": "unity_gameobject_set_transform",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 143
+    },
+    {
+      "tool": "unity_gameobject_info",
+      "label": "unity_gameobject_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 744
+    },
+    {
+      "tool": "unity_gameobject_info",
+      "label": "unity_gameobject_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 750
+    },
+    {
+      "tool": "unity_search_by_name",
+      "label": "unity_search_by_name",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 318
+    },
+    {
+      "tool": "unity_gameobject_set_active",
+      "label": "unity_gameobject_set_active",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 74
+    },
+    {
+      "tool": "unity_search_by_name",
+      "label": "unity_search_by_name",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 319
+    },
+    {
+      "tool": "unity_search_by_name",
+      "label": "unity_search_by_name",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 212
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "label": "unity_gameobject_create",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 140
+    },
+    {
+      "tool": "unity_gameobject_set_active",
+      "label": "unity_gameobject_set_active",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 82
+    },
+    {
+      "tool": "unity_gameobject_info",
+      "label": "unity_gameobject_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 783
+    },
+    {
+      "tool": "unity_gameobject_info",
+      "label": "missing path lookup is an error",
+      "expectedError": true,
+      "isError": true,
+      "resultBytes": 56
+    },
+    {
+      "tool": "unity_scene_save",
+      "label": "unity_scene_save",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 100
+    },
+    {
+      "tool": "unity_scene_new",
+      "label": "unity_scene_new",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_scene_open",
+      "label": "unity_scene_open",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 99
+    },
+    {
+      "tool": "unity_gameobject_info",
+      "label": "unity_gameobject_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 759
+    },
+    {
+      "tool": "unity_gameobject_info",
+      "label": "unity_gameobject_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 783
+    },
+    {
+      "tool": "unity_search_by_name",
+      "label": "unity_search_by_name",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 319
+    },
+    {
+      "tool": "unity_search_by_name",
+      "label": "unity_search_by_name",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 212
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "label": "unity_gameobject_create",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 139
+    },
+    {
+      "tool": "unity_undo_last",
+      "label": "unity_undo_last",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 429
+    },
+    {
+      "tool": "unity_scene_hierarchy",
+      "label": "unity_scene_hierarchy",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 1320
+    }
+  ],
+  "assertions": [
+    "path lookup resolves ParentA/Twin uniquely",
+    "path lookup resolves ParentB/Twin uniquely",
+    "duplicate-named siblings receive distinct instanceIds",
+    "instanceId update hit the first Dup",
+    "instanceId update did not move the second Dup",
+    "search_by_name finds both duplicate-named siblings",
+    "includeInactive distinguishes active and inactive duplicate names",
+    "inactive object resolves by path with active=false",
+    "duplicate-name path lookup persists across reopen",
+    "inactive state persists across reopen",
+    "inactive duplicate remains excluded from active-only search after reopen",
+    "UndoLast removed the agent-created object in-session"
+  ],
+  "notExecuted": [
+    "Ambiguity policy for a bare duplicate sibling path without instanceId was not asserted because Unity GameObject.Find order is unspecified; tools accept instanceId for deterministic targeting."
+  ],
+  "note": "Inactive objects, duplicate names, save/reopen persistence and in-session Undo verified through the Rust CLI and shared supervisor. No absolute paths, tokens or logs."
+}

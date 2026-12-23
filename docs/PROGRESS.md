@@ -26,7 +26,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 2 — Parity server | IN_PROGRESS | Contract port complete: differential 349/349, focused 36/36; GUI-mode old-plugin smoke pending authorization |
 | 3 — Batch bridge | PASS (batch scope) | Plugin managed worker: manifest/nonce/PID/start/project/Unity identity; 10 cold launches; GUI regression/null-device test pending |
 | 4 — Supervisor | PASS (CLI scope) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; compiler-error/reload error paths and MCP-tool mapping pending |
-| 5 — Authoring parity | IN_PROGRESS | **116/116** authoring tools exercised natively: **115 succeeded** in batch-gpu, 1 GUI-SceneView route mode-required; prefab/nested overrides, 25 animation and 5 UI routes pass; edge-matrix + GUI verification and matrix promotion pending |
+| 5 — Authoring parity | BLOCKED (GUI authorization) | 116/116 authoring tools exercised; matrix now **115 verified** (batch-gpu) + **1 blocked** (GUI-only SceneView focus); prefab/nested overrides, animation, UI and edge cases pass; interactive GUI verification not authorized |
 | 6 — Preview | pending | — |
 | 7 — Advanced parity | pending | — |
 | 8 — Execution parity | pending | — |
@@ -406,10 +406,15 @@ File: `docs/evidence/phase-4/supervisor-integration.json`.
 - Next phase/task: Phase 5 — native authoring parity and package identity
   migration, then previews/advanced/execution/workbench/release phases.
 
-## Phase 5 — Native authoring parity (in progress)
+## Phase 5 — Native authoring parity (blocked on GUI authorization)
 
-State: **IN_PROGRESS** — UPM identity migration and a representative native
-authoring smoke are complete; the full authoring-route gate is not.
+State: **BLOCKED** — all 116 authoring tools have been exercised against a real
+Unity 6000.6.0f1 batch-gpu worker and the capability matrix now records 115
+native-verified tools, but the GUI-only `unity_selection_focus_scene_view`
+operation cannot be verified without launching an interactive Unity Editor.
+GUI launch is explicitly not authorized in this session. Phase 6+ work is not
+claimed as gate progression; only independent tooling/evidence work was done
+after this blocker was identified.
 
 ### Completed
 - Plugin commit `54633fd026a3929ff9407d3fb099199699192c9c`
@@ -532,24 +537,62 @@ authoring smoke are complete; the full authoring-route gate is not.
   failed changes, undo per route, user-confirmation guards).
 - Scripted rollback run against the pinned old package.
 - **GUI-mode blocker:** `unity_selection_focus_scene_view` requires an active
-  SceneView; batch returns "No active Scene View found" and is recorded as
-  mode-required. It is not verified in GUI mode (no GUI launch authorization).
+  SceneView. The batch worker now returns a structured `mode_required` result
+  with `requiredMode: "gui"`, a reason and a safe alternative instead of only
+  "No active Scene View found". The route is matrix status **blocked** pending
+  GUI-mode verification; no GUI launch authorization is available.
 - Error/guard matrices and deeper persistence cases per route are not
-  exhausted; animation/UI package-present variants, TMP/UIKit previews and
-  Sprite assignment were not tested.
-- No capability-matrix entry was promoted to native `verified`; the 115 native
-  batch-gpu successes are recorded in the coverage report, but the Phase-5 gate
-  also requires the GUI-mode route and deeper edge matrices. Existing statuses
-  remain `implemented_unverified` / `unverified`.
+  exhausted route-by-route; animation/UI package-present variants, TMP/UI
+  Toolkit previews and Sprite assignment were not tested.
 - ProBuilder's shared-runtime-mesh force-guard on GameObject delete was not
   reproduced (no ProBuilder package in this fixture); variant-of-variant
   override matrices were not exhausted.
+- Scripted rollback against the pinned old package was not run.
+- Matrix promotion was applied only to the 115 tools with native batch-gpu
+  evidence in the coverage report. The remaining 233 upstream tools and 2
+  special route entries stay `implemented_unverified`; 11 Mano-specific tools
+  stay `unverified`.
 
-### Phase 5 checkpoint (partial)
-- Server: `da70ee0e5e10019f8b2c9f64f701fff66d8c7602` — `feat(authoring-parity): add UPM identity migration and native authoring smoke`; follow-up compiler-error evidence at `665a96459eec5b4c0b89bdffd8fbc78a56611efe`.
-- Plugin: `54633fd026a3929ff9407d3fb099199699192c9c`.
-- Next step: finish all authoring-route native verification, then Phase 6 native
-  previews. Do not claim Phase-5 PASS or full upstream parity yet.
+### Phase 5 latest work (this goal round)
+
+- Added `scripts/phase5-edge-cases-smoke.ps1` and ran it: **31 calls, 10 unique
+  tools, 12 assertions, pass**. Covers same-name children under different
+  parents by path, duplicate sibling names through returned instanceIds,
+  inactive object lookup by path, includeInactive search behavior, save/reopen
+  persistence for duplicate/inactive state, and in-session Undo. Evidence:
+  `docs/evidence/phase-5/edge-cases-smoke.json`.
+- Added the reproducible verification pipeline:
+  - `scripts/build-native-authoring-report.mjs` builds
+    `docs/evidence/phase-5/native-verification.json` from the six smoke reports.
+  - `scripts/promote-native-capability.mjs` promotes only explicitly verified
+    rows and marks the GUI-only operation blocked; it does not touch other
+    entries.
+  - `scripts/update-capability-matrix.mjs` now refuses to downgrade
+    verified/blocked entries during contract-only refreshes (tested against the
+    Phase-2 differential report).
+- Capability matrix after promotion:
+  - `verified: 115` (all in `batch-gpu`, Unity 6000.6.0f1 / plugin 2.42.0),
+  - `blocked: 1` (`unity_selection_focus_scene_view`, GUI SceneView required),
+  - `implemented_unverified: 235`, `unverified: 11`, total `362`.
+  - `docs/CAPABILITY_MATRIX.md` regenerated.
+- The GUI-only route now returns structured `mode_required` data
+  (`requiredMode: gui`, reason, safe alternative), and the CLI maps structured
+  `mode_required`/`gui_required`/`package_required`/`version_required` tool
+  results to exit code 4. The rerun details smoke recorded **99 calls, 60
+  unique tools, 6 assertions, exit code 4** for the mode_required route
+  (`docs/evidence/phase-5/authoring-details-smoke.json`).
+- Rust workspace at this round: fmt, Clippy `-D warnings`, **76/76 tests**
+  (two new CLI exit-code mapping tests) and `cargo build --workspace --release`
+  all pass. Evidence: `docs/evidence/phase-5/rust-checks-round2.json`.
+
+### Phase 5 checkpoint (partial, blocked)
+- Server: latest Phase-5 code/evidence is in the current commits; the prior
+  checkpoint was `739b145`; this round adds edge-case evidence, matrix promotion
+  tooling and structured mode handling.
+- Plugin: `db6469c` before this round's structured `mode_required` change.
+- Next input required: authorize launching Unity GUI so the blocked
+  `unity_selection_focus_scene_view` behavior can be verified in its valid
+  mode. Do not claim Phase-5 PASS or full upstream parity yet.
 
 ## Rust test count at Phase 4 close
 

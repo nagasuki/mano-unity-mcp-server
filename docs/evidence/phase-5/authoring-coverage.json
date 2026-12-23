@@ -3,16 +3,28 @@
   "phase": 5,
   "generatedFrom": "real Unity 6000.6.0f1 batch-gpu smokes",
   "summary": {
-    "notCovered": 0,
-    "capabilityMatrixPromoted": false,
     "nativeSuccess": 115,
+    "notCovered": 0,
     "authoringToolTotal": 116,
+    "capabilityMatrixPromoted": true,
     "modeRequiredOrNotSuccess": 1
+  },
+  "testDimensions": {
+    "realUnityFixtures": "Phase-5 smokes on Unity 6000.6.0f1",
+    "nestedPrefabVariantOverrides": "prefab-smoke.json",
+    "serializedReferences": "authoring-details-smoke.json + prefab-smoke.json",
+    "inactiveObjects": "edge-cases-smoke.json",
+    "duplicateNames": "edge-cases-smoke.json",
+    "saveReopenPersistence": "authoring-smoke.json + authoring-details-smoke.json + prefab-smoke.json + animation-smoke.json + ui-authoring-smoke.json + edge-cases-smoke.json",
+    "failedChangesAndGuards": "authoring-details-smoke.json + prefab-smoke.json + animation-smoke.json + ui-authoring-smoke.json + edge-cases-smoke.json",
+    "undoInSameSession": "authoring-smoke.json + edge-cases-smoke.json",
+    "sourceOverwriteGuards": "authoring-details-smoke.json (script create/update, asset import/delete, asmdef guards, SO MonoScript guard)",
+    "jobsAndLeases": "All tool calls used manou call --project through the shared supervisor; each acquired/released a worker lease"
   },
   "caveats": [
     "Coverage means the tool was invoked and returned a native route result in the listed smoke; see each smoke for assertions and guard coverage.",
-    "unity_selection_focus_scene_view requires a GUI SceneView and returned the expected batch error; it is not verified in GUI mode.",
-    "Deeper error/persistence/undo matrices per route and package-present optional features remain future work; no capability-matrix status was promoted."
+    "unity_selection_focus_scene_view requires a GUI SceneView and returned a structured mode_required batch response; it is not verified in GUI mode and is marked blocked in the capability matrix.",
+    "Deeper error/persistence/undo matrices per route and package-present optional features remain future work; verified entries are limited to their listed batch-gpu evidence."
   ],
   "tools": [
     {
@@ -391,7 +403,8 @@
         "authoring-smoke",
         "authoring-details-smoke",
         "prefab-smoke",
-        "animation-smoke"
+        "animation-smoke",
+        "edge-cases-smoke"
       ],
       "errorOnlySources": []
     },
@@ -417,7 +430,8 @@
       "evidenceSources": [
         "authoring-smoke",
         "authoring-details-smoke",
-        "prefab-smoke"
+        "prefab-smoke",
+        "edge-cases-smoke"
       ],
       "errorOnlySources": []
     },
@@ -433,7 +447,8 @@
       "tool": "unity_gameobject_set_active",
       "status": "native-batch-gpu-success",
       "evidenceSources": [
-        "authoring-smoke"
+        "authoring-smoke",
+        "edge-cases-smoke"
       ],
       "errorOnlySources": []
     },
@@ -441,7 +456,8 @@
       "tool": "unity_gameobject_set_transform",
       "status": "native-batch-gpu-success",
       "evidenceSources": [
-        "authoring-smoke"
+        "authoring-smoke",
+        "edge-cases-smoke"
       ],
       "errorOnlySources": []
     },
@@ -595,7 +611,8 @@
       "evidenceSources": [
         "authoring-smoke",
         "authoring-details-smoke",
-        "prefab-smoke"
+        "prefab-smoke",
+        "edge-cases-smoke"
       ],
       "errorOnlySources": []
     },
@@ -615,7 +632,8 @@
         "authoring-details-smoke",
         "prefab-smoke",
         "animation-smoke",
-        "ui-authoring-smoke"
+        "ui-authoring-smoke",
+        "edge-cases-smoke"
       ],
       "errorOnlySources": []
     },
@@ -625,7 +643,8 @@
       "evidenceSources": [
         "authoring-smoke",
         "authoring-details-smoke",
-        "ui-authoring-smoke"
+        "ui-authoring-smoke",
+        "edge-cases-smoke"
       ],
       "errorOnlySources": []
     },
@@ -637,7 +656,8 @@
         "authoring-details-smoke",
         "prefab-smoke",
         "animation-smoke",
-        "ui-authoring-smoke"
+        "ui-authoring-smoke",
+        "edge-cases-smoke"
       ],
       "errorOnlySources": []
     },
@@ -735,7 +755,8 @@
       "status": "native-batch-gpu-success",
       "evidenceSources": [
         "authoring-smoke",
-        "authoring-details-smoke"
+        "authoring-details-smoke",
+        "edge-cases-smoke"
       ],
       "errorOnlySources": []
     },
@@ -970,7 +991,8 @@
       "tool": "unity_undo_last",
       "status": "native-batch-gpu-success",
       "evidenceSources": [
-        "authoring-details-smoke"
+        "authoring-details-smoke",
+        "edge-cases-smoke"
       ],
       "errorOnlySources": []
     }

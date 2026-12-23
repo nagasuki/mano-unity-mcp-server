@@ -282,6 +282,8 @@ try {
     $focus = Invoke-ToolRaw -Tool 'unity_selection_focus_scene_view' -ToolArgs @{ path = 'DetailCube' }
     Add-Step -Entry $focus -Label 'selection_focus_scene_view (exploratory)' -ExpectedError $true
     if (-not $focus.IsError) { throw "selection_focus_scene_view unexpectedly succeeded without a GUI SceneView: $($focus.FullText)" }
+    Assert-Contains $focus.FullText 'mode_required' 'selection_focus_scene_view returns structured mode_required in batch'
+    Assert-Contains $focus.FullText 'safeAlternative' 'selection_focus_scene_view provides a safe alternative in its mode_required response'
 
     # Save/reopen persistence + scene_open dirty guard.
     $null = Step 'unity_scene_save' @{ path = 'Assets/ManoPhase5b.unity'; overwrite = $true } 'ManoPhase5b'

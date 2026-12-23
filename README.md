@@ -38,10 +38,10 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
 |---|---|---|
 | 0 — Fork/baseline/license | PASS | Pinned clones, manifests, NOTICE, Node + native baseline suites |
 | 1 — Rust foundations/protocol | PASS | Workspace, rmcp stdio, CLI, mock bridge, budgets, cancellation |
-| 2 — Full native parity server | contract pass; GUI smoke pending | 349/349 tools + 36/36 focused cases match pinned Node oracle; native parity still unverified |
+| 2 — Full native parity server | contract pass; GUI smoke pending | 349/349 tools + 36/36 focused cases match pinned Node oracle; native parity is tracked per tool in the capability matrix (115 authoring tools native-verified in Phase 5, remaining tools unverified) |
 | 3 — Batch Unity worker | PASS (batch scope) | Manifest+nonce authenticated `batch-gpu` worker; 10 cold launches, 401/403 checks, scene create/save/reopen; GUI regression/null-device test pending |
 | 4 — Shared supervisor | PASS (CLI scope) | Named-pipe daemon, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; compiler-error/reload error paths and MCP-tool mapping pending |
-| 5 — Authoring parity | IN_PROGRESS | 116/116 authoring tools exercised (115 native batch-gpu successes, 1 GUI SceneView route mode-required); prefab variants/nested overrides, all 25 animation and 5 UI routes pass; deeper edge matrices + GUI verification + matrix promotion pending |
+| 5 — Authoring parity | BLOCKED (GUI authorization) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 blocked** (GUI-only SceneView focus); prefab variants/nested overrides, animation, UI, inactive/duplicate-name persistence and Undo pass; interactive GUI verification not authorized |
 | 6–10 | pending | See `docs/PROGRESS.md` |
 
 ## Build (developer)

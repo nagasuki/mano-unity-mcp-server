@@ -1,0 +1,2723 @@
+{
+  "schemaVersion": 1,
+  "phase": 5,
+  "status": "partial",
+  "component": "native-authoring-verification",
+  "generatedAt": "2026-12-23T10:12:29.797Z",
+  "generatedBy": "scripts/build-native-authoring-report.mjs",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "workerMode": "batch-gpu",
+    "upmPackage": "com.manostudio.unity-mcp@2.42.0",
+    "pluginVersion": "2.42.0",
+    "protocolVersion": 3,
+    "runtime": "manou.exe (Rust 1.95.0-x86_64-pc-windows-gnu, release profile)",
+    "supervisor": "one isolated native supervisor daemon per smoke suite",
+    "jobsAndLeases": "Every tool call used `manou call --project ...`; the CLI acquired and released a shared-supervisor worker lease around the call.",
+    "logs": "Sanitized machine-readable reports are committed; raw Unity logs remain under ignored .work/ and are not committed because they contain private absolute paths."
+  },
+  "summary": {
+    "authoringTools": 116,
+    "verified": 115,
+    "blocked": 1,
+    "unverified": 0,
+    "evidenceSourceCounts": {
+      "animation-smoke": 29,
+      "authoring-details-smoke": 59,
+      "authoring-smoke": 19,
+      "prefab-smoke": 30,
+      "ui-authoring-smoke": 9,
+      "edge-cases-smoke": 10
+    }
+  },
+  "testDimensions": {
+    "realUnityFixtures": "Phase-5 smokes on Unity 6000.6.0f1",
+    "nestedPrefabVariantOverrides": "prefab-smoke.json",
+    "serializedReferences": "authoring-details-smoke.json + prefab-smoke.json",
+    "inactiveObjects": "edge-cases-smoke.json",
+    "duplicateNames": "edge-cases-smoke.json",
+    "saveReopenPersistence": "authoring-smoke.json + authoring-details-smoke.json + prefab-smoke.json + animation-smoke.json + ui-authoring-smoke.json + edge-cases-smoke.json",
+    "failedChangesAndGuards": "authoring-details-smoke.json + prefab-smoke.json + animation-smoke.json + ui-authoring-smoke.json + edge-cases-smoke.json",
+    "undoInSameSession": "authoring-smoke.json + edge-cases-smoke.json",
+    "sourceOverwriteGuards": "authoring-details-smoke.json (script create/update, asset import/delete, asmdef guards, SO MonoScript guard)",
+    "jobsAndLeases": "All tool calls used manou call --project through the shared supervisor; each acquired/released a worker lease"
+  },
+  "caveats": [
+    "Coverage means the tool was invoked and returned a native route result in the listed smoke; see each smoke for assertions and guard coverage.",
+    "unity_selection_focus_scene_view requires a GUI SceneView and returned a structured mode_required batch response; it is not verified in GUI mode and is marked blocked in the capability matrix.",
+    "Deeper error/persistence/undo matrices per route and package-present optional features remain future work; verified entries are limited to their listed batch-gpu evidence.",
+    "Matrix promotion is limited to the 115 verified tools in batch-gpu; the GUI-mode selection-focus operation is explicitly blocked and all other upstream tools remain unchanged."
+  ],
+  "results": [
+    {
+      "tool": "unity_animation_add_event",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_add_event",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_add_event]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_animation_add_keyframe",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_add_keyframe",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_add_keyframe]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_animation_add_layer",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_add_layer",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_add_layer]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_animation_add_parameter",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_add_parameter",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_add_parameter]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_animation_add_state",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_add_state",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_add_state]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_animation_add_transition",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_add_transition",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_add_transition]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_animation_assign_controller",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_assign_controller",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_assign_controller]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_animation_clip_info",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_clip_info",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_clip_info]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_animation_controller_info",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_controller_info",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_controller_info]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_animation_create_blend_tree",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_create_blend_tree",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_create_blend_tree]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_animation_create_clip",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_create_clip",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_create_clip]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_animation_create_controller",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_create_controller",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_create_controller]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_animation_get_blend_tree",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_get_blend_tree",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_get_blend_tree]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_animation_get_curve_keyframes",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_get_curve_keyframes",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_get_curve_keyframes]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_animation_get_events",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_get_events",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_get_events]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_animation_remove_curve",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_remove_curve",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_remove_curve]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_animation_remove_event",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_remove_event",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_remove_event]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_animation_remove_keyframe",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_remove_keyframe",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_remove_keyframe]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_animation_remove_layer",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_remove_layer",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_remove_layer]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_animation_remove_parameter",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_remove_parameter",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_remove_parameter]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_animation_remove_state",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_remove_state",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_remove_state]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_animation_remove_transition",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_remove_transition",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_remove_transition]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_animation_set_clip_curve",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_set_clip_curve",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_set_clip_curve]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_animation_set_clip_settings",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_set_clip_settings",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_set_clip_settings]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_animation_set_object_reference_curve",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:animation-smoke:unity_animation_set_object_reference_curve",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_animation_set_object_reference_curve]",
+        "scripts/phase5-animation-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "animation-smoke"
+      ]
+    },
+    {
+      "tool": "unity_asmdef_add_references",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_asmdef_add_references",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_asmdef_add_references]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_asmdef_create",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_asmdef_create",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_asmdef_create]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_asmdef_create_ref",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_asmdef_create_ref",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_asmdef_create_ref]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_asmdef_info",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_asmdef_info",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_asmdef_info]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_asmdef_list",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_asmdef_list",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_asmdef_list]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_asmdef_remove_references",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_asmdef_remove_references",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_asmdef_remove_references]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_asmdef_set_platforms",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_asmdef_set_platforms",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_asmdef_set_platforms]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_asmdef_update_settings",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_asmdef_update_settings",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_asmdef_update_settings]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_asset_create_prefab",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-smoke:unity_asset_create_prefab",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-smoke.json#steps[tool=unity_asset_create_prefab]",
+        "scripts/phase5-authoring-smoke.ps1",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_asset_create_prefab]",
+        "scripts/phase5-prefab-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-smoke",
+        "prefab-smoke"
+      ]
+    },
+    {
+      "tool": "unity_asset_delete",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_asset_delete",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_asset_delete]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_asset_import",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_asset_import",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_asset_import]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_asset_instantiate_prefab",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-smoke:unity_asset_instantiate_prefab",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-smoke.json#steps[tool=unity_asset_instantiate_prefab]",
+        "scripts/phase5-authoring-smoke.ps1",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_asset_instantiate_prefab]",
+        "scripts/phase5-prefab-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-smoke",
+        "prefab-smoke"
+      ]
+    },
+    {
+      "tool": "unity_asset_list",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_asset_list",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_asset_list]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_component_add",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-smoke:unity_component_add",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-smoke.json#steps[tool=unity_component_add]",
+        "scripts/phase5-authoring-smoke.ps1",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_component_add]",
+        "scripts/phase5-authoring-details-smoke.ps1",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_component_add]",
+        "scripts/phase5-prefab-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-smoke",
+        "authoring-details-smoke",
+        "prefab-smoke"
+      ]
+    },
+    {
+      "tool": "unity_component_batch_wire",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_component_batch_wire",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_component_batch_wire]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_component_get_properties",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-smoke:unity_component_get_properties",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-smoke.json#steps[tool=unity_component_get_properties]",
+        "scripts/phase5-authoring-smoke.ps1",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_component_get_properties]",
+        "scripts/phase5-authoring-details-smoke.ps1",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_component_get_properties]",
+        "scripts/phase5-prefab-smoke.ps1",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_component_get_properties]",
+        "scripts/phase5-animation-smoke.ps1",
+        "docs/evidence/phase-5/ui-authoring-smoke.json#steps[tool=unity_component_get_properties]",
+        "scripts/phase5-ui-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-smoke",
+        "authoring-details-smoke",
+        "prefab-smoke",
+        "animation-smoke",
+        "ui-authoring-smoke"
+      ]
+    },
+    {
+      "tool": "unity_component_get_referenceable",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_component_get_referenceable",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_component_get_referenceable]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_component_remove",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_component_remove",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_component_remove]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_component_set_property",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-smoke:unity_component_set_property",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-smoke.json#steps[tool=unity_component_set_property]",
+        "scripts/phase5-authoring-smoke.ps1",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_component_set_property]",
+        "scripts/phase5-prefab-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-smoke",
+        "prefab-smoke"
+      ]
+    },
+    {
+      "tool": "unity_component_set_reference",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_component_set_reference",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_component_set_reference]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-smoke:unity_gameobject_create",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-smoke.json#steps[tool=unity_gameobject_create]",
+        "scripts/phase5-authoring-smoke.ps1",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_gameobject_create]",
+        "scripts/phase5-authoring-details-smoke.ps1",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_gameobject_create]",
+        "scripts/phase5-prefab-smoke.ps1",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_gameobject_create]",
+        "scripts/phase5-animation-smoke.ps1",
+        "docs/evidence/phase-5/edge-cases-smoke.json#steps[tool=unity_gameobject_create]",
+        "scripts/phase5-edge-cases-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-smoke",
+        "authoring-details-smoke",
+        "prefab-smoke",
+        "animation-smoke",
+        "edge-cases-smoke"
+      ]
+    },
+    {
+      "tool": "unity_gameobject_delete",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:prefab-smoke:unity_gameobject_delete",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_gameobject_delete]",
+        "scripts/phase5-prefab-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "prefab-smoke"
+      ]
+    },
+    {
+      "tool": "unity_gameobject_duplicate",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-smoke:unity_gameobject_duplicate",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-smoke.json#steps[tool=unity_gameobject_duplicate]",
+        "scripts/phase5-authoring-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-smoke"
+      ]
+    },
+    {
+      "tool": "unity_gameobject_info",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-smoke:unity_gameobject_info",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-smoke.json#steps[tool=unity_gameobject_info]",
+        "scripts/phase5-authoring-smoke.ps1",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_gameobject_info]",
+        "scripts/phase5-authoring-details-smoke.ps1",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_gameobject_info]",
+        "scripts/phase5-prefab-smoke.ps1",
+        "docs/evidence/phase-5/edge-cases-smoke.json#steps[tool=unity_gameobject_info]",
+        "scripts/phase5-edge-cases-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-smoke",
+        "authoring-details-smoke",
+        "prefab-smoke",
+        "edge-cases-smoke"
+      ]
+    },
+    {
+      "tool": "unity_gameobject_reparent",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-smoke:unity_gameobject_reparent",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-smoke.json#steps[tool=unity_gameobject_reparent]",
+        "scripts/phase5-authoring-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-smoke"
+      ]
+    },
+    {
+      "tool": "unity_gameobject_set_active",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-smoke:unity_gameobject_set_active",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-smoke.json#steps[tool=unity_gameobject_set_active]",
+        "scripts/phase5-authoring-smoke.ps1",
+        "docs/evidence/phase-5/edge-cases-smoke.json#steps[tool=unity_gameobject_set_active]",
+        "scripts/phase5-edge-cases-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-smoke",
+        "edge-cases-smoke"
+      ]
+    },
+    {
+      "tool": "unity_gameobject_set_transform",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-smoke:unity_gameobject_set_transform",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-smoke.json#steps[tool=unity_gameobject_set_transform]",
+        "scripts/phase5-authoring-smoke.ps1",
+        "docs/evidence/phase-5/edge-cases-smoke.json#steps[tool=unity_gameobject_set_transform]",
+        "scripts/phase5-edge-cases-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-smoke",
+        "edge-cases-smoke"
+      ]
+    },
+    {
+      "tool": "unity_prefab_add_component",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:prefab-smoke:unity_prefab_add_component",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_prefab_add_component]",
+        "scripts/phase5-prefab-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "prefab-smoke"
+      ]
+    },
+    {
+      "tool": "unity_prefab_add_gameobject",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:prefab-smoke:unity_prefab_add_gameobject",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_prefab_add_gameobject]",
+        "scripts/phase5-prefab-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "prefab-smoke"
+      ]
+    },
+    {
+      "tool": "unity_prefab_apply_overrides",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:prefab-smoke:unity_prefab_apply_overrides",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_prefab_apply_overrides]",
+        "scripts/phase5-prefab-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "prefab-smoke"
+      ]
+    },
+    {
+      "tool": "unity_prefab_apply_variant_override",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:prefab-smoke:unity_prefab_apply_variant_override",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_prefab_apply_variant_override]",
+        "scripts/phase5-prefab-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "prefab-smoke"
+      ]
+    },
+    {
+      "tool": "unity_prefab_compare_variant",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:prefab-smoke:unity_prefab_compare_variant",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_prefab_compare_variant]",
+        "scripts/phase5-prefab-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "prefab-smoke"
+      ]
+    },
+    {
+      "tool": "unity_prefab_create_variant",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:prefab-smoke:unity_prefab_create_variant",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_prefab_create_variant]",
+        "scripts/phase5-prefab-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "prefab-smoke"
+      ]
+    },
+    {
+      "tool": "unity_prefab_get_hierarchy",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:prefab-smoke:unity_prefab_get_hierarchy",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_prefab_get_hierarchy]",
+        "scripts/phase5-prefab-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "prefab-smoke"
+      ]
+    },
+    {
+      "tool": "unity_prefab_get_properties",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:prefab-smoke:unity_prefab_get_properties",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_prefab_get_properties]",
+        "scripts/phase5-prefab-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "prefab-smoke"
+      ]
+    },
+    {
+      "tool": "unity_prefab_info",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:prefab-smoke:unity_prefab_info",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_prefab_info]",
+        "scripts/phase5-prefab-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "prefab-smoke"
+      ]
+    },
+    {
+      "tool": "unity_prefab_remove_component",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:prefab-smoke:unity_prefab_remove_component",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_prefab_remove_component]",
+        "scripts/phase5-prefab-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "prefab-smoke"
+      ]
+    },
+    {
+      "tool": "unity_prefab_remove_gameobject",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:prefab-smoke:unity_prefab_remove_gameobject",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_prefab_remove_gameobject]",
+        "scripts/phase5-prefab-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "prefab-smoke"
+      ]
+    },
+    {
+      "tool": "unity_prefab_revert_overrides",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:prefab-smoke:unity_prefab_revert_overrides",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_prefab_revert_overrides]",
+        "scripts/phase5-prefab-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "prefab-smoke"
+      ]
+    },
+    {
+      "tool": "unity_prefab_revert_variant_override",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:prefab-smoke:unity_prefab_revert_variant_override",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_prefab_revert_variant_override]",
+        "scripts/phase5-prefab-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "prefab-smoke"
+      ]
+    },
+    {
+      "tool": "unity_prefab_set_property",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:prefab-smoke:unity_prefab_set_property",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_prefab_set_property]",
+        "scripts/phase5-prefab-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "prefab-smoke"
+      ]
+    },
+    {
+      "tool": "unity_prefab_set_reference",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:prefab-smoke:unity_prefab_set_reference",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_prefab_set_reference]",
+        "scripts/phase5-prefab-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "prefab-smoke"
+      ]
+    },
+    {
+      "tool": "unity_prefab_transfer_variant_overrides",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:prefab-smoke:unity_prefab_transfer_variant_overrides",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_prefab_transfer_variant_overrides]",
+        "scripts/phase5-prefab-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "prefab-smoke"
+      ]
+    },
+    {
+      "tool": "unity_prefab_unpack",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:prefab-smoke:unity_prefab_unpack",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_prefab_unpack]",
+        "scripts/phase5-prefab-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "prefab-smoke"
+      ]
+    },
+    {
+      "tool": "unity_prefab_variant_info",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:prefab-smoke:unity_prefab_variant_info",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_prefab_variant_info]",
+        "scripts/phase5-prefab-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "prefab-smoke"
+      ]
+    },
+    {
+      "tool": "unity_scene_hierarchy",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-smoke:unity_scene_hierarchy",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-smoke.json#steps[tool=unity_scene_hierarchy]",
+        "scripts/phase5-authoring-smoke.ps1",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_scene_hierarchy]",
+        "scripts/phase5-authoring-details-smoke.ps1",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_scene_hierarchy]",
+        "scripts/phase5-prefab-smoke.ps1",
+        "docs/evidence/phase-5/edge-cases-smoke.json#steps[tool=unity_scene_hierarchy]",
+        "scripts/phase5-edge-cases-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-smoke",
+        "authoring-details-smoke",
+        "prefab-smoke",
+        "edge-cases-smoke"
+      ]
+    },
+    {
+      "tool": "unity_scene_info",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_scene_info",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_scene_info]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_scene_new",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-smoke:unity_scene_new",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-smoke.json#steps[tool=unity_scene_new]",
+        "scripts/phase5-authoring-smoke.ps1",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_scene_new]",
+        "scripts/phase5-authoring-details-smoke.ps1",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_scene_new]",
+        "scripts/phase5-prefab-smoke.ps1",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_scene_new]",
+        "scripts/phase5-animation-smoke.ps1",
+        "docs/evidence/phase-5/ui-authoring-smoke.json#steps[tool=unity_scene_new]",
+        "scripts/phase5-ui-smoke.ps1",
+        "docs/evidence/phase-5/edge-cases-smoke.json#steps[tool=unity_scene_new]",
+        "scripts/phase5-edge-cases-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-smoke",
+        "authoring-details-smoke",
+        "prefab-smoke",
+        "animation-smoke",
+        "ui-authoring-smoke",
+        "edge-cases-smoke"
+      ]
+    },
+    {
+      "tool": "unity_scene_open",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-smoke:unity_scene_open",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-smoke.json#steps[tool=unity_scene_open]",
+        "scripts/phase5-authoring-smoke.ps1",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_scene_open]",
+        "scripts/phase5-authoring-details-smoke.ps1",
+        "docs/evidence/phase-5/ui-authoring-smoke.json#steps[tool=unity_scene_open]",
+        "scripts/phase5-ui-smoke.ps1",
+        "docs/evidence/phase-5/edge-cases-smoke.json#steps[tool=unity_scene_open]",
+        "scripts/phase5-edge-cases-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-smoke",
+        "authoring-details-smoke",
+        "ui-authoring-smoke",
+        "edge-cases-smoke"
+      ]
+    },
+    {
+      "tool": "unity_scene_save",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-smoke:unity_scene_save",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-smoke.json#steps[tool=unity_scene_save]",
+        "scripts/phase5-authoring-smoke.ps1",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_scene_save]",
+        "scripts/phase5-authoring-details-smoke.ps1",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_scene_save]",
+        "scripts/phase5-prefab-smoke.ps1",
+        "docs/evidence/phase-5/animation-smoke.json#steps[tool=unity_scene_save]",
+        "scripts/phase5-animation-smoke.ps1",
+        "docs/evidence/phase-5/ui-authoring-smoke.json#steps[tool=unity_scene_save]",
+        "scripts/phase5-ui-smoke.ps1",
+        "docs/evidence/phase-5/edge-cases-smoke.json#steps[tool=unity_scene_save]",
+        "scripts/phase5-edge-cases-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-smoke",
+        "authoring-details-smoke",
+        "prefab-smoke",
+        "animation-smoke",
+        "ui-authoring-smoke",
+        "edge-cases-smoke"
+      ]
+    },
+    {
+      "tool": "unity_scene_stats",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_scene_stats",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_scene_stats]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_script_create",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_script_create",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_script_create]",
+        "scripts/phase5-authoring-details-smoke.ps1",
+        "docs/evidence/phase-5/prefab-smoke.json#steps[tool=unity_script_create]",
+        "scripts/phase5-prefab-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke",
+        "prefab-smoke"
+      ]
+    },
+    {
+      "tool": "unity_script_read",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_script_read",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_script_read]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_script_update",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_script_update",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_script_update]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_scriptableobject_create",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_scriptableobject_create",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_scriptableobject_create]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_scriptableobject_info",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_scriptableobject_info",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_scriptableobject_info]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_scriptableobject_list_types",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_scriptableobject_list_types",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_scriptableobject_list_types]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_scriptableobject_set_field",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_scriptableobject_set_field",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_scriptableobject_set_field]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_search_assets",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_search_assets",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_search_assets]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_search_by_component",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_search_by_component",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_search_by_component]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_search_by_layer",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_search_by_layer",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_search_by_layer]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_search_by_name",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-smoke:unity_search_by_name",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-smoke.json#steps[tool=unity_search_by_name]",
+        "scripts/phase5-authoring-smoke.ps1",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_search_by_name]",
+        "scripts/phase5-authoring-details-smoke.ps1",
+        "docs/evidence/phase-5/edge-cases-smoke.json#steps[tool=unity_search_by_name]",
+        "scripts/phase5-edge-cases-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-smoke",
+        "authoring-details-smoke",
+        "edge-cases-smoke"
+      ]
+    },
+    {
+      "tool": "unity_search_by_shader",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_search_by_shader",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_search_by_shader]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_search_by_tag",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_search_by_tag",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_search_by_tag]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_search_missing_references",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_search_missing_references",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_search_missing_references]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_selection_find_by_type",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_selection_find_by_type",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_selection_find_by_type]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_selection_focus_scene_view",
+      "status": "blocked",
+      "requiredMode": "gui",
+      "testId": "native:phase5:authoring-details-smoke:unity_selection_focus_scene_view",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_selection_focus_scene_view]"
+      ],
+      "blockedPhase": 5,
+      "blockedReason": "Requires an active Unity SceneView. The batch-gpu worker returned 'No active Scene View found'; no GUI launch authorization is available in this session, so GUI-mode behavior is not verified.",
+      "requirements": "Blocked pending GUI-mode verification. The route is an upstream operation that manipulates SceneView camera state; it cannot be claimed as batch parity.",
+      "limitations": [
+        "GUI mode required; interactive Unity Editor authorization and a GUI-native test are missing."
+      ]
+    },
+    {
+      "tool": "unity_selection_get",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-smoke:unity_selection_get",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-smoke.json#steps[tool=unity_selection_get]",
+        "scripts/phase5-authoring-smoke.ps1",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_selection_get]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-smoke",
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_selection_set",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-smoke:unity_selection_set",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-smoke.json#steps[tool=unity_selection_set]",
+        "scripts/phase5-authoring-smoke.ps1",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_selection_set]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-smoke",
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_settings_physics",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_settings_physics",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_settings_physics]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_settings_player",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_settings_player",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_settings_player]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_settings_quality",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_settings_quality",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_settings_quality]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_settings_render_pipeline",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_settings_render_pipeline",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_settings_render_pipeline]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_settings_set_physics",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_settings_set_physics",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_settings_set_physics]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_settings_set_player",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_settings_set_player",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_settings_set_player]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_settings_set_quality_level",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_settings_set_quality_level",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_settings_set_quality_level]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_settings_set_time",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_settings_set_time",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_settings_set_time]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_settings_time",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_settings_time",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_settings_time]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_taglayer_add_tag",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_taglayer_add_tag",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_taglayer_add_tag]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_taglayer_info",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_taglayer_info",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_taglayer_info]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_taglayer_set_layer",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_taglayer_set_layer",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_taglayer_set_layer]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_taglayer_set_static",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_taglayer_set_static",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_taglayer_set_static]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_taglayer_set_tag",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-smoke:unity_taglayer_set_tag",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-smoke.json#steps[tool=unity_taglayer_set_tag]",
+        "scripts/phase5-authoring-smoke.ps1",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_taglayer_set_tag]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-smoke",
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_ui_create_canvas",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:ui-authoring-smoke:unity_ui_create_canvas",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/ui-authoring-smoke.json#steps[tool=unity_ui_create_canvas]",
+        "scripts/phase5-ui-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "ui-authoring-smoke"
+      ]
+    },
+    {
+      "tool": "unity_ui_create_element",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:ui-authoring-smoke:unity_ui_create_element",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/ui-authoring-smoke.json#steps[tool=unity_ui_create_element]",
+        "scripts/phase5-ui-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "ui-authoring-smoke"
+      ]
+    },
+    {
+      "tool": "unity_ui_info",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:ui-authoring-smoke:unity_ui_info",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/ui-authoring-smoke.json#steps[tool=unity_ui_info]",
+        "scripts/phase5-ui-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "ui-authoring-smoke"
+      ]
+    },
+    {
+      "tool": "unity_ui_set_image",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:ui-authoring-smoke:unity_ui_set_image",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/ui-authoring-smoke.json#steps[tool=unity_ui_set_image]",
+        "scripts/phase5-ui-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "ui-authoring-smoke"
+      ]
+    },
+    {
+      "tool": "unity_ui_set_text",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:ui-authoring-smoke:unity_ui_set_text",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/ui-authoring-smoke.json#steps[tool=unity_ui_set_text]",
+        "scripts/phase5-ui-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "ui-authoring-smoke"
+      ]
+    },
+    {
+      "tool": "unity_undo_clear",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_undo_clear",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_undo_clear]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_undo_history",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_undo_history",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_undo_history]",
+        "scripts/phase5-authoring-details-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_undo_last",
+      "status": "verified",
+      "mode": "batch-gpu",
+      "testId": "native:phase5:authoring-details-smoke:unity_undo_last",
+      "evidence": [
+        "docs/evidence/phase-5/authoring-coverage.json",
+        "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_undo_last]",
+        "scripts/phase5-authoring-details-smoke.ps1",
+        "docs/evidence/phase-5/edge-cases-smoke.json#steps[tool=unity_undo_last]",
+        "scripts/phase5-edge-cases-smoke.ps1"
+      ],
+      "graphicsRequirement": "unknown (batch-gpu verified; batch-cpu/graphics-null not tested)",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "server manou + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3; optional packages outside the fixture unverified",
+      "requirements": "Verified natively through the Rust CLI + shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. Source report steps and assertions provide the evidence; batch-cpu, GUI, other platforms/Unity versions and optional package variants are unverified.",
+      "limitations": [
+        "Verified in batch-gpu only on Windows 11 x64 with Unity 6000.6.0f1 and plugin 2.42.0; other Unity versions, macOS/Linux, GUI mode and batch-cpu were not exercised by this report.",
+        "Coverage is a real native smoke per tool; deeper per-route error/persistence matrices and optional package-present variants remain follow-up work."
+      ],
+      "evidenceSources": [
+        "authoring-details-smoke",
+        "edge-cases-smoke"
+      ]
+    }
+  ]
+}
