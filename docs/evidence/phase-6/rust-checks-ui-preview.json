@@ -15,5 +15,5 @@
   "toolsListCount": 88,
   "upstreamTools": 80,
   "additiveManoTools": 8,
-  "notes": "After adding the deferred UI Toolkit preview route, synthetic toolkit bridge tool, UGUI detection/retry, and the active_scene_unsaved guard. MCP integration still asserts 88 tools and eight additive Mano tools; UI preview evidence (51 assertions) was captured with the resulting release binary."
+  "notes": "After adding the deferred UI Toolkit preview route, synthetic toolkit bridge tool, UGUI detection/retry, and the active_scene_unsaved guard. MCP integration still asserts 88 tools and eight additive Mano tools; UI preview evidence (61 assertions, prefab+scene UI Toolkit) was captured with the resulting release binary."
 }

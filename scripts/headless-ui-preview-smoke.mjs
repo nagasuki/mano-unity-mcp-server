@@ -585,6 +585,64 @@ return new { success = true, uxml = uxml.name, panelSettings = ps.name, prefab =
   assert(sha256(uitkUxmlPath) === uitkHashesBefore.uxml, "UXML asset bytes unchanged by preview");
   assert(sha256(uitkPanelSettingsPath) === uitkHashesBefore.panelSettings, "PanelSettings asset bytes unchanged by preview");
 
+  // UI Toolkit scene input: put the UIDocument prefab into a scene, save it,
+  // switch away so the source scene is not loaded, then preview it by path.
+  const uitkScenePath = join(uitkDir, "ManoUitkScene.unity");
+  await callUnity("unity_scene_new", { discardUnsavedChanges: true });
+  await callUnity("unity_asset_instantiate_prefab", {
+    prefabPath: "Assets/ManoUitkPreview/ManoUitkFixture.prefab",
+    name: "UitkSceneRoot",
+  });
+  await callUnity("unity_scene_save", { path: "Assets/ManoUitkPreview/ManoUitkScene.unity", overwrite: true });
+  const uitkSceneHashBefore = sha256(uitkScenePath);
+  await callUnity("unity_scene_new", { discardUnsavedChanges: true });
+  const uitkScenePreview = await callTool(
+    "mano_preview_ui",
+    { project: projectName, scene: "Assets/ManoUitkPreview/ManoUitkScene.unity", sizes: ["320x180", "640x360"] },
+    300000,
+  );
+  assert(uitkScenePreview.images.length === 2, "UI Toolkit scene preview returned two image blocks");
+  const uitkSceneMetadata = [];
+  for (const block of uitkScenePreview.texts) {
+    try {
+      const parsedBlock = JSON.parse(block);
+      if (parsedBlock && parsedBlock.manoPreview) uitkSceneMetadata.push(parsedBlock.manoPreview);
+    } catch {
+      // ignore context summaries
+    }
+  }
+  assert(
+    uitkSceneMetadata.length === 2 &&
+      uitkSceneMetadata.every(
+        (info) =>
+          info.kind === "ui-toolkit-scene-capture" &&
+          info.renderer === "ui-toolkit" &&
+          info.scene === "Assets/ManoUitkPreview/ManoUitkScene.unity" &&
+          info.approximate === false &&
+          info.runtimeFrame === false,
+      ),
+    "UI Toolkit scene metadata identifies isolated scene capture",
+  );
+  const uitkSceneDecoded = uitkScenePreview.images.map((image) => {
+    assert(image.mimeType === "image/png", "UI Toolkit scene preview image MIME is image/png");
+    return decodePng(Buffer.from(image.data.replace(/^data:image\/png;base64,/, ""), "base64"));
+  });
+  const uitkSceneSmall = uitkSceneDecoded.find((png) => png.width === 320 && png.height === 180);
+  const uitkSceneLarge = uitkSceneDecoded.find((png) => png.width === 640 && png.height === 360);
+  assert(Boolean(uitkSceneSmall) && Boolean(uitkSceneLarge), "UI Toolkit scene preview PNG dimensions match the requested viewports");
+  const uitkSceneCorner = uitkSceneLarge.pixel(2, 2);
+  const uitkSceneYellow = yellowPixelCount(uitkSceneLarge);
+  const uitkSceneSmallYellow = yellowPixelCount(uitkSceneSmall);
+  assert(uitkSceneCorner[0] <= 2 && uitkSceneCorner[1] <= 2 && uitkSceneCorner[2] >= 253, `UI Toolkit scene root background is blue (got ${uitkSceneCorner.join(",")})`);
+  assert(uitkSceneYellow > 20 && uitkSceneSmallYellow > 20, "UI Toolkit scene Label text rendered yellow pixels at both sizes");
+  const afterUitkSceneHierarchy = await callUnity("unity_scene_hierarchy", {});
+  assert(
+    !afterUitkSceneHierarchy.text.includes("UitkSceneRoot") && !afterUitkSceneHierarchy.text.includes("ManoPreview"),
+    "UI Toolkit scene preview restored the previous active scene without leaking capture objects",
+  );
+  assert(sha256(uitkScenePath) === uitkSceneHashBefore, "UI Toolkit scene bytes unchanged by preview");
+  assert(sha256(uitkPrefabPath) === uitkHashesBefore.prefab, "UI Toolkit prefab bytes unchanged after scene preview");
+
   report = {
     schemaVersion: 1,
     phase: 6,
@@ -641,12 +699,20 @@ return new { success = true, uxml = uxml.name, panelSettings = ps.name, prefab =
         uxml: uitkHashesBefore.uxml,
         panelSettings: uitkHashesBefore.panelSettings,
       },
+      scenePreview: {
+        scene: "Assets/ManoUitkPreview/ManoUitkScene.unity",
+        viewports: uitkSceneDecoded.map((png) => [png.width, png.height]),
+        backgroundPixel: uitkSceneCorner,
+        yellowLabelPixels: { "640x360": uitkSceneYellow, "320x180": uitkSceneSmallYellow },
+        metadataBlocks: uitkSceneMetadata,
+        sourceHash: uitkSceneHashBefore,
+      },
     },
     sourcePreservation: { prefabSha256Before: prefabHashBefore, prefabSha256After: sha256(generatedPrefab), sceneSha256Before: sceneHashBefore, sceneSha256After: sha256(generatedScene) },
     limitations: [
       "Geometry/script side effects: opening a scene/prefab in edit mode can run editor callbacks; no source files are saved or rewritten but arbitrary script side effects are not sandboxed.",
       "Non-default presenter state variants are rejected.",
-      "UI Toolkit preview is verified for a prefab UIDocument with UXML + panel settings; scene UI Toolkit input, runtime-panel interaction and advanced UI Toolkit content remain follow-up work.",
+      "UI Toolkit preview is verified for prefab and scene UIDocument inputs with UXML + panel settings; runtime-panel interaction and advanced UI Toolkit content remain follow-up work.",
       "TMP coverage uses the imported TMP Essential Resources and LiberationSans SDF in this fixture; custom fonts, fallbacks, sprite assets and rich-text states are not covered.",
       "batch-cpu capture requires the graphics guard path (no preview).",
       "No per-call caching; preview objects and render textures are destroyed in finally.",

@@ -62,7 +62,17 @@
     "UI Toolkit Label text rendered yellow pixels at both sizes",
     "UI Toolkit prefab bytes unchanged by preview",
     "UXML asset bytes unchanged by preview",
-    "PanelSettings asset bytes unchanged by preview"
+    "PanelSettings asset bytes unchanged by preview",
+    "UI Toolkit scene preview returned two image blocks",
+    "UI Toolkit scene metadata identifies isolated scene capture",
+    "UI Toolkit scene preview image MIME is image/png",
+    "UI Toolkit scene preview image MIME is image/png",
+    "UI Toolkit scene preview PNG dimensions match the requested viewports",
+    "UI Toolkit scene root background is blue (got 0,0,255)",
+    "UI Toolkit scene Label text rendered yellow pixels at both sizes",
+    "UI Toolkit scene preview restored the previous active scene without leaking capture objects",
+    "UI Toolkit scene bytes unchanged by preview",
+    "UI Toolkit prefab bytes unchanged after scene preview"
   ],
   "tmp": {
     "importedNow": false,
@@ -123,9 +133,62 @@
       }
     ],
     "sourcePreservation": {
-      "prefab": "253b305273f8822c187081f63c6542b88859dae1f7c18d53854975a87816f154",
+      "prefab": "95467238ae91b659e1a441a8260a65c2479b71b97f147e4a132726e7147c3535",
       "uxml": "6dbe1002bc6f661131ade1cee0ea2726f96ebd99cc7c585070f05db4468ffb23",
       "panelSettings": "6dbd27c57b52552e3b825a23da081aec5f3d3c1e30568494bcb666a95f33f4a8"
+    },
+    "scenePreview": {
+      "scene": "Assets/ManoUitkPreview/ManoUitkScene.unity",
+      "viewports": [
+        [
+          320,
+          180
+        ],
+        [
+          640,
+          360
+        ]
+      ],
+      "backgroundPixel": [
+        0,
+        0,
+        255
+      ],
+      "yellowLabelPixels": {
+        "640x360": 426,
+        "320x180": 426
+      },
+      "metadataBlocks": [
+        {
+          "kind": "ui-toolkit-scene-capture",
+          "source": "native UI Toolkit PanelSettings.targetTexture (isolated copy)",
+          "renderer": "ui-toolkit",
+          "runtimeFrame": false,
+          "approximate": false,
+          "convertedOverlayCanvases": 0,
+          "approximationReason": "",
+          "project": "phase5-upm-fixture",
+          "requestedSize": "320x180",
+          "state": "default",
+          "emitsPngImageBlock": true,
+          "scene": "Assets/ManoUitkPreview/ManoUitkScene.unity"
+        },
+        {
+          "kind": "ui-toolkit-scene-capture",
+          "source": "native UI Toolkit PanelSettings.targetTexture (isolated copy)",
+          "renderer": "ui-toolkit",
+          "runtimeFrame": false,
+          "approximate": false,
+          "convertedOverlayCanvases": 0,
+          "approximationReason": "",
+          "project": "phase5-upm-fixture",
+          "requestedSize": "640x360",
+          "state": "default",
+          "emitsPngImageBlock": true,
+          "scene": "Assets/ManoUitkPreview/ManoUitkScene.unity"
+        }
+      ],
+      "sourceHash": "5d91c0fff4af616da08cefcd5761573e2e3c97b1b4df0f655c3ed71bd8cd523a"
     }
   },
   "previews": [
@@ -250,24 +313,24 @@
     }
   ],
   "sourcePreservation": {
-    "prefabSha256Before": "58827416396738af6905aff1624c13817fe2e88680b6b88845e32fa0d051afbc",
-    "prefabSha256After": "58827416396738af6905aff1624c13817fe2e88680b6b88845e32fa0d051afbc",
-    "sceneSha256Before": "5a17861e62dba304234586aaec266c458641d091040b212895809478fd12b1ee",
-    "sceneSha256After": "5a17861e62dba304234586aaec266c458641d091040b212895809478fd12b1ee"
+    "prefabSha256Before": "0ea7b4b34a9642da8499668293179d5a6d844b6f25e1a5397c2db29df142f2d9",
+    "prefabSha256After": "0ea7b4b34a9642da8499668293179d5a6d844b6f25e1a5397c2db29df142f2d9",
+    "sceneSha256Before": "da46b80e5bcf5e36c79bfb491d5809aabbcdd46bd37e61cb91dff147b6624768",
+    "sceneSha256After": "da46b80e5bcf5e36c79bfb491d5809aabbcdd46bd37e61cb91dff147b6624768"
   },
   "toolsList": {
     "additiveMano": 8,
-    "upstream": 80,
-    "total": 88
+    "total": 88,
+    "upstream": 80
   },
   "knownLimitations": [
     "Geometry/script side effects: opening a scene/prefab in edit mode can run editor callbacks; no source files are saved or rewritten but arbitrary script side effects are not sandboxed.",
     "Non-default presenter state variants are rejected.",
-    "UI Toolkit preview is verified for a prefab UIDocument with UXML + panel settings; scene UI Toolkit input, runtime-panel interaction and advanced UI Toolkit content remain follow-up work.",
+    "UI Toolkit preview is verified for prefab and scene UIDocument inputs with UXML + panel settings; runtime-panel interaction and advanced UI Toolkit content remain follow-up work.",
     "TMP coverage uses the imported TMP Essential Resources and LiberationSans SDF in this fixture; custom fonts, fallbacks, sprite assets and rich-text states are not covered.",
     "batch-cpu capture requires the graphics guard path (no preview).",
     "No per-call caching; preview objects and render textures are destroyed in finally.",
     "Overlay canvases are converted to camera rendering on an isolated copy and labeled approximate; these are not exact composed Game View captures."
   ],
-  "note": "Real MCP stdio against an isolated worker: uGUI prefab+scene, TMP and UI Toolkit prefab captures at two viewports each; overlay approximate labels; native TMP resource import fallback; active_scene_unsaved guard; source hashes unchanged."
+  "note": "Real MCP stdio against an isolated worker: uGUI prefab+scene, TMP and UI Toolkit prefab+scene UIDocument captures at two viewports each; overlay approximate labels; native TMP resource import fallback; active_scene_unsaved guard; source hashes unchanged."
 }

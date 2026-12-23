@@ -27,7 +27,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 3 — Batch bridge | PASS (batch scope) | Plugin managed worker: manifest/nonce/PID/start/project/Unity identity; 10 cold `batch-gpu` launches; Phase-6 addendum verified a `batch-cpu` (`-nographics`) worker and the graphics-null capture guard; GUI regression pending |
 | 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and eight additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene preview/ui prefab preview); compile-error/reload recovery verified; full action-error matrix still partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
-| 6 — Preview | IN_PROGRESS | `mano_preview_scene` verified via MCP at five sizes with pixel-warm-capture checks and batch-cpu `gpu_required`; `mano_preview_ui` verified for uGUI prefab+scene, TMP LiberationSans SDF and **UI Toolkit prefab UIDocument** (UXML + PanelSettings.targetTexture), with approximate labels, guards and unchanged source hashes; UI Toolkit scene, runtime/interactive preview and caching tests pending |
+| 6 — Preview | IN_PROGRESS | `mano_preview_scene` verified via MCP at five sizes with pixel-warm-capture checks and batch-cpu `gpu_required`; `mano_preview_ui` verified for uGUI prefab+scene, TMP LiberationSans SDF and **UI Toolkit prefab+scene UIDocument** (UXML + PanelSettings.targetTexture), with approximate labels, guards and unchanged source hashes; UI Toolkit runtime-panel interaction, runtime/interactive preview and caching tests pending |
 | 7 — Advanced parity | pending | — |
 | 8 — Execution parity | pending | — |
 | 9 — Workbench | pending | — |
@@ -696,7 +696,8 @@ scenes/prefabs. A managed Unity batch worker process is used under the hood
   - `mano_preview_ui` (Phase 6): native UI preview for uGUI prefab/scene input
     (Canvas modes), and UI Toolkit UIDocument prefab input; for each requested
     size returns an MCP PNG image block + per-size metadata. Non-default state
-    variants are rejected, and UI Toolkit scene input is documented as pending.
+    variants are rejected, and runtime-panel interaction beyond editor snapshots is
+  not implemented.
 - The three later-phase reserved tools (`mano_preview_runtime`, `mano_doctor`,
   `mano_benchmark`) remain unexposed until implemented. The contract-only
   updater and tools-list tests explicitly allow only these eight additive names.
@@ -710,11 +711,11 @@ scenes/prefabs. A managed Unity batch worker process is used under the hood
   EditMode job succeeded (1 passed, 0 failed)**. Evidence:
   `docs/evidence/headless/mcp-project-routing-smoke.json` and
   `docs/evidence/phase-6/scene-preview-smoke.json`.
-- Dedicated UI preview smoke: **51 assertions**, including approximate
-  labeling, TMP pixel assertions, UI Toolkit prefab support and the
+- Dedicated UI preview smoke: **61 assertions**, including approximate
+  labeling, TMP pixel assertions, UI Toolkit prefab+scene support and the
   active-scene guard. Evidence:
   `docs/evidence/phase-6/ui-prefab-preview-smoke.json` and
-  `docs/evidence/phase-6/ui-toolkit-prefab-preview.json`.
+  `docs/evidence/phase-6/ui-toolkit-preview.json`.
 - Rust workspace checks after adding the tools/previews: fmt, Clippy
   `-D warnings`, **77/77 tests** and release build (1m29s) pass. Evidence:
   `docs/evidence/phase-6/rust-checks-ui-preview.json`.
@@ -763,7 +764,7 @@ MCP stdio:
 - MCP smoke total after the no-GPU phase: **40 recorded steps / 60 assertions**
   after the UI tool and MCP resource routing tests were added.
 
-### Native UI preview (`mano_preview_ui`, uGUI prefab/scene + TMP + UI Toolkit prefab)
+### Native UI preview (`mano_preview_ui`, uGUI + TMP + UI Toolkit prefab/scene)
 
 - Additive bridge routes `preview/ui` and deferred `preview/uitk` (plugin
   `MCPPreviewCommands`, **342 total plugin routes** = 338 upstream + 4 Mano
@@ -782,7 +783,7 @@ MCP stdio:
   active scene, and closes the copy without saving. Source prefab and scene files
   are never saved or rewritten.
 - Verified via real MCP stdio (`scripts/headless-ui-preview-smoke.mjs`,
-  **51 assertions**):
+  **61 assertions**):
   - prefab input with `sizes:["320x180","1280x720"]` returned exactly **2 PNG
     image blocks** with decoded IHDR 320x180/1280x720 and `manoPreview.kind =
     "ui-prefab-capture"`, `runtimeFrame:false`, prefab path and requestedSize;
@@ -815,31 +816,35 @@ MCP stdio:
   null/NullReferenceException) and are not claimed. Custom TMP fonts, fallback
   fonts, sprite assets and rich-text states remain unverified.
   Evidence: `docs/evidence/phase-6/tmp-fixture-verification.json`.
-- UI Toolkit prefab preview verified: when the uGUI route finds UIDocument-only
-  content on an isolated copy it returns `ui_toolkit_required`; the MCP server
-  retries through the deferred `preview/uitk` route (plugin
-  `CaptureUiToolkitDeferred`). The deferred route copies PanelSettings per
-  source asset, redirects `PanelSettings.targetTexture` to a RenderTexture,
-  reattaches UIDocuments, waits 10 editor update frames, reads PNG RGBA pixels
-  and cleans up the additive copy. Verified with a UXML fixture and native
-  PanelSettings/UIDocument prefab at **320x180 and 640x360**:
+- UI Toolkit preview verified for **prefab and additive scene** inputs: when the
+  uGUI route finds UIDocument-only content on an isolated copy it returns
+  `ui_toolkit_required`; the MCP server retries through the deferred
+  `preview/uitk` route (plugin `CaptureUiToolkitDeferred`). The deferred route
+  copies PanelSettings per source asset, redirects
+  `PanelSettings.targetTexture` to a RenderTexture, reattaches UIDocuments,
+  waits 10 editor update frames, reads PNG RGBA pixels and cleans up the
+  additive copy. Verified with a UXML fixture, native PanelSettings/UIDocument
+  prefab and a UIDocument scene at **320x180 and 640x360**:
   - background pixel decoded `[0,0,255]` (blue root);
   - yellow Label text produced **426 sampled pixels** at both sizes;
-  - metadata `kind:"ui-toolkit-prefab-capture"`, `renderer:"ui-toolkit"`,
+  - metadata `kind:"ui-toolkit-prefab-capture"` /
+    `"ui-toolkit-scene-capture"`, `renderer:"ui-toolkit"`,
     `runtimeFrame:false`, `approximate:false`, `convertedOverlayCanvases:0`;
-  - prefab, UXML and PanelSettings SHA-256 values unchanged after capture.
-- Prefab preview now requires a named active scene; from an untitled/unsaved
-  active scene the routes return structured `active_scene_unsaved` with a
+  - prefab, scene, UXML and PanelSettings SHA-256 values unchanged after
+    capture; scene input restored the previous active scene with no leaked
+    capture objects.
+- Prefab preview requires a named active scene; from an untitled/unsaved active
+  scene the routes return structured `active_scene_unsaved` with a
   safeAlternative instead of Unity's generic additive-scene failure. The smoke
   asserts this guard before saving a scratch scene for the UI Toolkit fixture.
-- Evidence: `docs/evidence/phase-6/ui-prefab-preview-smoke.json` (51 assertions)
-  and `docs/evidence/phase-6/ui-toolkit-prefab-preview.json`. Matrix:
-  `mano_preview_ui` = `implemented_unverified` (uGUI prefab+scene, TMP and UI
-  Toolkit prefab tested; UI Toolkit scene input and non-default state variants
-  not yet verified).
-- Still required for Phase 6: non-default presenter states, UI Toolkit scene
-  input/runtime-panel interactions, runtime actual-frame capture/interactive
-  player path, preview caching/cleanup, and URP/HDRP verification matrices.
+- Evidence: `docs/evidence/phase-6/ui-prefab-preview-smoke.json` (61 assertions)
+  and `docs/evidence/phase-6/ui-toolkit-preview.json`. Matrix:
+  `mano_preview_ui` = `implemented_unverified` (uGUI and UI Toolkit
+  prefab+scene plus TMP tested; non-default state variants and runtime-panel
+  interaction not yet verified).
+- Still required for Phase 6: non-default presenter states, runtime actual-frame
+  capture/interactive player path, preview caching/cleanup, and URP/HDRP
+  verification matrices.
 - Discovered and fixed while adding the color probe: a dirty scene before an
   EditMode run makes Unity Test Framework call
   `SaveCurrentModifiedScenesIfUserWantsTo`, which blocks the batch worker on a

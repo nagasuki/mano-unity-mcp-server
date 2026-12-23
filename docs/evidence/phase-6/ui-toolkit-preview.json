@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "phase": 6,
+  "component": "native-ui-toolkit-preview-smoke",
+  "status": "pass",
+  "frontend": "MCP stdio mano_preview_ui -> UGUI detection -> deferred preview/uitk retry",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu",
+    "pluginVersion": "2.42.0",
+    "protocolVersion": 3
+  },
+  "fixtures": {
+    "prefab": "Assets/ManoUitkPreview/ManoUitkFixture.prefab",
+    "scene": "Assets/ManoUitkPreview/ManoUitkScene.unity",
+    "renderer": "ui-toolkit",
+    "uxml": "UXML with inline styles",
+    "panelSettings": "runtime copy with targetTexture"
+  },
+  "prefab": {
+    "pixels": {
+      "yellowLabelPixels": {
+        "640x360": 426,
+        "320x180": 426
+      },
+      "backgroundPixel": [
+        0,
+        0,
+        255
+      ]
+    },
+    "viewports": [
+      [
+        320,
+        180
+      ],
+      [
+        640,
+        360
+      ]
+    ],
+    "metadataBlocks": [
+      {
+        "kind": "ui-toolkit-prefab-capture",
+        "source": "native UI Toolkit PanelSettings.targetTexture (isolated copy)",
+        "renderer": "ui-toolkit",
+        "runtimeFrame": false,
+        "approximate": false,
+        "convertedOverlayCanvases": 0,
+        "approximationReason": "",
+        "project": "phase5-upm-fixture",
+        "requestedSize": "320x180",
+        "state": "default",
+        "emitsPngImageBlock": true,
+        "prefab": "Assets/ManoUitkPreview/ManoUitkFixture.prefab"
+      },
+      {
+        "kind": "ui-toolkit-prefab-capture",
+        "source": "native UI Toolkit PanelSettings.targetTexture (isolated copy)",
+        "renderer": "ui-toolkit",
+        "runtimeFrame": false,
+        "approximate": false,
+        "convertedOverlayCanvases": 0,
+        "approximationReason": "",
+        "project": "phase5-upm-fixture",
+        "requestedSize": "640x360",
+        "state": "default",
+        "emitsPngImageBlock": true,
+        "prefab": "Assets/ManoUitkPreview/ManoUitkFixture.prefab"
+      }
+    ],
+    "sourcePreservation": {
+      "prefab": "95467238ae91b659e1a441a8260a65c2479b71b97f147e4a132726e7147c3535",
+      "uxml": "6dbe1002bc6f661131ade1cee0ea2726f96ebd99cc7c585070f05db4468ffb23",
+      "panelSettings": "6dbd27c57b52552e3b825a23da081aec5f3d3c1e30568494bcb666a95f33f4a8"
+    }
+  },
+  "scene": {
+    "sourceHash": "5d91c0fff4af616da08cefcd5761573e2e3c97b1b4df0f655c3ed71bd8cd523a",
+    "pixels": {
+      "yellowLabelPixels": {
+        "640x360": 426,
+        "320x180": 426
+      },
+      "backgroundPixel": [
+        0,
+        0,
+        255
+      ]
+    },
+    "viewports": [
+      [
+        320,
+        180
+      ],
+      [
+        640,
+        360
+      ]
+    ],
+    "metadataBlocks": [
+      {
+        "kind": "ui-toolkit-scene-capture",
+        "source": "native UI Toolkit PanelSettings.targetTexture (isolated copy)",
+        "renderer": "ui-toolkit",
+        "runtimeFrame": false,
+        "approximate": false,
+        "convertedOverlayCanvases": 0,
+        "approximationReason": "",
+        "project": "phase5-upm-fixture",
+        "requestedSize": "320x180",
+        "state": "default",
+        "emitsPngImageBlock": true,
+        "scene": "Assets/ManoUitkPreview/ManoUitkScene.unity"
+      },
+      {
+        "kind": "ui-toolkit-scene-capture",
+        "source": "native UI Toolkit PanelSettings.targetTexture (isolated copy)",
+        "renderer": "ui-toolkit",
+        "runtimeFrame": false,
+        "approximate": false,
+        "convertedOverlayCanvases": 0,
+        "approximationReason": "",
+        "project": "phase5-upm-fixture",
+        "requestedSize": "640x360",
+        "state": "default",
+        "emitsPngImageBlock": true,
+        "scene": "Assets/ManoUitkPreview/ManoUitkScene.unity"
+      }
+    ]
+  },
+  "assertions": [
+    "UI Toolkit fixture assets were created through native editor code",
+    "UI Toolkit preview returned two image blocks for two sizes",
+    "UI Toolkit preview metadata identifies deferred native targetTexture capture",
+    "UI Toolkit preview image MIME is image/png",
+    "UI Toolkit preview image MIME is image/png",
+    "UI Toolkit preview PNG dimensions match the two requested viewports",
+    "UI Toolkit root background is blue (got 0,0,255)",
+    "UI Toolkit Label text rendered yellow pixels at both sizes",
+    "UI Toolkit prefab bytes unchanged by preview",
+    "UXML asset bytes unchanged by preview",
+    "PanelSettings asset bytes unchanged by preview",
+    "UI Toolkit scene preview returned two image blocks",
+    "UI Toolkit scene metadata identifies isolated scene capture",
+    "UI Toolkit scene preview image MIME is image/png",
+    "UI Toolkit scene preview image MIME is image/png",
+    "UI Toolkit scene preview PNG dimensions match the requested viewports",
+    "UI Toolkit scene root background is blue (got 0,0,255)",
+    "UI Toolkit scene Label text rendered yellow pixels at both sizes",
+    "UI Toolkit scene preview restored the previous active scene without leaking capture objects",
+    "UI Toolkit scene bytes unchanged by preview",
+    "UI Toolkit prefab bytes unchanged after scene preview"
+  ],
+  "note": "PanelSettings.targetTexture renders native runtime panels into an isolated RenderTexture for UGUI-detected prefab and additive scene inputs. Source prefab/scene/UXML/PanelSettings hashes unchanged; previous active scene restored. Runtime-panel interaction with 10-frame deferred capture is verified for editor-time snapshots only."
+}

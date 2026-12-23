@@ -10235,9 +10235,9 @@
       "expectedContract": "Implemented and verified in its declared phase",
       "nativeTestId": null,
       "status": "implemented_unverified",
-      "requirements": "Exposed via MCP `mano_preview_ui`. uGUI prefab+additive scene (Canvas modes), TMP (LiberationSans SDF) and UI Toolkit prefab UIDocument (UXML inline style + PanelSettings targetTexture copy, deferred 10-frame render) verified in batch-gpu at multiple viewports: 2 PNG blocks per input, decoded magenta/blue backgrounds, white legacy/TMP and yellow UI Toolkit label pixels, per-size metadata, overlay approximate labeling, active_scene_unsaved/scene_already_open/missing-prefab/state rejection, unchanged prefab/scene/UXML/PanelSettings hashes and restored previous active scene. UI Toolkit scene input, non-default state variants, advanced TMP/UXML content, and runtime/caching previews pending.",
+      "requirements": "Exposed via MCP `mano_preview_ui`. uGUI prefab+additive scene (Canvas modes), TMP (LiberationSans SDF) and UI Toolkit UIDocument prefab+additive scene (UXML inline style + PanelSettings targetTexture copy, deferred 10-frame render) verified in batch-gpu at multiple viewports: 2 PNG blocks per input, decoded magenta/blue backgrounds, white legacy/TMP and yellow UI Toolkit label pixels, per-size metadata, overlay approximate labeling, active_scene_unsaved/scene_already_open/missing-prefab/state rejection, unchanged prefab/scene/UXML/PanelSettings hashes and restored previous active scene. Non-default state variants, runtime interactive preview and caching remain pending.",
       "knownLimitations": [
-        "uGUI prefab and additive scene input verified; UI Toolkit verified for prefab UIDocument only; UI Toolkit scene input and non-default presenter state variants are not verified.",
+        "uGUI prefab+scene and UI Toolkit prefab+scene inputs verified; non-default presenter state variants and advanced UI Toolkit content/runtime interaction are not verified.",
         "TMP rendering verified with imported TMP Essential Resources (LiberationSans SDF); custom fonts, fallback fonts, sprite assets and rich-text states are unverified.",
         "ScreenSpaceOverlay snapshots are approximate (converted to ScreenSpaceCamera on an isolated copy), not exact composed Game View captures. UI Toolkit targetTexture snapshots are labeled approximate:false and not runtime frames.",
         "Prefab preview requires a named active scene; untitled/unsaved active scenes return structured active_scene_unsaved.",
@@ -10246,7 +10246,7 @@
       ],
       "evidence": [
         "docs/evidence/phase-6/ui-prefab-preview-smoke.json",
-        "docs/evidence/phase-6/ui-toolkit-prefab-preview.json",
+        "docs/evidence/phase-6/ui-toolkit-preview.json",
         "docs/evidence/phase-6/tmp-fixture-verification.json",
         "docs/evidence/headless/mcp-project-routing-smoke.json",
         "scripts/headless-ui-preview-smoke.mjs",
