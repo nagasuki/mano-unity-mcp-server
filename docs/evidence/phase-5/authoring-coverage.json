@@ -1,0 +1,978 @@
+{
+  "schemaVersion": 1,
+  "phase": 5,
+  "generatedFrom": "real Unity 6000.6.0f1 batch-gpu smokes",
+  "summary": {
+    "notCovered": 0,
+    "capabilityMatrixPromoted": false,
+    "nativeSuccess": 115,
+    "authoringToolTotal": 116,
+    "modeRequiredOrNotSuccess": 1
+  },
+  "caveats": [
+    "Coverage means the tool was invoked and returned a native route result in the listed smoke; see each smoke for assertions and guard coverage.",
+    "unity_selection_focus_scene_view requires a GUI SceneView and returned the expected batch error; it is not verified in GUI mode.",
+    "Deeper error/persistence/undo matrices per route and package-present optional features remain future work; no capability-matrix status was promoted."
+  ],
+  "tools": [
+    {
+      "tool": "unity_animation_add_event",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_animation_add_keyframe",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_animation_add_layer",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_animation_add_parameter",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_animation_add_state",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_animation_add_transition",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_animation_assign_controller",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_animation_clip_info",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_animation_controller_info",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_animation_create_blend_tree",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_animation_create_clip",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_animation_create_controller",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_animation_get_blend_tree",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_animation_get_curve_keyframes",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_animation_get_events",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_animation_remove_curve",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_animation_remove_event",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_animation_remove_keyframe",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_animation_remove_layer",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_animation_remove_parameter",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_animation_remove_state",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_animation_remove_transition",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_animation_set_clip_curve",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_animation_set_clip_settings",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_animation_set_object_reference_curve",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_asmdef_add_references",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_asmdef_create",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_asmdef_create_ref",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_asmdef_info",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_asmdef_list",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_asmdef_remove_references",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_asmdef_set_platforms",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_asmdef_update_settings",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_asset_create_prefab",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-smoke",
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_asset_delete",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_asset_import",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_asset_instantiate_prefab",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-smoke",
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_asset_list",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_component_add",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-smoke",
+        "authoring-details-smoke",
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_component_batch_wire",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_component_get_properties",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-smoke",
+        "authoring-details-smoke",
+        "prefab-smoke",
+        "animation-smoke",
+        "ui-authoring-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_component_get_referenceable",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_component_remove",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_component_set_property",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-smoke",
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_component_set_reference",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-smoke",
+        "authoring-details-smoke",
+        "prefab-smoke",
+        "animation-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_gameobject_delete",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_gameobject_duplicate",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_gameobject_info",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-smoke",
+        "authoring-details-smoke",
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_gameobject_reparent",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_gameobject_set_active",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_gameobject_set_transform",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_prefab_add_component",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_prefab_add_gameobject",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_prefab_apply_overrides",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_prefab_apply_variant_override",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_prefab_compare_variant",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_prefab_create_variant",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_prefab_get_hierarchy",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_prefab_get_properties",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_prefab_info",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_prefab_remove_component",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_prefab_remove_gameobject",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_prefab_revert_overrides",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_prefab_revert_variant_override",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_prefab_set_property",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_prefab_set_reference",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_prefab_transfer_variant_overrides",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_prefab_unpack",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_prefab_variant_info",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_scene_hierarchy",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-smoke",
+        "authoring-details-smoke",
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_scene_info",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_scene_new",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-smoke",
+        "authoring-details-smoke",
+        "prefab-smoke",
+        "animation-smoke",
+        "ui-authoring-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_scene_open",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-smoke",
+        "authoring-details-smoke",
+        "ui-authoring-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_scene_save",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-smoke",
+        "authoring-details-smoke",
+        "prefab-smoke",
+        "animation-smoke",
+        "ui-authoring-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_scene_stats",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_script_create",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke",
+        "prefab-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_script_read",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_script_update",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_scriptableobject_create",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_scriptableobject_info",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_scriptableobject_list_types",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_scriptableobject_set_field",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_search_assets",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_search_by_component",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_search_by_layer",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_search_by_name",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-smoke",
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_search_by_shader",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_search_by_tag",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_search_missing_references",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_selection_find_by_type",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_selection_focus_scene_view",
+      "status": "mode-required-or-not-success",
+      "evidenceSources": [],
+      "errorOnlySources": [
+        "authoring-details-smoke"
+      ]
+    },
+    {
+      "tool": "unity_selection_get",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-smoke",
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_selection_set",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-smoke",
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_settings_physics",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_settings_player",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_settings_quality",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_settings_render_pipeline",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_settings_set_physics",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_settings_set_player",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_settings_set_quality_level",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_settings_set_time",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_settings_time",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_taglayer_add_tag",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_taglayer_info",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_taglayer_set_layer",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_taglayer_set_static",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_taglayer_set_tag",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-smoke",
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_ui_create_canvas",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "ui-authoring-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_ui_create_element",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "ui-authoring-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_ui_info",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "ui-authoring-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_ui_set_image",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "ui-authoring-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_ui_set_text",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "ui-authoring-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_undo_clear",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_undo_history",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    },
+    {
+      "tool": "unity_undo_last",
+      "status": "native-batch-gpu-success",
+      "evidenceSources": [
+        "authoring-details-smoke"
+      ],
+      "errorOnlySources": []
+    }
+  ]
+}

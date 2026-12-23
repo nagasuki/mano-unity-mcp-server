@@ -41,7 +41,7 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
 | 2 — Full native parity server | contract pass; GUI smoke pending | 349/349 tools + 36/36 focused cases match pinned Node oracle; native parity still unverified |
 | 3 — Batch Unity worker | PASS (batch scope) | Manifest+nonce authenticated `batch-gpu` worker; 10 cold launches, 401/403 checks, scene create/save/reopen; GUI regression/null-device test pending |
 | 4 — Shared supervisor | PASS (CLI scope) | Named-pipe daemon, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; compiler-error/reload error paths and MCP-tool mapping pending |
-| 5 — Authoring parity | IN_PROGRESS | UPM identity installed/uninstalled/reinstalled; 86/116 authoring tools native-smoked incl. prefab variants/nested overrides + guards; animation/UI pending |
+| 5 — Authoring parity | IN_PROGRESS | 116/116 authoring tools exercised (115 native batch-gpu successes, 1 GUI SceneView route mode-required); prefab variants/nested overrides, all 25 animation and 5 UI routes pass; deeper edge matrices + GUI verification + matrix promotion pending |
 | 6–10 | pending | See `docs/PROGRESS.md` |
 
 ## Build (developer)

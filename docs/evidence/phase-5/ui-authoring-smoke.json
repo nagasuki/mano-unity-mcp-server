@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "phase": 5,
+  "status": "pass",
+  "component": "native-ui-authoring-smoke",
+  "environment": {
+    "upmPackage": "com.manostudio.unity-mcp@2.42.0",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu",
+    "workerGeneration": 1,
+    "fixture": ".work/phase5-upm-fixture",
+    "protocolVersion": 3,
+    "supervisor": "isolated phase5-upm-fixture daemon",
+    "workerPluginVersion": "2.42.0"
+  },
+  "summary": {
+    "uniqueToolsThisRun": 9,
+    "assertions": 11,
+    "stepCount": 26
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "label": "unity_scene_new",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_ui_create_canvas",
+      "label": "unity_ui_create_canvas",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 122
+    },
+    {
+      "tool": "unity_ui_create_canvas",
+      "label": "unity_ui_create_canvas",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 125
+    },
+    {
+      "tool": "unity_ui_create_canvas",
+      "label": "unity_ui_create_canvas",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 116
+    },
+    {
+      "tool": "unity_component_get_properties",
+      "label": "unity_component_get_properties",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 1776
+    },
+    {
+      "tool": "unity_ui_info",
+      "label": "unity_ui_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 459
+    },
+    {
+      "tool": "unity_scene_save",
+      "label": "unity_scene_save",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 96
+    },
+    {
+      "tool": "unity_ui_create_element",
+      "label": "unity_ui_create_element",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 120
+    },
+    {
+      "tool": "unity_ui_create_element",
+      "label": "unity_ui_create_element",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 115
+    },
+    {
+      "tool": "unity_ui_create_element",
+      "label": "unity_ui_create_element",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 115
+    },
+    {
+      "tool": "unity_ui_create_element",
+      "label": "unity_ui_create_element",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 122
+    },
+    {
+      "tool": "unity_ui_create_element",
+      "label": "unity_ui_create_element",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 124
+    },
+    {
+      "tool": "unity_ui_create_element",
+      "label": "unity_ui_create_element",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 122
+    },
+    {
+      "tool": "unity_ui_create_element",
+      "label": "unity_ui_create_element",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 125
+    },
+    {
+      "tool": "unity_ui_create_element",
+      "label": "ui_create_element unknown-type guard",
+      "expectedError": true,
+      "isError": true,
+      "resultBytes": 127
+    },
+    {
+      "tool": "unity_ui_info",
+      "label": "unity_ui_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 460
+    },
+    {
+      "tool": "unity_ui_set_text",
+      "label": "unity_ui_set_text",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 129
+    },
+    {
+      "tool": "unity_component_get_properties",
+      "label": "unity_component_get_properties",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 1147
+    },
+    {
+      "tool": "unity_ui_set_image",
+      "label": "unity_ui_set_image",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 109
+    },
+    {
+      "tool": "unity_component_get_properties",
+      "label": "unity_component_get_properties",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 2146
+    },
+    {
+      "tool": "unity_component_get_properties",
+      "label": "unity_component_get_properties",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 1140
+    },
+    {
+      "tool": "unity_scene_save",
+      "label": "unity_scene_save",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 96
+    },
+    {
+      "tool": "unity_scene_new",
+      "label": "unity_scene_new",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_scene_open",
+      "label": "unity_scene_open",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 95
+    },
+    {
+      "tool": "unity_ui_info",
+      "label": "unity_ui_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 460
+    },
+    {
+      "tool": "unity_component_get_properties",
+      "label": "unity_component_get_properties",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 1147
+    }
+  ],
+  "assertions": [
+    "CameraCanvas serialized m_RenderMode is Screen Space - Camera",
+    "ui_info reports all three canvases",
+    "HudCanvas has overlay mode and seven UI descendants",
+    "ui_info counts buttons, images and texts",
+    "ui_set_text updated fontSize and alignment",
+    "ui_set_text persisted on the native Text component",
+    "ui_set_image applied imageType without inventing a sprite",
+    "ui_set_image color and raycastTarget persisted natively",
+    "button label child was created with the requested text",
+    "UI canvas tree persisted through save/reopen",
+    "UI text value persisted through save/reopen"
+  ],
+  "notExecuted": [
+    "TMP/UI Toolkit rendering, layout, mask, sorting, sprite atlas and responsive previews are Phase-6 preview work, not covered by this authoring smoke.",
+    "Sprite assignment on UI Image was not tested (no Sprite asset in this fixture).",
+    "A Canvas render camera was not assigned for the ScreenSpaceCamera canvas."
+  ],
+  "note": "All 5 UI authoring tools exercised through the Rust CLI and shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. No absolute paths, tokens or logs.",
+  "knownQuirks": [
+    "ui_create_canvas(renderMode=camera) writes Canvas m_RenderMode=1 (Screen Space - Camera) but Unity canvas.renderMode returns ScreenSpaceOverlay until a worldCamera is assigned; the native component property and ui_info summary can disagree. Verified through component_get_properties in this smoke."
+  ]
+}

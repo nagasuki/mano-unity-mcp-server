@@ -164,7 +164,7 @@ try {
     $null = Invoke-Cli @('daemon', 'stop', '--discard-unsaved', '--json')
     if (Test-Path $stateRoot) { Remove-Item -Recurse -Force $stateRoot }
     New-Item -ItemType Directory -Force -Path $stateRoot | Out-Null
-    foreach ($relative in @('Assets\ManoTest', 'Assets\ManoAsmdef', 'Assets\ManoPhase5b.unity', 'Assets\ManoPhase5b.unity.meta')) {
+    foreach ($relative in @('Assets\ManoTest', 'Assets\ManoAsmdef', 'Assets\ManoAsmref', 'Assets\ManoPlatformGuard', 'Assets\ManoPhase5b.unity', 'Assets\ManoPhase5b.unity.meta')) {
         $target = Join-Path $projectRoot $relative
         if (Test-Path $target) { Remove-Item -Recurse -Force -LiteralPath $target }
     }
@@ -305,11 +305,15 @@ try {
 
     # Assembly definition authoring, each mutation followed by a native compile wait.
     $asmdefPath = 'Assets/ManoAsmdef/ManoProbe.asmdef'
-    $asmrefPath = 'Assets/ManoAsmdef/ManoProbeRef.asmref'
+    $asmrefPath = 'Assets/ManoAsmref/ManoProbeRef.asmref'
     $null = Step 'unity_asmdef_create' @{
         path = $asmdefPath; name = 'ManoProbe'; rootNamespace = 'Mano.Probe'; references = @('UnityEngine.UI'); includePlatforms = @('Editor'); allowUnsafeCode = $false; autoReferenced = $true
     } 'ManoProbe'
     $null = Wait-Compiled
+    $null = StepError 'unity_asmdef_create' @{ path = 'Assets/ManoPlatformGuard/InvalidPlatforms.asmdef'; name = 'InvalidPlatforms'; includePlatforms = @('Editor'); excludePlatforms = @('Android') } 'exclusive' 'asmdef_create platform-list exclusivity guard'
+    if (Test-Path (Join-Path $projectRoot 'Assets/ManoPlatformGuard/InvalidPlatforms.asmdef')) { throw 'invalid asmdef was created' }
+    $null = StepError 'unity_asmdef_create' @{ path = 'Assets/ManoAsmdef/Second.asmdef'; name = 'Second' } 'only one .asmdef or .asmref per folder' 'asmdef_create one-per-folder guard'
+    if (Test-Path (Join-Path $projectRoot 'Assets/ManoAsmdef/Second.asmdef')) { throw 'second asmdef in the same folder was created' }
     $asmInfo = Step 'unity_asmdef_info' @{ path = $asmdefPath } 'UnityEngine.UI'
     $null = Step 'unity_asmdef_list' @{ folder = 'Assets'; includePackages = $false } 'ManoProbe'
     $addRefs = Step 'unity_asmdef_add_references' @{ path = $asmdefPath; references = @('Unity.TextMeshPro') } 'added'
@@ -321,15 +325,19 @@ try {
     $null = Step 'unity_asmdef_info' @{ path = $asmdefPath } $addedRef
     $null = Step 'unity_asmdef_remove_references' @{ path = $asmdefPath; references = @($addedRef) } $addedRef
     $null = Wait-Compiled
-    $null = Step 'unity_asmdef_set_platforms' @{ path = $asmdefPath; includePlatforms = @('Editor'); excludePlatforms = @('Android') } 'Editor'
+    $null = Step 'unity_asmdef_set_platforms' @{ path = $asmdefPath; includePlatforms = @('Editor') } 'Editor'
     $null = Wait-Compiled
+    $null = StepError 'unity_asmdef_set_platforms' @{ path = $asmdefPath; includePlatforms = @('Editor'); excludePlatforms = @('Android') } 'exclusive' 'asmdef_set_platforms exclusivity guard'
+    $null = Step 'unity_asmdef_info' @{ path = $asmdefPath } 'Editor'
     $null = Step 'unity_asmdef_update_settings' @{ path = $asmdefPath; rootNamespace = 'Mano.Probe.Tools'; allowUnsafeCode = $true; autoReferenced = $false } 'rootNamespace'
     $null = Wait-Compiled
     $null = Step 'unity_asmdef_info' @{ path = $asmdefPath } 'Mano.Probe.Tools'
+    $null = StepError 'unity_asmdef_create_ref' @{ path = 'Assets/ManoAsmdef/SameFolder.asmref'; reference = 'ManoProbe' } 'only one .asmdef or .asmref per folder' 'asmdef_create_ref one-per-folder guard'
+    if (Test-Path (Join-Path $projectRoot 'Assets/ManoAsmdef/SameFolder.asmref')) { throw 'asmref in the asmdef folder was created' }
     $null = Step 'unity_asmdef_create_ref' @{ path = $asmrefPath; reference = 'ManoProbe' } 'ManoProbe'
     $null = Wait-Compiled
     $null = Step 'unity_asmdef_list' @{ folder = 'Assets'; includePackages = $false } 'ManoProbe'
-    if (!(Test-Path (Join-Path $projectRoot 'Assets/ManoAsmdef/ManoProbeRef.asmref'))) { throw 'asmref file was not created' }
+    if (!(Test-Path (Join-Path $projectRoot 'Assets/ManoAsmref/ManoProbeRef.asmref'))) { throw 'asmref file was not created' }
     $assertions.Add([ordered]@{ label = 'asmref file exists on disk'; passed = $true })
 
     # Undo history/clear and one more UndoLast against a known agent.

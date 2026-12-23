@@ -26,7 +26,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 2 — Parity server | IN_PROGRESS | Contract port complete: differential 349/349, focused 36/36; GUI-mode old-plugin smoke pending authorization |
 | 3 — Batch bridge | PASS (batch scope) | Plugin managed worker: manifest/nonce/PID/start/project/Unity identity; 10 cold launches; GUI regression/null-device test pending |
 | 4 — Supervisor | PASS (CLI scope) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; compiler-error/reload error paths and MCP-tool mapping pending |
-| 5 — Authoring parity | IN_PROGRESS | UPM identity migrated; **86/116** authoring tools have native batch-gpu smoke coverage; SO/MonoScript + asmdef guards; prefab variants/nested overrides verified; 25 animation + 5 UI tools remain |
+| 5 — Authoring parity | IN_PROGRESS | **116/116** authoring tools exercised natively: **115 succeeded** in batch-gpu, 1 GUI-SceneView route mode-required; prefab/nested overrides, 25 animation and 5 UI routes pass; edge-matrix + GUI verification and matrix promotion pending |
 | 6 — Preview | pending | — |
 | 7 — Advanced parity | pending | — |
 | 8 — Execution parity | pending | — |
@@ -472,9 +472,35 @@ authoring smoke are complete; the full authoring-route gate is not.
     `prefab_apply_overrides` writing base property, `prefab_unpack` removing
     instance identity, and GameObject subtree deletion.
   Evidence: `docs/evidence/phase-5/prefab-smoke.json`.
-- Phase-5 coverage after all three smokes: **86/116** authoring-prefixed tools
-  have native batch smoke evidence. Remaining 30: 25 animation tools and 5 UI
-  tools.
+- Phase-5 coverage after three smokes: **86/116** authoring-prefixed tools had
+  native batch smoke evidence at that checkpoint.
+- Added and ran `scripts/phase5-animation-smoke.ps1`: **64 calls, 29 unique
+  tools (all 25 animation tools), 24 assertions, pass**. Covers controller and
+  layer/parameter/state lifecycle; transitions including AnyState and
+  conditions; clip creation/settings; Transform curve add/remove/set/get;
+  animation events with parameters; object-reference curve over the Animator
+  controller; blend tree creation and readback with persisted thresholds;
+  Animator assignment to a live scene object and `m_Controller` readback.
+  Evidence: `docs/evidence/phase-5/animation-smoke.json`.
+- Added and ran `scripts/phase5-ui-smoke.ps1`: **26 calls, 9 unique tools (all 5
+  UI tools), 11 assertions, pass**. Covers Canvas creation in overlay/camera/
+  world modes, all seven element factory types (text/image/button/panel/slider/
+  toggle/inputfield), button label child, unknown-type guard, UI text font/
+  alignment/color, Image type/color/raycast, `ui_info` counts, and save/reopen
+  persistence of the Canvas tree and text.
+  - Observed Unity/upstream quirk: `ui_create_canvas(renderMode=camera)` writes
+    serialized `m_RenderMode=1` (Screen Space - Camera) but `Canvas.renderMode`
+    returns `ScreenSpaceOverlay` until a `worldCamera` is assigned; the route
+    summary/`ui_info` can therefore disagree with the actual component state.
+    The smoke verifies the native Canvas component property.
+  Evidence: `docs/evidence/phase-5/ui-authoring-smoke.json`.
+- Final Phase-5 authoring batch coverage report:
+  `docs/evidence/phase-5/authoring-coverage.json` — **116/116 authoring tools
+  touched**, **115 native batch-gpu successes**, **1 GUI-mode-required**
+  (`unity_selection_focus_scene_view`, requires an active SceneView), 0 untouched.
+  Coverage means each tool was invoked and returned a native route result in a
+  real Unity 6000.6.0f1 fixture through the Rust CLI + supervisor; see the
+  individual reports for step-level assertions and guard cases.
 - Safety bug found and fixed (plugin commit
   `04fb9bd9b422faa64a1709d820af319342633194`): creating a ScriptableObject asset
   for a type in a mismatched `.cs` file produced `m_Script: {fileID: 0}` and lost
@@ -505,13 +531,16 @@ authoring smoke are complete; the full authoring-route gate is not.
   matrices (nested prefab/variant overrides, inactive objects, duplicate names,
   failed changes, undo per route, user-confirmation guards).
 - Scripted rollback run against the pinned old package.
-- Remaining 30 authoring tools: 25 animation and 5 UI. Error/guard cases beyond
-  the ones exercised and animation/UI package-present variants also remain.
-- No capability-matrix entry was promoted to native `verified`; the 86-tool
-  coverage is still not the Phase-5 gate. Existing statuses remain
-  `implemented_unverified` / `unverified`.
-- GUI-mode authoring paths remain unverified (SceneView focus is one observed
-  GUI dependency).
+- **GUI-mode blocker:** `unity_selection_focus_scene_view` requires an active
+  SceneView; batch returns "No active Scene View found" and is recorded as
+  mode-required. It is not verified in GUI mode (no GUI launch authorization).
+- Error/guard matrices and deeper persistence cases per route are not
+  exhausted; animation/UI package-present variants, TMP/UIKit previews and
+  Sprite assignment were not tested.
+- No capability-matrix entry was promoted to native `verified`; the 115 native
+  batch-gpu successes are recorded in the coverage report, but the Phase-5 gate
+  also requires the GUI-mode route and deeper edge matrices. Existing statuses
+  remain `implemented_unverified` / `unverified`.
 - ProBuilder's shared-runtime-mesh force-guard on GameObject delete was not
   reproduced (no ProBuilder package in this fixture); variant-of-variant
   override matrices were not exhausted.

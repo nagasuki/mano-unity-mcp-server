@@ -1,0 +1,503 @@
+{
+  "schemaVersion": 1,
+  "phase": 5,
+  "status": "pass",
+  "component": "native-animation-smoke",
+  "environment": {
+    "upmPackage": "com.manostudio.unity-mcp@2.42.0",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu",
+    "workerGeneration": 1,
+    "fixture": ".work/phase5-upm-fixture",
+    "protocolVersion": 3,
+    "supervisor": "isolated phase5-upm-fixture daemon",
+    "workerPluginVersion": "2.42.0"
+  },
+  "summary": {
+    "uniqueToolsThisRun": 29,
+    "assertions": 24,
+    "stepCount": 64
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "label": "unity_scene_new",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "label": "unity_gameobject_create",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 140
+    },
+    {
+      "tool": "unity_scene_save",
+      "label": "unity_scene_save",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 100
+    },
+    {
+      "tool": "unity_animation_create_controller",
+      "label": "unity_animation_create_controller",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 141
+    },
+    {
+      "tool": "unity_animation_create_controller",
+      "label": "animation_create_controller overwrite guard",
+      "expectedError": true,
+      "isError": true,
+      "resultBytes": 256
+    },
+    {
+      "tool": "unity_animation_controller_info",
+      "label": "unity_animation_controller_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 312
+    },
+    {
+      "tool": "unity_animation_add_parameter",
+      "label": "unity_animation_add_parameter",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 149
+    },
+    {
+      "tool": "unity_animation_add_parameter",
+      "label": "unity_animation_add_parameter",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 152
+    },
+    {
+      "tool": "unity_animation_add_parameter",
+      "label": "unity_animation_add_parameter",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 146
+    },
+    {
+      "tool": "unity_animation_add_parameter",
+      "label": "unity_animation_add_parameter",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 148
+    },
+    {
+      "tool": "unity_animation_add_parameter",
+      "label": "unity_animation_add_parameter",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 149
+    },
+    {
+      "tool": "unity_animation_add_parameter",
+      "label": "unity_animation_add_parameter",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 153
+    },
+    {
+      "tool": "unity_animation_remove_parameter",
+      "label": "unity_animation_remove_parameter",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 62
+    },
+    {
+      "tool": "unity_animation_controller_info",
+      "label": "unity_animation_controller_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 566
+    },
+    {
+      "tool": "unity_animation_remove_parameter",
+      "label": "animation_remove_parameter missing guard",
+      "expectedError": true,
+      "isError": true,
+      "resultBytes": 70
+    },
+    {
+      "tool": "unity_animation_add_layer",
+      "label": "unity_animation_add_layer",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 79
+    },
+    {
+      "tool": "unity_animation_controller_info",
+      "label": "unity_animation_controller_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 718
+    },
+    {
+      "tool": "unity_animation_add_layer",
+      "label": "unity_animation_add_layer",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 79
+    },
+    {
+      "tool": "unity_animation_remove_layer",
+      "label": "unity_animation_remove_layer",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 87
+    },
+    {
+      "tool": "unity_animation_controller_info",
+      "label": "unity_animation_controller_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 718
+    },
+    {
+      "tool": "unity_animation_remove_layer",
+      "label": "animation_remove_layer base-layer guard",
+      "expectedError": true,
+      "isError": true,
+      "resultBytes": 74
+    },
+    {
+      "tool": "unity_animation_create_clip",
+      "label": "unity_animation_create_clip",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 140
+    },
+    {
+      "tool": "unity_animation_create_clip",
+      "label": "animation_create_clip overwrite guard",
+      "expectedError": true,
+      "isError": true,
+      "resultBytes": 232
+    },
+    {
+      "tool": "unity_animation_create_clip",
+      "label": "unity_animation_create_clip",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 142
+    },
+    {
+      "tool": "unity_animation_clip_info",
+      "label": "unity_animation_clip_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 263
+    },
+    {
+      "tool": "unity_animation_set_clip_settings",
+      "label": "unity_animation_set_clip_settings",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 158
+    },
+    {
+      "tool": "unity_animation_clip_info",
+      "label": "unity_animation_clip_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 263
+    },
+    {
+      "tool": "unity_animation_add_keyframe",
+      "label": "unity_animation_add_keyframe",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 193
+    },
+    {
+      "tool": "unity_animation_add_keyframe",
+      "label": "unity_animation_add_keyframe",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 194
+    },
+    {
+      "tool": "unity_animation_get_curve_keyframes",
+      "label": "unity_animation_get_curve_keyframes",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 391
+    },
+    {
+      "tool": "unity_animation_remove_keyframe",
+      "label": "unity_animation_remove_keyframe",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 99
+    },
+    {
+      "tool": "unity_animation_get_curve_keyframes",
+      "label": "unity_animation_get_curve_keyframes",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 281
+    },
+    {
+      "tool": "unity_animation_set_clip_curve",
+      "label": "unity_animation_set_clip_curve",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 154
+    },
+    {
+      "tool": "unity_animation_get_curve_keyframes",
+      "label": "unity_animation_get_curve_keyframes",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 502
+    },
+    {
+      "tool": "unity_animation_remove_curve",
+      "label": "unity_animation_remove_curve",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 138
+    },
+    {
+      "tool": "unity_animation_get_curve_keyframes",
+      "label": "removed curve is gone",
+      "expectedError": true,
+      "isError": true,
+      "resultBytes": 115
+    },
+    {
+      "tool": "unity_animation_add_event",
+      "label": "unity_animation_add_event",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 136
+    },
+    {
+      "tool": "unity_animation_get_events",
+      "label": "unity_animation_get_events",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 207
+    },
+    {
+      "tool": "unity_animation_add_event",
+      "label": "unity_animation_add_event",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 133
+    },
+    {
+      "tool": "unity_animation_get_events",
+      "label": "unity_animation_get_events",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 310
+    },
+    {
+      "tool": "unity_animation_remove_event",
+      "label": "unity_animation_remove_event",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 89
+    },
+    {
+      "tool": "unity_animation_get_events",
+      "label": "unity_animation_get_events",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 197
+    },
+    {
+      "tool": "unity_animation_remove_event",
+      "label": "unity_animation_remove_event",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 85
+    },
+    {
+      "tool": "unity_animation_get_events",
+      "label": "unity_animation_get_events",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 95
+    },
+    {
+      "tool": "unity_animation_set_object_reference_curve",
+      "label": "unity_animation_set_object_reference_curve",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 182
+    },
+    {
+      "tool": "unity_animation_clip_info",
+      "label": "unity_animation_clip_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 707
+    },
+    {
+      "tool": "unity_animation_add_state",
+      "label": "unity_animation_add_state",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 113
+    },
+    {
+      "tool": "unity_animation_add_state",
+      "label": "unity_animation_add_state",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 113
+    },
+    {
+      "tool": "unity_animation_add_state",
+      "label": "unity_animation_add_state",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 118
+    },
+    {
+      "tool": "unity_animation_remove_state",
+      "label": "unity_animation_remove_state",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 77
+    },
+    {
+      "tool": "unity_animation_controller_info",
+      "label": "unity_animation_controller_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 981
+    },
+    {
+      "tool": "unity_animation_add_transition",
+      "label": "unity_animation_add_transition",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 130
+    },
+    {
+      "tool": "unity_animation_controller_info",
+      "label": "unity_animation_controller_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 981
+    },
+    {
+      "tool": "unity_animation_add_transition",
+      "label": "unity_animation_add_transition",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 135
+    },
+    {
+      "tool": "unity_animation_controller_info",
+      "label": "unity_animation_controller_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 981
+    },
+    {
+      "tool": "unity_animation_remove_transition",
+      "label": "unity_animation_remove_transition",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 81
+    },
+    {
+      "tool": "unity_animation_remove_transition",
+      "label": "unity_animation_remove_transition",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 77
+    },
+    {
+      "tool": "unity_animation_controller_info",
+      "label": "unity_animation_controller_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 981
+    },
+    {
+      "tool": "unity_animation_create_blend_tree",
+      "label": "unity_animation_create_blend_tree",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 189
+    },
+    {
+      "tool": "unity_animation_get_blend_tree",
+      "label": "unity_animation_get_blend_tree",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 494
+    },
+    {
+      "tool": "unity_animation_get_blend_tree",
+      "label": "get_blend_tree rejects a plain state",
+      "expectedError": true,
+      "isError": true,
+      "resultBytes": 78
+    },
+    {
+      "tool": "unity_animation_assign_controller",
+      "label": "unity_animation_assign_controller",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 100
+    },
+    {
+      "tool": "unity_component_get_properties",
+      "label": "unity_component_get_properties",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 1909
+    },
+    {
+      "tool": "unity_scene_save",
+      "label": "unity_scene_save",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 100
+    }
+  ],
+  "assertions": [
+    "new controller has one base layer and no parameters",
+    "controller has five parameters after add/remove",
+    "Float parameter default retained",
+    "Bool parameter default retained",
+    "Int parameter default retained",
+    "Trigger parameter type retained",
+    "UpperBody layer exists with weight 0.5",
+    "temporary layer removed, two layers remain",
+    "clip_settings persisted loopTime and frameRate=60",
+    "two Transform keyframes were added",
+    "remove_keyframe left one keyframe",
+    "set_clip_curve wrote three keyframes",
+    "animation event parameters persisted",
+    "second animation event added",
+    "remove_event left Jump",
+    "object-reference curve persisted in the clip",
+    "state add/remove persisted Idle and Walk only",
+    "Walk state has clip and speed 1.25",
+    "Idle -> Walk transition added",
+    "AnyState -> Walk transition added",
+    "transitions removed from controller",
+    "blend tree has two children and Simple1D type",
+    "blend tree thresholds persisted",
+    "assigned controller is visible on Animator.m_Controller"
+  ],
+  "notExecuted": [
+    "Blend tree 2D/direct types and nested blend trees are not exhausted in this run.",
+    "Animation events with object-reference curves over sliced sprite sub-assets are not covered (no sprite asset in this fixture).",
+    "Animation Play Mode/runtime playback is outside this Phase-5 asset-editing smoke."
+  ],
+  "note": "All 25 animation tools exercised through the Rust CLI and shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. No absolute paths, tokens or logs."
+}
