@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 1,
+  "product": "Mano Unity MCP",
+  "manifest": "mano-tools",
+  "description": "Mano-specific MCP tools. Reserved names do not collide with any upstream tool; implementation and evidence are tracked in capability-matrix.json.",
+  "namingRule": "Mano-specific capabilities use the mano_ prefix; upstream names remain unchanged.",
+  "tools": [
+    {
+      "name": "mano_project",
+      "phase": 4,
+      "purpose": "Project catalog: add/list/remove/refresh known Unity projects and resolve Unity versions.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "add",
+              "list",
+              "remove",
+              "refresh"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "json": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "mano_worker",
+      "phase": 4,
+      "purpose": "Start/stop/restart/switch/drain the managed per-project Unity worker with explicit mode and policy.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "start",
+              "stop",
+              "status",
+              "restart",
+              "switch",
+              "drain"
+            ]
+          },
+          "project": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "batch-gpu",
+              "batch-cpu",
+              "runtime",
+              "gui",
+              "offline"
+            ]
+          },
+          "policy": {
+            "type": "string",
+            "enum": [
+              "cold",
+              "warm",
+              "persistent"
+            ]
+          },
+          "wait": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "action",
+          "project"
+        ]
+      }
+    },
+    {
+      "name": "mano_resources",
+      "phase": 4,
+      "purpose": "Report owned worker process trees, private memory, idle leases and configured budgets.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "json": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "mano_daemon",
+      "phase": 4,
+      "purpose": "User-scoped supervisor status, start/stop, and configuration inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "status",
+              "start",
+              "stop",
+              "reload"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "mano_capabilities",
+      "phase": 1,
+      "purpose": "Inspect native, plugin, supervisor and package capability matrix without guessing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "json": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "mano_compile",
+      "phase": 4,
+      "purpose": "Wait for compilation and return durable compiler diagnostics across domain reloads.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "wait": {
+            "type": "boolean"
+          },
+          "baseline": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mano_preview_ui",
+      "phase": 6,
+      "purpose": "Render an isolated, source-preserving UI snapshot at explicit viewport sizes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "prefab": {
+            "type": "string"
+          },
+          "scene": {
+            "type": "string"
+          },
+          "sizes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "state": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mano_preview_scene",
+      "phase": 6,
+      "purpose": "Render a 3D scene camera offscreen using the native camera/render-texture path.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "camera": {
+            "type": "string"
+          },
+          "size": {
+            "type": "string"
+          },
+          "approximateOverlay": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "mano_preview_runtime",
+      "phase": 6,
+      "purpose": "Start explicit runtime/Play Mode preview, drive actual input and capture real frames.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string"
+          },
+          "interactive": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "mano_doctor",
+      "phase": 9,
+      "purpose": "Check binaries, Unity installs, licenses, native bridge reachability and safe-mode requirements.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "json": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "mano_benchmark",
+      "phase": 10,
+      "purpose": "Run reproducible mock/native benchmark workloads and report measured latency/memory.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "suite": {
+            "type": "string"
+          },
+          "json": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+# Decisions
+
+This file records decisions as they are actually made. It is not a substitute for
+tests or benchmarks. Statuses are explicit.
+
+## D-001 — Local history-preserving derivatives first
+- Status: accepted (2026-12-23)
+- Context: the workspace had empty target directories, a clean GitHub login
+  (`nagasuki`) and upstream public repositories. The task did not name an
+  authorized destination owner/org or visibility for public forks.
+- Decision: clone both upstreams with full history into the product
+  repositories, pin the required commits, keep the original `upstream` remote
+  and development branches, and leave `origin` unset. No public fork was created.
+- Consequence: the repositories are clearly identified local derivatives. A
+  GitHub push/fork can be added once the user names the destination and
+  visibility. This is recorded as a distribution blocker, not hidden.
+
+## D-002 — Pinned compatibility authority
+- Status: accepted
+- Server baseline: `AnkleBreaker-Studio/unity-mcp-server` v2.36.0,
+  `a669788cd367de7f0b7bfd657a66807a9156628a`.
+- Plugin baseline: `AnkleBreaker-Studio/unity-mcp-plugin` v2.41.5,
+  `44f072f8f27042ce4f1d6642d8db7e5b11762247`.
+- Newer upstream commits are not silently adopted. Upstream behavior at these
+  refs, including its Node tests, is the compatibility oracle.
+
+## D-003 — Upstream license and attribution are preserved
+- Status: accepted
+- Both upstreams use AnkleBreaker Open License v1.0. `LICENSE` files are not
+  changed. `NOTICE` files and product documentation keep the required
+  "Powered by AnkleBreaker MCP" attribution and the upstream logo.
+- The derivative is not relicensed as MIT or sold. Dependency licenses are
+  tracked separately in `LICENSES/`. This is engineering hygiene, not a legal
+  opinion; unclear distribution use should be raised with the upstream author.
+
+## D-004 — Node is a developer-only oracle
+- Status: accepted; isolation completed during Phase 1
+- The pinned Node server is kept to generate contracts and differential tests.
+  The production `manou` executable must not require, spawn or otherwise execute
+  Node/npm at runtime. C# remains the native Unity Editor API executor.
+
+## D-005 — Baseline identifier reconciliation
+- Status: measured
+- 349 declared tool names = 347 named operations + 2 meta gateways
+  (`unity_list_advanced_tools`, `unity_advanced_tool`).
+- 80 tools are exposed individually; 269 advanced tools are exposed through
+  `unity_advanced_tool`; 338 plugin tools = 69 core + 269 advanced.
+- 338 registered plugin routes = 331 switch routes + 6 deferred-only routes +
+  1 special `_meta/routes`. Ten routes are in the deferred dictionary; four also
+  have switch entries. 92 routes are marked read-only by the pinned plugin.
+- Mapping found two non-queue plugin endpoints exposed as tools
+  (`unity_queue_info` → `/api/queue/info`, `unity_queue_ticket_status` →
+  `/api/queue/status`), one dynamic-only route (`uma/rename-asset` →
+  dynamic tool name `unity_uma_rename_asset`), and 30 advanced tools whose
+  name-derived lazy route differs from their cached handler route (or has no
+  route). The Rust port must preserve cached-handler dispatch and dynamic-route
+  guards rather than blindly deriving routes from names.
+
+## D-006 — Additive Mano capability names use `mano_`
+- Status: accepted
+- Existing upstream tool and route names are never renamed. New capabilities
+  reserve distinct `mano_*` names (list in `manifests/mano-tools.json`).
+- Core tools are not bulk-proxied by `unity_advanced_tool`; its read-only core
+  proxy boundary is part of the contract.
+
+## D-007 — Safe batch-worker design constraints
+- Status: accepted design, implementation follows in Phase 3
+- Do not merely remove the two `Application.isBatchMode` guards. A managed worker
+  must opt in through an explicit launch role backed by a private launch
+  manifest/nonce, reject `AssetDatabase.IsAssetImportWorkerProcess`, validate
+  canonical project identity/PID/start time/generation natively, and keep normal
+  CI batch behavior untouched. GUI/news/welcome startup stays suppressed.
+- This decision preserves the pinned plugin's queue policy and legacy GUI path.
+
+## D-008 — Mano tool result contract
+- Status: accepted design
+- CLI JSON and MCP payloads preserve upstream envelopes. Additive Mano results
+  include outcome certainty (`outcome_known`/`outcome_unknown`), request and
+  worker/session IDs, structured error codes and artifact paths when relevant.
+  A write accepted before a lost response is never blindly replayed.
+
+## Open blockers and unverified inputs
+- GitHub destination/visibility for remote forks is not authorized; local
+  derivatives are used. This blocks "actual remote fork" deliverables only.
+- Unity reference version 6000.6.2f1 is not installed; 6000.6.0f1 is available
+  and is the primary target. Cross-version claims require separate tests.
+- Optional licensed/integration packages (Amplify, ProBuilder, UMA, Shader Graph,
+  VFX Graph, MPPM, ParrelSync, memory profiler, etc.) are not yet confirmed for
+  every native fixture. Package-present/package-absent evidence is required and
+  will be tracked instead of assumed.
+- Phase 0 baseline C# suite results are recorded in `docs/BASELINE.md`.

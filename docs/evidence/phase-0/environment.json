@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "sampledAt": "2026-12-23T06:40:00Z",
+  "os": {
+    "architecture": "64-bit",
+    "build": "26300",
+    "caption": "Microsoft Windows 11 Home Single Language",
+    "version": "10.0.26300"
+  },
+  "cpu": {
+    "logicalProcessors": 16,
+    "name": "11th Gen Intel(R) Core(TM) i9-11900H @ 2.50GHz"
+  },
+  "memory": {
+    "totalGiB": 31.74
+  },
+  "gpus": [
+    "NVIDIA GeForce RTX 3060 Laptop GPU",
+    "Intel(R) UHD Graphics"
+  ],
+  "unity": {
+    "referenceTarget": "6000.6.2f1",
+    "primaryTarget": "6000.6.0f1",
+    "installed": [
+      {
+        "version": "6000.5.6f1",
+        "executablePresent": true,
+        "fileVersion": "6000.5.6.918903"
+      },
+      {
+        "version": "6000.6.0f1",
+        "executablePresent": true,
+        "fileVersion": "6000.6.0.16251117"
+      },
+      {
+        "version": "6000.7.0f1",
+        "executablePresent": true,
+        "fileVersion": "6000.7.0.15346547"
+      }
+    ],
+    "referenceInstalled": false,
+    "declaredFloor": "2021.3.18f1"
+  },
+  "toolchains": {
+    "git": "git version 2.39.1.windows.1",
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "node": "v26.13.0",
+    "npm": "11.19.0",
+    "dotnet": "10.0.405",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "gh": "gh version 2.94.0 (2026-06-10)"
+  },
+  "git": {
+    "account": "nagasuki",
+    "visibilityDecision": "pending explicit destination/visibility authorization",
+    "forkDestination": "LOCAL ONLY — no GitHub remote created"
+  },
+  "licenses": {
+    "server": {
+      "file": "mano-unity-mcp-server/LICENSE",
+      "title": "AnkleBreaker Open License v1.0",
+      "sha256": "0dda9649351bb118439f7b14874447224949b02a4d904f88ee7ed3a4fc42d807"
+    },
+    "plugin": {
+      "file": "mano-unity-mcp-plugin/LICENSE",
+      "title": "AnkleBreaker Open License v1.0",
+      "sha256": "0dda9649351bb118439f7b14874447224949b02a4d904f88ee7ed3a4fc42d807"
+    }
+  }
+}

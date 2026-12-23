@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "product": "Mano Unity MCP",
+  "generatedBy": "scripts/generate-baseline-manifests.mjs",
+  "baseline": {
+    "generatedAt": "2026-12-23T00:00:00Z",
+    "server": {
+      "repository": "https://github.com/AnkleBreaker-Studio/unity-mcp-server",
+      "version": "2.36.0",
+      "commit": "a669788cd367de7f0b7bfd657a66807a9156628a",
+      "tagCommit": "9c84ff9fe22db1202bc003a56910f3add7a18d08"
+    },
+    "plugin": {
+      "repository": "https://github.com/AnkleBreaker-Studio/unity-mcp-plugin",
+      "version": "2.41.5",
+      "commit": "44f072f8f27042ce4f1d6642d8db7e5b11762247"
+    }
+  },
+  "counts": {
+    "declaredTools": 349,
+    "namedOperations": 347,
+    "metaGateways": 2,
+    "individualToolsExposed": 80,
+    "pluginTools": 338,
+    "coreTools": 69,
+    "advancedTools": 269,
+    "hubTools": 6,
+    "instanceTools": 2,
+    "contextTools": 1,
+    "pluginRoutes": 338,
+    "routesDispatchedBySwitch": 331,
+    "routesDispatchedByDeferredOnly": 6,
+    "deferredDictionaryEntries": 10,
+    "readOnlyRoutes": 92,
+    "toolsMappedToPluginRoutes": 336,
+    "toolsWithNonRouteEndpoints": 3,
+    "advancedLazyDispatchMismatches": 30
+  },
+  "reconciliation": {
+    "unmappedPluginRoutes": [
+      "uma/rename-asset"
+    ],
+    "unregisteredToolRoutes": [],
+    "lazyMismatches": [
+      {
+        "tool": "unity_prefab_get_hierarchy",
+        "lazyRoute": "prefab/get-hierarchy",
+        "handlerRoute": "prefab-asset/hierarchy"
+      },
+      {
+        "tool": "unity_prefab_get_properties",
+        "lazyRoute": "prefab/get-properties",
+        "handlerRoute": "prefab-asset/get-properties"
+      },
+      {
+        "tool": "unity_prefab_set_property",
+        "lazyRoute": "prefab/set-property",
+        "handlerRoute": "prefab-asset/set-property"
+      },
+      {
+        "tool": "unity_prefab_add_component",
+        "lazyRoute": "prefab/add-component",
+        "handlerRoute": "prefab-asset/add-component"
+      },
+      {
+        "tool": "unity_prefab_remove_component",
+        "lazyRoute": "prefab/remove-component",
+        "handlerRoute": "prefab-asset/remove-component"
+      },
+      {
+        "tool": "unity_prefab_set_reference",
+        "lazyRoute": "prefab/set-reference",
+        "handlerRoute": "prefab-asset/set-reference"
+      },
+      {
+        "tool": "unity_prefab_add_gameobject",
+        "lazyRoute": "prefab/add-gameobject",
+        "handlerRoute": "prefab-asset/add-gameobject"
+      },
+      {
+        "tool": "unity_prefab_remove_gameobject",
+        "lazyRoute": "prefab/remove-gameobject",
+        "handlerRoute": "prefab-asset/remove-gameobject"
+      },
+      {
+        "tool": "unity_prefab_variant_info",
+        "lazyRoute": "prefab/variant-info",
+        "handlerRoute": "prefab-asset/variant-info"
+      },
+      {
+        "tool": "unity_prefab_compare_variant",
+        "lazyRoute": "prefab/compare-variant",
+        "handlerRoute": "prefab-asset/compare-variant"
+      },
+      {
+        "tool": "unity_prefab_apply_variant_override",
+        "lazyRoute": "prefab/apply-variant-override",
+        "handlerRoute": "prefab-asset/apply-variant-override"
+      },
+      {
+        "tool": "unity_prefab_revert_variant_override",
+        "lazyRoute": "prefab/revert-variant-override",
+        "handlerRoute": "prefab-asset/revert-variant-override"
+      },
+      {
+        "tool": "unity_prefab_transfer_variant_overrides",
+        "lazyRoute": "prefab/transfer-variant-overrides",
+        "handlerRoute": "prefab-asset/transfer-variant-overrides"
+      },
+      {
+        "tool": "unity_memory_status",
+        "lazyRoute": "memory/status",
+        "handlerRoute": "profiler/memory-status"
+      },
+      {
+        "tool": "unity_memory_breakdown",
+        "lazyRoute": "memory/breakdown",
+        "handlerRoute": "profiler/memory-breakdown"
+      },
+      {
+        "tool": "unity_memory_top_assets",
+        "lazyRoute": "memory/top-assets",
+        "handlerRoute": "profiler/memory-top-assets"
+      },
+      {
+        "tool": "unity_memory_snapshot",
+        "lazyRoute": "memory/snapshot",
+        "handlerRoute": "profiler/memory-snapshot"
+      },
+      {
+        "tool": "unity_shader_list",
+        "lazyRoute": "shader/list",
+        "handlerRoute": "shadergraph/list-shaders"
+      },
+      {
+        "tool": "unity_shader_get_properties",
+        "lazyRoute": "shader/get-properties",
+        "handlerRoute": "shadergraph/get-properties"
+      },
+      {
+        "tool": "unity_vfx_list",
+        "lazyRoute": "vfx/list",
+        "handlerRoute": "shadergraph/list-vfx"
+      },
+      {
+        "tool": "unity_vfx_open",
+        "lazyRoute": "vfx/open",
+        "handlerRoute": "shadergraph/open-vfx"
+      },
+      {
+        "tool": "unity_settings_set_quality_level",
+        "lazyRoute": "settings/set-quality-level",
+        "handlerRoute": "settings/quality-level"
+      },
+      {
+        "tool": "unity_navmesh_bake",
+        "lazyRoute": "navmesh/bake",
+        "handlerRoute": "navigation/bake"
+      },
+      {
+        "tool": "unity_navmesh_clear",
+        "lazyRoute": "navmesh/clear",
+        "handlerRoute": "navigation/clear"
+      },
+      {
+        "tool": "unity_navmesh_add_agent",
+        "lazyRoute": "navmesh/add-agent",
+        "handlerRoute": "navigation/add-agent"
+      },
+      {
+        "tool": "unity_navmesh_add_obstacle",
+        "lazyRoute": "navmesh/add-obstacle",
+        "handlerRoute": "navigation/add-obstacle"
+      },
+      {
+        "tool": "unity_navmesh_info",
+        "lazyRoute": "navmesh/info",
+        "handlerRoute": "navigation/info"
+      },
+      {
+        "tool": "unity_navmesh_set_destination",
+        "lazyRoute": "navmesh/set-destination",
+        "handlerRoute": "navigation/set-destination"
+      },
+      {
+        "tool": "unity_queue_ticket_status",
+        "lazyRoute": "queue/ticket-status",
+        "handlerRoute": null
+      },
+      {
+        "tool": "unity_mppm_create_scenario",
+        "lazyRoute": "mppm/create-scenario",
+        "handlerRoute": "scenario/create"
+      }
+    ],
+    "dynamicOnlyToolNames": [
+      {
+        "route": "uma/rename-asset",
+        "toolName": "unity_uma_rename_asset",
+        "note": "Registered plugin route with no cached Node tool. The pinned server advertises it through dynamic discovery when a live plugin returns _meta/routes."
+      }
+    ],
+    "note": "A lazy mismatch means unity_advanced_tool resolves the cached handler correctly, while name-derived lazy dispatch would target a different route. The pinned server's dynamic discovery excludes these names; the Rust port must preserve that guard."
+  },
+  "files": [
+    {
+      "name": "upstream-tools.json",
+      "sha256": "17a1a110ae992374747c7cd1cdeeeca23b8a98faffc72a0db972e8b8a4b3db24",
+      "bytes": 598856
+    },
+    {
+      "name": "upstream-routes.json",
+      "sha256": "8bb635df8ab652ff36d08bb4c6746fe20d54294ed9456a758a094b7339e1f90d",
+      "bytes": 177830
+    },
+    {
+      "name": "mano-tools.json",
+      "sha256": "fede5aa3f6b4810a4bb4fac7d3548fbf63dcef29c321209f5192e1b232795993",
+      "bytes": 6219
+    },
+    {
+      "name": "capability-matrix.json",
+      "sha256": "3fb894245ee0b6ff425be56d15ed27eca00201305f94f017f995d101673389d5",
+      "bytes": 288371
+    }
+  ]
+}

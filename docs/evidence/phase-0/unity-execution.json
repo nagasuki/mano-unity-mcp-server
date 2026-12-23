@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "phase": 0,
+  "suite": "Execution",
+  "unityVersion": "6000.6.0f1",
+  "editor": "6000.6.0f1",
+  "runtime": "Mono 6.13.0 (Visual Studio built mono)",
+  "passed": true,
+  "simpleExecution": true,
+  "diagnosticUsesSnippetLine": true,
+  "runtimeExceptionPreserved": true,
+  "listContract": true,
+  "repeatedExecution": {
+    "iterations": 20,
+    "elapsedMs": 1002.2659000000001,
+    "executions": 20,
+    "distinctAssemblies": 20
+  },
+  "everyCallExecutesWithFreshAssembly": true,
+  "metadataReferenceReuse": {
+    "count": 270,
+    "twentyReferenceCollectionsMs": 793.3041000000001,
+    "cacheAfterPressure": {
+      "metadataCacheEntries": 512,
+      "metadataReferenceImageBytes": 8650752,
+      "maxMetadataCacheEntries": 512,
+      "maxMetadataReferenceImageBytes": 134217728,
+      "metadataCacheHits": 12149,
+      "metadataCacheMisses": 787,
+      "loadedSnippetAssembliesSinceReload": 23
+    },
+    "changedReferenceInvalidated": true,
+    "reused": 270
+  },
+  "noTemporaryDllsAfterFailures": true,
+  "failures": [],
+  "sourceReport": "Library/UnityMcpExecutionValidation.json"
+}

@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "phase": 0,
+  "suite": "GraphicsCapture",
+  "unityVersion": "6000.6.0f1",
+  "editor": "6000.6.0f1",
+  "graphicsDevice": "Direct3D11",
+  "maxTextureSize": 16384,
+  "pipeline": "Built-in",
+  "passed": true,
+  "checkCount": 17,
+  "failedChecks": [],
+  "checks": [
+    {
+      "name": "Default game camera retains 512-square red PNG output",
+      "passed": true,
+      "evidence": {
+        "width": 512,
+        "height": 512,
+        "pngBytes": 4404,
+        "checkedPixels": 262144
+      }
+    },
+    {
+      "name": "Explicit camera renders its own pixels at requested dimensions",
+      "passed": true,
+      "evidence": {
+        "width": 64,
+        "height": 40,
+        "pngBytes": 178,
+        "checkedPixels": 2560
+      }
+    },
+    {
+      "name": "Missing explicit camera cannot fall back to MainCamera",
+      "passed": true,
+      "evidence": true
+    },
+    {
+      "name": "Explicit object without a Camera cannot fall back",
+      "passed": true,
+      "evidence": true
+    },
+    {
+      "name": "Fractional dimensions are refused instead of rounded",
+      "passed": true,
+      "evidence": true
+    },
+    {
+      "name": "Dimensions above the per-side limit are refused",
+      "passed": true,
+      "evidence": true
+    },
+    {
+      "name": "Oversized integer input returns a structured dimension error",
+      "passed": true,
+      "evidence": true
+    },
+    {
+      "name": "Pixel budget is checked before camera lookup without a large allocation",
+      "passed": true,
+      "evidence": true
+    },
+    {
+      "name": "Exact pixel budget remains admissible before missing-camera lookup",
+      "passed": true,
+      "evidence": true
+    },
+    {
+      "name": "Invalid dimension forms return errors without changing render state",
+      "passed": true,
+      "evidence": true
+    },
+    {
+      "name": "Whole-number numeric forms retain valid capture behavior",
+      "passed": true,
+      "evidence": true
+    },
+    {
+      "name": "Game capture restores both borrowed render targets",
+      "passed": true,
+      "evidence": {
+        "width": 64,
+        "height": 40,
+        "pngBytes": 175,
+        "checkedPixels": 2560
+      }
+    },
+    {
+      "name": "Scene capture restores both borrowed render targets",
+      "passed": true,
+      "evidence": {
+        "width": 64,
+        "height": 40,
+        "pngBytes": 825,
+        "checkedPixels": 0
+      }
+    },
+    {
+      "name": "Scene capture enforces the same dimension boundary",
+      "passed": true,
+      "evidence": true
+    },
+    {
+      "name": "Asset preview restores the borrowed active render target",
+      "passed": true,
+      "evidence": {
+        "width": 16,
+        "height": 16,
+        "pngBytes": 91,
+        "checkedPixels": 256
+      }
+    },
+    {
+      "name": "Repeated game captures do not retain capture texture objects",
+      "passed": true,
+      "evidence": {
+        "before": 147,
+        "after": 147,
+        "repetitions": 20,
+        "scope": "Live texture objects after warmup; not total GPU memory"
+      }
+    },
+    {
+      "name": "Game capture timing samples preserve successful PNG results",
+      "passed": true,
+      "evidence": {
+        "width": 1024,
+        "height": 1024,
+        "iterationsPerSample": 10,
+        "samplesMs": [
+          427.5992,
+          457.8869,
+          624.6681,
+          602.1108,
+          480.0987
+        ],
+        "medianMs": 480.0987
+      }
+    }
+  ],
+  "fixtureAssetsRemoved": true,
+  "sourceReport": "Library/UnityMcpGraphicsCaptureValidation.json"
+}

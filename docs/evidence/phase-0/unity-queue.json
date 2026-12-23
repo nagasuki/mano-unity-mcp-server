@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "phase": 0,
+  "suite": "Queue",
+  "unityVersion": "6000.6.0f1",
+  "editor": "6000.6.0f1",
+  "command": "validate-unity.ps1 -EditorPath <Unity 6000.6.0f1> -ProjectPath <disposable fixture> -Suite Queue",
+  "passed": true,
+  "checks": [
+    "Object identity round-trip without JSON number conversion",
+    "Agent FIFO, round-robin writes, read batching and ticket results",
+    "Deferred completion is atomic, single-shot and stable after timeout",
+    "Concurrent submission retries share one ticket; conflicts, reload sessions and expired results never re-execute",
+    "Actual HTTP dispatcher validates scoped submission/polling, browser rejection, one-object retries and legacy compatibility",
+    "Legacy synchronous callers are signaled without lost wakeups",
+    "Legacy timeout preserves running outcomes and skips expired batched and queued work",
+    "Dashboard shows running-only work and separates failures from finished requests",
+    "Submission retry cache refuses new work at its bounded capacity",
+    "1000 status polls at queue depths 100 and 10000"
+  ],
+  "polling100Ms": 6.079400000000001,
+  "polling10000Ms": 2.7159,
+  "error": "",
+  "sourceReport": "Library/UnityMcpValidation.json"
+}

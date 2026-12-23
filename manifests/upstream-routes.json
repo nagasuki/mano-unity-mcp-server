@@ -1,0 +1,5942 @@
+{
+  "schemaVersion": 1,
+  "product": "Mano Unity MCP",
+  "manifest": "upstream-routes",
+  "generatedBy": "scripts/generate-baseline-manifests.mjs",
+  "baseline": {
+    "generatedAt": "2026-12-23T00:00:00Z",
+    "server": {
+      "repository": "https://github.com/AnkleBreaker-Studio/unity-mcp-server",
+      "version": "2.36.0",
+      "commit": "a669788cd367de7f0b7bfd657a66807a9156628a",
+      "tagCommit": "9c84ff9fe22db1202bc003a56910f3add7a18d08"
+    },
+    "plugin": {
+      "repository": "https://github.com/AnkleBreaker-Studio/unity-mcp-plugin",
+      "version": "2.41.5",
+      "commit": "44f072f8f27042ce4f1d6642d8db7e5b11762247"
+    }
+  },
+  "provenance": {
+    "routeRegistryFile": "Editor/MCPBridgeServer.Routes.g.cs",
+    "dispatcherFile": "Editor/MCPBridgeServer.cs",
+    "policyFile": "Editor/MCPCommandPolicy.cs",
+    "pluginPackage": "com.anklebreaker.unity-mcp",
+    "pluginVersion": "2.41.5",
+    "unityFloor": "2021.3",
+    "unityReleaseFloor": "18f1",
+    "note": "Route IDs come from the generated registry. The registry is generated from the native dispatcher; it is not hand-edited."
+  },
+  "counts": {
+    "declaredTools": 349,
+    "namedOperations": 347,
+    "metaGateways": 2,
+    "individualToolsExposed": 80,
+    "pluginTools": 338,
+    "coreTools": 69,
+    "advancedTools": 269,
+    "hubTools": 6,
+    "instanceTools": 2,
+    "contextTools": 1,
+    "pluginRoutes": 338,
+    "routesDispatchedBySwitch": 331,
+    "routesDispatchedByDeferredOnly": 6,
+    "deferredDictionaryEntries": 10,
+    "readOnlyRoutes": 92,
+    "toolsMappedToPluginRoutes": 336,
+    "toolsWithNonRouteEndpoints": 3,
+    "advancedLazyDispatchMismatches": 30
+  },
+  "sha256": {
+    "canonicalRouteIds": "5b92c77f4662e82c6c8f9eee97b8c4d536c360caeaa7305b8b627548cd9c1bf3",
+    "dispatcher": "f25a8e2a0c80f51b67dc398b5210f51e4f868162377adceeed4145476b385e02",
+    "policy": "77f404b961b0402e27fa151fb52d4d1b5116d5521e11061a1e626c28eea7a0e2",
+    "generatedRegistry": "87c5c77aeb6762ceb3ce66405619ec94d5d3a2d1709376349222e084ef480e4c"
+  },
+  "routes": [
+    {
+      "route": "_meta/routes",
+      "category": "internal",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "special",
+      "handlerFingerprint": null,
+      "tools": [
+        "unity_list_advanced_tools"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "agents/list",
+      "category": "agents",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "4f5baad84617a2141d862f6c23fd54171f32c5f82cff6745951bc0dfef49e543",
+      "tools": [
+        "unity_agents_list"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "agents/log",
+      "category": "agents",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "68e8bf0da6cea2b50e35d848a5b4d424d9357578e149940dc3b3946dc7c816f3",
+      "tools": [
+        "unity_agent_log"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "amplify/add-node",
+      "category": "amplify",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "8fbcb7bca58fc9f58905695c7f79c8ab39fbb7018dce86fa42ae5cee68295c92",
+      "tools": [
+        "unity_amplify_add_node"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_amplify_add_node"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "amplify/close",
+      "category": "amplify",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "d9a27cad0ee02cff6adcb19c400907438f1e19465ba221c9492bca09bd9094dd",
+      "tools": [
+        "unity_amplify_close"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_amplify_close"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "amplify/connect",
+      "category": "amplify",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "65272e7383de649e576727d9627f030ac55f41c4d751e4423018a5598caf22e8",
+      "tools": [
+        "unity_amplify_connect"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_amplify_connect"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "amplify/create-from-template",
+      "category": "amplify",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "c2cc8e9262f992a3c20b3a99c675023d62fe90f5c9cb93f0bd085c643714eb05",
+      "tools": [
+        "unity_amplify_create_from_template"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_amplify_create_from_template"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "amplify/create-shader",
+      "category": "amplify",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "ce7b2d6abb7661d1bc67f65e838e8c2cc76010bc454452f1b48c9152e64fd138",
+      "tools": [
+        "unity_amplify_create_shader"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_amplify_create_shader"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "amplify/disconnect",
+      "category": "amplify",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "cc088f9899f078f25bae83eb86b233e9a6e4e61d123c28798401521bda8e46e6",
+      "tools": [
+        "unity_amplify_disconnect"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_amplify_disconnect"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "amplify/disconnect-all",
+      "category": "amplify",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "13ae489ab473892564f14697bf3f6124d100a8ae0856f5fa252f3248b359d1a3",
+      "tools": [
+        "unity_amplify_disconnect_all"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_amplify_disconnect_all"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "amplify/duplicate-node",
+      "category": "amplify",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "d9e5afed9c473bcc6014da1cb48b5e2a28ab0a55dead0f753ebbe3af5434a2a2",
+      "tools": [
+        "unity_amplify_duplicate_node"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_amplify_duplicate_node"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "amplify/focus-node",
+      "category": "amplify",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "7db3a88d93ac91122f0b74e83714dd256a123c2832c5174655fa857123778e14",
+      "tools": [
+        "unity_amplify_focus_node"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_amplify_focus_node"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "amplify/get-connections",
+      "category": "amplify",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "d7e6663f6134943cb1976d1f3132b4ff18ee82e32549cdeb0748af3c39d33091",
+      "tools": [
+        "unity_amplify_get_connections"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_amplify_get_connections"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "amplify/get-node-types",
+      "category": "amplify",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "7c25878982988b94274215694a7d5a6212c9d23ab1bb796f9c5566c44793de39",
+      "tools": [
+        "unity_amplify_get_node_types"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_amplify_get_node_types"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "amplify/get-nodes",
+      "category": "amplify",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "8cb192820c627310a5a360be82e4a1c9a1cd4bc33017e914e7a7c4149874d256",
+      "tools": [
+        "unity_amplify_get_nodes"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_amplify_get_nodes"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "amplify/info",
+      "category": "amplify",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "72d23bb03c4cdbc15b0d0fa755fe4fc234f8dc4176808dfd25e8107cf575c961",
+      "tools": [
+        "unity_amplify_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_amplify_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "amplify/list",
+      "category": "amplify",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "a5f4d895985957fccfebde6c02d8e5038fec61c971943fa61c8edebb16e2382a",
+      "tools": [
+        "unity_amplify_list"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_amplify_list"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "amplify/list-functions",
+      "category": "amplify",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "28a6d0786323a236e493d17a15577073a64013c65a6d0b2e55c9c63b7a25756f",
+      "tools": [
+        "unity_amplify_list_functions"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_amplify_list_functions"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "amplify/master-node-info",
+      "category": "amplify",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "4e38be3e58b15f38fe2b9e6e65d5429ca62c2b1e827daf3b62b661faa990b20a",
+      "tools": [
+        "unity_amplify_master_node_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_amplify_master_node_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "amplify/move-node",
+      "category": "amplify",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "6509fb61ac2c5fb1b847cd102b8449a842dbf0a828ac72cecd384d40d4400dfb",
+      "tools": [
+        "unity_amplify_move_node"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_amplify_move_node"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "amplify/node-info",
+      "category": "amplify",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "8a02406192945b4d79855d31ab4aee90eca488b880fb9d8434843c432c345e94",
+      "tools": [
+        "unity_amplify_node_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_amplify_node_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "amplify/open",
+      "category": "amplify",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "00eac86faed83e11712653548444e28b1839ecc993bc72c3128fa1a4d8705548",
+      "tools": [
+        "unity_amplify_open"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_amplify_open"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "amplify/remove-node",
+      "category": "amplify",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "81b6ea2743cfa734bc23bc19f36d27ed61e9fb60541288766e7755653d0a2465",
+      "tools": [
+        "unity_amplify_remove_node"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_amplify_remove_node"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "amplify/save",
+      "category": "amplify",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "b8df46d52484cd435c4c79fbcd816ef90e4498d21944bbfb4039455de5ad804f",
+      "tools": [
+        "unity_amplify_save"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_amplify_save"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "amplify/set-node-property",
+      "category": "amplify",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "983c4c1ea502dbf6b0a55a25efc96db9c533c87575a74e83f9ae3b278ae7befa",
+      "tools": [
+        "unity_amplify_set_node_property"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_amplify_set_node_property"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "amplify/status",
+      "category": "amplify",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "f6c8807502239b08bd3e18d4f623be0f797ec6f36f6493fbde9ecbc7f0f541f7",
+      "tools": [
+        "unity_amplify_status"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_amplify_status"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/add-event",
+      "category": "animation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "90540956b83ae607db2dc0ab7fdd8a710b2899f20efd6015cc289fa01dd731c6",
+      "tools": [
+        "unity_animation_add_event"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_add_event"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/add-keyframe",
+      "category": "animation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "71fde8bb1e801cbd9e81b7f9ec14ff684d6eaa0713cc40ee471063be937ea74e",
+      "tools": [
+        "unity_animation_add_keyframe"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_add_keyframe"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/add-layer",
+      "category": "animation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "14edae25f619092c3b1c48a610c982120b40fa871f13a9e67402b7df0fada468",
+      "tools": [
+        "unity_animation_add_layer"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_add_layer"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/add-parameter",
+      "category": "animation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "029dcc8f02520273a86f5e3b47b258a62e7ef1acd16dcdfddf28d52bd4195909",
+      "tools": [
+        "unity_animation_add_parameter"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_add_parameter"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/add-state",
+      "category": "animation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "04bdb633c87a54f92fb9abf7416d37e6d9266e478a47920e8caef2ec750ba9f6",
+      "tools": [
+        "unity_animation_add_state"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_add_state"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/add-transition",
+      "category": "animation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "0b67e86c70e44d417791aeae69b05cc3939f1fadc9f418259c2d25b2f6d4adc3",
+      "tools": [
+        "unity_animation_add_transition"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_add_transition"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/assign-controller",
+      "category": "animation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "2c0c8644ec0d9c9918cb3253e20327b4d64b7abf4bba066cb21c7fe5b6584798",
+      "tools": [
+        "unity_animation_assign_controller"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_assign_controller"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/clip-info",
+      "category": "animation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "3cd82169bd4cd19d7fef3b25a5b53c28d8602a08ce21d8c93061e85717c27754",
+      "tools": [
+        "unity_animation_clip_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_clip_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/controller-info",
+      "category": "animation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "1ce09b9b38612e34ac3c6c68ef3f7d6eb2196355c5e34ad5333cd25f1bb283d7",
+      "tools": [
+        "unity_animation_controller_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_controller_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/create-blend-tree",
+      "category": "animation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "98d78b5b4b0bc441aefd8d4b276d220592b95661d61cde2a67372abd27c659c9",
+      "tools": [
+        "unity_animation_create_blend_tree"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_create_blend_tree"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/create-clip",
+      "category": "animation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "02947a5c4b6f131767a4380321d055af82aea1f8824d395db47bf16fdf8eca09",
+      "tools": [
+        "unity_animation_create_clip"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_create_clip"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/create-controller",
+      "category": "animation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "9e1787acf2c9dad8458bc643dee9341c34335f5f5099dcf634242ff1d3884118",
+      "tools": [
+        "unity_animation_create_controller"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_create_controller"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/get-blend-tree",
+      "category": "animation",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "b2d7a74cd5a3a5092d8dcb437ef84f0ac62cccbb7e858bc37b6529857bbd6909",
+      "tools": [
+        "unity_animation_get_blend_tree"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_get_blend_tree"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/get-curve-keyframes",
+      "category": "animation",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "9be3261e53c77a67a6560f528a43eae5bc3c3b26e7781aa0d3473830597245c1",
+      "tools": [
+        "unity_animation_get_curve_keyframes"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_get_curve_keyframes"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/get-events",
+      "category": "animation",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "4ebd70b39f9827294630381ec69b2a568d1a0e6695c05e0b19279d848075be02",
+      "tools": [
+        "unity_animation_get_events"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_get_events"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/remove-curve",
+      "category": "animation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "4361502239ded486061bc735e6d137475d56281ba0d1087f05678c110a4da293",
+      "tools": [
+        "unity_animation_remove_curve"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_remove_curve"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/remove-event",
+      "category": "animation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "d287eb1c69e27befb944384c5700a81977aa7781898f077b292d898a94a5184b",
+      "tools": [
+        "unity_animation_remove_event"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_remove_event"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/remove-keyframe",
+      "category": "animation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "6fa27032a668da30dede713126e53dd5b04d11fdc89a3f943af44729cf8b21ee",
+      "tools": [
+        "unity_animation_remove_keyframe"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_remove_keyframe"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/remove-layer",
+      "category": "animation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "a989ba00c75b32b3e61358511df1cf6d1218db992fb9cfb6cf8ff03fb98bca19",
+      "tools": [
+        "unity_animation_remove_layer"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_remove_layer"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/remove-parameter",
+      "category": "animation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "8a6b9c342d332f4f886a2295e01a071f3aca42bdad3e6e16c0755b2fccc88968",
+      "tools": [
+        "unity_animation_remove_parameter"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_remove_parameter"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/remove-state",
+      "category": "animation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "f5b48c37bc5c4eadde643bbd4219e7ff21acd3dea1f60b2e7e875c91fc470cee",
+      "tools": [
+        "unity_animation_remove_state"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_remove_state"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/remove-transition",
+      "category": "animation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "fbeae8b2f9419ba9d692b37c1ef90a5d5c2110ee71aed30d3edd97b2287001a5",
+      "tools": [
+        "unity_animation_remove_transition"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_remove_transition"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/set-clip-curve",
+      "category": "animation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "d0b8e91d618f2fe75f588ea3d7b439063b3d414d9cca44cffc5256d07f297743",
+      "tools": [
+        "unity_animation_set_clip_curve"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_set_clip_curve"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/set-clip-settings",
+      "category": "animation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "d87a4388e21b3f745f55edbb313f46bf48d7d4b90a7a93e26fec937481da5421",
+      "tools": [
+        "unity_animation_set_clip_settings"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_set_clip_settings"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "animation/set-object-reference-curve",
+      "category": "animation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "4cb61ad5a3982bb09455ef3f0e568c6c933dff759db78a5550bf5feeba2b4c1f",
+      "tools": [
+        "unity_animation_set_object_reference_curve"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_animation_set_object_reference_curve"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "asmdef/add-references",
+      "category": "asmdef",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "65f9ec9625424b5a52e7b81176f8dca8ce454bb315a8f635c70b79f1051617b1",
+      "tools": [
+        "unity_asmdef_add_references"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_asmdef_add_references"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "asmdef/create",
+      "category": "asmdef",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "35e1547c07cb144c03a81db04f9c2a55931407ffe805091bf6fabbd8c656d635",
+      "tools": [
+        "unity_asmdef_create"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_asmdef_create"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "asmdef/create-ref",
+      "category": "asmdef",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "f34d8f6eb8de1a25b32d97b4710df8373024e5e135b4829bb5631480fe8231f5",
+      "tools": [
+        "unity_asmdef_create_ref"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_asmdef_create_ref"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "asmdef/info",
+      "category": "asmdef",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "8cd2af145e47ab18827bcc5533c33eb83ff56111e58359031e5e6e60e7f0b767",
+      "tools": [
+        "unity_asmdef_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_asmdef_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "asmdef/list",
+      "category": "asmdef",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "71582f00871bcd484cac544bdc9f407d6a6a2a00ea97529b116860dc2d5b87b6",
+      "tools": [
+        "unity_asmdef_list"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_asmdef_list"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "asmdef/remove-references",
+      "category": "asmdef",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "90c9cee7821fd06dad41e63bc92a9112342dcea6b455a9080f511c21f819a8e2",
+      "tools": [
+        "unity_asmdef_remove_references"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_asmdef_remove_references"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "asmdef/set-platforms",
+      "category": "asmdef",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "4579e6024ec704e43b1d19a0a4fa6b307fe1409374756e4a189c46d943425231",
+      "tools": [
+        "unity_asmdef_set_platforms"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_asmdef_set_platforms"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "asmdef/update-settings",
+      "category": "asmdef",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "b67b802be458963149627f1b425c17349ddd242b5d478a53668f495ba912cc2c",
+      "tools": [
+        "unity_asmdef_update_settings"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_asmdef_update_settings"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "asset/create-material",
+      "category": "asset",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "396e6749d13881696e4ee3b8944f2622339f25d4e915828a9bac87e0073804de",
+      "tools": [
+        "unity_material_create"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "asset/create-prefab",
+      "category": "asset",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "ecd30d5016d72994670dbb4328470c3998433fc6af29f639e640fa2f4485b781",
+      "tools": [
+        "unity_asset_create_prefab"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "asset/delete",
+      "category": "asset",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "a41a1ed4770b83a7da733c8b2db7a23cd74ec3f60b962e74cf5e894987fc0475",
+      "tools": [
+        "unity_asset_delete"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "asset/import",
+      "category": "asset",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "e162c4228e07778846dcc15d7a8fea3c92f6de21b0a6dbe1495a42e882169c02",
+      "tools": [
+        "unity_asset_import"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "asset/instantiate-prefab",
+      "category": "asset",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "68464dd149bf07361df48aa56ef536228805fd51041167f27a5e978f2dc20848",
+      "tools": [
+        "unity_asset_instantiate_prefab"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "asset/list",
+      "category": "asset",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "48dc60eb4997b2db1b7af95b7b0420fe96ce94ecf0d45291b730aacca7ac6c3d",
+      "tools": [
+        "unity_asset_list"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "audio/create-source",
+      "category": "audio",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "5ba6d5e641d860e2d568ea706a987bd86a187362afc87a78dfc23d05dd96f85a",
+      "tools": [
+        "unity_audio_create_source"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_audio_create_source"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "audio/info",
+      "category": "audio",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "00df2abaf014251de0295fccce3dfe59903230f568fa8baeeb9c2ce006b708bc",
+      "tools": [
+        "unity_audio_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_audio_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "audio/set-global",
+      "category": "audio",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "ffeb9ea3a6381951eea8d79f9c0101af4f5fbc46ff6af99321f336f5259a5004",
+      "tools": [
+        "unity_audio_set_global"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_audio_set_global"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "build/start",
+      "category": "build",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "f644ec695e89c73af0ca7c5879eaec1bd6135b9b0ee9cefe5ed645872fc1a3af",
+      "tools": [
+        "unity_build"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "compilation/errors",
+      "category": "compilation",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "cede6c7621019ad7bbc1cf3da146f0c3fab9551d66b28ea1020b49e0d3445508",
+      "tools": [
+        "unity_get_compilation_errors"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "component/add",
+      "category": "component",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "68d55361dec6cafe40b8032ea470440ffbd886b29ddd856f67634eee5210fc93",
+      "tools": [
+        "unity_component_add"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "component/batch-wire",
+      "category": "component",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "19228381078ee84b5014b1b14eb54498555972a49ca85c918633da8aac3d7006",
+      "tools": [
+        "unity_component_batch_wire"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "component/get-properties",
+      "category": "component",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "e1605ede7ea0c33cade9407fb82a6cc4b9e9ec33c7322dd22d155a88577e0aae",
+      "tools": [
+        "unity_component_get_properties"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "component/get-referenceable",
+      "category": "component",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "c6a527dbdab9fef4e5bc70791a201baa96ad439a0c90115105908d9d2b6ec037",
+      "tools": [
+        "unity_component_get_referenceable"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "component/remove",
+      "category": "component",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "657eb528e8eeff3de5da170488703fb790595f8e97f96adb3c0f66199e5e65a7",
+      "tools": [
+        "unity_component_remove"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "component/set-property",
+      "category": "component",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "5804f7cc2d1822226e8bf20674172024fae554f96bd2260424aa3384b1cf3a5a",
+      "tools": [
+        "unity_component_set_property"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "component/set-reference",
+      "category": "component",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "5e69335b2195b1ca73d8e962794f8ab7ad28f3d0dd367c0e39f4a923a79b3ce8",
+      "tools": [
+        "unity_component_set_reference"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "console/clear",
+      "category": "console",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "51f9eba9e92f26c692a48b5f825bd788a5da1719d0ef3f9d1a56c49d332fac7f",
+      "tools": [
+        "unity_console_clear"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "console/log",
+      "category": "console",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "7f54c864668a54987874180e3d1c519e815c8cd66eefe950a90d66e8dc664686",
+      "tools": [
+        "unity_console_log"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "constraint/add",
+      "category": "constraint",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "b74fc7749a50300f0afb5a36cf9a200722e87982587e0c3ebe9cc44cc7b0a888",
+      "tools": [
+        "unity_constraint_add"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_constraint_add"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "constraint/info",
+      "category": "constraint",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "c44fdeafcd2449f348eae78cf0b24e853ad5ad8b90da8193b75b6f6058bf3d5e",
+      "tools": [
+        "unity_constraint_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_constraint_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "debugger/enable",
+      "category": "debugger",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "c1130f2088f249e0aeae73eccbe50f4fd417a860352a7564e8d4bccdf82c3846",
+      "tools": [
+        "unity_debugger_enable"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_debugger_enable"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "debugger/event-details",
+      "category": "debugger",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "3bc32e8f49c603e18c6a8b39bbc13378c8ee7ac13f0bd00e35d81b189c6761fe",
+      "tools": [
+        "unity_debugger_event_details"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_debugger_event_details"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "debugger/events",
+      "category": "debugger",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "5b1422ffef6325a28975a06b3f8c18763eed73a6190c6aabdc33d0c80fe85457",
+      "tools": [
+        "unity_debugger_events"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_debugger_events"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "editor/execute-code",
+      "category": "editor",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "2e97d341f8e1188cc50f0199dfd2865cae70678529033244110244470af9b6d6",
+      "tools": [
+        "unity_execute_code"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "editor/execute-menu-item",
+      "category": "editor",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "c56668e525815c96d01ccf4d565d151a70ebf37569710a4fdfd0a7e116394831",
+      "tools": [
+        "unity_execute_menu_item"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "editor/play-mode",
+      "category": "editor",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "0d2df5cd568e2268f72bb09525819ff44bfa370beca816425ea5a0f131cdc184",
+      "tools": [
+        "unity_play_mode"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "editor/state",
+      "category": "editor",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "8e92a4cd2b2f357610f6abb813f14c3fdf6494a089264763afb8e7bcbc2b1224",
+      "tools": [
+        "unity_editor_state"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "editorprefs/delete",
+      "category": "editorprefs",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "61cf9f5f8c0c6df7ebe658fa7d24b3f0d996787fca603cccaaf282ab80d11789",
+      "tools": [
+        "unity_editorprefs_delete"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_editorprefs_delete"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "editorprefs/get",
+      "category": "editorprefs",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "fabeb09febc3892e1697da594f11aa1b1d7c75905a7923e2c8a32aeaad39e28d",
+      "tools": [
+        "unity_editorprefs_get"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_editorprefs_get"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "editorprefs/set",
+      "category": "editorprefs",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "29ed9d69fd955fc7572fe00ee496e03e48b2265b6b5fee2cb595f1a50f6f7f3a",
+      "tools": [
+        "unity_editorprefs_set"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_editorprefs_set"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "gameobject/create",
+      "category": "gameobject",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "d5b6e36d86a18e7492d62302f329adef0c46b62b4aca7bfb355a4b85712be22f",
+      "tools": [
+        "unity_gameobject_create"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "gameobject/delete",
+      "category": "gameobject",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "c9179f473172c14333ce9ebcb6a822b591d426b4a119a4016f584c179a758528",
+      "tools": [
+        "unity_gameobject_delete"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "gameobject/info",
+      "category": "gameobject",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "be7b8d1d4861b8b22d6ac3d752003100cd62d3a1c56bcfcfe990b021a638273d",
+      "tools": [
+        "unity_gameobject_info"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "gameobject/set-transform",
+      "category": "gameobject",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "fc94ed39a1fa55e60846d2dfb70a074244891f4553ec80acd38d28ef35cec2cb",
+      "tools": [
+        "unity_gameobject_set_transform"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "graphics/asset-preview",
+      "category": "graphics",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "4333fdd8bcf821c3d94420051ba1406bae885979cd488c0bc17dce598ebce550",
+      "tools": [
+        "unity_graphics_asset_preview"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_graphics_asset_preview"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "graphics/game-capture",
+      "category": "graphics",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "9bd6e40f384f5e495ade22fb2f06e5157ba47d85f649940e9ffc489bd68ee138",
+      "tools": [
+        "unity_graphics_game_capture"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "graphics/lighting-summary",
+      "category": "graphics",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "d5358215a28258be57b9c63257504ef7d8a90832c210a2815fe46698256ce873",
+      "tools": [
+        "unity_graphics_lighting_summary"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_graphics_lighting_summary"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "graphics/material-info",
+      "category": "graphics",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "2b6fb5e25d4e6fd10c9868dfc638cc63220bbfea0325d7147dcd009a948201a2",
+      "tools": [
+        "unity_graphics_material_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_graphics_material_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "graphics/mesh-info",
+      "category": "graphics",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "aade253550ce6799218c2d3c9810e4f454ee39f30e95e8a349110c980db79ab9",
+      "tools": [
+        "unity_graphics_mesh_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_graphics_mesh_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "graphics/prefab-render",
+      "category": "graphics",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "66c302991b836af46c64159272bafc0bdb39021f8ff75acdc7ed69bace3fca4d",
+      "tools": [
+        "unity_graphics_prefab_render"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_graphics_prefab_render"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "graphics/renderer-info",
+      "category": "graphics",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "f86c6385d0526d2dbc3ee1448b1a878dd95b9b516663c411668c3217d0c48a90",
+      "tools": [
+        "unity_graphics_renderer_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_graphics_renderer_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "graphics/scene-capture",
+      "category": "graphics",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "30895d7e03ef8ed3e6420ac6dd0b0ea0ccf061b6f5ac4368674eea8fb8051b08",
+      "tools": [
+        "unity_graphics_scene_capture"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "graphics/texture-info",
+      "category": "graphics",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "94404dfe92b2da4a8dcceca8f8f44ab2c8ccba88a51ec9b12d369763b4ee7c56",
+      "tools": [
+        "unity_graphics_texture_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_graphics_texture_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "input/add-action",
+      "category": "input",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "c3e7b473dfcae6e5b849d2e3ed5efb95bc570a441c3f4a66b62cea6b7bba871c",
+      "tools": [
+        "unity_input_add_action"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_input_add_action"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "input/add-binding",
+      "category": "input",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "032b6eb8744f102e8707ce56d1d36a26f3455b72e3c14da086cebf890fadf84a",
+      "tools": [
+        "unity_input_add_binding"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_input_add_binding"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "input/add-composite-binding",
+      "category": "input",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "262823e94f55ad5ad6c0ae8aee629685c86c5a4bd8455f1252596f43224b0c8d",
+      "tools": [
+        "unity_input_add_composite_binding"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_input_add_composite_binding"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "input/add-map",
+      "category": "input",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "5a7bc9b31284626a1b0d02558af31b418da901e21cb0b386a09073062e89f178",
+      "tools": [
+        "unity_input_add_map"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_input_add_map"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "input/create",
+      "category": "input",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "f4b38224564f00b182cc806f08ff68f7f88d4e7f76462920974aa6121cf63e35",
+      "tools": [
+        "unity_input_create"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_input_create"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "input/info",
+      "category": "input",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "e9d94dbf7cf8f516ee3718e29f3ee84cafc6fca25086fb073d804de799ce4471",
+      "tools": [
+        "unity_input_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_input_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "input/remove-action",
+      "category": "input",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "da72ea898ffec5b3c1ed2a0a5938c296d696817c5a0e566dc52e201c48c5cb32",
+      "tools": [
+        "unity_input_remove_action"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_input_remove_action"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "input/remove-map",
+      "category": "input",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "1c607278a71b1336e3aa002ac2180b1436ecbc02d0c5783ddbe1d1a9a06da81b",
+      "tools": [
+        "unity_input_remove_map"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_input_remove_map"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "lighting/create",
+      "category": "lighting",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "13aaba9429c80c634c2c7f715d682b8df29c74d6f476b7d08ec578b274f9a724",
+      "tools": [
+        "unity_lighting_create"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_lighting_create"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "lighting/create-light-probe-group",
+      "category": "lighting",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "bc9cfab881d106978e4ba69bc4f5a28632bc1f3ef1a74e363b1f615a5663d8c7",
+      "tools": [
+        "unity_lighting_create_light_probe_group"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_lighting_create_light_probe_group"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "lighting/create-reflection-probe",
+      "category": "lighting",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "a428ee82cccd19c9fe23548665e66ca00db327c4a653fae7c7347e83f6308bc4",
+      "tools": [
+        "unity_lighting_create_reflection_probe"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_lighting_create_reflection_probe"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "lighting/info",
+      "category": "lighting",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "84a957440cc87a5857cc5d97a39b14c46dac8b13a4ebff3d3af05a555f9cda50",
+      "tools": [
+        "unity_lighting_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_lighting_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "lighting/set-environment",
+      "category": "lighting",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "52e31e4667e9bf5d91c254c1fd025f674e690862aeb427d9c71ac02ae1e29081",
+      "tools": [
+        "unity_lighting_set_environment"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_lighting_set_environment"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "lod/create",
+      "category": "lod",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "71ae0e9b32bfe68bf2f59b8723db8ba0a38933aa1b819a376b92d1821cd0bad6",
+      "tools": [
+        "unity_lod_create"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_lod_create"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "lod/info",
+      "category": "lod",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "0d37ae199ade8357457cc064d22ba6fcbe0dcabed33070e1c98bf917538d52d5",
+      "tools": [
+        "unity_lod_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_lod_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "mppm/activate-player",
+      "category": "mppm",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "0609f3d1e5a4119609e01ecf9a80ec3191e4c9bb51d869a35c52e32c57fc06c6",
+      "tools": [
+        "unity_mppm_activate_player"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_mppm_activate_player"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "mppm/deactivate-player",
+      "category": "mppm",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "d1ada35c7fe61c407030d74e49d76bf8a83741606de41bd55f5468a51a824229",
+      "tools": [
+        "unity_mppm_deactivate_player"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_mppm_deactivate_player"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "mppm/list-players",
+      "category": "mppm",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "1c61269df38327b56942bd0592a3b9c76650b974046ead079cb8edaaaaf7bc9f",
+      "tools": [
+        "unity_mppm_list_players"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_mppm_list_players"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "navigation/add-agent",
+      "category": "navigation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "f036235d725adb8ab10868473e2edd279c7880b8356aab85d171f10d34413372",
+      "tools": [
+        "unity_navmesh_add_agent"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "navigation/add-obstacle",
+      "category": "navigation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "fc10409afb9b3b0f72f30f42080ad840397c416a1c4cccf622cda2e9a445c721",
+      "tools": [
+        "unity_navmesh_add_obstacle"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "navigation/bake",
+      "category": "navigation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "b426ff123a97b69adee2c2b37b2a96d6e80da20bee26282e22849b1b92fb6e2e",
+      "tools": [
+        "unity_navmesh_bake"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "navigation/clear",
+      "category": "navigation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "02c5c073e7ec1c48f28f55ed5e45cdbed0af011acb8fac4756349d31c534b97e",
+      "tools": [
+        "unity_navmesh_clear"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "navigation/info",
+      "category": "navigation",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "d3e782e11852195f8820a9b57e6ff92edbc6f47d241cf12cd48332b5a69f0931",
+      "tools": [
+        "unity_navmesh_info"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "navigation/set-destination",
+      "category": "navigation",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "fbb48ed5433391c49c3586ebfe7c4af8271c4ee2f6b33ba142d06a8c24ab2868",
+      "tools": [
+        "unity_navmesh_set_destination"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "packages/add",
+      "category": "packages",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "deferred-dictionary",
+      "handlerFingerprint": null,
+      "tools": [
+        "unity_packages_add"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "packages/info",
+      "category": "packages",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "deferred-dictionary",
+      "handlerFingerprint": null,
+      "tools": [
+        "unity_packages_info"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "packages/list",
+      "category": "packages",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "deferred-dictionary",
+      "handlerFingerprint": null,
+      "tools": [
+        "unity_packages_list"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "packages/remove",
+      "category": "packages",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "deferred-dictionary",
+      "handlerFingerprint": null,
+      "tools": [
+        "unity_packages_remove"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "packages/search",
+      "category": "packages",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "deferred-dictionary",
+      "handlerFingerprint": null,
+      "tools": [
+        "unity_packages_search"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "particle/create",
+      "category": "particle",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "e15378f6b57204cf8a5d2150d685247932fa8d2b64e4db0f0be1dbd9d77d2059",
+      "tools": [
+        "unity_particle_create"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_particle_create"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "particle/info",
+      "category": "particle",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "5f6926a30ed02cf89f1a3d02eb075d6929ea07f1a6a288c38318f3902490f381",
+      "tools": [
+        "unity_particle_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_particle_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "particle/playback",
+      "category": "particle",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "6c2d93b3bf2e20c3b77e6284be3095c42202cdf18e5be18f5a466fa830dca816",
+      "tools": [
+        "unity_particle_playback"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_particle_playback"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "particle/set-emission",
+      "category": "particle",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "b77692edf91c6384e8798be561b2b1d79b66968801cf393a95bbbaccb48b2c66",
+      "tools": [
+        "unity_particle_set_emission"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_particle_set_emission"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "particle/set-main",
+      "category": "particle",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "8355bc30ba56a50eb759b7d2300059b7a61036480f451e0257a7e9d6de83d93b",
+      "tools": [
+        "unity_particle_set_main"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_particle_set_main"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "particle/set-shape",
+      "category": "particle",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "4f653d6a679eeef277bc8dc11eaa4c8463a39e65d15c10bb6616b2ddf0fd4c78",
+      "tools": [
+        "unity_particle_set_shape"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_particle_set_shape"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "physics/collision-matrix",
+      "category": "physics",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "bdb2a7fd8d6dbb62fd12083d65a9a89714b6e4fe5682023c77b8cb85573ddc70",
+      "tools": [
+        "unity_physics_collision_matrix"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_physics_collision_matrix"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "physics/overlap-box",
+      "category": "physics",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "2df8a3e2761a95eed8ef52181623875cbe25c97a95a29e6f95e77b50413ebbc1",
+      "tools": [
+        "unity_physics_overlap_box"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_physics_overlap_box"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "physics/overlap-sphere",
+      "category": "physics",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "0fbc7709cec16550e4b5fdca7756f5ef7814d40505dcc41e97168c51b415cd55",
+      "tools": [
+        "unity_physics_overlap_sphere"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_physics_overlap_sphere"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "physics/raycast",
+      "category": "physics",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "7af715de40ace7772d119d685ac5e219aa253728c482a82b308655f2fa0b8c49",
+      "tools": [
+        "unity_physics_raycast"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_physics_raycast"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "physics/set-collision-layer",
+      "category": "physics",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "08599c398dcf7db2cc39b135acf80f774b065f01873bc09cdc4063cdda45645e",
+      "tools": [
+        "unity_physics_set_collision_layer"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_physics_set_collision_layer"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "physics/set-gravity",
+      "category": "physics",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "9aaa71fb999852a14286498c1b6d7a9e3edd835d492a14baf6c0438e39649b74",
+      "tools": [
+        "unity_physics_set_gravity"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_physics_set_gravity"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "ping",
+      "category": "internal",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "e1f4a85780998098d1e84f940d0c96b536c372cdd858d6175bcb72d2dacce40e",
+      "tools": [
+        "unity_editor_ping"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "playerprefs/delete",
+      "category": "playerprefs",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "ceaddfdb5d16717c70665a44b7cbd5f430231a8e3cbf059c5b4088c6fb900f42",
+      "tools": [
+        "unity_playerprefs_delete"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_playerprefs_delete"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "playerprefs/delete-all",
+      "category": "playerprefs",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "95253e5f5e0f929612e862fbb663ec056a84838c8c0e926a3e9ff0f1b2c66ac9",
+      "tools": [
+        "unity_playerprefs_delete_all"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_playerprefs_delete_all"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "playerprefs/get",
+      "category": "playerprefs",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "a313e094dbc5d866615a354d05408a38164a5c03fe5c046ed27ad6ecaabc4884",
+      "tools": [
+        "unity_playerprefs_get"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_playerprefs_get"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "playerprefs/set",
+      "category": "playerprefs",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "083dd034e2e1d63644869a59e479468dbab2bf7533bc08888a6679b845abb29b",
+      "tools": [
+        "unity_playerprefs_set"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_playerprefs_set"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "prefab-asset/add-component",
+      "category": "prefab-asset",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "0378f052c1b1e446528654894e3c7d673409bc632233609867cbd794cb167fc0",
+      "tools": [
+        "unity_prefab_add_component"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "prefab-asset/add-gameobject",
+      "category": "prefab-asset",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "6f12c71c385c0d7f2cb8c625ed8833c1d36c7f5631fa4522c9f43f1a4fd51f7d",
+      "tools": [
+        "unity_prefab_add_gameobject"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "prefab-asset/apply-variant-override",
+      "category": "prefab-asset",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "fb12792f61ede1c932af4d137ccc8d9c01302b0bba1748da81becde88e17af64",
+      "tools": [
+        "unity_prefab_apply_variant_override"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "prefab-asset/compare-variant",
+      "category": "prefab-asset",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "691288f0099017c5d7d3ee936b835b0d759c1104dd2e8c378337b92041a576f9",
+      "tools": [
+        "unity_prefab_compare_variant"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "prefab-asset/get-properties",
+      "category": "prefab-asset",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "fe680ff8b586a98002cd3a5310b58792c092a427de8de0eac8bbcdb55e5e82e2",
+      "tools": [
+        "unity_prefab_get_properties"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "prefab-asset/hierarchy",
+      "category": "prefab-asset",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "f6c672050d956e5b345bee36f18be781a3131ca0df713c3c784f9063f25eb1fd",
+      "tools": [
+        "unity_prefab_get_hierarchy"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "prefab-asset/remove-component",
+      "category": "prefab-asset",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "c2ff0c6e80e9ebaf7bc27201f26eaed0b02f50ffb773b147ee6e1d7f6ed088c5",
+      "tools": [
+        "unity_prefab_remove_component"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "prefab-asset/remove-gameobject",
+      "category": "prefab-asset",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "9223cca4811d77635d6a7ef9d276c3c73b78cc2d5a70e9cd51f00e5f296e9914",
+      "tools": [
+        "unity_prefab_remove_gameobject"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "prefab-asset/revert-variant-override",
+      "category": "prefab-asset",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "61afea7004b31d4720bd04991661a8f01a64a3907e8b6d07438374e4c8eb5134",
+      "tools": [
+        "unity_prefab_revert_variant_override"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "prefab-asset/set-property",
+      "category": "prefab-asset",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "c8e105eafdb2e74a6364f665668fa137eeedbfdfb04f3e7ffe4c278c2dad487b",
+      "tools": [
+        "unity_prefab_set_property"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "prefab-asset/set-reference",
+      "category": "prefab-asset",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "d41b7b3b7a251b290cfba04e5c3787278a313d74ba6923f7f9ecf3939f430e17",
+      "tools": [
+        "unity_prefab_set_reference"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "prefab-asset/transfer-variant-overrides",
+      "category": "prefab-asset",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "07071ffe58dd3aebb5d16001e87d26a79b12f33db5937e797785b490660be60f",
+      "tools": [
+        "unity_prefab_transfer_variant_overrides"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "prefab-asset/variant-info",
+      "category": "prefab-asset",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "51904b8cc4fe6a77d9c2f59d1f7a8064644a231f03a1a3abf0fd955e80bff49d",
+      "tools": [
+        "unity_prefab_variant_info"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "prefab/apply-overrides",
+      "category": "prefab",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "fe3cd41288c4c97b6ae08d3fe579104818ed6ce15ce8570ed77c4929e3d2d43c",
+      "tools": [
+        "unity_prefab_apply_overrides"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_prefab_apply_overrides"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "prefab/create-variant",
+      "category": "prefab",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "a552c799c58be2b994a61dacf4ce3b30262e99fddaeb5515cb63fd413a7ddda0",
+      "tools": [
+        "unity_prefab_create_variant"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_prefab_create_variant"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "prefab/duplicate",
+      "category": "prefab",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "81b07aa79f7b7bb34b97f2c219cbe6ef0d3b850c407beed929c506fe0a6679fd",
+      "tools": [
+        "unity_gameobject_duplicate"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "prefab/info",
+      "category": "prefab",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "6a3b77e5f05f4e3144714fb966cdb036d12a5aa665c6ddb9bc0bbf9226536154",
+      "tools": [
+        "unity_prefab_info"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "prefab/reparent",
+      "category": "prefab",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "1a63d39c27032465580f40e87702dd39a6106693c49aa846bdeb8f074be119de",
+      "tools": [
+        "unity_gameobject_reparent"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "prefab/revert-overrides",
+      "category": "prefab",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "e16b45a26bb78de3bc6f03e1dcf8d1c1fb3821e4fd3c76a692922c4cd76c56d2",
+      "tools": [
+        "unity_prefab_revert_overrides"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_prefab_revert_overrides"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "prefab/set-active",
+      "category": "prefab",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "050ab083618bad8b54058199c2ecb629a8c11b3e50fb24b3558bd3784dd0e730",
+      "tools": [
+        "unity_gameobject_set_active"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "prefab/set-object-reference",
+      "category": "prefab",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "9db8d736d120ec5ac7ad0a97a9c3c9b7adbd7ac9e6a0ef8772098049baeced7a",
+      "tools": [
+        "unity_set_object_reference"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "prefab/unpack",
+      "category": "prefab",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "4c66c829b6d696af24dffd925727d23f46ea979de648147872a0e82535fefc3c",
+      "tools": [
+        "unity_prefab_unpack"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_prefab_unpack"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "probuilder/bevel-edges",
+      "category": "probuilder",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "4286e4591648fd28d909ae98e306bd85cda99255afa60c6bc1e064d6c352e0ec",
+      "tools": [
+        "unity_probuilder_bevel_edges"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_probuilder_bevel_edges"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "probuilder/boolean",
+      "category": "probuilder",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "3a3037aa62b0734a17c4f263731d5b0ee3a83bd2ec3505ee9802ed9d497e6023",
+      "tools": [
+        "unity_probuilder_boolean"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_probuilder_boolean"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "probuilder/center-pivot",
+      "category": "probuilder",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "b44208d3a2f6be4546b3396487795aa1c692e2c21552627866ca41115ed23004",
+      "tools": [
+        "unity_probuilder_center_pivot"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_probuilder_center_pivot"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "probuilder/combine",
+      "category": "probuilder",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "ac5ad9950dd7e1f1c69c0c7eb5a30a8129b771e9a949c0fd859d3724a753aa72",
+      "tools": [
+        "unity_probuilder_combine"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_probuilder_combine"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "probuilder/create-shape",
+      "category": "probuilder",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "79ed2bcf6fbf50789af00611ad9ba7a8fa319c7658a50aef3cba12e2a96b3b2d",
+      "tools": [
+        "unity_probuilder_create_shape"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_probuilder_create_shape"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "probuilder/delete-faces",
+      "category": "probuilder",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "d43e1385853ecb3513a27696b879a165ba675c2e0317e2fc37e67b76c4b0281a",
+      "tools": [
+        "unity_probuilder_delete_faces"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_probuilder_delete_faces"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "probuilder/export-mesh",
+      "category": "probuilder",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "038ee80b8f7cd1c8de5b52d80922b849718adb04036694ec501259ca4b1b88e0",
+      "tools": [
+        "unity_probuilder_export_mesh"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_probuilder_export_mesh"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "probuilder/extrude-faces",
+      "category": "probuilder",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "ca92ae4b51760dc9d7ddb523f46087143b9c3d7ea189b7c6015667059af05f0c",
+      "tools": [
+        "unity_probuilder_extrude_faces"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_probuilder_extrude_faces"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "probuilder/flip-normals",
+      "category": "probuilder",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "d9558a26927e1907723995afc4affacbcbbf06f98f8426305b65eaf7fabf3deb",
+      "tools": [
+        "unity_probuilder_flip_normals"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_probuilder_flip_normals"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "probuilder/info",
+      "category": "probuilder",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "36557ebdc73be165acf0c932c5b1ed756b314558ca84f360bb7e33f76ee3733b",
+      "tools": [
+        "unity_probuilder_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_probuilder_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "probuilder/probuilderize",
+      "category": "probuilder",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "d9922ad87428bb7a06fc4262b6fe2c2ed2d7e112e216529988588b0323c33f42",
+      "tools": [
+        "unity_probuilder_probuilderize"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_probuilder_probuilderize"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "probuilder/set-face-material",
+      "category": "probuilder",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "288b782feb0d8790f47039b4ab15b6d99e0ea3ad596d82f1179b37ce7611e74c",
+      "tools": [
+        "unity_probuilder_set_face_material"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_probuilder_set_face_material"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "probuilder/subdivide",
+      "category": "probuilder",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "2e654c884ef731b42889391c01b3a24957e58f14dcd6292b3efc15f26cc20c40",
+      "tools": [
+        "unity_probuilder_subdivide"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_probuilder_subdivide"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "probuilder/translate-faces",
+      "category": "probuilder",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "ce8fee4d1222bf9f2dbdb99afc9ef2a341cbd6c9690aa17428cacb9d44f63acc",
+      "tools": [
+        "unity_probuilder_translate_faces"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_probuilder_translate_faces"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "profiler/analyze",
+      "category": "profiler",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "02d69db1177d162dd09a18b46d685297657643058ec6b753c208cb1013f64873",
+      "tools": [
+        "unity_profiler_analyze"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_profiler_analyze"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "profiler/enable",
+      "category": "profiler",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "4ea6f13ec2d12d5f11364dea6f9e3c62174cc7cbe6619428c91bdc3efb46e7c4",
+      "tools": [
+        "unity_profiler_enable"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_profiler_enable"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "profiler/frame-data",
+      "category": "profiler",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "64f2ebba255366b4b22efca77adf13ca6395ae74d51ea4028beb5c5b26b2169a",
+      "tools": [
+        "unity_profiler_frame_data"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_profiler_frame_data"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "profiler/memory",
+      "category": "profiler",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "0ae79913d16c3d6348fd72ab8ae031d9b1fe2eb9f98b2d9174ae12fa1c83b430",
+      "tools": [
+        "unity_profiler_memory"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_profiler_memory"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "profiler/memory-breakdown",
+      "category": "profiler",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "bef4ac263c7952cdd07260ac40059095d8e7aa04847b548ff14c0665c2e5bebf",
+      "tools": [
+        "unity_memory_breakdown"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "profiler/memory-snapshot",
+      "category": "profiler",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "39b49221799276662d5e6e60487c358e9a636e808e3192d11f2997925c7bfa8a",
+      "tools": [
+        "unity_memory_snapshot"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "profiler/memory-status",
+      "category": "profiler",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "976c12ee3a2c8b718956b3a2521aca9b91dc27428f5403812281a542a91b54a1",
+      "tools": [
+        "unity_memory_status"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "profiler/memory-top-assets",
+      "category": "profiler",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "f22541942c3c498a2a12cdbe3f1f6ff2d74a7817c3254467ea94ec69d62c1c43",
+      "tools": [
+        "unity_memory_top_assets"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "profiler/stats",
+      "category": "profiler",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "30519da9d04c5df2daf020c7e6461418d291f70568d1a691dcf17cfdc3d5b7a8",
+      "tools": [
+        "unity_profiler_stats"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_profiler_stats"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "project/info",
+      "category": "project",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "54cf4552c4ab2cbfe458a2d87336309036dceb890ff444a42c079be8d608ca4e",
+      "tools": [
+        "unity_project_info"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "renderer/set-material",
+      "category": "renderer",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "1034168cc3eb5589f55ac381f3e024ce2999092fe16cc3506d861228b9a76c4b",
+      "tools": [
+        "unity_renderer_set_material"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "scenario/activate",
+      "category": "scenario",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "8a14a24948dfdc9c90bd1c1ed8ea942c48deeacc3c6fef498e7c0c47df53802e",
+      "tools": [
+        "unity_mppm_activate_scenario"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_mppm_activate_scenario"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "scenario/create",
+      "category": "scenario",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "11f8b880e0a2f86e91ae00fbaae729c9ca6a241ef72facf2e3ec8196e053983b",
+      "tools": [
+        "unity_mppm_create_scenario"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "scenario/info",
+      "category": "scenario",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "2beb81c539abdd61ce471f9a5a9b0a0097e8f9911eea84774c6f32344228d242",
+      "tools": [
+        "unity_mppm_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_mppm_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "scenario/list",
+      "category": "scenario",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "5db0869778b343928c48f66f7ceb25bee965f7311b7e8dc2ca461aeafc8aeac9",
+      "tools": [
+        "unity_mppm_list_scenarios"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_mppm_list_scenarios"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "scenario/start",
+      "category": "scenario",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "a4ab196f8f97fab3e13ade0f8383ae481a839b75ec60d85a9ceadf4d6bc32deb",
+      "tools": [
+        "unity_mppm_start"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_mppm_start"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "scenario/status",
+      "category": "scenario",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "bfc419062c5fda19f864791bd0ffabf6313a54228cdd9a378c45e321c9a33538",
+      "tools": [
+        "unity_mppm_status"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_mppm_status"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "scenario/stop",
+      "category": "scenario",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "96b31649e00dbb9e0fa7ddbc15a7b96f1b950e34b63a54c9daf4bacc73be51f7",
+      "tools": [
+        "unity_mppm_stop"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_mppm_stop"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "scene/hierarchy",
+      "category": "scene",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "c094a3a9ac07650c77aca74fd4e7dd4064c485fa69e86e29ada13e4de3b48f7d",
+      "tools": [
+        "unity_scene_hierarchy"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "scene/info",
+      "category": "scene",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "d9dea3315a6c53213cd1fdc379dd10ea8b17ddf8db874f1327cafa5fcf16745b",
+      "tools": [
+        "unity_scene_info"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "scene/new",
+      "category": "scene",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "9b80975af6bb7afe161e237c8b5c47047b33fd528f8cf5d2c2cc76efa2eba6aa",
+      "tools": [
+        "unity_scene_new"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "scene/open",
+      "category": "scene",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "caa9a855902b36407e7defa965f0e1103b754de59c4854a66e283a6e949355d1",
+      "tools": [
+        "unity_scene_open"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "scene/save",
+      "category": "scene",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "4833795eaec67b4114e41ddea67b30e2265c9e28275ff8f2ab24661b1af1732b",
+      "tools": [
+        "unity_scene_save"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "sceneview/info",
+      "category": "sceneview",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "c0a2a2ef6577a917d5a98eeb5b8bd414f0960e4c46ce1595fad5c630a8389586",
+      "tools": [
+        "unity_sceneview_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_sceneview_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "sceneview/set-camera",
+      "category": "sceneview",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "517db8af34f664675ecb0409af026b6513cd3e078d1e19747af392baa3e1fa55",
+      "tools": [
+        "unity_sceneview_set_camera"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_sceneview_set_camera"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "screenshot/editor-window",
+      "category": "screenshot",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "d25c3e19c12a41c056ca09bfa78876bf55b04d60f92ecb33230cf4db752010ac",
+      "tools": [
+        "unity_screenshot_editor_window"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "screenshot/game",
+      "category": "screenshot",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "a283272a6fc73f9c8351dcd8f75f43a5633ed8f7dd77e67939cc86b3c2f58093",
+      "tools": [
+        "unity_screenshot_game"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "screenshot/scene",
+      "category": "screenshot",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "21170f0e06a957adc4a062fb94fcbe16e073b1fa4b23a257fadf1e1d2e90fc42",
+      "tools": [
+        "unity_screenshot_scene"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "script/create",
+      "category": "script",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "18a4b61d63938b0b05528480a424c42ba8b0271d2209682245c90fbe1fca0240",
+      "tools": [
+        "unity_script_create"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "script/read",
+      "category": "script",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "64f56e4f659ff079cc02e07010b6d00b6c7d509bbf3cdb4e84818c600a525bf5",
+      "tools": [
+        "unity_script_read"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "script/update",
+      "category": "script",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "45e365ccbdfbb537232d0a4ac855265644415bbb0bc438e375786fe502eed721",
+      "tools": [
+        "unity_script_update"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "scriptableobject/create",
+      "category": "scriptableobject",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "a6529e07f566ee03b653626628556f5a41860c2f730f9e85e64f9b716d4897fd",
+      "tools": [
+        "unity_scriptableobject_create"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_scriptableobject_create"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "scriptableobject/info",
+      "category": "scriptableobject",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "0ca17e1225f3119d938aba75850dd21c5662adbde9e47c6e75b539195b9d54b3",
+      "tools": [
+        "unity_scriptableobject_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_scriptableobject_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "scriptableobject/list-types",
+      "category": "scriptableobject",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "e1dfe41b1c5206fa8369d9cf0d8440ad95942d968d9148e2b70fed6a9f1f85b5",
+      "tools": [
+        "unity_scriptableobject_list_types"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_scriptableobject_list_types"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "scriptableobject/set-field",
+      "category": "scriptableobject",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "951d23f6d942c6855d339932c4fd9327a69b3b2a2744a6c32b838c031c70eac6",
+      "tools": [
+        "unity_scriptableobject_set_field"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_scriptableobject_set_field"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "search/assets",
+      "category": "search",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "bcbe1e64903e9f6277226a613b0de2794164667a8dc483fdd419c6cbd3a689e3",
+      "tools": [
+        "unity_search_assets"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "search/by-component",
+      "category": "search",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "d23de4c229551cd367e37b766e53184e28040281f4942ea5674a4143c4b56571",
+      "tools": [
+        "unity_search_by_component"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "search/by-layer",
+      "category": "search",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "d681318e4c0171bda03e2d8ca0adfa535ce6f54f639b14180f36450a8d3c551f",
+      "tools": [
+        "unity_search_by_layer"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "search/by-name",
+      "category": "search",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "2fade34a66e8b5bd29485033425d2b7458db625379c0cc4480b5fffad93091e4",
+      "tools": [
+        "unity_search_by_name"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "search/by-shader",
+      "category": "search",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "11346004bc03dbfbb8268697eae743d31f49e344251810302c47cd1ea5d2d7da",
+      "tools": [
+        "unity_search_by_shader"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_search_by_shader"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "search/by-tag",
+      "category": "search",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "1b79ba90c291556551fa9fc38ca1a3b077065dd2c952b8756bb1ccf670c216ec",
+      "tools": [
+        "unity_search_by_tag"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "search/missing-references",
+      "category": "search",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "0ab93542cd331a8cbadcda5017e2af967381e1e5ad88b7cdf0fc41f7995aff04",
+      "tools": [
+        "unity_search_missing_references"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "search/scene-stats",
+      "category": "search",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "8bd3fd2c92c51abb7b40a45280e30b1be1ceea14e433656d9347659c60a89c0d",
+      "tools": [
+        "unity_scene_stats"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "selection/find-by-type",
+      "category": "selection",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "2b62da95efd7de81dd97aa4812931cc518dc1f986bcda1881cc64ba5e7b29b53",
+      "tools": [
+        "unity_selection_find_by_type"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "selection/focus-scene-view",
+      "category": "selection",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "f1034cbfc241db75f4188412a783732727b699adf587ce26a8dec64727a12c06",
+      "tools": [
+        "unity_selection_focus_scene_view"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "selection/get",
+      "category": "selection",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "20f42bb48af81773abc0a941bf7c530ca759af9f12d20dc42abce7f16db54252",
+      "tools": [
+        "unity_selection_get"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "selection/set",
+      "category": "selection",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "a98c7e6ee96d3dfcdfeec7801b2f32b172dc2b5415f3b6809d2a03a318bf1940",
+      "tools": [
+        "unity_selection_set"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "settings/physics",
+      "category": "settings",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "fd0a717ec9905beca97af2ec03986ec8dba334c9e2acb1ff49605c6b161d2229",
+      "tools": [
+        "unity_settings_physics"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_settings_physics"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "settings/player",
+      "category": "settings",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "60b186ff3a4e567d0347713a271dc6d51d9b8ddae3bcc010049c3cd68572af92",
+      "tools": [
+        "unity_settings_player"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_settings_player"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "settings/quality",
+      "category": "settings",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "edcf5cb70ec0d594fa74693aff76ac3e4ee3f2c93e93450160e9eda28a2c50f6",
+      "tools": [
+        "unity_settings_quality"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_settings_quality"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "settings/quality-level",
+      "category": "settings",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "15f704b80e4b5e5c6a87da362ec07523cacf8c83f5d058d80dcc40977c3121aa",
+      "tools": [
+        "unity_settings_set_quality_level"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "settings/render-pipeline",
+      "category": "settings",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "a599662a87d6f039c7f8e55eef2afd5a6f421fdcae21a78ecc0e7b5a43f33ab0",
+      "tools": [
+        "unity_settings_render_pipeline"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_settings_render_pipeline"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "settings/set-physics",
+      "category": "settings",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "f8c2dceb560f4e9d24f9ae5ca4baa4fe9acddeaf58cdeab01fc62d999fde3851",
+      "tools": [
+        "unity_settings_set_physics"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_settings_set_physics"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "settings/set-player",
+      "category": "settings",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "09f2905c34ab12ac0a16dfad9e7ec98cdd036405e1262e8226928030b094827f",
+      "tools": [
+        "unity_settings_set_player"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_settings_set_player"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "settings/set-time",
+      "category": "settings",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "cf63bd2211822fcdc21394d77ecf6634126139f2d8b5731b903353b8d96a2423",
+      "tools": [
+        "unity_settings_set_time"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_settings_set_time"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "settings/time",
+      "category": "settings",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "37d7c2161daeb20af5fdfc4e30c0ad464203de489b5924b98c3c9fe57d1e3696",
+      "tools": [
+        "unity_settings_time"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_settings_time"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "shadergraph/add-node",
+      "category": "shadergraph",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "cea1522c05dd170061b9a125a347adcc3fd83c5f9e5d59f162310d6358b1efa2",
+      "tools": [
+        "unity_shadergraph_add_node"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_shadergraph_add_node"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "shadergraph/connect",
+      "category": "shadergraph",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "c0fd763cc21ea843ba6c8f57a12c09241e7a418cb1ad00cd6b6a07e46014b453",
+      "tools": [
+        "unity_shadergraph_connect"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_shadergraph_connect"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "shadergraph/create",
+      "category": "shadergraph",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "f2499e3dbf7797c24ec9db77ee999b59a8e41f39e49f765189c18208c7df4f37",
+      "tools": [
+        "unity_shadergraph_create"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_shadergraph_create"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "shadergraph/disconnect",
+      "category": "shadergraph",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "3e8f90f1b15ecdc24c1b4aa680175083c7c2dc57337507ff0a2e00b0c0e8f35b",
+      "tools": [
+        "unity_shadergraph_disconnect"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_shadergraph_disconnect"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "shadergraph/get-edges",
+      "category": "shadergraph",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "83ff4fbf325056caa9ccf671467760969099f6d2f022f2a70036b3d97b451385",
+      "tools": [
+        "unity_shadergraph_get_edges"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_shadergraph_get_edges"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "shadergraph/get-node-types",
+      "category": "shadergraph",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "30b66a722aebeb467f18db11507442e0e8910f0f2762adb37d7c1cbaf6439e43",
+      "tools": [
+        "unity_shadergraph_get_node_types"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_shadergraph_get_node_types"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "shadergraph/get-nodes",
+      "category": "shadergraph",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "e7cb5b145aed1071bbaf11651f4572e8daad68083da64482a97f62a1ed018c84",
+      "tools": [
+        "unity_shadergraph_get_nodes"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_shadergraph_get_nodes"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "shadergraph/get-properties",
+      "category": "shadergraph",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "4dd9ffbe4525214502b8fabdbb9d43eeb01256bb4c1f87c982a9ce0c51297418",
+      "tools": [
+        "unity_shader_get_properties"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "shadergraph/info",
+      "category": "shadergraph",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "9b94c018f6019e4640ae9fcc53e3b37901150864996e7ab7c2495e99dab6ef8e",
+      "tools": [
+        "unity_shadergraph_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_shadergraph_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "shadergraph/list",
+      "category": "shadergraph",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "876abe8f47932137fce6ad25360b1e1ffed3b29e0d1495d71600c783a3c15f54",
+      "tools": [
+        "unity_shadergraph_list"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_shadergraph_list"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "shadergraph/list-shaders",
+      "category": "shadergraph",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "1680db020c743603b98affdcc0f68527e6eb1885d7b3739a24b727eefd43c4c1",
+      "tools": [
+        "unity_shader_list"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "shadergraph/list-subgraphs",
+      "category": "shadergraph",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "1edbbe964c95f44e48c9060290f6c7cb6b03ce8b166489033b514453b5590ecd",
+      "tools": [
+        "unity_shadergraph_list_subgraphs"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_shadergraph_list_subgraphs"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "shadergraph/list-vfx",
+      "category": "shadergraph",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "2dcbce8b446fe4a30b3e49b9d4a8435989e814f7a4db608d2ab2a0082829bd8d",
+      "tools": [
+        "unity_vfx_list"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "shadergraph/open",
+      "category": "shadergraph",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "0c72083292a519c56d201dfca008133bc2aeee0fc86fafb7528e81f1233e742d",
+      "tools": [
+        "unity_shadergraph_open"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_shadergraph_open"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "shadergraph/open-vfx",
+      "category": "shadergraph",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "155b522472217fea696222bda3068005e4891506f08b3ce0b5e3aef262efbce9",
+      "tools": [
+        "unity_vfx_open"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "shadergraph/remove-node",
+      "category": "shadergraph",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "28e6ff161c5be44d0108f2d2351b36d58827adf164aa789cad089f30a3fc1db4",
+      "tools": [
+        "unity_shadergraph_remove_node"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_shadergraph_remove_node"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "shadergraph/set-node-property",
+      "category": "shadergraph",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "694dac36c75a789d6ccbacc3685c262b421889c8f112e7d00413d5638656de2d",
+      "tools": [
+        "unity_shadergraph_set_node_property"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_shadergraph_set_node_property"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "shadergraph/status",
+      "category": "shadergraph",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "6220b458be604314651b71ab395a97da5904b5df01d0df289584ac7f79a986f5",
+      "tools": [
+        "unity_shadergraph_status"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_shadergraph_status"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "spriteatlas/add",
+      "category": "spriteatlas",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "a2e21607225d9d1c9a5743ddce81692037f7337578546abd22750098e99776b1",
+      "tools": [
+        "unity_spriteatlas_add"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_spriteatlas_add"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "spriteatlas/create",
+      "category": "spriteatlas",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "f552a7bc175bf0b464d82cd30237089d7a943cc1b595d3b257ac8184b2ca0a39",
+      "tools": [
+        "unity_spriteatlas_create"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_spriteatlas_create"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "spriteatlas/delete",
+      "category": "spriteatlas",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "5b781991186b65fc2cb391262b4482e26522036ab90cb4a1de1c38f236f021d9",
+      "tools": [
+        "unity_spriteatlas_delete"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_spriteatlas_delete"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "spriteatlas/info",
+      "category": "spriteatlas",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "87caac951ea16dfba1c050fbaa3cd85ce8d911916bce887b1e026cddc03cd650",
+      "tools": [
+        "unity_spriteatlas_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_spriteatlas_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "spriteatlas/list",
+      "category": "spriteatlas",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "c53be48428a71cba81bac9beeeff3e3ecd62e04272b403ae8cc26618d28b123f",
+      "tools": [
+        "unity_spriteatlas_list"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_spriteatlas_list"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "spriteatlas/remove",
+      "category": "spriteatlas",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "31c23d07fe4e08118a16ba1404ac99b344a6fa57e28c26903dc3f353f4980bf8",
+      "tools": [
+        "unity_spriteatlas_remove"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_spriteatlas_remove"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "spriteatlas/settings",
+      "category": "spriteatlas",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "0b7e3d5ca6ece90588a0b5ce2ff2079b10b0098e1739c98e0adb6854c2602ca2",
+      "tools": [
+        "unity_spriteatlas_settings"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_spriteatlas_settings"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "taglayer/add-tag",
+      "category": "taglayer",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "2c44cf6e8ec0367edfdf9269f40b34ab027655c9b28cd7a3089d563105e0ba2f",
+      "tools": [
+        "unity_taglayer_add_tag"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_taglayer_add_tag"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "taglayer/info",
+      "category": "taglayer",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "6d15df4bbc6869620078019e47c8be527b92f574758024201e00d23d36ae1cf7",
+      "tools": [
+        "unity_taglayer_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_taglayer_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "taglayer/set-layer",
+      "category": "taglayer",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "220404f67ccaa04ca8921dd6cf3cac8adc28848ace80cd3bb45f523f9658a8c3",
+      "tools": [
+        "unity_taglayer_set_layer"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_taglayer_set_layer"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "taglayer/set-static",
+      "category": "taglayer",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "9de89c0a8831b9a03597d00033bb41ebb9e54f2586e7118c14fdf081775aee82",
+      "tools": [
+        "unity_taglayer_set_static"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_taglayer_set_static"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "taglayer/set-tag",
+      "category": "taglayer",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "b79a1041a9d6343fe1002cda03f07d327d0afeb7b310c9cc1479ac7603591111",
+      "tools": [
+        "unity_taglayer_set_tag"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_taglayer_set_tag"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/add-detail-prototype",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "8cb91d233989291c802b8a0fdad8335e76ded65fe7ed45e5206523bd10b1f519",
+      "tools": [
+        "unity_terrain_add_detail_prototype"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_add_detail_prototype"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/add-layer",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "52451547ce46cc8f6bd7a50149c97ae6d0dc4cab16de53a437fab9b59c44dbd8",
+      "tools": [
+        "unity_terrain_add_layer"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_add_layer"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/add-tree-prototype",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "c7a5e077a58d21a0c82215ecb6f10b0f7fd96d2c22d227c9d77276c3a940207d",
+      "tools": [
+        "unity_terrain_add_tree_prototype"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_add_tree_prototype"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/clear-detail",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "5c1970f4764d3ddbbf5df41cd3cc39d065d379ed4a2c68acf193d2687d338d73",
+      "tools": [
+        "unity_terrain_clear_detail"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_clear_detail"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/clear-trees",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "aad96bd33b093012b289ef6664004ebdd9924b7c424ce9b7ae9bb4fe3e190dad",
+      "tools": [
+        "unity_terrain_clear_trees"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_clear_trees"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/create",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "2311e6f1214f05d4b34177ad0e6108f5eebb72ea8d4d8238d884c3512761cbd5",
+      "tools": [
+        "unity_terrain_create"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_create"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/create-grid",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "904eab7fc6f3ffd4b9067df7a8ab1d264956112003d7544b0fd9ff067cccf814",
+      "tools": [
+        "unity_terrain_create_grid"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_create_grid"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/export-heightmap",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "5155b2699ab9fa5987adabc77bc3291b29dbf6c88a22e1127da076512d0f4452",
+      "tools": [
+        "unity_terrain_export_heightmap"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_export_heightmap"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/fill-layer",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "ef9b87c967d3da93613d0906627a415b0388611406be1ea30aea92995652e756",
+      "tools": [
+        "unity_terrain_fill_layer"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_fill_layer"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/flatten",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "3f72b0ee539caba024000acfa75330af1cd0db70176900a84657d1b4b1379ddb",
+      "tools": [
+        "unity_terrain_flatten"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_flatten"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/get-height",
+      "category": "terrain",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "5af67a6f0531505deaed0df02a3f8aa38a16d3823e58a7e224320b4e7f85241e",
+      "tools": [
+        "unity_terrain_get_height"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_get_height"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/get-heights-region",
+      "category": "terrain",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "40506250ec673b56c9d6aa2a10e8db2c1a3fc19486b95a50bc0710688268fb64",
+      "tools": [
+        "unity_terrain_get_heights_region"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_get_heights_region"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/get-steepness",
+      "category": "terrain",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "67ac982e7f677880206fb21f239febf35611b8121c9569b1e23fdc86851106dd",
+      "tools": [
+        "unity_terrain_get_steepness"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_get_steepness"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/get-tree-instances",
+      "category": "terrain",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "2752f30f8e9d7d514cee0289b3f86fc9c6e1620f5762db5a57f3f7005a38b4c6",
+      "tools": [
+        "unity_terrain_get_tree_instances"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_get_tree_instances"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/import-heightmap",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "c4ed7f211fa315aa75577a1db4c5e99ca8da9cd4d0c2b880fcccd5b0828c1eb1",
+      "tools": [
+        "unity_terrain_import_heightmap"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_import_heightmap"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/info",
+      "category": "terrain",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "ad2c5a32824caafc4560cedea647e1bf9e7ed714e3f6f0df66ce7c5fd5a4bfcb",
+      "tools": [
+        "unity_terrain_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/list",
+      "category": "terrain",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "302a5e681ed3a9d5d8281e1a6d7ed9f1014803b33bbe580aab299cf7a4a3258d",
+      "tools": [
+        "unity_terrain_list"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_list"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/noise",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "f3cbb38de6a0217f6889bad57b1ee5f3b117a550230bc0434027c67dfbe3f77a",
+      "tools": [
+        "unity_terrain_noise"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_noise"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/paint-detail",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "488caba59d92d8ae1c17fc2a42790a59311dddd91aa807290a46e48a9ce200be",
+      "tools": [
+        "unity_terrain_paint_detail"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_paint_detail"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/paint-layer",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "211d17494cbc45b7a7318b36004ae2df25580b024effe04d476bc37fef24e6cc",
+      "tools": [
+        "unity_terrain_paint_layer"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_paint_layer"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/place-trees",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "ed7426550a32a95a3c63fe5a0bec26597a5d91606e6a339255c1eb01d13fef2e",
+      "tools": [
+        "unity_terrain_place_trees"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_place_trees"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/raise-lower",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "146c88338f5d42d1e3535ca25e2a70c8c8d34cfd3c474a27b7aaff50880abd79",
+      "tools": [
+        "unity_terrain_raise_lower"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_raise_lower"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/remove-layer",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "18e8010864d1cc98723056e90e575fb75912c97b6e2fa230dc7a5554ec649ba2",
+      "tools": [
+        "unity_terrain_remove_layer"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_remove_layer"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/remove-tree-prototype",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "c6f19538773be979264390e0ae50e7f5c239c9707c6d3416a2d57013df4af874",
+      "tools": [
+        "unity_terrain_remove_tree_prototype"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_remove_tree_prototype"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/resize",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "710f379030e00c21a06ec867582d47276fcb848760e76a53431baea8bdfd253e",
+      "tools": [
+        "unity_terrain_resize"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_resize"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/scatter-detail",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "58470f4319180473de12d33c28691d657171069501dcfa0112a73f235f4f2d83",
+      "tools": [
+        "unity_terrain_scatter_detail"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_scatter_detail"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/set-height",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "350196a9a53b89e89be5a75e725b63086f69c141ffc865d4849fc3b29716c37e",
+      "tools": [
+        "unity_terrain_set_height"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_set_height"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/set-heights-region",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "7bdbef65f54cc7db67175f6ef61d8cdf3630ee6a518c99645293f47c29d48d93",
+      "tools": [
+        "unity_terrain_set_heights_region"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_set_heights_region"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/set-holes",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "0f378628f2dd0d0723bdfb82d79a87f87500a6e1f39f55888f8d64d869a8a31f",
+      "tools": [
+        "unity_terrain_set_holes"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_set_holes"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/set-neighbors",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "655c8961fdf07834ebbb30b1ca46b3007562de9d306c8fe9e10db7f8c3ca1ee9",
+      "tools": [
+        "unity_terrain_set_neighbors"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_set_neighbors"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/set-settings",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "0f77e1e99337d6d1184b50a149d8299a48370cff367c0262a4b7628d42fec323",
+      "tools": [
+        "unity_terrain_set_settings"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_set_settings"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "terrain/smooth",
+      "category": "terrain",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "de3be5da3ba59c4f9cdf9224237278022d638a934d62da2d2c1cfe452fb0bc38",
+      "tools": [
+        "unity_terrain_smooth"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_terrain_smooth"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "testing/get-job",
+      "category": "testing",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "0e899db8f38e7a2c6ece78f4455e42d689b0ee305dde4f0dfc836084606af914",
+      "tools": [
+        "unity_testing_get_job"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_testing_get_job"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "testing/list-tests",
+      "category": "testing",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "deferred-dictionary",
+      "handlerFingerprint": null,
+      "tools": [
+        "unity_testing_list_tests"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_testing_list_tests"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "testing/run-tests",
+      "category": "testing",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "3fcfb082fa25b8fa70d69e9c275a9701309ee769d2da48826c332d3cf778d840",
+      "tools": [
+        "unity_testing_run_tests"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_testing_run_tests"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "texture/info",
+      "category": "texture",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "28f388c83afa36e6498cd3ce7f52a09c8a876d5872c11e3dac064a4523e85189",
+      "tools": [
+        "unity_texture_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_texture_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "texture/reimport",
+      "category": "texture",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "35fd79fe578756269ddde816e1d01ba4c35ed540cc812fae5ced5f0b7f5aabb1",
+      "tools": [
+        "unity_texture_reimport"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_texture_reimport"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "texture/set-import",
+      "category": "texture",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "d779b484920d1c5ed425f977970774261e907948ed97f99388980ce14ffeda75",
+      "tools": [
+        "unity_texture_set_import"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_texture_set_import"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "texture/set-normalmap",
+      "category": "texture",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "6cbf89f0399d8a5b9b7d676646eb3a7dfbc27c23383f2fb2caada9eb95658e8b",
+      "tools": [
+        "unity_texture_set_normalmap"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_texture_set_normalmap"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "texture/set-sprite",
+      "category": "texture",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "6ec57e4a4786f3c24b0a5b985fa2b4104930d020a6ec318fa8381ca783a81098",
+      "tools": [
+        "unity_texture_set_sprite"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_texture_set_sprite"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "ui/create-canvas",
+      "category": "ui",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "ba6356b7362c205246e8ef2844daf56b0841040ca44bd7681af52b090224f1a6",
+      "tools": [
+        "unity_ui_create_canvas"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_ui_create_canvas"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "ui/create-element",
+      "category": "ui",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "cee610814fe039784ad085d75083215ed005223d283865d67a8d7004c8356520",
+      "tools": [
+        "unity_ui_create_element"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_ui_create_element"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "ui/info",
+      "category": "ui",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "2b7c840e0bdfa6acb694658732debb64fae6f196221fd19a3bd6dd5c83f83927",
+      "tools": [
+        "unity_ui_info"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_ui_info"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "ui/set-image",
+      "category": "ui",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "754ba4c86a01a6f7a7a8a5f557d6866aff1e66a4248022d47ec3bba4d7084d1e",
+      "tools": [
+        "unity_ui_set_image"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_ui_set_image"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "ui/set-text",
+      "category": "ui",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "74e343bc4e6f00eab2c9c755a77529d207dc8f2877712a546d23a1f66ad5177e",
+      "tools": [
+        "unity_ui_set_text"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_ui_set_text"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "uma/create-overlay",
+      "category": "uma",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "0e61eedf1db80f34bccc704c74b84b7cf6375049c26c84835c185baf8c301080",
+      "tools": [
+        "unity_uma_create_overlay"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_uma_create_overlay"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "uma/create-race",
+      "category": "uma",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "bdc35f76d8863dbc0f10be8ea755add50c88610feefd70530ce1780187e34c5a",
+      "tools": [
+        "unity_uma_create_race"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_uma_create_race"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "uma/create-slot",
+      "category": "uma",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "9dd63f769d2496bc6a2315092694ecc3a220ab9c20d6f2e1e94a285e9e20ba67",
+      "tools": [
+        "unity_uma_create_slot"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_uma_create_slot"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "uma/create-wardrobe-from-fbx",
+      "category": "uma",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "6226e88ecf47a854bd0d5f48f9f169ec42cf4bd3ecfb8161e963dc550e22ef82",
+      "tools": [
+        "unity_uma_create_wardrobe_from_fbx"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_uma_create_wardrobe_from_fbx"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "uma/create-wardrobe-recipe",
+      "category": "uma",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "15ffd8ff11755ba0169223ed59d86ff32ddeb1d1f03d2c94b45ceeb126fc6f7f",
+      "tools": [
+        "unity_uma_create_wardrobe_recipe"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_uma_create_wardrobe_recipe"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "uma/edit-race",
+      "category": "uma",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "e730a54ccc9a50968502573de362692170cb502306d046ae4074fbbc4ab0e474",
+      "tools": [
+        "unity_uma_edit_race"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_uma_edit_race"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "uma/get-project-config",
+      "category": "uma",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "9767cdacd2191c1e0b018fd30e8ef92606a998547383a52674cc7e0365775636",
+      "tools": [
+        "unity_uma_get_project_config"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_uma_get_project_config"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "uma/inspect-fbx",
+      "category": "uma",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "ba93d6d7dbeb43ec25443545aacd23d7315d3e0e1b035f30375f1403f1b050ee",
+      "tools": [
+        "unity_uma_inspect_fbx"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_uma_inspect_fbx"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "uma/list-global-library",
+      "category": "uma",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "c385b9b85b21c02aecc466c6aeee077668004901227dfbd08e199258b2f2801e",
+      "tools": [
+        "unity_uma_list_global_library"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_uma_list_global_library"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "uma/list-uma-materials",
+      "category": "uma",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "fed2b990cb5e34174dcdfb599cfd2100ea027b98b9947b9bee31599bada4b91f",
+      "tools": [
+        "unity_uma_list_uma_materials"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_uma_list_uma_materials"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "uma/list-wardrobe-slots",
+      "category": "uma",
+      "readOnly": true,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "d33789658c7a3501c7497f91ae92cbfa6c161a664d906af33845bf5c3740c483",
+      "tools": [
+        "unity_uma_list_wardrobe_slots"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_uma_list_wardrobe_slots"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "uma/rebuild-global-library",
+      "category": "uma",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "6c80d3e019043b89b594d6b134c6c9838e38ff5ea4246b1100303ddd86569841",
+      "tools": [
+        "unity_uma_rebuild_global_library"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_uma_rebuild_global_library"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "uma/register-assets",
+      "category": "uma",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "b6571f9e359631c5d98ee6c628b42a61931c4abb820e815987e9b7eb6921a366",
+      "tools": [
+        "unity_uma_register_assets"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_uma_register_assets"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "uma/rename-asset",
+      "category": "uma",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "c7bda8d65b70f63d0ac66f5619f1945b911dce7ffd7cb0d9efd5a1b0f6b3b36d",
+      "tools": [],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "uma/verify-recipe",
+      "category": "uma",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "0593399d9e95459cf7ee8d5069ec2a2487076e75f288dbd28071d3e6d514a863",
+      "tools": [
+        "unity_uma_verify_recipe"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_uma_verify_recipe"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "uma/wardrobe-equip",
+      "category": "uma",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "8579f74a5cac2a163d2716f1e9cc1435ee5dabea8bbaf008b8afc51c145f1ebf",
+      "tools": [
+        "unity_uma_wardrobe_equip"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_uma_wardrobe_equip"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "undo/clear",
+      "category": "undo",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "e5df4ea5c7bd450a96aa3ac6c4ad37ef3ea8ef0950d3ce30d0c919d76b4cc936",
+      "tools": [
+        "unity_undo_clear"
+      ],
+      "toolNamesByLazyDerivation": [
+        "unity_undo_clear"
+      ],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "undo/history",
+      "category": "undo",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "5c74788be544fec3982aca9f8f14723acc5c6cc7b526f75fa47f442b0075d8a4",
+      "tools": [
+        "unity_undo_history"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "undo/last",
+      "category": "undo",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "2dc0f52afa705ad11108e9ad73217e1abcdd180adcfc9ca93c6a41f64ad5e2f3",
+      "tools": [
+        "unity_undo_last"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "undo/perform",
+      "category": "undo",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "f2785b503707aaf2beba315c9e57ad4f06899c04e434dc69c97859b1c488e558",
+      "tools": [
+        "unity_undo"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    },
+    {
+      "route": "undo/redo",
+      "category": "undo",
+      "readOnly": false,
+      "registeredByPlugin": true,
+      "dispatch": "switch",
+      "handlerFingerprint": "b51f1a9f6a5c10c8255d92beeacd9c5592470ad7c31735db4df60aa365647510",
+      "tools": [
+        "unity_redo"
+      ],
+      "toolNamesByLazyDerivation": [],
+      "graphicsRequirement": "unknown",
+      "nativeModes": [],
+      "packageDependency": null,
+      "status": "unverified"
+    }
+  ]
+}
