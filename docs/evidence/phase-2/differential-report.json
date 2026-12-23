@@ -1,0 +1,2688 @@
+{
+  "schemaVersion": 1,
+  "kind": "node-rust-differential-contract-oracle",
+  "generatedAt": "2026-12-23T07:53:37.276Z",
+  "baselines": {
+    "generatedAt": "2026-12-23T00:00:00Z",
+    "server": {
+      "repository": "https://github.com/AnkleBreaker-Studio/unity-mcp-server",
+      "version": "2.36.0",
+      "commit": "a669788cd367de7f0b7bfd657a66807a9156628a",
+      "tagCommit": "9c84ff9fe22db1202bc003a56910f3add7a18d08"
+    },
+    "plugin": {
+      "repository": "https://github.com/AnkleBreaker-Studio/unity-mcp-plugin",
+      "version": "2.41.5",
+      "commit": "44f072f8f27042ce4f1d6642d8db7e5b11762247"
+    }
+  },
+  "environment": {
+    "node": "v26.13.0",
+    "platform": "win32",
+    "arch": "x64",
+    "rustBinary": "manou.exe",
+    "fakeHub": "fake-unity-hub.exe"
+  },
+  "invocationModel": {
+    "node": "pinned Node server over stdio, protocol-2 mock bridge",
+    "rust": "native manou.exe mcp serve over stdio, independent protocol-2 mock bridge",
+    "context": "unique agent per case; context provider enabled; explicit port override",
+    "comparison": "parsed MCP result (content blocks + isError) and bridge request sequence"
+  },
+  "counts": {
+    "declaredTools": 349,
+    "toolsTested": 349,
+    "toolsPassed": 349,
+    "toolsFailed": 0,
+    "extraCasesTested": 36,
+    "extraCasesPassed": 36,
+    "extraCasesFailed": 0,
+    "checks": 3,
+    "checksPassed": 3
+  },
+  "checks": [
+    {
+      "id": "tools-list",
+      "ok": true,
+      "detail": "matched 80 exposed tools"
+    },
+    {
+      "id": "node-stdout-json-only",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "rust-stdout-json-only",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "tools": [
+    {
+      "name": "unity_list_instances",
+      "tier": "instance",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_select_instance",
+      "tier": "instance",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_hub_list_editors",
+      "tier": "hub",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_hub_available_releases",
+      "tier": "hub",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_hub_install_editor",
+      "tier": "hub",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_hub_install_modules",
+      "tier": "hub",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_hub_get_install_path",
+      "tier": "hub",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_hub_set_install_path",
+      "tier": "hub",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_editor_ping",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_editor_state",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_scene_info",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_scene_open",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_scene_save",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_scene_new",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_scene_hierarchy",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_gameobject_create",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_gameobject_delete",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_gameobject_info",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_gameobject_set_transform",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_component_add",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_component_remove",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_component_get_properties",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_component_set_property",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_component_set_reference",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_component_batch_wire",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_component_get_referenceable",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_asset_list",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_asset_import",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_asset_delete",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_asset_create_prefab",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_asset_instantiate_prefab",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_script_create",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_script_read",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_script_update",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_execute_code",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_material_create",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_renderer_set_material",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_build",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_console_log",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_console_clear",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_get_compilation_errors",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_play_mode",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_execute_menu_item",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_project_info",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_prefab_info",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_set_object_reference",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_gameobject_duplicate",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_gameobject_set_active",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_gameobject_reparent",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_selection_get",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_selection_set",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_selection_focus_scene_view",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_selection_find_by_type",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_search_by_component",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_search_by_tag",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_search_by_layer",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_search_by_name",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_search_assets",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_search_missing_references",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_scene_stats",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_undo",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_undo_last",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_redo",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_undo_history",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_screenshot_game",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_screenshot_scene",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_screenshot_editor_window",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_graphics_scene_capture",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_graphics_game_capture",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_packages_list",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_packages_add",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_packages_remove",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_packages_search",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_packages_info",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_queue_info",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_agents_list",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_agent_log",
+      "tier": "core",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_list_advanced_tools",
+      "tier": "meta",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_advanced_tool",
+      "tier": "meta",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_get_project_context",
+      "tier": "context",
+      "mode": "direct",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_create_controller",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_controller_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_add_parameter",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_remove_parameter",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_add_state",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_remove_state",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_add_transition",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_create_clip",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_clip_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_set_clip_curve",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_set_object_reference_curve",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_add_layer",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_assign_controller",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_get_curve_keyframes",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_remove_curve",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_add_keyframe",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_remove_keyframe",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_add_event",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_remove_event",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_get_events",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_set_clip_settings",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_remove_transition",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_remove_layer",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_create_blend_tree",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_animation_get_blend_tree",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_prefab_create_variant",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_prefab_apply_overrides",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_prefab_revert_overrides",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_prefab_unpack",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_prefab_get_hierarchy",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_prefab_get_properties",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_prefab_set_property",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_prefab_add_component",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_prefab_remove_component",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_prefab_set_reference",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_prefab_add_gameobject",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_prefab_remove_gameobject",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_prefab_variant_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_prefab_compare_variant",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_prefab_apply_variant_override",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_prefab_revert_variant_override",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_prefab_transfer_variant_overrides",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_physics_raycast",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_physics_overlap_sphere",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_physics_overlap_box",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_physics_collision_matrix",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_physics_set_collision_layer",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_physics_set_gravity",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_lighting_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_lighting_create",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_lighting_set_environment",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_lighting_create_reflection_probe",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_lighting_create_light_probe_group",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_audio_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_audio_create_source",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_audio_set_global",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_taglayer_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_taglayer_add_tag",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_taglayer_set_tag",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_taglayer_set_layer",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_taglayer_set_static",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_input_create",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_input_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_input_add_map",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_input_remove_map",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_input_add_action",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_input_remove_action",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_input_add_binding",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_input_add_composite_binding",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_asmdef_create",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_asmdef_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_asmdef_list",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_asmdef_add_references",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_asmdef_remove_references",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_asmdef_set_platforms",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_asmdef_update_settings",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_asmdef_create_ref",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_profiler_enable",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_profiler_stats",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_profiler_memory",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_profiler_frame_data",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_profiler_analyze",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_debugger_enable",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_debugger_events",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_debugger_event_details",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_memory_status",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_memory_breakdown",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_memory_top_assets",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_memory_snapshot",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_shadergraph_status",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_shader_list",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_shadergraph_list",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_shadergraph_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_shader_get_properties",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_shadergraph_create",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_shadergraph_open",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_shadergraph_list_subgraphs",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_vfx_list",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_vfx_open",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_shadergraph_get_nodes",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_shadergraph_get_edges",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_shadergraph_add_node",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_shadergraph_remove_node",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_shadergraph_connect",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_shadergraph_disconnect",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_shadergraph_set_node_property",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_shadergraph_get_node_types",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_amplify_status",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_amplify_list",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_amplify_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_amplify_open",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_amplify_list_functions",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_amplify_get_node_types",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_amplify_get_nodes",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_amplify_get_connections",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_amplify_create_shader",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_amplify_add_node",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_amplify_remove_node",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_amplify_connect",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_amplify_disconnect",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_amplify_node_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_amplify_set_node_property",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_amplify_move_node",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_amplify_save",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_amplify_close",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_amplify_create_from_template",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_amplify_focus_node",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_amplify_master_node_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_amplify_disconnect_all",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_amplify_duplicate_node",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_search_by_shader",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_settings_quality",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_settings_set_quality_level",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_settings_physics",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_settings_set_physics",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_settings_time",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_settings_set_time",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_settings_player",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_settings_set_player",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_settings_render_pipeline",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_undo_clear",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_sceneview_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_sceneview_set_camera",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_graphics_asset_preview",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_graphics_prefab_render",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_graphics_mesh_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_graphics_material_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_graphics_texture_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_graphics_renderer_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_graphics_lighting_summary",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_create",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_set_height",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_flatten",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_add_layer",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_get_height",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_list",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_raise_lower",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_smooth",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_noise",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_set_heights_region",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_get_heights_region",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_remove_layer",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_paint_layer",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_fill_layer",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_add_tree_prototype",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_remove_tree_prototype",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_place_trees",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_clear_trees",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_get_tree_instances",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_add_detail_prototype",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_paint_detail",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_scatter_detail",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_clear_detail",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_set_holes",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_set_settings",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_resize",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_create_grid",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_set_neighbors",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_import_heightmap",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_export_heightmap",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_terrain_get_steepness",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_particle_create",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_particle_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_particle_set_main",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_particle_set_emission",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_particle_set_shape",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_particle_playback",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_scriptableobject_create",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_scriptableobject_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_scriptableobject_set_field",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_scriptableobject_list_types",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_texture_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_texture_set_import",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_texture_reimport",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_texture_set_sprite",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_texture_set_normalmap",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_navmesh_bake",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_navmesh_clear",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_navmesh_add_agent",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_navmesh_add_obstacle",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_navmesh_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_navmesh_set_destination",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_ui_create_canvas",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_ui_create_element",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_ui_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_ui_set_text",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_ui_set_image",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_constraint_add",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_constraint_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_lod_create",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_lod_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_editorprefs_get",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_editorprefs_set",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_editorprefs_delete",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_playerprefs_get",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_playerprefs_set",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_playerprefs_delete",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_playerprefs_delete_all",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_queue_ticket_status",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_mppm_list_scenarios",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_mppm_status",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_mppm_activate_scenario",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_mppm_start",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_mppm_stop",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_mppm_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_mppm_create_scenario",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_mppm_list_players",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_mppm_activate_player",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_mppm_deactivate_player",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_testing_run_tests",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_testing_get_job",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_testing_list_tests",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_spriteatlas_create",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_spriteatlas_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_spriteatlas_add",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_spriteatlas_remove",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_spriteatlas_settings",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_spriteatlas_delete",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_spriteatlas_list",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_uma_inspect_fbx",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_uma_create_slot",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_uma_create_overlay",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_uma_create_wardrobe_recipe",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_uma_register_assets",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_uma_list_global_library",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_uma_list_wardrobe_slots",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_uma_list_uma_materials",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_uma_get_project_config",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_uma_verify_recipe",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_uma_rebuild_global_library",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_uma_create_wardrobe_from_fbx",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_uma_wardrobe_equip",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_uma_edit_race",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_uma_create_race",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_probuilder_create_shape",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_probuilder_info",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_probuilder_extrude_faces",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_probuilder_bevel_edges",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_probuilder_subdivide",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_probuilder_delete_faces",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_probuilder_translate_faces",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_probuilder_flip_normals",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_probuilder_set_face_material",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_probuilder_boolean",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_probuilder_combine",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_probuilder_probuilderize",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_probuilder_center_pivot",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "name": "unity_probuilder_export_mesh",
+      "tier": "advanced",
+      "mode": "advanced-gateway",
+      "ok": true,
+      "mismatches": []
+    }
+  ],
+  "extraCases": [
+    {
+      "id": "gateway-readonly-core-proxy",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "gateway-refuses-core-write",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "gateway-capture-core-escape-hatch",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "gateway-dynamic-only-route",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "gateway-unknown-tool-suggestions",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "gateway-missing-tool-param",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "catalog-search",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "catalog-category-schemas",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "catalog-category-unknown",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "catalog-core-tool",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "catalog-dynamic-only-tool",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "catalog-invalid-search-type",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "component-set-property-numeric-string",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "component-set-property-bool-string",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "animation-typeName-alias",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "animation-blend-tree-alias",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "prefab-asset-add-gameobject-alias",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "profiler-enable-alias",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "debugger-event-details-alias",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "terrain-heights-2d",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "terrain-heights-ragged-refusal",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "terrain-holes-refusal",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "terrain-holes-circle",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "heightmap-import-raw-depth",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "heightmap-export-bad-byte-order",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "heightmap-export-unsupported-format",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "terrain-place-trees-aliases",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "terrain-create-grid-aliases",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "terrain-steepness-world-position",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "terrain-steepness-outside",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "console-stack-shaping",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "component-batch-wire-degrade",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "build-managed-code-variant-protocol-gate",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "testing-run-tests-filter-alias",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "advanced-tool-invalid-params-type",
+      "ok": true,
+      "mismatches": []
+    },
+    {
+      "id": "queue-info-server-agent-state",
+      "ok": true,
+      "mismatches": []
+    }
+  ],
+  "status": "pass"
+}

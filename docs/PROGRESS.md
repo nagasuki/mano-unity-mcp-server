@@ -23,7 +23,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 |---|---|---|
 | 0 — Baseline | PASS | 349 tools / 338 routes frozen; Node 293/293; 3 native suites pass on 6000.6.0f1 |
 | 1 — Rust foundations | PASS | Native `manou` MCP stdio + CLI; 70/70 Rust tests; fmt/clippy/release pass |
-| 2 — Parity server | in progress | Full tool contract/dispatch ported; differential verification and evidence in progress |
+| 2 — Parity server | IN_PROGRESS | Contract port complete: differential 349/349, focused 36/36; GUI-mode old-plugin smoke pending authorization |
 | 3 — Batch bridge | pending | — |
 | 4 — Supervisor | pending | — |
 | 5 — Authoring parity | pending | — |
@@ -76,14 +76,19 @@ State: **PASS**
 - **Execution**: PASS. Fresh snippet assembly per call, compilation/runtime
   diagnostics, metadata reference cache bounds, no leftover temporary DLLs.
   Evidence: `docs/evidence/phase-0/unity-execution.json`.
-- Extended baseline suites against an immutable `git archive` snapshot of the
-  pinned plugin: **14/14 PASS** — Health, Undo, Serialization, RequestInput,
-  QueueAdmission, HttpDiagnostics, ResultRetention, SessionRetention,
-  RequestBody, RequestShutdown, TestPagination, Dashboard, Packages, Testing.
-  Each ran in its own disposable Unity 6000.6.0f1 project. Evidence:
-  `docs/evidence/phase-0/unity-extended-baseline.json` (suites currently 14;
-  further optional-package suites are reported separately when they finish).
+- Full native baseline: **26/26 suites PASS** on Unity 6000.6.0f1 — Queue,
+  QueueAdmission, ResultRetention, SessionRetention, Health, Monitoring,
+  RequestInput, RequestBody, HttpDiagnostics, Serialization, RequestShutdown,
+  Undo, Testing, TestPagination, TestPersistence, TestResults, Packages,
+  Dashboard, ParrelSync, HistoryNotifications, HistoryPersistence, GraphicsCapture,
+  AssetPreview, MeshMetadata, EditorCapture, Execution. Queue/GraphicsCapture/
+  Execution used the live pinned checkout; the other 23 used an immutable git
+  archive of the pinned plugin. Each suite ran in its own disposable project.
+  Evidence: `docs/evidence/phase-0/unity-extended-baseline.json` (includes canonical
+  report paths; logs/fixtures remain ignored).
 - Optional-package/licensed fixtures remain unconfirmed and are not assumed.
+  The ParrelSync suite passing does not by itself prove an installed ParrelSync
+  package was present; package-present fixtures are tracked in Phase 7.
 
 Parity at Phase 0 close: contract verified 0/349, native verified 0/338 routes,
 blocked 0, unverified 362 matrix entries (349 upstream tools + 2 route-level
@@ -169,3 +174,91 @@ State: **PASS**
 Phase 2 — run the differential Node-oracle suite for all 347 named operations +
 2 gateways, reconcile mismatches, record contract evidence, and update the
 capability matrix (native parity remains separate).
+
+## Phase 2 — Complete Rust server parity (contract scope)
+
+State: **IN_PROGRESS** — contract gate PASS; the gate's GUI-mode old-plugin smoke
+is not yet executed because the master prompt forbids launching the Unity GUI
+without explicit user approval, and approval prompts are disabled in this session.
+No full-parity release is claimed.
+
+### Changes
+- Completed native dispatch for every declared upstream tool, the two meta
+  gateways, dynamic-only route `uma/rename-asset`, the 30 lazy-route mismatches
+  (cached-handler routing), core read-only proxy gating, Hub CLI tools, instance
+  selection, context injection/resources, image content blocks, console stack
+  shaping, test-run polling, play-mode readback verification, build
+  `managedCodeVariant` protocol gating, component value coercion, batch-wire
+  legacy degradation, terrain argument aliases/flattening/refusals and lazy
+  non-object parameter forwarding.
+- Fixed rmcp `_meta` routing: rmcp extracts params-level `_meta` into
+  `RequestContext.meta`; the adapter now merges it with typed params so
+  `agentId`/`port` reach per-request routing, queue submissions and context
+  markers. Regression test added.
+- Added `tests/oracle/differential.mjs`: starts real Node and Rust stdio servers
+  against independent protocol-2 mock bridges with identical context and route
+  fixtures, then compares normalized MCP results and exact bridge request
+  sequences for all 349 declared tools + 36 focused cases.
+- Added `tests/fixtures/fake-unity-hub` (standalone test-only binary) and
+  `scripts/update-capability-matrix.mjs` to promote only evidenced contract
+  entries. Mock/contract evidence promotes to `implemented_unverified`; native
+  verification remains separate.
+- Added concurrent two-project/two-agent isolation test (distinct mock bridges,
+  distinct context, queue agent IDs pinned per project).
+
+### Differential evidence
+- Command:
+  `node tests/oracle/differential.mjs --rust-binary target/debug/manou.exe --fake-hub tests/fixtures/fake-unity-hub/target/debug/fake-unity-hub.exe --report docs/evidence/phase-2/differential-report.json`
+- Result: **349/349 tools matched**, **36/36 focused cases matched**, **3/3
+  checks passed** (80-tool list exact; Node stdout pure; Rust stdout pure).
+- Focused coverage includes read-only core proxy, core-write refusal, capture
+  escape hatch, dynamic-only route, unknown-tool suggestions, missing/invalid
+  gateway params, advanced catalog search/category/schema/dynamic discovery,
+  component value coercion, animation/prefab/profiler/debugger/terrain aliases,
+  terrain heights flattening/refusals, heightmap depth/byte-order/format rules,
+  terrain steepness world-position conversion, console stack shaping,
+  batch-wire legacy degradation, build protocol gating and test filter aliases.
+- Capability matrix after promotion: **351 implemented_unverified** (349 tools +
+  2 special routes), **11 unverified** reserved Mano tools, **0 native verified**.
+- Evidence: `docs/evidence/phase-2/differential-report.json`,
+  `manifests/capability-matrix.json`, `docs/CAPABILITY_MATRIX.md`.
+
+### Additional native test
+- Upstream C# baseline suite results extended to **26/26 PASS** (see Phase 0
+  evidence); this includes the real queue/reload/retry/legacy HTTP dispatcher
+  suite against the old C# plugin, but it is not a GUI-mode smoke.
+
+### Tests / exact commands (this phase)
+- `scripts/check.ps1 -SkipRelease`: fmt check, Clippy `-D warnings`, workspace
+  tests **72/72 pass** (Phase-1 baseline 70 plus `_meta` routing regression and
+  two-project concurrent isolation tests).
+- `cargo build --workspace --release`: recorded in
+  `docs/evidence/phase-2/rust-checks.json`.
+- Differential oracle run (Node vs Rust): 349/349 tools, 36/36 extras, 3/3 checks
+  — `docs/evidence/phase-2/differential-report.json`.
+
+### Benchmark
+- NOT RUN. No latency/memory claims.
+
+### Issues/limitations
+- **Gate item not executed:** actual old-plugin GUI smoke. The upstream plugin
+  cannot start its bridge in normal `-batchmode` because of its intentional batch
+  guards; exact GUI behavior requires launching Unity GUI. No GUI was launched
+  automatically. The contract server, legacy fallback, and the upstream native
+  Queue suite (including legacy-synchronous callers) pass, but that is not
+  claimed as GUI-mode verification.
+- Native Unity routes remain `implemented_unverified`; contract tests use a mock
+  bridge and fake Unity Hub. Native packages and GUI-only operations need later
+  phases.
+- Optional integration packages remain unverified; no package-present native
+  fixture was available/claimed in this phase.
+
+### Phase 2 checkpoint
+- Server: pending commit `feat(parity-server): port complete AnkleBreaker server to Rust`.
+- Plugin: unchanged, `1ad40dacc23ad8f53ebb79f93f16c092a252a3fa`.
+
+### Next phase/task
+Phase 3 — implement the safe managed batch Unity worker (opt-in launch
+manifest/nonce, registry/identity, authenticated endpoint, GUI/news guards,
+AssetImportWorker exclusion) and validate with native Unity fixtures. GUI smoke
+remains an explicit pending gate requiring user authorization.

@@ -19,3 +19,7 @@ Thumbs.db
 # Local benchmark / profiler artifacts
 /bench-results/
 /target-criterion/
+
+# Test-fixture build outputs
+/tests/fixtures/fake-unity-hub/target/
+

@@ -17,6 +17,8 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
 - **Native tool executor** — the upstream 349 tool contracts (347 operations + 2
   gateways), 80 individually exposed MCP tools, 338 plugin routes and the
   advanced-tool discovery/dispatch rules are embedded from deterministic manifests.
+  Differential contract checks currently match the pinned Node server for **349/349
+  tools and 36/36 focused cases**; see `docs/evidence/phase-2/differential-report.json`.
 - **Exact queue transport** — local HTTP bridge with protocol-2 negotiation,
   `submit-once` retry safety, session-scoped polling, legacy fallback, unknown-outcome
   reporting, response budgets and cancellation.
@@ -36,7 +38,7 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
 |---|---|---|
 | 0 — Fork/baseline/license | PASS | Pinned clones, manifests, NOTICE, Node + native baseline suites |
 | 1 — Rust foundations/protocol | PASS | Workspace, rmcp stdio, CLI, mock bridge, budgets, cancellation |
-| 2 — Full native parity server | in progress | All tool contracts/dispatch ported; differential verification and evidence pending |
+| 2 — Full native parity server | contract pass; GUI smoke pending | 349/349 tools + 36/36 focused cases match pinned Node oracle; native parity still unverified |
 | 3 — Batch Unity worker | pending | Phase-3 work |
 | 4 — Shared supervisor | pending | Phase-4 work |
 | 5–10 | pending | See `docs/PROGRESS.md` |

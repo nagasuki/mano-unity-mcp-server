@@ -156,6 +156,14 @@ pub(crate) async fn dispatch_editor_tool(
         "unity_terrain_get_steepness" => {
             return dispatch_terrain_steepness(runtime, ctx, args).await;
         }
+        "unity_queue_ticket_status" => {
+            let ticket_id = args.get("ticketId").cloned().unwrap_or(Value::Null);
+            let value = runtime
+                .bridge
+                .ticket_status(ctx.bridge_url, &ticket_id, ctx.agent_id, ctx.cancel)
+                .await;
+            return Ok(ToolOutput::Value(value));
+        }
         _ => {}
     }
 
@@ -885,13 +893,13 @@ fn heightmap_request(params: &Map<String, Value>, other_formats: &[&str]) -> Res
         Some(Value::String(text)) => text.clone(),
         Some(other) => js_string(other),
     };
+    // The pinned bridge's `heightmapRequest` returns `{ refusal: { ... } }`,
+    // but its callers destructure and return the inner refusal object directly.
     let refuse = |message: String| -> Value {
         json!({
-            "refusal": {
-                "success": false,
-                "code": "heightmap_format_unsupported",
-                "error": message
-            }
+            "success": false,
+            "code": "heightmap_format_unsupported",
+            "error": message
         })
     };
     if let Some(byte_order) = request.get("byteOrder")
@@ -1012,19 +1020,14 @@ mod tests {
             .unwrap();
         assert!(heightmap_request(&args, &["texture"]).is_ok());
         let error = heightmap_request(&args, &[]).unwrap_err();
-        assert_eq!(error["refusal"]["code"], "heightmap_format_unsupported");
+        assert_eq!(error["code"], "heightmap_format_unsupported");
 
         let args = json!({"filePath": "Assets/a.raw", "byteOrder": "big"})
             .as_object()
             .cloned()
             .unwrap();
         let error = heightmap_request(&args, &[]).unwrap_err();
-        assert!(
-            error["refusal"]["error"]
-                .as_str()
-                .unwrap()
-                .contains("little-endian")
-        );
+        assert!(error["error"].as_str().unwrap().contains("little-endian"));
     }
 
     #[test]

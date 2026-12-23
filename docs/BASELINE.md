@@ -104,14 +104,12 @@ with a local `file:` package dependency. Sanitized results are committed in
 | GraphicsCapture | -batchmode GPU (Direct3D11) | PASS — 17/17 checks; Built-in pipeline, PNG pixel checks, render-target restore, 20 repeats without retained textures | `unity-graphics-capture.json` |
 | Execution | -batchmode -nographics | PASS — fresh snippet assembly per call, compile/runtime diagnostics, metadata cache bounds, no leftover DLLs | `unity-execution.json` |
 
-Extended baseline suites ran against an immutable `git archive` snapshot of the
-pinned plugin, so later product edits cannot contaminate them:
-- **14/14 PASS** in `unity-extended-baseline.json`: Health, Undo, Serialization,
-  RequestInput, QueueAdmission, HttpDiagnostics, ResultRetention, SessionRetention,
-  RequestBody, RequestShutdown, TestPagination, Dashboard, Packages, Testing.
-- Additional suites (ParrelSync, history, monitoring, test persistence, asset
-  preview/mesh metadata, editor capture) were scheduled separately against the
-  same snapshot; only their actual reports are used for promotion.
+All 26 upstream validation suites passed on Unity 6000.6.0f1:
+`docs/evidence/phase-0/unity-extended-baseline.json` lists each suite, result and
+canonical report path. Queue, GraphicsCapture and Execution ran against the live
+pinned checkout; the other 23 ran against an immutable `git archive` snapshot of
+the pinned plugin. Passing the ParrelSync suite does not by itself prove the
+ParrelSync package was installed; package-present fixtures are tracked in Phase 7.
 
 Optional packages (ProBuilder, UMA, Shader Graph/VFX Graph, MPPM, Memory Profiler,
 ParrelSync, Amplify Shader Editor, Input System, TextMeshPro, Cinemachine) are not

@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "phase": 2,
+  "component": "native-parity-server",
+  "environment": {
+    "os": "Windows 11 (x64)",
+    "rust": "1.95.0 (59807616e 2026-04-14)",
+    "hostToolchain": "1.95.0-x86_64-pc-windows-gnu",
+    "linker": "WinLibs MinGW-w64 16.2.0 / binutils 2.47 via scripts/rust-env.ps1",
+    "nodeOracle": "v26.13.0 (test harness only)"
+  },
+  "commands": [
+    {
+      "command": "scripts/check.ps1 -SkipRelease",
+      "exitCode": 0,
+      "result": "pass",
+      "checks": [
+        "cargo fmt --all -- --check",
+        "cargo clippy --workspace --all-targets --all-features -- -D warnings",
+        "cargo test --workspace --all-features"
+      ]
+    },
+    {
+      "command": "cargo test --workspace --all-features",
+      "exitCode": 0,
+      "result": "pass",
+      "tests": {
+        "total": 72,
+        "passed": 72,
+        "failed": 0,
+        "phase1Baseline": 70,
+        "added": [
+          "explicit _meta.agentId routing through MCP to queue + context",
+          "two projects isolated across concurrent agents (distinct queue agents and contexts)"
+        ]
+      }
+    },
+    {
+      "command": "node tests/oracle/differential.mjs --rust-binary target/debug/manou.exe --fake-hub tests/fixtures/fake-unity-hub/target/debug/fake-unity-hub.exe --report docs/evidence/phase-2/differential-report.json",
+      "exitCode": 0,
+      "result": "pass",
+      "differential": {
+        "toolsTested": 349,
+        "toolsPassed": 349,
+        "extraCasesTested": 36,
+        "extraCasesPassed": 36,
+        "checksPassed": 3,
+        "artifact": "docs/evidence/phase-2/differential-report.json"
+      }
+    },
+    {
+      "command": ". ./scripts/rust-env.ps1; cargo build --workspace --release",
+      "exitCode": 0,
+      "result": "pass",
+      "durationMs": 95000,
+      "artifact": "target/release/manou.exe",
+      "artifactBytes": 8163559
+    },
+    {
+      "command": "scripts/test-no-node.ps1",
+      "exitCode": 0,
+      "result": "pass",
+      "detail": "release binary listed 349 declared tools with Node/npm absent from PATH"
+    }
+  ],
+  "nativeUnityBaseline": {
+    "upstreamSuitesPassed": 26,
+    "upstreamSuitesTotal": 26,
+    "evidence": "docs/evidence/phase-0/unity-extended-baseline.json",
+    "scope": "Upstream pinned plugin C# suites on Unity 6000.6.0f1; not a GUI-mode smoke and not native verification of the Rust server routes."
+  },
+  "gateStatus": {
+    "contractTransportCoverage": "pass",
+    "oldPluginGuiSmoke": "not_executed — requires explicit authorization to launch Unity GUI",
+    "nativeFeatureVerification": "not_started — tracked in later phases",
+    "fullParityReleaseClaim": false
+  }
+}

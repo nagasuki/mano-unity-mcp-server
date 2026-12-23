@@ -178,6 +178,14 @@ impl McpProcess {
         .await
     }
 
+    async fn call_tool_with_meta(&mut self, name: &str, arguments: Value, meta: Value) -> Value {
+        self.request(
+            "tools/call",
+            json!({ "name": name, "arguments": arguments, "_meta": meta }),
+        )
+        .await
+    }
+
     async fn stderr(&self) -> String {
         self.stderr.lock().await.clone()
     }
@@ -662,6 +670,180 @@ async fn project_context_is_injected_once_and_exposed_as_resources() {
         )
         .await;
     assert!(bad.get("error").is_some(), "{bad}");
+}
+
+#[tokio::test]
+async fn explicit_agent_meta_is_used_for_queue_and_context() {
+    let bridge = MockBridge::start().await;
+    bridge
+        .set_context(|category| {
+            if category.is_none() {
+                Some(json!({
+                    "enabled": true,
+                    "categories": [{"category": "Rules", "content": "Meta-aware context."}]
+                }))
+            } else {
+                None
+            }
+        })
+        .await;
+    let mut mcp = McpProcess::start(bridge.port(), &[]).await;
+    mcp.initialize().await;
+    let response = mcp
+        .call_tool_with_meta(
+            "unity_editor_state",
+            json!({"port": bridge.port()}),
+            json!({"agentId": "meta-agent"}),
+        )
+        .await;
+    assert_eq!(response["result"]["isError"], false, "{response}");
+    let submissions = bridge.submissions().await;
+    assert_eq!(
+        submissions[0]["agentId"], "meta-agent",
+        "explicit _meta.agentId must reach the queue submission: {}",
+        submissions[0]
+    );
+    assert!(result_text(&response).contains("Meta-aware context."));
+}
+
+#[tokio::test]
+async fn two_projects_stay_isolated_across_concurrent_agents() {
+    let alpha = MockBridge::start().await;
+    let beta = MockBridge::start().await;
+    alpha
+        .set_instance(json!({"projectName": "Alpha", "projectPath": "C:/Projects/Alpha"}))
+        .await;
+    beta.set_instance(json!({"projectName": "Beta", "projectPath": "C:/Projects/Beta"}))
+        .await;
+    alpha
+        .set_context(|category| {
+            if category.is_none() {
+                Some(json!({
+                    "enabled": true,
+                    "categories": [{"category": "Rules", "content": "Alpha project rules."}]
+                }))
+            } else {
+                None
+            }
+        })
+        .await;
+    beta.set_context(|category| {
+        if category.is_none() {
+            Some(json!({
+                "enabled": true,
+                "categories": [{"category": "Rules", "content": "Beta project rules."}]
+            }))
+        } else {
+            None
+        }
+    })
+    .await;
+
+    let directory = TestDir::new();
+    let registry = directory.path.join("instances.json");
+    std::fs::write(
+        &registry,
+        json!([{"port": alpha.port()}, {"port": beta.port()}]).to_string(),
+    )
+    .unwrap();
+    let registry_path = registry.to_string_lossy().into_owned();
+    let dir_path = directory.path.to_string_lossy().into_owned();
+    let mut mcp = McpProcess::start(
+        alpha.port(),
+        &[
+            ("UNITY_INSTANCE_REGISTRY", &registry_path),
+            ("LOCALAPPDATA", &dir_path),
+            ("HOME", &dir_path),
+        ],
+    )
+    .await;
+    mcp.initialize().await;
+
+    let select_alpha = mcp
+        .call_tool_with_meta(
+            "unity_select_instance",
+            json!({"projectName": "Alpha"}),
+            json!({"agentId": "agent-alpha"}),
+        )
+        .await;
+    assert_eq!(
+        last_json_payload(&select_alpha)["success"],
+        true,
+        "{select_alpha}"
+    );
+    let select_beta = mcp
+        .call_tool_with_meta(
+            "unity_select_instance",
+            json!({"projectName": "Beta"}),
+            json!({"agentId": "agent-beta"}),
+        )
+        .await;
+    assert_eq!(
+        last_json_payload(&select_beta)["success"],
+        true,
+        "{select_beta}"
+    );
+
+    // Both agents call the same unpinned tool concurrently; each must hit its own
+    // selected project and receive that project's context.
+    let alpha_id = mcp
+        .send_request(
+            "tools/call",
+            json!({
+                "name": "unity_editor_state",
+                "arguments": {},
+                "_meta": {"agentId": "agent-alpha"}
+            }),
+        )
+        .await;
+    let beta_id = mcp
+        .send_request(
+            "tools/call",
+            json!({
+                "name": "unity_editor_state",
+                "arguments": {},
+                "_meta": {"agentId": "agent-beta"}
+            }),
+        )
+        .await;
+    let mut responses = Vec::new();
+    for _ in 0..2 {
+        responses.push(
+            mcp.read_json(Duration::from_secs(10))
+                .await
+                .expect("concurrent project call"),
+        );
+    }
+    let alpha_response = responses
+        .iter()
+        .find(|message| message["id"] == alpha_id)
+        .expect("alpha response");
+    let beta_response = responses
+        .iter()
+        .find(|message| message["id"] == beta_id)
+        .expect("beta response");
+    assert_eq!(
+        alpha_response["result"]["isError"], false,
+        "{alpha_response}"
+    );
+    assert_eq!(beta_response["result"]["isError"], false, "{beta_response}");
+    let alpha_text = result_text(alpha_response);
+    let beta_text = result_text(beta_response);
+    assert!(alpha_text.contains("Alpha project rules."), "{alpha_text}");
+    assert!(!alpha_text.contains("Beta project rules."), "{alpha_text}");
+    assert!(beta_text.contains("Beta project rules."), "{beta_text}");
+    assert!(!beta_text.contains("Alpha project rules."), "{beta_text}");
+
+    let alpha_submissions = alpha.submissions().await;
+    let beta_submissions = beta.submissions().await;
+    assert_eq!(alpha_submissions.len(), 1);
+    assert_eq!(beta_submissions.len(), 1);
+    assert_eq!(alpha_submissions[0]["agentId"], "agent-alpha");
+    assert_eq!(beta_submissions[0]["agentId"], "agent-beta");
+    let alpha_seen = alpha.seen().await;
+    let beta_seen = beta.seen().await;
+    assert_eq!(alpha_seen[0].route, "editor/state");
+    assert_eq!(beta_seen[0].route, "editor/state");
 }
 
 #[tokio::test]

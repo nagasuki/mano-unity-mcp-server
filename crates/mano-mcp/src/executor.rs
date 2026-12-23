@@ -505,12 +505,14 @@ impl Runtime {
                     .to_string(),
             ));
         };
-        let params = args
-            .get("params")
-            .filter(|value| value.is_object())
-            .and_then(Value::as_object)
-            .cloned()
-            .unwrap_or_default();
+        // Preserve the pinned handler's `params || {}` semantics. Cached handlers
+        // receive an object; lazy route dispatch forwards truthy non-object values
+        // verbatim (the bridge then serializes them as-is).
+        let params_value = match args.get("params") {
+            Some(value) if js_truthy(value) => value.clone(),
+            _ => json!({}),
+        };
+        let params = params_value.as_object().cloned().unwrap_or_default();
         let core_capture = matches!(
             tool,
             "unity_graphics_scene_capture" | "unity_graphics_game_capture"
@@ -548,7 +550,7 @@ impl Runtime {
                 .send_command(
                     ctx.bridge_url,
                     route,
-                    &Value::Object(params),
+                    &params_value,
                     ctx.agent_id,
                     ctx.cancel,
                 )

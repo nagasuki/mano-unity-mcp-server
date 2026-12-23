@@ -57,10 +57,24 @@ impl ManoMcpServer {
     }
 }
 
-fn meta_from_request_meta(
-    meta: Option<&rmcp::model::RequestMetaObject>,
+fn merge_meta(
+    own: Option<&rmcp::model::RequestMetaObject>,
+    context_meta: &rmcp::model::RequestMetaObject,
 ) -> Option<Map<String, Value>> {
-    meta.map(|meta| meta.0.0.clone())
+    // rmcp extracts params-level `_meta` into the request extensions and exposes
+    // it as RequestContext.meta. Some request types may also keep it in the typed
+    // params, so merge both with the typed params taking precedence.
+    let mut merged = context_meta.0.0.clone();
+    if let Some(own) = own {
+        for (key, value) in &own.0.0 {
+            merged.insert(key.clone(), value.clone());
+        }
+    }
+    if merged.is_empty() {
+        None
+    } else {
+        Some(merged)
+    }
 }
 
 impl ServerHandler for ManoMcpServer {
@@ -88,7 +102,7 @@ impl ServerHandler for ManoMcpServer {
         request: CallToolRequestParams,
         context: RequestContext<RoleServer>,
     ) -> Result<CallToolResponse, McpError> {
-        let meta = meta_from_request_meta(request.meta.as_ref());
+        let meta = merge_meta(request.meta.as_ref(), &context.meta);
         let response = self
             .runtime
             .call_tool(&request.name, request.arguments, meta, Some(&context.ct))
@@ -106,9 +120,10 @@ impl ServerHandler for ManoMcpServer {
         request: Option<PaginatedRequestParams>,
         context: RequestContext<RoleServer>,
     ) -> Result<ListResourcesResult, McpError> {
-        let meta = request
-            .as_ref()
-            .and_then(|params| meta_from_request_meta(params.meta.as_ref()));
+        let meta = merge_meta(
+            request.as_ref().and_then(|params| params.meta.as_ref()),
+            &context.meta,
+        );
         let categories = match self
             .runtime
             .list_context_categories(meta.as_ref(), Some(&context.ct))
@@ -151,7 +166,7 @@ impl ServerHandler for ManoMcpServer {
         }
         let category = decode_uri_component(encoded)
             .map_err(|message| McpError::internal_error(message, None))?;
-        let meta = meta_from_request_meta(request.meta.as_ref());
+        let meta = merge_meta(request.meta.as_ref(), &context.meta);
         let text = self
             .runtime
             .read_context_category(meta.as_ref(), &category, Some(&context.ct))

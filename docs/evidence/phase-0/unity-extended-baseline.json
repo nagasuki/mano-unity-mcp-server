@@ -1,109 +1,142 @@
 {
   "schemaVersion": 1,
   "phase": 0,
-  "snapshot": "immutable git archive of upstream plugin v2.41.5",
+  "snapshot": "pinned upstream plugin v2.41.5",
   "editor": "6000.6.0f1",
   "os": "Windows 11",
+  "suiteCount": 26,
+  "allPassed": true,
   "suites": [
     {
-      "suite": "Health",
-      "exitCode": 0,
+      "suite": "AssetPreview",
       "passed": true,
-      "error": "",
-      "report": ".work/unity-baseline-extra-a/Health/Library/UnityMcpQueueHealthValidation.json"
-    },
-    {
-      "suite": "Undo",
-      "exitCode": 0,
-      "passed": true,
-      "error": "",
-      "report": ".work/unity-baseline-extra-a/Undo/Library/UnityMcpUndoValidation.json"
-    },
-    {
-      "suite": "Serialization",
-      "exitCode": 0,
-      "passed": true,
-      "error": "",
-      "report": ".work/unity-baseline-extra-a/Serialization/Library/UnityMcpSerializationValidation.json"
-    },
-    {
-      "suite": "RequestInput",
-      "exitCode": 0,
-      "passed": true,
-      "error": "",
-      "report": ".work/unity-baseline-extra-a/RequestInput/Library/UnityMcpRequestInputValidation.json"
-    },
-    {
-      "suite": "QueueAdmission",
-      "exitCode": 0,
-      "passed": true,
-      "error": "",
-      "report": ".work/unity-baseline-extra-a/QueueAdmission/Library/UnityMcpQueueAdmissionValidation.json"
-    },
-    {
-      "suite": "HttpDiagnostics",
-      "exitCode": 0,
-      "passed": true,
-      "error": "",
-      "report": ".work/unity-baseline-extra-a/HttpDiagnostics/Library/UnityMcpHttpDiagnosticsValidation.json"
-    },
-    {
-      "suite": "ResultRetention",
-      "exitCode": 0,
-      "passed": true,
-      "error": "",
-      "report": ".work/unity-baseline-extra-b/ResultRetention/Library/UnityMcpResultRetentionValidation.json"
-    },
-    {
-      "suite": "SessionRetention",
-      "exitCode": 0,
-      "passed": true,
-      "error": "",
-      "report": ".work/unity-baseline-extra-b/SessionRetention/Library/UnityMcpSessionRetentionValidation.json"
-    },
-    {
-      "suite": "RequestBody",
-      "exitCode": 0,
-      "passed": true,
-      "error": "",
-      "report": ".work/unity-baseline-extra-b/RequestBody/Library/UnityMcpRequestBodyValidation.json"
-    },
-    {
-      "suite": "RequestShutdown",
-      "exitCode": 0,
-      "passed": true,
-      "error": "",
-      "report": ".work/unity-baseline-extra-b/RequestShutdown/Library/UnityMcpRequestShutdownValidation.json"
-    },
-    {
-      "suite": "TestPagination",
-      "exitCode": 0,
-      "passed": true,
-      "error": "",
-      "report": ".work/unity-baseline-extra-b/TestPagination/Library/UnityMcpTestPaginationValidation.json"
+      "report": ".work/unity-baseline-extra-c/AssetPreview/Library/UnityMcpAssetPreviewValidation.json"
     },
     {
       "suite": "Dashboard",
-      "exitCode": 0,
       "passed": true,
-      "error": "",
       "report": ".work/unity-baseline-extra-b/Dashboard/Library/UnityMcpDashboardValidation.json"
     },
     {
-      "suite": "Packages",
-      "exitCode": 0,
+      "suite": "EditorCapture",
       "passed": true,
-      "error": "",
+      "report": ".work/unity-baseline-extra-c/EditorCapture/Library/UnityMcpEditorCaptureValidation.json"
+    },
+    {
+      "suite": "Execution",
+      "passed": true,
+      "report": ".work/unity-baseline-execution/Library/UnityMcpExecutionValidation.json"
+    },
+    {
+      "suite": "GraphicsCapture",
+      "passed": true,
+      "report": ".work/unity-baseline-graphics/Library/UnityMcpGraphicsCaptureValidation.json"
+    },
+    {
+      "suite": "Health",
+      "passed": true,
+      "report": ".work/unity-baseline-extra-a/Health/Library/UnityMcpQueueHealthValidation.json"
+    },
+    {
+      "suite": "HistoryNotifications",
+      "passed": true,
+      "report": ".work/unity-baseline-extra-c/HistoryNotifications/Library/UnityMcpHistoryNotificationsValidation.json"
+    },
+    {
+      "suite": "HistoryPersistence",
+      "passed": true,
+      "report": ".work/unity-baseline-extra-c/HistoryPersistence/Library/UnityMcpHistoryPersistenceValidation.json"
+    },
+    {
+      "suite": "HttpDiagnostics",
+      "passed": true,
+      "report": ".work/unity-baseline-extra-a/HttpDiagnostics/Library/UnityMcpHttpDiagnosticsValidation.json"
+    },
+    {
+      "suite": "MeshMetadata",
+      "passed": true,
+      "report": ".work/unity-baseline-extra-c/MeshMetadata/Library/UnityMcpMeshMetadataValidation.json"
+    },
+    {
+      "suite": "Monitoring",
+      "passed": true,
+      "report": ".work/unity-baseline-extra-c/Monitoring/Library/UnityMcpMonitoringValidation.json"
+    },
+    {
+      "suite": "Packages",
+      "passed": true,
       "report": ".work/unity-baseline-extra-b/Packages/Library/UnityMcpPackageManagerValidation.json"
     },
     {
-      "suite": "Testing",
-      "exitCode": 0,
+      "suite": "ParrelSync",
       "passed": true,
-      "error": "",
+      "report": ".work/unity-baseline-extra-c/ParrelSync/Library/UnityMcpParrelSyncValidation.json"
+    },
+    {
+      "suite": "Queue",
+      "passed": true,
+      "report": ".work/unity-baseline-queue/Library/UnityMcpValidation.json"
+    },
+    {
+      "suite": "QueueAdmission",
+      "passed": true,
+      "report": ".work/unity-baseline-extra-a/QueueAdmission/Library/UnityMcpQueueAdmissionValidation.json"
+    },
+    {
+      "suite": "RequestBody",
+      "passed": true,
+      "report": ".work/unity-baseline-extra-b/RequestBody/Library/UnityMcpRequestBodyValidation.json"
+    },
+    {
+      "suite": "RequestInput",
+      "passed": true,
+      "report": ".work/unity-baseline-extra-a/RequestInput/Library/UnityMcpRequestInputValidation.json"
+    },
+    {
+      "suite": "RequestShutdown",
+      "passed": true,
+      "report": ".work/unity-baseline-extra-b/RequestShutdown/Library/UnityMcpRequestShutdownValidation.json"
+    },
+    {
+      "suite": "ResultRetention",
+      "passed": true,
+      "report": ".work/unity-baseline-extra-b/ResultRetention/Library/UnityMcpResultRetentionValidation.json"
+    },
+    {
+      "suite": "Serialization",
+      "passed": true,
+      "report": ".work/unity-baseline-extra-a/Serialization/Library/UnityMcpSerializationValidation.json"
+    },
+    {
+      "suite": "SessionRetention",
+      "passed": true,
+      "report": ".work/unity-baseline-extra-b/SessionRetention/Library/UnityMcpSessionRetentionValidation.json"
+    },
+    {
+      "suite": "Testing",
+      "passed": true,
       "report": ".work/unity-baseline-extra-b/Testing/Library/UnityMcpTestRunnerValidation.json"
+    },
+    {
+      "suite": "TestPagination",
+      "passed": true,
+      "report": ".work/unity-baseline-extra-b/TestPagination/Library/UnityMcpTestPaginationValidation.json"
+    },
+    {
+      "suite": "TestPersistence",
+      "passed": true,
+      "report": ".work/unity-baseline-extra-c/TestPersistence/Library/UnityMcpTestPersistenceValidation.json"
+    },
+    {
+      "suite": "TestResults",
+      "passed": true,
+      "report": ".work/unity-baseline-extra-c/TestResults/Library/UnityMcpTestResultsValidation.json"
+    },
+    {
+      "suite": "Undo",
+      "passed": true,
+      "report": ".work/unity-baseline-extra-a/Undo/Library/UnityMcpUndoValidation.json"
     }
   ],
-  "allPassed": true,
-  "note": "Each suite ran in its own disposable Unity project. Logs/fixtures are intentionally ignored workspace data; this file is the sanitized summary."
+  "notes": "All suites were run in disposable Unity projects outside game repositories. Reports were generated by the upstream tools~/validate-unity.ps1 harness; logs/fixtures are ignored workspace data. Queue/GraphicsCapture/Execution used the live pinned plugin checkout; later suites used an immutable git archive of the pinned plugin."
 }
