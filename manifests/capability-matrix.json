@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 198,
-    "verified": 161,
+    "implementedUnverified": 192,
+    "verified": 167,
     "blocked": 1
   },
   "entries": [
@@ -7688,16 +7688,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:383f2504badbb68583c085fd93229076667c35e8fbe7d8a4cafc20ff452e6fa5;handler:smoothTerrainHeight",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: smoothing at normalized center (0.5,0.5) with radius 4/strength 1 returned success and an adjacent 5x5 height-region readback changed after the call. Visual smoothing, iterations and other falloff/radius cases remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_smooth",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_smooth]"
-      ]
+      "nativeTestId": "native:phase7:terrain-tools-smoke:unity_terrain_smooth",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_smooth]docs/evidence/phase-7/terrain-tools-smoke.jsonscripts/headless-terrain-tools-smoke.mjs",
+      "knownLimitations": [
+        "Verified that one center brush modified the 5x5 height readback; iterations, small radii, visual output and undo were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_noise",
@@ -7708,16 +7713,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:1e0e4bb7c2c509d8998f98536e081cecd5d0ea2485eedb62c73ced0783b517fb;handler:setTerrainNoise",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: non-additive noise (scale 0.1, amplitude 0.25, octaves 2) replaced heights and an 8x8 readback varied from 0.1189 to 0.2053. Additive mode, baseHeight/persistence arguments, visual rendering and Play Mode remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_noise",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_noise]"
-      ]
+      "nativeTestId": "native:phase7:terrain-tools-smoke:unity_terrain_noise",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_noise]docs/evidence/phase-7/terrain-tools-smoke.jsonscripts/headless-terrain-tools-smoke.mjs",
+      "knownLimitations": [
+        "Verified structure and height variation for one non-additive noise call; additive/baseHeight/persistence variants and rendering were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_set_heights_region",
@@ -8038,16 +8048,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:035b615a39d6c7644316794dd865efbfdfe9334b8759e1c9c8adf3b612a88f9c;handler:setTerrainSettings",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: baseMapDist 777 plus drawHeightmap=false/drawTreesAndFoliage=false returned success and terrain_info reflected the changes; restoring original values returned to the baseline. Other fields (heightmapPixelError, detail/tree distances, materialPath) remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_set_settings",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_set_settings]"
-      ]
+      "nativeTestId": "native:phase7:terrain-tools-smoke:unity_terrain_set_settings",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_set_settings]docs/evidence/phase-7/terrain-tools-smoke.jsonscripts/headless-terrain-tools-smoke.mjs",
+      "knownLimitations": [
+        "Verified baseMapDist alias and two draw flags with restore; other settings fields and custom terrain material assignments were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_resize",
@@ -8058,16 +8073,22 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:2f09e505e13d4b5addd0a8db32da42bdfc02668b37453dee947c7a975568adef;handler:resizeTerrain",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker after fixing the route to apply heightmapResolution before size: resize to 120x80x180 at resolution 33 returns and terrain_info reads back exactly those values. Other dimension branches, height-only changes and undo remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_resize",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_resize]"
-      ]
+      "nativeTestId": "native:phase7:terrain-tools-smoke:unity_terrain_resize",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_resize]docs/evidence/phase-7/terrain-tools-smoke.jsonscripts/headless-terrain-tools-smoke.mjs",
+      "knownLimitations": [
+        "Verified one width/length/height + resolution resize after the ordering fix; height-only and invalid-resolution cases were not exercised.",
+        "Unity scales TerrainData X/Z when resolution changes after size; the route now applies resolution first.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_create_grid",
@@ -8118,16 +8139,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:f3f534628fabe49494c92a0cf75d86af22e989e1f6d3a5b2de802bd576e44e47;handler:importTerrainHeightmap",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: importing the previously exported raw16 file restored a flattened 0.05 terrain center (about 5 units) to the exported 0.3 level (about 30 units) and returned resolution 65. raw8, Texture2D import, byte-order and missing-file errors remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_import_heightmap",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_import_heightmap]"
-      ]
+      "nativeTestId": "native:phase7:terrain-tools-smoke:unity_terrain_import_heightmap",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_import_heightmap]docs/evidence/phase-7/terrain-tools-smoke.jsonscripts/headless-terrain-tools-smoke.mjs",
+      "knownLimitations": [
+        "Verified raw16 round-trip at 65 resolution; raw8, Texture2D import, validation errors and other resolutions were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_export_heightmap",
@@ -8138,16 +8164,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:b603b2c9759c1e0e60b3fd706be84cd8825c85c2dd452ce2bc9ab7043442b46c;handler:exportTerrainHeightmap",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: export to Assets relative path in raw16 produced a 65*65*2=8450-byte file and returned resolution 65/depth 16-bit. raw8, texture formats and invalid paths remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_export_heightmap",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_export_heightmap]"
-      ]
+      "nativeTestId": "native:phase7:terrain-tools-smoke:unity_terrain_export_heightmap",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_export_heightmap]docs/evidence/phase-7/terrain-tools-smoke.jsonscripts/headless-terrain-tools-smoke.mjs",
+      "knownLimitations": [
+        "Verified raw16 export on a 65-resolution terrain; raw8 and error paths were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_get_steepness",

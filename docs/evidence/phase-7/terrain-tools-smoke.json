@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "advanced-terrain-tools-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu",
+    "pluginVersion": "2.42.0",
+    "frontend": "manou CLI advanced-tool gateway through the shared supervisor"
+  },
+  "assertions": [
+    "terrain fixture created at resolution 65",
+    "terrain noise replaced heights with requested non-additive noise",
+    "terrain noise produced a varied 8x8 height region",
+    "terrain smooth accepted center, radius and strength",
+    "terrain smooth changed the center 5x5 heights",
+    "terrain flattened to a known export baseline",
+    "terrain heightmap export reported raw16/65 and success",
+    "exported raw16 heightmap exists with 65*65*2 bytes",
+    "terrain center is about 5 units after flattening to 0.05",
+    "terrain heightmap import accepted the exported raw16 file",
+    "terrain center returned to the exported 0.3 (about 30 units) height",
+    "terrain resize reported the new 120x80x180 size and resolution 33",
+    "terrain info reflects the resized dimensions",
+    "terrain set-settings accepted baseMapDist and draw flags",
+    "terrain info reflects basemap distance 777 and false draw flags",
+    "terrain set-settings accepted the original render flags",
+    "terrain info matches the original basemap distance and draw flags after restore"
+  ],
+  "assertionsPassed": 17,
+  "terrainTools": {
+    "noise": {
+      "response": {
+        "success": true,
+        "additive": false
+      },
+      "regionSamples": 64,
+      "min": 0.1189,
+      "max": 0.2053
+    },
+    "smooth": {
+      "response": {
+        "success": true,
+        "radius": 4,
+        "strength": 1
+      },
+      "changed": true
+    },
+    "heightmap": {
+      "filePath": "Assets/ManoAdvTerrainToolsHeight.raw",
+      "format": "raw16",
+      "bytes": 8450,
+      "exportResolution": 65,
+      "importResolution": 65,
+      "centerAfterExportFlatten": 4.99908447,
+      "centerAfterImport": 30.00061
+    },
+    "resize": {
+      "size": {
+        "x": 120,
+        "y": 80,
+        "z": 180
+      },
+      "heightmapResolution": 33
+    },
+    "settings": {
+      "original": {
+        "basemapDistance": 1000,
+        "drawHeightmap": true,
+        "drawTreesAndFoliage": true
+      },
+      "changed": {
+        "basemapDistance": 777,
+        "drawHeightmap": false,
+        "drawTreesAndFoliage": false
+      },
+      "restored": {
+        "basemapDistance": 1000,
+        "drawHeightmap": true,
+        "drawTreesAndFoliage": true
+      }
+    }
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_scene_save",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 132
+    },
+    {
+      "tool": "unity_terrain_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 206
+    },
+    {
+      "tool": "unity_terrain_noise",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 98
+    },
+    {
+      "tool": "unity_terrain_get_heights_region",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 534
+    },
+    {
+      "tool": "unity_terrain_get_heights_region",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 266
+    },
+    {
+      "tool": "unity_terrain_smooth",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 79
+    },
+    {
+      "tool": "unity_terrain_get_heights_region",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 261
+    },
+    {
+      "tool": "unity_terrain_flatten",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 69
+    },
+    {
+      "tool": "unity_terrain_export_heightmap",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 172
+    },
+    {
+      "tool": "unity_terrain_flatten",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 70
+    },
+    {
+      "tool": "unity_terrain_get_height",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 91
+    },
+    {
+      "tool": "unity_terrain_import_heightmap",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 102
+    },
+    {
+      "tool": "unity_terrain_get_height",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 87
+    },
+    {
+      "tool": "unity_terrain_resize",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 97
+    },
+    {
+      "tool": "unity_terrain_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 459
+    },
+    {
+      "tool": "unity_terrain_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 459
+    },
+    {
+      "tool": "unity_terrain_set_settings",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 72
+    },
+    {
+      "tool": "unity_terrain_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 460
+    },
+    {
+      "tool": "unity_terrain_set_settings",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 72
+    },
+    {
+      "tool": "unity_terrain_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 459
+    },
+    {
+      "tool": "unity_asset_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 151
+    }
+  ],
+  "knownLimitations": [
+    "Terrain noise/smooth coverage asserted shape and change on a 65-resolution heightmap, not visual terrain rendering or Play Mode; layer textures, trees, details, holes, grid/neighbors and material assignment remain unverified.",
+    "Heightmap export/import was exercised as raw16 only; raw8, Texture2D import, big-endian rejection and invalid paths were not exercised.",
+    "Terrain settings coverage checked baseMapDist alias and draw flags; materialPath and other render settings were not exercised.",
+    "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+  ]
+}

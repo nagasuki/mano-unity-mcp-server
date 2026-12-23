@@ -28,7 +28,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and nine additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene/ui previews and runtime capture); compile-error/reload recovery verified; full action-error matrix still partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
-| 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs, physics/particles, audio/globals, terrain sculpting, LOD/constraints and navigation bake/agent/obstacle/clear verified (18+16+18+18+13+13 assertions); 41 advanced tools promoted (`verified` 161); terrain layers/trees/details/holes, lighting/optional-package/debugger families remain pending |
+| 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs, physics/particles, audio/globals, terrain sculpting/tools (noise/smooth/resize/settings/raw16 heightmap), LOD/constraints and navigation verified (18+16+18+18+13+13+17 assertions); 47 advanced tools promoted (`verified` 167); terrain layers/trees/details/holes, lighting/optional-package/debugger families remain pending |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); empty-scenes error path verified; other targets/variants, interactive input, PlayMode step/pause, async package ops, multiplayer and test pagination/cancellation pending |
 | 9 — Workbench | IN_PROGRESS | CLI preview commands and `manou player capture` save native frames; `manou test list/run/job` exposes test-runner workflows; runtime interactive is a mode handoff; VS Code companion and project picker/inspector remain pending |
 | 10 — Release gate | pending | — |
@@ -1072,6 +1072,23 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
     stayed 1.
   - Known precondition: without `isStatic` geometry the bake returns success
     with 0 vertices; the smoke marks renderers static explicitly.
+- Terrain-tools smoke: `scripts/headless-terrain-tools-smoke.mjs` —
+  **17 assertions passed**, evidence
+  `docs/evidence/phase-7/terrain-tools-smoke.json`.
+  - `unity_terrain_noise` (scale 0.1/amplitude 0.25/2 octaves, non-additive)
+    produced an 8x8 region ranging 0.1189–0.2053; `unity_terrain_smooth` at
+    radius 4/strength 1 changed the center 5x5 readback.
+  - Heightmap raw16 round-trip: export from a 0.3-flattened terrain produced an
+    8450-byte file (65×65×2); after flattening to 0.05 (center ≈5 units), import
+    restored the center to ≈30 units. The raw file and generated TerrainData were
+    removed afterward.
+  - `unity_terrain_resize` now returns/read back 120x80x180 at resolution 33
+    after the **plugin fix** applying heightmapResolution before width/length.
+    Unity rescales TerrainData X/Z when resolution is applied after size; the old
+    order produced 60x80x90. Plugin commit `48f0b81`; route registry check passed
+    (342 routes). Plugin docs: P-010 and Phase 7 progress note.
+  - `unity_terrain_set_settings` (baseMapDist 777, drawHeightmap=false,
+    drawTreesAndFoliage=false) was confirmed through terrain_info and restored.
 - Matrix promotions (native batch-gpu evidence): `unity_profiler_stats`,
   `unity_profiler_memory`, `unity_profiler_analyze`, `unity_playerprefs_get`,
   `unity_playerprefs_set`, `unity_playerprefs_delete`,
@@ -1089,16 +1106,18 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   `unity_lod_create`, `unity_lod_info`, `unity_constraint_add`,
   `unity_constraint_info`, `unity_navmesh_bake`, `unity_navmesh_info`,
   `unity_navmesh_add_agent`, `unity_navmesh_add_obstacle`,
-  `unity_navmesh_set_destination` and `unity_navmesh_clear` are now
-  **verified** (`verified` 161, `implemented_unverified` 198, `unverified` 2,
-  `blocked` 1).
+  `unity_navmesh_set_destination`, `unity_navmesh_clear`,
+  `unity_terrain_noise`, `unity_terrain_smooth`, `unity_terrain_resize`,
+  `unity_terrain_set_settings`, `unity_terrain_export_heightmap` and
+  `unity_terrain_import_heightmap` are now **verified**
+  (`verified` 167, `implemented_unverified` 192, `unverified` 2, `blocked` 1).
 - Still pending in this family: `profiler_enable`, `profiler_frame_data`,
   `playerprefs_delete_all` (intentionally not called to avoid wiping prefs),
   Play Mode live rendering profiler data, debugger routes, layer-mask/trigger/
   non-box physics cases, particle/audio Play Mode playback and rendering, audio
   clip/spatial-listener behavior, custom collision-layer pairs, and category
   testing of all other advanced families (terrain layers/textures, trees,
-  details, holes, resize, grid/neighbors and heightmap import/export; lighting,
+  details, holes, grid/neighbors, raw8/texture heightmap variants; lighting,
   optional packages, deeper renderer/LOD/constraint behavior such as custom LOD
   levels/switching, aim/parent/lookat constraints and constraint removal, and
   navigation custom agent types/off-mesh links/NavMeshSurface/Play Mode
