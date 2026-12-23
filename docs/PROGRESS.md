@@ -28,7 +28,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and nine additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene/ui previews and runtime capture); compile-error/reload recovery verified; full action-error matrix still partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
-| 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs, physics/particles, audio/globals, terrain sculpting/tools (noise/smooth/resize/settings/raw16 heightmap), LOD/constraints and navigation verified (18+16+18+18+13+13+17 assertions); 47 advanced tools promoted (`verified` 167); terrain layers/trees/details/holes, lighting/optional-package/debugger families remain pending |
+| 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs, physics/particles, audio/globals, terrain sculpting/tools, terrain layers/trees, LOD/constraints and navigation verified (18+16+18+18+13+13+17+17 assertions); 56 advanced tools promoted (`verified` 176); terrain details/holes/grid, lighting/optional-package/debugger families remain pending |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); empty-scenes error path verified; other targets/variants, interactive input, PlayMode step/pause, async package ops, multiplayer and test pagination/cancellation pending |
 | 9 — Workbench | IN_PROGRESS | CLI preview commands and `manou player capture` save native frames; `manou test list/run/job` exposes test-runner workflows; runtime interactive is a mode handoff; VS Code companion and project picker/inspector remain pending |
 | 10 — Release gate | pending | — |
@@ -1089,6 +1089,22 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
     (342 routes). Plugin docs: P-010 and Phase 7 progress note.
   - `unity_terrain_set_settings` (baseMapDist 777, drawHeightmap=false,
     drawTreesAndFoliage=false) was confirmed through terrain_info and restored.
+- Terrain asset-workflow smoke:
+  `scripts/headless-terrain-assets-smoke.mjs` — **17 assertions passed**,
+  evidence `docs/evidence/phase-7/terrain-assets-smoke.json`.
+  - Imported a 1x1 PNG via `unity_asset_import`, then `unity_terrain_add_layer`
+    created `Assets/TerrainLayers/ManoAdvTerrainAssetsLayer_Layer.terrainlayer`
+    with tile size 4x6; terrain_info listed the diffuse texture/size.
+  - `unity_terrain_paint_layer` now honors the schema `opacity` parameter
+    (plugin fix); opacity 0.25 returned strength 0.25 and the center/radius
+    brush; fill and remove-layer behaved and terrain_info returned zero layers.
+  - `unity_terrain_add_tree_prototype` registered `Assets/AuthoringCube.prefab`
+    (bend 0.5); `unity_terrain_place_trees` manual positions placed exactly three
+    trees; `unity_terrain_get_tree_instances` returned them at
+    (0.25,0.25)/(0.5,0.5)/(0.75,0.75); clear-trees removed 3 and
+    remove-tree-prototype removed the prototype.
+  - Generated layer/texture/TerrainData assets were deleted after the test;
+    plugin commit `7221690`, route registry unaffected.
 - Matrix promotions (native batch-gpu evidence): `unity_profiler_stats`,
   `unity_profiler_memory`, `unity_profiler_analyze`, `unity_playerprefs_get`,
   `unity_playerprefs_set`, `unity_playerprefs_delete`,
@@ -1108,16 +1124,21 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   `unity_navmesh_add_agent`, `unity_navmesh_add_obstacle`,
   `unity_navmesh_set_destination`, `unity_navmesh_clear`,
   `unity_terrain_noise`, `unity_terrain_smooth`, `unity_terrain_resize`,
-  `unity_terrain_set_settings`, `unity_terrain_export_heightmap` and
-  `unity_terrain_import_heightmap` are now **verified**
-  (`verified` 167, `implemented_unverified` 192, `unverified` 2, `blocked` 1).
+  `unity_terrain_set_settings`, `unity_terrain_export_heightmap`,
+  `unity_terrain_import_heightmap`, `unity_terrain_add_layer`,
+  `unity_terrain_paint_layer`, `unity_terrain_fill_layer`,
+  `unity_terrain_remove_layer`, `unity_terrain_add_tree_prototype`,
+  `unity_terrain_place_trees`, `unity_terrain_get_tree_instances`,
+  `unity_terrain_clear_trees` and `unity_terrain_remove_tree_prototype` are now
+  **verified** (`verified` 176, `implemented_unverified` 183, `unverified` 2,
+  `blocked` 1).
 - Still pending in this family: `profiler_enable`, `profiler_frame_data`,
   `playerprefs_delete_all` (intentionally not called to avoid wiping prefs),
   Play Mode live rendering profiler data, debugger routes, layer-mask/trigger/
   non-box physics cases, particle/audio Play Mode playback and rendering, audio
   clip/spatial-listener behavior, custom collision-layer pairs, and category
-  testing of all other advanced families (terrain layers/textures, trees,
-  details, holes, grid/neighbors, raw8/texture heightmap variants; lighting,
+  testing of all other advanced families (terrain details, holes, grid/neighbors,
+  raw8/texture heightmap variants, normal/mask terrain-layer maps; lighting,
   optional packages, deeper renderer/LOD/constraint behavior such as custom LOD
   levels/switching, aim/parent/lookat constraints and constraint removal, and
   navigation custom agent types/off-mesh links/NavMeshSurface/Play Mode

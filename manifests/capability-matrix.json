@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 192,
-    "verified": 167,
+    "implementedUnverified": 183,
+    "verified": 176,
     "blocked": 1
   },
   "entries": [
@@ -7593,16 +7593,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:384e5fcba8109510120bd73b89e5a7435b1be776ee70eb171e25d92341f36c08;handler:addTerrainLayer",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: after importing a 1x1 PNG, add-layer with texturePath and tileSize 4x6 created layer 0, totalLayers 1, a terrainlayer asset, and terrain_info listed the diffuse texture and tile size. Normal maps, mask maps, custom layer assets and rendering remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_add_layer",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_add_layer]"
-      ]
+      "nativeTestId": "native:phase7:terrain-assets-smoke:unity_terrain_add_layer",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_add_layer]docs/evidence/phase-7/terrain-assets-smoke.jsonscripts/headless-terrain-assets-smoke.mjs",
+      "knownLimitations": [
+        "Verified one texture layer with default TerrainLayer asset; normal/mask maps, custom layer paths and rendering were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_get_height",
@@ -7788,16 +7793,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:83cf778ddc58dc7b48587cc0e7fb826e36f3bf56472177832aef48c90ed25ef7;handler:removeTerrainLayer",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: removing layer 0 returned success, removedIndex 0 and remainingLayers 0; terrain_info then listed no layers. Invalid indices and layer-asset cleanup policy remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_remove_layer",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_remove_layer]"
-      ]
+      "nativeTestId": "native:phase7:terrain-assets-smoke:unity_terrain_remove_layer",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_remove_layer]docs/evidence/phase-7/terrain-assets-smoke.jsonscripts/headless-terrain-assets-smoke.mjs",
+      "knownLimitations": [
+        "Verified removal of the sole layer; out-of-range indices and whether associated layer assets are retained were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_paint_layer",
@@ -7808,16 +7818,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:8fcb6da126784c264a8443765b059cc1e251520b55b422fe2bba041c8c67924e;handler:paintTerrainLayer",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker after the plugin opacity fix: painting center (0.5,0.5) radius 8 with opacity 0.25 returned success, layerIndex 0, strength 0.25, radius 8 and center values. Alpha-map content/rendering and other brush sizes remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_paint_layer",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_paint_layer]"
-      ]
+      "nativeTestId": "native:phase7:terrain-assets-smoke:unity_terrain_paint_layer",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_paint_layer]docs/evidence/phase-7/terrain-assets-smoke.jsonscripts/headless-terrain-assets-smoke.mjs",
+      "knownLimitations": [
+        "Verified API acceptance and opacity alias handling only; actual alphamap weights/rendering and other brush parameters were not inspected.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_fill_layer",
@@ -7828,16 +7843,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:d9ee3eba72f3bcdd25dca19dd9a301c7881bc1562c30846954b9a0b3c88020b8;handler:fillTerrainLayer",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: filling layer 0 returned success, layerIndex 0 and alphamap resolution 512 for the 65-heightmap terrain. Actual rendered coverage remains unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_fill_layer",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_fill_layer]"
-      ]
+      "nativeTestId": "native:phase7:terrain-assets-smoke:unity_terrain_fill_layer",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_fill_layer]docs/evidence/phase-7/terrain-assets-smoke.jsonscripts/headless-terrain-assets-smoke.mjs",
+      "knownLimitations": [
+        "Verified response/readback of one fill-layer call; rendered output and multi-layer weighting were not inspected.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_add_tree_prototype",
@@ -7848,16 +7868,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:15480c75a6d1c7023f4e8f0e4687b6e466efcc224ef1aecea811c880f3168b50;handler:addTerrainTreePrototype",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: adding the existing AuthoringCube prefab with bendFactor 0.5 returned prototypeIndex 0/totalPrototypes 1 and terrain_info listed the prefab path and bend factor 0.5. Other prefabs and render/Play Mode behavior remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_add_tree_prototype",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_add_tree_prototype]"
-      ]
+      "nativeTestId": "native:phase7:terrain-assets-smoke:unity_terrain_add_tree_prototype",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_add_tree_prototype]docs/evidence/phase-7/terrain-assets-smoke.jsonscripts/headless-terrain-assets-smoke.mjs",
+      "knownLimitations": [
+        "Verified one existing prefab; other prefab types, invalid paths and tree rendering/Play Mode were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_remove_tree_prototype",
@@ -7868,16 +7893,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:c3c65d097ec65201ffa7f42bf0de1e3e163ac39821ee7806e6041888be800caf;handler:removeTerrainTreePrototype",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: removing prototype 0 returned removedIndex 0, remainingPrototypes 0 and remainingInstances 0; terrain_info showed no tree prototypes and zero instances. Other prototype indices and instance reindexing remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_remove_tree_prototype",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_remove_tree_prototype]"
-      ]
+      "nativeTestId": "native:phase7:terrain-assets-smoke:unity_terrain_remove_tree_prototype",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_remove_tree_prototype]docs/evidence/phase-7/terrain-assets-smoke.jsonscripts/headless-terrain-assets-smoke.mjs",
+      "knownLimitations": [
+        "Verified removal of the sole prototype after clearing instances; other indices and reindexing were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_place_trees",
@@ -7888,16 +7918,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:b254b3ee2dec9e7495584bd5b8009c4aad52f493ef804ee12968497f9766c13f;handler:placeTerrainTrees",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: manual positions (0.25,0.25),(0.5,0.5),(0.75,0.75) produced placedCount 3/totalTreeInstances 3; get-tree-instances returned all three with prototypeIndex 0 and the expected positions. Random scatter/area filters/altitude-steepness filters remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_place_trees",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_place_trees]"
-      ]
+      "nativeTestId": "native:phase7:terrain-assets-smoke:unity_terrain_place_trees",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_place_trees]docs/evidence/phase-7/terrain-assets-smoke.jsonscripts/headless-terrain-assets-smoke.mjs",
+      "knownLimitations": [
+        "Verified the manual positions branch only; random scatter, area/height/steepness filters and seed determinism were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_clear_trees",
@@ -7908,16 +7943,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:8f8242a9e944af208a89d146709ae7ce5bb83013f4815e3302cb470319bd4186;handler:clearTerrainTrees",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: clearing prototype 0 returned removedCount 3/remainingCount 0 and terrain_info later showed treeInstanceCount 0. Region-filtered clears and invalid indexes remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_clear_trees",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_clear_trees]"
-      ]
+      "nativeTestId": "native:phase7:terrain-assets-smoke:unity_terrain_clear_trees",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_clear_trees]docs/evidence/phase-7/terrain-assets-smoke.jsonscripts/headless-terrain-assets-smoke.mjs",
+      "knownLimitations": [
+        "Verified clearing all three instances for prototype 0; region filters, other prototypes and invalid indices were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_get_tree_instances",
@@ -7928,16 +7968,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:a118435e373d93d0170b7ea3cbc54a6988c76c75645ede97a6e83fb7dcec67fa;handler:getTerrainTreeInstances",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: limit 10 returned returned 3/total 3/truncated false and three prototype-0 trees at the requested positions. Pagination/limit clamping, prototype filtering and region filtering remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_get_tree_instances",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_get_tree_instances]"
-      ]
+      "nativeTestId": "native:phase7:terrain-assets-smoke:unity_terrain_get_tree_instances",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_get_tree_instances]docs/evidence/phase-7/terrain-assets-smoke.jsonscripts/headless-terrain-assets-smoke.mjs",
+      "knownLimitations": [
+        "Verified three instances with limit 10; truncation, prototype/region filters and large counts were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_add_detail_prototype",

@@ -1,0 +1,259 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "advanced-terrain-assets-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu",
+    "pluginVersion": "2.42.0",
+    "frontend": "manou CLI advanced-tool gateway through the shared supervisor"
+  },
+  "assertions": [
+    "generated a source PNG for the layer texture",
+    "terrain fixture created at resolution 65",
+    "asset import placed the texture in Assets",
+    "terrain add-layer created layer 0",
+    "terrain info lists the layer texture and tile size",
+    "terrain paint-layer honored schema opacity 0.25 and the center/radius brush",
+    "terrain fill-layer accepted layer 0",
+    "terrain remove-layer removed layer 0",
+    "terrain info reflects zero layers after removal",
+    "terrain add-tree-prototype registered the fixture prefab",
+    "terrain info lists the tree prefab and bend factor",
+    "terrain place-trees added three manual trees",
+    "terrain get-tree-instances returned the three prototype-0 trees",
+    "terrain clear-trees removed all three trees",
+    "terrain remove-tree-prototype removed the prototype",
+    "terrain info reflects zero tree prototypes and instances after removal",
+    "generated layer, texture and TerrainData assets were deleted"
+  ],
+  "assertionsPassed": 17,
+  "terrainAssets": {
+    "terrain": {
+      "name": "ManoAdvTerrainAssets",
+      "size": {
+        "x": 100,
+        "y": 50,
+        "z": 100
+      },
+      "heightmapResolution": 65,
+      "dataPath": "Assets/ManoAdvTerrainAssetsData.asset"
+    },
+    "textureImport": {
+      "texturePath": "Assets/ManoAdvTerrainAssetsLayer.png",
+      "importedPath": "Assets/ManoAdvTerrainAssetsLayer.png"
+    },
+    "layer": {
+      "add": {
+        "layerIndex": 0,
+        "totalLayers": 1,
+        "layerPath": "Assets/TerrainLayers/ManoAdvTerrainAssetsLayer_Layer.terrainlayer",
+        "tileSize": {
+          "x": 4,
+          "y": 6
+        }
+      },
+      "info": {
+        "name": "ManoAdvTerrainAssetsLayer_Layer",
+        "diffuseTexture": "Assets/ManoAdvTerrainAssetsLayer.png",
+        "tileSize": {
+          "x": 4,
+          "y": 6
+        }
+      },
+      "paint": {
+        "layerIndex": 0,
+        "strength": 0.25,
+        "radius": 8,
+        "center": {
+          "x": 0.5,
+          "z": 0.5
+        }
+      },
+      "fill": {
+        "layerIndex": 0,
+        "resolution": 512
+      },
+      "remove": {
+        "removedIndex": 0,
+        "remainingLayers": 0
+      }
+    },
+    "trees": {
+      "addTree": {
+        "prototypeIndex": 0,
+        "totalPrototypes": 1,
+        "prefabPath": "Assets/AuthoringCube.prefab",
+        "bendFactor": 0.5
+      },
+      "placed": {
+        "placedCount": 3,
+        "totalTreeInstances": 3
+      },
+      "instances": {
+        "returned": 3,
+        "total": 3,
+        "positions": [
+          {
+            "x": 0.25,
+            "y": 0,
+            "z": 0.25
+          },
+          {
+            "x": 0.5,
+            "y": 0,
+            "z": 0.5
+          },
+          {
+            "x": 0.75,
+            "y": 0,
+            "z": 0.75
+          }
+        ]
+      },
+      "cleared": {
+        "removedCount": 3,
+        "remainingCount": 0
+      },
+      "removedPrototype": {
+        "removedIndex": 0,
+        "remainingPrototypes": 0
+      }
+    },
+    "cleanup": {
+      "layerDeleted": true,
+      "textureDeleted": true,
+      "dataDeleted": true
+    }
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_scene_save",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 134
+    },
+    {
+      "tool": "unity_terrain_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 207
+    },
+    {
+      "tool": "unity_asset_import",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 94
+    },
+    {
+      "tool": "unity_terrain_add_layer",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 225
+    },
+    {
+      "tool": "unity_terrain_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 610
+    },
+    {
+      "tool": "unity_terrain_paint_layer",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 109
+    },
+    {
+      "tool": "unity_terrain_fill_layer",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 72
+    },
+    {
+      "tool": "unity_terrain_remove_layer",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 126
+    },
+    {
+      "tool": "unity_terrain_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 460
+    },
+    {
+      "tool": "unity_terrain_add_tree_prototype",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 122
+    },
+    {
+      "tool": "unity_terrain_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 517
+    },
+    {
+      "tool": "unity_terrain_place_trees",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 79
+    },
+    {
+      "tool": "unity_terrain_get_tree_instances",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 341
+    },
+    {
+      "tool": "unity_terrain_clear_trees",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 76
+    },
+    {
+      "tool": "unity_terrain_remove_tree_prototype",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 104
+    },
+    {
+      "tool": "unity_terrain_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 460
+    },
+    {
+      "tool": "unity_asset_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 180
+    },
+    {
+      "tool": "unity_asset_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 151
+    },
+    {
+      "tool": "unity_asset_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 152
+    }
+  ],
+  "knownLimitations": [
+    "Terrain layer coverage used a 1x1 imported texture and checked layer create/info/paint/fill/remove at the API/readback level; rendering, normal maps, mask maps and custom layer assets were not exercised.",
+    "Tree coverage used the existing AuthoringCube prefab with manual positions; prefab visual quality, random scatter, per-area filters, bend/rendering and Play Mode were not exercised.",
+    "Terrain details, holes, grid/neighbors and raw8/texture heightmaps remain unverified.",
+    "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+  ]
+}
