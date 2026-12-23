@@ -1,0 +1,29 @@
+{
+  "sourceChanges": [
+    "crates/mano-supervisor/src/daemon.rs"
+  ],
+  "phase": 7,
+  "component": "rust-checks-worker-readiness",
+  "releaseBuild": "1m 57s",
+  "testsPassed": 85,
+  "newUnitTest": "capability_verification_uses_startup_budget_with_minimum_window",
+  "toolchain": "1.95.0-x86_64-pc-windows-gnu",
+  "notes": [
+    "Verification after registration now uses the remaining worker startup budget with a minimum 15s window instead of a fixed 15s deadline.",
+    "A disposable optional-package fixture (ProBuilder/Input System/Memory Profiler/MPPM/Shader Graph) first failed authenticated capability verification after slow package import; with the fix the worker became READY and the 37-assertion optional-packages smoke passed."
+  ],
+  "testsFailed": 0,
+  "evidence": [
+    "docs/evidence/phase-7/optional-packages-smoke.json",
+    "docs/evidence/phase-7/core-routing-smoke.json",
+    "docs/evidence/phase-7/core-extras-smoke.json"
+  ],
+  "result": "PASS",
+  "schemaVersion": 1,
+  "commands": [
+    "cargo fmt --all -- --check",
+    "cargo clippy --workspace --all-targets --all-features -- -D warnings",
+    "cargo test --workspace --all-features",
+    "cargo build --workspace --release"
+  ]
+}

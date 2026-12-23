@@ -277,6 +277,26 @@ tests or benchmarks. Statuses are explicit.
   `scripts/package-vscode-extension.ps1`,
   `scripts/headless-vscode-vsix-smoke.ps1`.
 
+## D-018 — Worker readiness verification may use the startup budget
+- Status: implemented and verified (2026-12-24).
+- Root cause: after the plugin registers its instance entry, the supervisor
+  previously retried the authenticated capability route for only 15 seconds
+  total. A disposable fixture whose first launch had to resolve ProBuilder,
+  Input System, Memory Profiler, Multiplayer Play Mode and Shader Graph
+  dependencies spent longer than that in package import/domain reload after
+  registration, so a healthy worker was killed with "managed worker registered
+  but failed authenticated capability verification".
+- Fix: verification now gets at least 15 seconds after registration and may use
+  the remaining `MANO_WORKER_STARTUP_TIMEOUT_MS` startup budget. The loop still
+  fails immediately if the child exits. Unit test
+  `capability_verification_uses_startup_budget_with_minimum_window` covers the
+  minimum-window/startup-budget rule.
+- Validation: full Rust check passes with **85 tests** (fmt, Clippy
+  `-D warnings`, release build 1m57s); the optional-package fixture worker
+  started READY and the 37-assertion optional-packages smoke passed.
+- Evidence: `docs/evidence/phase-7/rust-checks-worker-readiness.json`,
+  `docs/evidence/phase-7/optional-packages-smoke.json`.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

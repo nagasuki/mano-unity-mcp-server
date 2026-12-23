@@ -741,10 +741,11 @@ impl Supervisor {
 
         // Verify the authenticated capability route before reporting READY.
         // The plugin writes its instance-registry entry just before its HTTP
-        // listener is ready, so a single immediate probe can race startup and
-        // spuriously fail a healthy worker. Retry briefly with the same
-        // authenticated route before declaring the worker unusable.
-        let verify_deadline = Instant::now() + Duration::from_secs(15);
+        // listener is ready, so a single immediate probe can race startup.
+        // Keep a minimum retry window, but allow a slow first import/domain
+        // reload to use the remaining worker startup budget instead of being
+        // killed 15s after registration.
+        let verify_deadline = verification_deadline(deadline, Instant::now());
         let mut verified_info = None;
         loop {
             let candidate = self.worker_info(port, &token).await;
@@ -1615,6 +1616,13 @@ async fn write_response(
     write_half.flush().await
 }
 
+/// Capability verification gets at least a short window after registration and
+/// otherwise may use the remaining startup budget (first import/domain reloads
+/// can take longer than a fixed 15 seconds).
+fn verification_deadline(startup_deadline: Instant, now: Instant) -> Instant {
+    startup_deadline.max(now + Duration::from_secs(15))
+}
+
 fn worker_info_matches(info: &Value, generation: u64, project_path: &str, pid: u32) -> bool {
     info.get("role").and_then(Value::as_str) == Some("managed-worker")
         && info.get("generation").and_then(Value::as_u64) == Some(generation)
@@ -1639,6 +1647,18 @@ fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn capability_verification_uses_startup_budget_with_minimum_window() {
+        let now = Instant::now();
+        let short_deadline = now + Duration::from_secs(5);
+        assert_eq!(
+            verification_deadline(short_deadline, now),
+            now + Duration::from_secs(15)
+        );
+        let long_deadline = now + Duration::from_secs(120);
+        assert_eq!(verification_deadline(long_deadline, now), long_deadline);
+    }
 
     #[test]
     fn worker_info_requires_identity_fields() {
