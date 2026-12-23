@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "phase": 9,
+  "component": "cli-build-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu managed worker started by the build CLI",
+    "frontend": "manou build (Rust CLI)"
+  },
+  "assertions": [
+    "project registered in the isolated catalog",
+    "invalid platform is rejected as invalid input (exit 2)",
+    "invalid managed-code variant is rejected as invalid input (exit 2)",
+    "doctor reports the build CLI capability",
+    "manou build exited 0 (actual 0)",
+    "manou build emitted a JSON payload",
+    "manou build reported success/result Succeeded",
+    "manou build reported the StandaloneWindows64 target",
+    "manou build reported zero errors",
+    "manou build reported the Release managed-code variant",
+    "manou build returned the default sibling ManoBuilds output path",
+    "the default-location built executable exists",
+    "the built player Data folder exists",
+    "the built executable has a plausible non-trivial size"
+  ],
+  "assertionsPassed": 14,
+  "build": {
+    "platform": "StandaloneWindows64",
+    "result": "Succeeded",
+    "totalErrors": 0,
+    "managedCodeVariant": "Release",
+    "outputRelative": "ManoBuilds/phase5-upm-fixture/StandaloneWindows64/phase5-upm-fixture.exe (sibling of project)",
+    "executableBytes": 667136,
+    "dataFolderPresent": true,
+    "elapsedSeconds": 19.23,
+    "coldWorkerAutoStarted": true
+  },
+  "invalidInputs": {
+    "platformExit": 2,
+    "managedCodeVariantExit": 2
+  },
+  "doctorCliBuild": true,
+  "knownLimitations": [
+    "This smoke exercised a Windows StandaloneWindows64 Release build with an explicit scene and the built-in default output path; macOS/Linux/Android/iOS/WebGL targets, explicit --output paths, Development builds, custom managed-code variants, build failures/aborts and build caching remain unverified.",
+    "The worker was auto-started by the build CLI on a cold isolated supervisor state; no existing worker was pre-started in this smoke."
+  ]
+}

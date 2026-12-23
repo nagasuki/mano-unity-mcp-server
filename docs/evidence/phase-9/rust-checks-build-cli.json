@@ -1,0 +1,26 @@
+{
+  "releaseBuildNote": "check.ps1 release step finished in 0.53s incrementally; the preceding cargo build --release -p mano-cli after final source edits finished in 1m53s",
+  "evidence": [
+    "docs/evidence/phase-9/build-cli-smoke.json",
+    "scripts/headless-build-cli-smoke.ps1"
+  ],
+  "schemaVersion": 1,
+  "component": "rust-checks-build-cli",
+  "testsFailed": 0,
+  "result": "PASS",
+  "commands": [
+    "cargo fmt --all -- --check",
+    "cargo clippy --workspace --all-targets --all-features -- -D warnings",
+    "cargo test --workspace --all-features",
+    "cargo build --workspace --release"
+  ],
+  "coveredFixes": [
+    "manou build alias with platform aliases, output resolution, JSON output and exit handling",
+    "bridge and queue-poll timeout overrides for long synchronous builds",
+    "Windows verbatim catalog-path prefix stripped before Unity BuildPipeline output resolution",
+    "supervisor worker capability verification retries for up to 15s after registry registration",
+    "unit tests for build platform mapping, sibling default output, relative output and identity matching"
+  ],
+  "toolchain": "1.95.0-x86_64-pc-windows-gnu",
+  "testsPassed": 82
+}

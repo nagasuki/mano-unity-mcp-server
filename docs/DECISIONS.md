@@ -196,6 +196,36 @@ tests or benchmarks. Statuses are explicit.
   `mode_required`/`interactive_player` handoff instead of opening a window.
   Interactive input/long-running player control remains pending.
 
+## D-015 — Build CLI normalizes catalog paths, queue budget and worker readiness
+- Status: implemented and verified (2026-12-24).
+- `manou build` maps `windows/macos/linux/android/ios/webgl` (or a raw Unity
+  BuildTarget) to `unity_build`. It defaults to
+  `<project parent>/ManoBuilds/<sanitized project>/<BuildTarget>/` for output so
+  build artifacts never become imported project assets; explicit `--output`
+  remains available. The default uses the Windows exe suffix for Windows, app
+  for macOS, apk for Android, and a directory for WebGL/iOS.
+- Catalog records use canonical Windows extended-length paths (`\\?\D:\...`).
+  Unity's player BuildPipeline rejected that prefix in the output path with
+  `WinPlayerBuildProgram` exit code 4 and a hung editor call. The CLI strips the
+  verbatim prefix (including `\\?\UNC\`) before deriving/forwarding build paths.
+- `--timeout-ms` (default 30 minutes) is applied to both the editor bridge
+  request timeout and the queue-poll timeout, because the 120s queue default
+  otherwise cuts off long synchronous builds. Exit 0 requires tool success plus
+  `result:"Succeeded"`; invalid platform/variant are exit 2.
+- Worker startup verification now retries the authenticated capability route
+  for up to 15 seconds: the plugin registers its instance just before its HTTP
+  listener is ready, and a single immediate probe could spuriously fail a
+  healthy cold worker. A unit test covers the identity match.
+- Verified: `manou build --project phase5-upm-fixture --platform windows
+  --scene Assets/ManoMcpHeadlessScene.unity --json` auto-started a cold
+  batch-gpu worker and produced a Release StandaloneWindows64 player with 0
+  errors (14 assertions, 19.23s elapsed); extracted build output defaults to
+  the sibling `ManoBuilds` directory. Evidence:
+  `docs/evidence/phase-9/build-cli-smoke.json` and
+  `docs/evidence/phase-9/rust-checks-build-cli.json`.
+- Other targets, Development builds, custom managed-code variants, explicit
+  custom output paths, build failures/aborts and build caching remain pending.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

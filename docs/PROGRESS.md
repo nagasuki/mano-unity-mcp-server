@@ -30,7 +30,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
 | 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs, physics/particles, audio/globals, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material and sprite-atlas workflows verified (18+16+18+18+13+13+17+17+26+16 assertions); 73 advanced tools promoted (`verified` 193); terrain details/holes/grid, lighting/optional-package/debugger families remain pending |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); empty-scenes error path verified; other targets/variants, interactive input, PlayMode step/pause, async package ops, multiplayer and test pagination/cancellation pending |
-| 9 — Workbench | IN_PROGRESS | CLI preview/player/test commands and release packaging are implemented (server+UPM zips, paired manifest, hashes, Node-free extracted CLI validated); VS Code companion, installer/clean-machine rollback and project picker/inspector/console remain pending |
+| 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build commands and release packaging are implemented (server+UPM zips, paired manifest, hashes, Node-free extracted CLI validated; `manou build` 14-assertion Windows release smoke); VS Code companion, installer/clean-machine rollback and project picker/inspector/console remain pending |
 | 10 — Release gate | pending | — |
 
 ## Phase 0 — Fork, baseline, license and inventory
@@ -1250,7 +1250,7 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   abort/oversize failure paths, test filter/pagination/cancellation coverage and
   build-cache behavior.
 
-## Phase 9 — Workbench (in progress: CLI scene/ui/runtime previews + player capture)
+## Phase 9 — Workbench (in progress: CLI previews/player/test/build + packaging)
 
 - Added `manou preview scene|ui|runtime` CLI commands. All acquire a managed
   worker lease through the shared supervisor and use the same native capture
@@ -1326,6 +1326,28 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   Packaging script commit `e60bb1c`; evidence
   `docs/evidence/phase-9/packaging-smoke.json`;
   usage/install/uninstall/rollback notes in `docs/PACKAGING.md`.
+- Added `manou build` CLI alias (14 assertions):
+  - Auto-starts/acquires a managed worker and maps `--platform windows` (or
+    macos/linux/android/ios/webgl/raw BuildTarget) to `unity_build`, with
+    repeatable `--scene`, `--output`, `--development`,
+    `--managed-code-variant`, `--timeout-ms` and `--json`.
+  - Verified from a cold isolated supervisor state: a clean
+    StandaloneWindows64 Release player built with 0 errors; the default output
+    path was the sibling `ManoBuilds/<project>/StandaloneWindows64/`, exe
+    667,136 bytes and Data folder present; elapsed 19.23s. Invalid platform and
+    invalid managed-code variant exit 2. Evidence:
+    `docs/evidence/phase-9/build-cli-smoke.json`;
+    `docs/evidence/phase-9/rust-checks-build-cli.json` (fmt/Clippy, **82/82
+    tests**, release re-verified).
+  - Fixes found while implementing: `--timeout-ms` now overrides both the
+    bridge and queue-poll budgets (the 120s queue default cut long builds off);
+    canonical catalog paths (`\\?\D:\...`) are stripped before Unity's player
+    build sees an output path; worker capability verification retries for up to
+    15s after plugin registration because the registry entry can precede the
+    HTTP listener (daemon unit test added). `manou doctor --json` reports
+    `cliBuild:true`.
+  - Decisions: D-015. Remaining build targets/options, failures/aborts and
+    build-cache behavior remain pending for Phase 8.
 - Still pending for Phase 9: VS Code companion, hierarchy/inspector/console
   workbench surfaces, interactive player input/control, clean-machine
   installer/uninstall/rollback exercise, and the release gate.

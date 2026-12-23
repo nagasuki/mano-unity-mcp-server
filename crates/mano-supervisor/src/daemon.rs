@@ -740,25 +740,48 @@ impl Supervisor {
         };
 
         // Verify the authenticated capability route before reporting READY.
-        let info = self.worker_info(port, &token).await;
-        let valid_info = info.as_ref().is_some_and(|info| {
-            info.get("role").and_then(Value::as_str) == Some("managed-worker")
-                && info.get("generation").and_then(Value::as_u64) == Some(generation)
-                && info
-                    .get("projectPath")
-                    .and_then(Value::as_str)
-                    .is_some_and(|path| normalize_path(path) == normalize_path(&project_path))
-                && info.get("processId").and_then(Value::as_u64) == Some(u64::from(pid))
-        });
-        if !valid_info {
+        // The plugin writes its instance-registry entry just before its HTTP
+        // listener is ready, so a single immediate probe can race startup and
+        // spuriously fail a healthy worker. Retry briefly with the same
+        // authenticated route before declaring the worker unusable.
+        let verify_deadline = Instant::now() + Duration::from_secs(15);
+        let mut verified_info = None;
+        loop {
+            let candidate = self.worker_info(port, &token).await;
+            if candidate
+                .as_ref()
+                .is_some_and(|info| worker_info_matches(info, generation, &project_path, pid))
+            {
+                verified_info = candidate;
+                break;
+            }
+            if Instant::now() >= verify_deadline {
+                break;
+            }
+            if let Ok(Some(status)) = child.try_wait() {
+                let _ = std::fs::remove_file(&manifest_path);
+                self.diagnostics.insert(
+                    key.clone(),
+                    CompileDiagnosticRecord {
+                        errors: extract_compile_errors(&log_path),
+                        log_path: log_path.clone(),
+                        captured_at_utc: now_rfc3339(),
+                    },
+                );
+                return Err(ManoError::OperationFailed(format!(
+                    "managed worker exited during capability verification ({status})"
+                )));
+            }
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+        let Some(info) = verified_info else {
             let _ = child.kill();
             let _ = child.wait();
             let _ = std::fs::remove_file(&manifest_path);
             return Err(ManoError::OperationFailed(
                 "managed worker registered but failed authenticated capability verification".into(),
             ));
-        }
-        let info = info.unwrap_or(Value::Null);
+        };
         let ping = self.ping_worker_with(port, &token, pid).await;
         self.workers.insert(
             key.clone(),
@@ -1592,6 +1615,16 @@ async fn write_response(
     write_half.flush().await
 }
 
+fn worker_info_matches(info: &Value, generation: u64, project_path: &str, pid: u32) -> bool {
+    info.get("role").and_then(Value::as_str) == Some("managed-worker")
+        && info.get("generation").and_then(Value::as_u64) == Some(generation)
+        && info
+            .get("projectPath")
+            .and_then(Value::as_str)
+            .is_some_and(|path| normalize_path(path) == normalize_path(project_path))
+        && info.get("processId").and_then(Value::as_u64) == Some(u64::from(pid))
+}
+
 fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
     if a.len() != b.len() {
         return false;
@@ -1601,4 +1634,24 @@ fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
         diff |= a[index] ^ b[index];
     }
     diff == 0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn worker_info_requires_identity_fields() {
+        let path = "C:/Work/Game";
+        let info = json!({
+            "role": "managed-worker",
+            "generation": 2,
+            "projectPath": path,
+            "processId": 42
+        });
+        assert!(worker_info_matches(&info, 2, path, 42));
+        assert!(!worker_info_matches(&info, 3, path, 42));
+        assert!(!worker_info_matches(&info, 2, "C:/Work/Game2", 42));
+        assert!(!worker_info_matches(&info, 2, path, 43));
+    }
 }

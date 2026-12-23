@@ -51,7 +51,7 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
 | 6 — Native preview | IN_PROGRESS | `mano_preview_scene` verified at five sizes with decoded pixels, color/RSS bounds and batch-cpu `gpu_required`; `mano_preview_ui` verified for isolated uGUI prefab **and scene input**, TMP LiberationSans SDF and **UI Toolkit prefab+scene UIDocument** (UXML + PanelSettings.targetTexture), with approximate labels, guards and unchanged source hashes; `mano_preview_runtime` and `manou preview runtime` capture an offscreen Play Mode camera frame and restore stopped Play Mode; the shipped Mano runtime capture helper + `manou player capture` / MCP `mano_preview_runtime` with `playerExe` produce a real composed player frame from a windowed D3D11 player (magenta camera plus blue uGUI overlay; `composedGameView:true`); the tool's default path remains an offscreen Play Mode camera capture; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
 | 7 — Advanced parity | IN_PROGRESS | Profiler/PlayerPrefs, physics/particles, audio/globals, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material and sprite-atlas workflows verified; 73 advanced tools promoted (`verified` 193); remaining areas include terrain details/holes/grid, lighting/optional packages/debugger |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` StandaloneWindows64 Release verified (0 errors, 191 artifact files); shipped runtime helper + `manou player capture` capture a built player's composed frame; `manou test list/run/job` drives EditMode/PlayMode discovery, runs, failure exit codes and job inspection (22 assertions); other targets/variants, interactive input, async package ops, multiplayer, pagination/cancellation pending |
-| 9 — Workbench | IN_PROGRESS | `manou preview scene/ui/runtime`, `manou player capture`, and `manou test list/run/job` are implemented; release packaging creates server/CLI + UPM zips with a paired manifest, SHA256SUMS, and a Node-free extracted-CLI run (56 assertions); VS Code companion, installer/clean-machine rollback exercise, and project picker/inspector/console pending |
+| 9 — Workbench | IN_PROGRESS | `manou preview scene/ui/runtime`, `manou player capture`, `manou test list/run/job` and `manou build` are implemented (auto-start worker, 14-assertion Windows Release build smoke; build output under sibling `ManoBuilds`; build/queue timeout and verbatim-path fixes); release packaging creates server/CLI + UPM zips with a paired manifest, SHA256SUMS, and a Node-free extracted-CLI run (56 assertions); VS Code companion, installer/clean-machine rollback exercise, and project picker/inspector/console pending |
 | 10 — Release gate | pending | See `docs/PROGRESS.md` |
 
 ## Build (developer)
@@ -138,6 +138,7 @@ manou player capture --exe Build/MyGame.exe --out ./captures --json
 manou test list --project MyGame --mode EditMode --json
 manou test run --project MyGame --mode EditMode --filter MyTests --wait --json
 manou test job --project MyGame --job-id <jobId> --json
+manou build --project MyGame --platform windows --json
 $env:UNITY_BRIDGE_TIMEOUT='900000'; manou call unity_build --project MyGame --args-file build.json --json
 manou worker stop --project MyGame --json
 manou doctor --json
@@ -173,6 +174,16 @@ returns an explicit mode handoff and never launches a GUI.
   and `--wait`; `job` inspects a `--job-id` or the latest job. A `--wait` run
   exits 0 on `succeeded` and 1 on a failed/cancelled/timed-out job while still
   printing the job JSON.
+- `manou build` is the ergonomic `unity_build` alias. It accepts `--platform`
+  (`windows`, `macos`, `linux`, `android`, `ios`, `webgl` or a raw Unity
+  BuildTarget), repeatable `--scene`, `--output`, `--development`,
+  `--managed-code-variant` and `--timeout-ms` (default 30 minutes, applied to
+  both the bridge and queue-poll budgets). With no `--output` it writes under
+  the project's sibling `ManoBuilds/<project>/<BuildTarget>/` directory; a
+  relative `--output` resolves against the project. It auto-starts/acquires a
+  managed worker and exits 0 only when the tool reports `Succeeded`; invalid
+  platform/variant values exit 2. Canonical Windows catalog paths have their
+  `\\?\` prefix stripped before Unity sees the output path.
 - `unity_build` is synchronous and can exceed the default bridge timeout; set
   `UNITY_BRIDGE_TIMEOUT=900000` (or higher) for cold builds. Verified for
   StandaloneWindows64 Release through `manou call unity_build`; built player

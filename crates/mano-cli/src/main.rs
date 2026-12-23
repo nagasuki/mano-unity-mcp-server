@@ -59,6 +59,8 @@ enum Commands {
         #[command(subcommand)]
         command: TestCommand,
     },
+    /// Build a Unity player for a target platform through a managed worker
+    Build(BuildArgs),
     /// Check native runtime, registry, bridge and environment readiness
     Doctor(DoctorArgs),
     /// Start/stop/status for the shared per-user supervisor daemon
@@ -381,6 +383,37 @@ struct TestJobArgs {
 }
 
 #[derive(Debug, Args)]
+struct BuildArgs {
+    /// Project name from the catalog. Starts/acquires a managed worker lease.
+    #[arg(long)]
+    project: String,
+    /// windows, macos, linux, android, ios, webgl (or a raw Unity BuildTarget)
+    #[arg(long, default_value = "windows")]
+    platform: String,
+    /// Output file/directory; default <project parent>/ManoBuilds/<project>/<BuildTarget>/
+    #[arg(long)]
+    output: Option<PathBuf>,
+    /// Scene path; repeatable. Omit to use enabled Build Settings scenes.
+    #[arg(long = "scene")]
+    scenes: Vec<String>,
+    /// Make a Development build
+    #[arg(long)]
+    development: bool,
+    /// Release, Instrumented, Checked or Debug (Unity 6.6+, this build only)
+    #[arg(long = "managed-code-variant")]
+    managed_code_variant: Option<String>,
+    /// Maximum native build time in milliseconds
+    #[arg(long = "timeout-ms", default_value_t = 1_800_000)]
+    timeout_ms: u64,
+    /// Stable per-call agent identity
+    #[arg(long)]
+    agent_id: Option<String>,
+    /// Print compact JSON
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Debug, Args)]
 struct PreviewPlayerCaptureArgs {
     /// Built standalone player executable (must include the Mano runtime capture helper)
     #[arg(long)]
@@ -518,6 +551,7 @@ fn command_wants_json(cli: &Cli) -> bool {
             TestCommand::Run(args) => args.json,
             TestCommand::Job(args) => args.json,
         },
+        Commands::Build(args) => args.json,
         Commands::Doctor(args) => args.json,
         Commands::Compile(args) => args.json,
         Commands::Daemon { command } => match command {
@@ -555,6 +589,7 @@ async fn run(cli: Cli) -> Result<i32, ManoError> {
         Commands::Preview { command } => run_preview(command).await,
         Commands::Player { command } => run_player(command).await,
         Commands::Test { command } => run_test(command).await,
+        Commands::Build(args) => run_build(args).await,
         Commands::Doctor(args) => run_doctor(args).await,
         Commands::Daemon { command } => run_daemon(command).await,
         Commands::Worker { command } => run_worker(command).await,
@@ -1125,7 +1160,7 @@ fn save_preview_image(
     Ok((path, bytes.len()))
 }
 
-fn report_preview_failure(response: &ToolResponse, json_output: bool) -> i32 {
+fn report_tool_failure(response: &ToolResponse, json_output: bool, label: &str) -> i32 {
     let content = serde_json::to_value(&response.content).ok();
     let code = tool_error_exit_code(response.is_error, content.as_ref());
     let text = preview_response_text(response);
@@ -1140,16 +1175,28 @@ fn report_preview_failure(response: &ToolResponse, json_output: bool) -> i32 {
             })
         );
     } else if text.is_empty() {
-        eprintln!("manou: preview failed without a message");
+        eprintln!("manou: {label} failed without a message");
     } else {
         eprintln!("manou: {text}");
     }
     code
 }
 
+fn report_preview_failure(response: &ToolResponse, json_output: bool) -> i32 {
+    report_tool_failure(response, json_output, "preview")
+}
+
 async fn acquire_preview_worker(
     registry: Arc<Registry>,
     project: &str,
+) -> Result<(Arc<Runtime>, Option<(IpcClient, String)>, u16), ManoError> {
+    acquire_worker_with_timeout(registry, project, None).await
+}
+
+async fn acquire_worker_with_timeout(
+    registry: Arc<Registry>,
+    project: &str,
+    bridge_timeout_ms: Option<u64>,
 ) -> Result<(Arc<Runtime>, Option<(IpcClient, String)>, u16), ManoError> {
     let mut client = ensure_daemon().await?;
     let acquired = client
@@ -1185,6 +1232,13 @@ async fn acquire_preview_worker(
     let mut config = Config::from_env();
     config.editor_bridge_port = endpoint_port;
     config.worker_token = Some(token);
+    if let Some(timeout_ms) = bridge_timeout_ms {
+        let timeout = Duration::from_millis(timeout_ms);
+        config.editor_bridge_timeout = timeout;
+        // Long synchronous operations (notably builds) can also wait for a
+        // queue ticket; do not let the 120s default queue budget cut them off.
+        config.queue_poll_timeout = timeout;
+    }
     match Runtime::new(config, registry) {
         Ok(runtime) => Ok((runtime, Some((client, lease_id)), endpoint_port)),
         Err(error) => {
@@ -2070,6 +2124,196 @@ async fn run_test_job(args: TestJobArgs) -> Result<i32, ManoError> {
     outcome
 }
 
+fn normalize_build_target(value: &str) -> Result<&'static str, ManoError> {
+    match value.trim().to_ascii_lowercase().as_str() {
+        "windows" | "win" | "win64" | "standalonewindows64" => Ok("StandaloneWindows64"),
+        "macos" | "mac" | "osx" | "standaloneosx" => Ok("StandaloneOSX"),
+        "linux" | "linux64" | "standalonelinux64" => Ok("StandaloneLinux64"),
+        "android" => Ok("Android"),
+        "ios" => Ok("iOS"),
+        "webgl" | "web" => Ok("WebGL"),
+        _ => Err(ManoError::InvalidInput(
+            "platform must be windows, macos, linux, android, ios, webgl, or a Unity BuildTarget name"
+                .into(),
+        )),
+    }
+}
+
+fn normalize_managed_code_variant(value: &str) -> Result<String, ManoError> {
+    match value.trim().to_ascii_lowercase().as_str() {
+        "release" => Ok("Release".into()),
+        "instrumented" => Ok("Instrumented".into()),
+        "checked" => Ok("Checked".into()),
+        "debug" => Ok("Debug".into()),
+        _ => Err(ManoError::InvalidInput(
+            "managed-code-variant must be Release, Instrumented, Checked or Debug".into(),
+        )),
+    }
+}
+
+fn sanitize_build_file_stem(name: &str) -> String {
+    let sanitized: String = name
+        .chars()
+        .map(|character| {
+            if character.is_ascii_alphanumeric() || matches!(character, '-' | '_' | '.') {
+                character
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    if sanitized.is_empty() || matches!(sanitized.as_str(), "." | "..") {
+        "ManoBuild".into()
+    } else {
+        sanitized
+    }
+}
+
+fn strip_windows_verbatim_prefix(path: &str) -> String {
+    if let Some(rest) = path.strip_prefix(r"\\?\UNC\") {
+        format!(r"\\{rest}")
+    } else if let Some(rest) = path.strip_prefix(r"\\?\") {
+        rest.to_string()
+    } else {
+        path.to_string()
+    }
+}
+
+fn default_build_output_path(project_root: &Path, project_name: &str, target: &str) -> PathBuf {
+    // Keep the default adjacent to the project, keyed by project and target,
+    // so build output never becomes an imported project asset.
+    let stem = sanitize_build_file_stem(project_name);
+    let builds = project_root
+        .parent()
+        .unwrap_or(project_root)
+        .join("ManoBuilds")
+        .join(&stem)
+        .join(target);
+    match target {
+        "StandaloneWindows64" => builds.join(format!("{stem}.exe")),
+        "StandaloneOSX" => builds.join(format!("{stem}.app")),
+        "Android" => builds.join(format!("{stem}.apk")),
+        "StandaloneLinux64" => builds.join(stem),
+        "iOS" | "WebGL" => builds,
+        _ => builds.join(stem),
+    }
+}
+
+fn resolve_build_output_path(
+    project_root: &Path,
+    project_name: &str,
+    target: &str,
+    requested: Option<&PathBuf>,
+) -> PathBuf {
+    match requested {
+        Some(path) if path.is_absolute() => path.clone(),
+        Some(path) => project_root.join(path),
+        None => default_build_output_path(project_root, project_name, target),
+    }
+}
+
+fn ensure_build_output_parent(target: &str, output_path: &Path) -> Result<(), ManoError> {
+    let directory = if matches!(target, "iOS" | "WebGL") {
+        Some(output_path)
+    } else {
+        output_path.parent()
+    };
+    if let Some(directory) = directory
+        && !directory.as_os_str().is_empty()
+    {
+        std::fs::create_dir_all(directory).map_err(|error| {
+            ManoError::OperationFailed(format!(
+                "could not create build output directory {}: {error}",
+                directory.display()
+            ))
+        })?;
+    }
+    Ok(())
+}
+
+async fn run_build(args: BuildArgs) -> Result<i32, ManoError> {
+    let target = normalize_build_target(&args.platform)?;
+    if args.timeout_ms < 1_000 || args.timeout_ms > 3_600_000 {
+        return Err(ManoError::InvalidInput(
+            "build timeout-ms must be between 1000 and 3600000".into(),
+        ));
+    }
+    let managed_code_variant = args
+        .managed_code_variant
+        .as_deref()
+        .map(normalize_managed_code_variant)
+        .transpose()?;
+    let catalog = ProjectCatalog::load_default().map_err(ManoError::from)?;
+    let Some(project) = catalog.get(&args.project).cloned() else {
+        return Err(ManoError::InvalidInput(format!(
+            "project \"{}\" is not registered. Run `manou project add --path ...` first.",
+            args.project
+        )));
+    };
+    // The catalog stores canonical Windows paths with the extended-length
+    // prefix (\\?\D:\...). Unity's BuildPipeline rejects that prefix in the
+    // player output path, so strip it before deriving/forwarding paths.
+    let project_root = PathBuf::from(strip_windows_verbatim_prefix(&project.path));
+    let output_path =
+        resolve_build_output_path(&project_root, &project.name, target, args.output.as_ref());
+    ensure_build_output_parent(target, &output_path)?;
+    let output_path_for_tool = output_path.to_string_lossy().replace('\\', "/");
+
+    let registry =
+        Arc::new(Registry::load_builtin().map_err(|error| ManoError::Protocol(error.to_string()))?);
+    let (runtime, lease, port) =
+        acquire_worker_with_timeout(Arc::clone(&registry), &args.project, Some(args.timeout_ms))
+            .await?;
+    let meta = preview_meta(port, args.agent_id.as_deref());
+    let outcome: Result<i32, ManoError> = async {
+        let mut params = Map::new();
+        params.insert("target".into(), Value::String(target.to_string()));
+        params.insert("outputPath".into(), Value::String(output_path_for_tool));
+        if !args.scenes.is_empty() {
+            params.insert(
+                "scenes".into(),
+                Value::Array(
+                    args.scenes
+                        .iter()
+                        .map(|scene| Value::String(scene.clone()))
+                        .collect(),
+                ),
+            );
+        }
+        if args.development {
+            params.insert("developmentBuild".into(), Value::Bool(true));
+        }
+        if let Some(variant) = &managed_code_variant {
+            params.insert("managedCodeVariant".into(), Value::String(variant.clone()));
+        }
+        let response = runtime
+            .call_tool("unity_build", Some(params), meta.clone(), None)
+            .await;
+        if response.is_error {
+            return Ok(report_tool_failure(&response, args.json, "build"));
+        }
+        let Some(payload) = unwrap_test_payload(&response) else {
+            return Err(ManoError::Protocol(
+                "unity_build returned no JSON payload".into(),
+            ));
+        };
+        let build_succeeded = preview_find_key(&payload, "success").and_then(Value::as_bool)
+            == Some(true)
+            && preview_find_key(&payload, "result")
+                .and_then(Value::as_str)
+                .is_some_and(|result| result.eq_ignore_ascii_case("Succeeded"));
+        print_test_payload(&payload, args.json)?;
+        Ok(if build_succeeded {
+            ExitCode::Success.as_i32()
+        } else {
+            ExitCode::OperationFailed.as_i32()
+        })
+    }
+    .await;
+    release_preview_worker(lease).await;
+    outcome
+}
+
 async fn run_player(command: PlayerCommand) -> Result<i32, ManoError> {
     match command {
         PlayerCommand::Capture(args) => run_player_capture(args).await,
@@ -2628,7 +2872,8 @@ async fn run_doctor(args: DoctorArgs) -> Result<i32, ManoError> {
             "cliRuntimePreview": true,
             "cliPlayerCapture": true,
             "cliTestRunner": true,
-            "note": "CLI preview scene/ui/runtime, explicit windowed-player capture, test-runner list/run/job aliases, and MCP project-routed tools/resources/previews are implemented; interactive input driving, UI Toolkit runtime interaction, advanced parity and release gates remain in progress."
+            "cliBuild": true,
+            "note": "CLI preview scene/ui/runtime, explicit windowed-player capture, test-runner list/run/job aliases, build alias and MCP project-routed tools/resources/previews are implemented; interactive input driving, UI Toolkit runtime interaction, advanced parity and release gates remain in progress."
         },
         "upstream": {
             "attribution": "Powered by AnkleBreaker MCP",
@@ -2669,7 +2914,7 @@ async fn run_doctor(args: DoctorArgs) -> Result<i32, ManoError> {
             if hub_present { "present" } else { "not found" }
         );
         println!(
-            "Enhanced capabilities in this build: tool contracts/stdio, CLI supervisor + managed batch workers, project catalog, CLI preview scene/ui/runtime, CLI player capture, test-runner CLI"
+            "Enhanced capabilities in this build: tool contracts/stdio, CLI supervisor + managed batch workers, project catalog, CLI preview scene/ui/runtime, CLI player capture, test-runner CLI, build CLI"
         );
         println!(
             "Pending capabilities: runtime interactive preview, UI Toolkit runtime interaction, remaining parity validation and release gates"
@@ -2731,6 +2976,85 @@ mod tests {
         assert_eq!(
             tool_error_exit_code(true, Some(&content)),
             ExitCode::OperationFailed.as_i32()
+        );
+    }
+
+    #[test]
+    fn build_platform_aliases_map_to_unity_targets() {
+        assert_eq!(
+            normalize_build_target("windows").unwrap(),
+            "StandaloneWindows64"
+        );
+        assert_eq!(
+            normalize_build_target("WIN64").unwrap(),
+            "StandaloneWindows64"
+        );
+        assert_eq!(
+            normalize_build_target("StandaloneWindows64").unwrap(),
+            "StandaloneWindows64"
+        );
+        assert_eq!(normalize_build_target("macos").unwrap(), "StandaloneOSX");
+        assert_eq!(normalize_build_target("web").unwrap(), "WebGL");
+        assert!(normalize_build_target("unknown").is_err());
+    }
+
+    #[test]
+    fn catalog_verbatim_prefix_is_stripped_for_build_paths() {
+        assert_eq!(
+            strip_windows_verbatim_prefix(r"\\?\D:\Projects\Game"),
+            r"D:\Projects\Game"
+        );
+        assert_eq!(
+            strip_windows_verbatim_prefix(r"\\?\UNC\server\share\Game"),
+            r"\\server\share\Game"
+        );
+        assert_eq!(
+            strip_windows_verbatim_prefix(r"D:\Projects\Game"),
+            r"D:\Projects\Game"
+        );
+    }
+
+    #[test]
+    fn default_build_output_is_sibling_and_sanitizes_the_name() {
+        let root = Path::new("D:/Projects/Game");
+        assert_eq!(
+            default_build_output_path(root, "My Game", "StandaloneWindows64"),
+            Path::new("D:/Projects/ManoBuilds/My_Game/StandaloneWindows64/My_Game.exe")
+        );
+        assert_eq!(
+            default_build_output_path(root, "My Game", "StandaloneOSX"),
+            Path::new("D:/Projects/ManoBuilds/My_Game/StandaloneOSX/My_Game.app")
+        );
+        assert_eq!(
+            default_build_output_path(root, "My Game", "Android"),
+            Path::new("D:/Projects/ManoBuilds/My_Game/Android/My_Game.apk")
+        );
+        assert_eq!(
+            default_build_output_path(root, "My Game", "WebGL"),
+            Path::new("D:/Projects/ManoBuilds/My_Game/WebGL")
+        );
+    }
+
+    #[test]
+    fn relative_build_output_resolves_under_project() {
+        let root = Path::new("D:/Projects/Game");
+        assert_eq!(
+            resolve_build_output_path(
+                root,
+                "Game",
+                "StandaloneWindows64",
+                Some(&PathBuf::from("Out/My.exe"))
+            ),
+            root.join("Out/My.exe")
+        );
+        assert_eq!(
+            resolve_build_output_path(
+                root,
+                "Game",
+                "StandaloneWindows64",
+                Some(&PathBuf::from("D:/Other/My.exe"))
+            ),
+            PathBuf::from("D:/Other/My.exe")
         );
     }
 }
