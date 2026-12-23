@@ -83,19 +83,24 @@ running, and routes the call to that project. It never guesses a port.
 manou preview scene --project MyGame --camera MainCamera --size 1920x1080 --json
 manou preview ui --project MyGame --prefab Assets/UI/Inventory.prefab --size 1920x1080 --out C:/Previews --json
 manou preview ui --project MyGame --scene Assets/Scenes/Menu.unity --size 1280x720 --json
+manou preview runtime --project MyGame --size 1280x720 --settle-ms 1000 --json
 ```
 
 - `preview scene` captures the active worker scene through the native camera
   route; `preview ui` renders prefab or scene UI (uGUI/TMP or UI Toolkit) at one
-  or more `--size` viewports and saves one PNG per size.
+  or more `--size` viewports and saves one PNG per size; `preview runtime`
+  enters Play Mode, captures an offscreen camera frame after `--settle-ms`,
+  restores the stopped Play Mode state and saves one PNG.
 - Outputs go to `--out <directory>` or the OS temp directory
   `/manou-previews` by default, never into `Assets`. Paths and per-image
   metadata are printed; `--json` returns a single JSON summary.
 - UI Toolkit detection and retry behavior match the MCP tool; prefab previews
   require a named active scene (use `unity_scene_open` or save the active scene
   first if it is untitled).
-- Runtime preview CLI (`manou preview runtime --interactive`) is not implemented
-  yet.
+- `manou preview runtime` uses the same Play Mode orchestration and metadata as
+  the MCP tool. `--interactive` is an explicit mode handoff: it exits 4 with a
+  structured `mode_or_package_required` error and does not enter Play Mode; no
+  interactive player/input driving is implemented.
 
 **Save scenes before tests in batch mode.** Unity Test Framework's scene-save
 task calls a modal save dialog when any open scene is dirty; in a headless worker
@@ -245,10 +250,12 @@ Mode and verifies `isPlaying:false` before returning the image. It labels the
 frame `runtimeFrame:true` and `composedGameView:false`; this is a camera render
 during Play Mode, not a composed Game View or interactive player frame.
 `interactive:true` returns structured `mode_required`/`interactive_player`
-without entering Play Mode. The 18-assertion smoke uses a generated runtime
+without entering Play Mode. The 26-assertion smoke uses a generated runtime
 `Start()` ticker to change the camera from edit-time black to Play Mode magenta
 and verifies the captured pixels, metadata, stopped worker state and unchanged
-scene bytes: `docs/evidence/phase-6/runtime-preview-smoke.json`.
+scene bytes for both MCP and `manou preview runtime`; it also verifies the CLI
+`--interactive` exit-4 handoff. Evidence:
+`docs/evidence/phase-6/runtime-preview-smoke.json`.
 
 ## Limitations and explicit mode gaps
 

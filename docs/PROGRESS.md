@@ -30,7 +30,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene` verified via MCP at five sizes with pixel-warm-capture checks and batch-cpu `gpu_required`; `mano_preview_ui` verified for uGUI prefab+scene, TMP LiberationSans SDF and **UI Toolkit prefab+scene UIDocument**; `mano_preview_runtime` verified entering Play Mode, capturing a runtime-changed 320x180 camera frame and restoring `isPlaying:false`; interactive player/input driving, UI Toolkit runtime-panel interaction, composed Game View frames, caching and URP/HDRP matrices pending |
 | 7 — Advanced parity | pending | — |
 | 8 — Execution parity | pending | — |
-| 9 — Workbench | IN_PROGRESS | CLI preview commands (`manou preview scene` and `manou preview ui`) save native PNGs via the shared worker; VS Code companion, project picker/inspector and runtime preview CLI remain pending |
+| 9 — Workbench | IN_PROGRESS | CLI preview commands (`manou preview scene`, `manou preview ui`, `manou preview runtime`) save native PNGs via the shared worker; runtime interactive is a mode handoff; VS Code companion and project picker/inspector remain pending |
 | 10 — Release gate | pending | — |
 
 ## Phase 0 — Fork, baseline, license and inventory
@@ -865,8 +865,8 @@ MCP stdio:
   `mode_required`/`requiredMode:"interactive_player"` with a safeAlternative
   and never enters Play Mode. Non-capture actions return structured
   `invalid_input`.
-- Verified via real MCP stdio with a generated runtime script
-  (`scripts/headless-runtime-preview-smoke.mjs`, **18 assertions**): an edit-time
+- Verified via real MCP stdio and CLI with a generated runtime script
+  (`scripts/headless-runtime-preview-smoke.mjs`, **26 assertions**): an edit-time
   preview of a solid-black camera produced `[0,0,0]`; the running `Start()`
   ticker changed `Camera.main` background to magenta; the 320x180 runtime image
   decoded `[255,0,255]` with 14,400 sampled magenta pixels; metadata asserted
@@ -874,7 +874,14 @@ MCP stdio:
   `unity_editor_state` call confirmed `isPlaying:false`. The smoke also asserted
   `tools/list` = 80 upstream + 9 additive (89 total), and that interactive
   rejection did not start Play Mode.
-- Evidence: `docs/evidence/phase-6/runtime-preview-smoke.json` (18 assertions)
+- The same smoke verifies `manou preview runtime --size 320x180 --settle-ms
+  1500 --json`: a saved PNG with magenta corner `[255,0,255]`, metadata
+  `runtimeFrame:true`/`composedGameView:false`/`enteredPlayMode:true`/
+  `stoppedPlayModeByTool:true`/`stateRestored:true`, and worker state returning
+  to `isPlaying:false`; `manou preview runtime --interactive --json` exits 4
+  with an interactive-player error and does not start Play Mode (8 of the 26
+  assertions are CLI runtime checks).
+- Evidence: `docs/evidence/phase-6/runtime-preview-smoke.json` (26 assertions)
   and `docs/evidence/phase-6/rust-checks-runtime-preview.json` (fmt/Clippy,
   **77/77 tests**, release 1m52s). Matrix:
   `mano_preview_runtime` = `implemented_unverified` because the interactive
@@ -923,15 +930,18 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
 - Release build PASS: `cargo build --workspace --release` in 1m 53s on 1.95.0-x86_64-pc-windows-gnu.
 - Next phase: Phase 5 — native authoring parity and package identity migration.
 
-## Phase 9 — Workbench (in progress: CLI previews)
+## Phase 9 — Workbench (in progress: CLI scene/ui/runtime previews)
 
-- Added `manou preview scene|ui` CLI commands. Both acquire a managed worker
-  lease through the shared supervisor and use the same native capture routes as
-  MCP. `preview scene` captures the active worker scene through
+- Added `manou preview scene|ui|runtime` CLI commands. All acquire a managed
+  worker lease through the shared supervisor and use the same native capture
+  routes as MCP. `preview scene` captures the active worker scene through
   `graphics/game-capture`; `preview ui` accepts exactly one of `--prefab` or
   `--scene`, repeats `--size` for multiple viewports, and auto-retries UI Toolkit
   content via `mano_preview_ui_toolkit` when the uGUI route reports
-  `ui_toolkit_required`.
+  `ui_toolkit_required`. `preview runtime` enters Play Mode, waits `--settle-ms`,
+  captures an offscreen camera frame, restores stopped Play Mode and writes one
+  PNG; `--interactive` exits 4 with an interactive-player error and does not
+  enter Play Mode.
 - PNGs are saved under `--out <directory>` or the OS temp directory
   `/manou-previews` by default (never into Assets); JSON mode prints output
   paths, dimensions and metadata. `gpu_required` is mapped to the CLI's
@@ -944,14 +954,23 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
     320x180 (renderer `ui-toolkit`, metadata `approximate:false`,
     `framesWaited:10`);
   - passing both `--prefab` and `--scene` returns exit code 2 with
-    `invalid_input`.
-- Evidence: `docs/evidence/phase-9/cli-preview-smoke.json` and
+    `invalid_input`;
+  - `preview runtime` 320x180 with a runtime ticker: saved PNG corner decoded
+    `[255,0,255]`; metadata `runtimeFrame:true`, `composedGameView:false`,
+    `enteredPlayMode:true`, `stoppedPlayModeByTool:true`, `stateRestored:true`;
+    worker returned `isPlaying:false`; `--interactive --json` exited 4 without
+    starting Play Mode.
+- Evidence: `docs/evidence/phase-9/cli-preview-smoke.json`,
+  `docs/evidence/phase-6/runtime-preview-smoke.json` (26 assertions, 8 CLI runtime
+  checks), `docs/evidence/phase-9/rust-checks-cli-runtime-preview.json`
+  (fmt/Clippy, 77/77 tests, release 1m37s) and
   `docs/evidence/phase-9/rust-checks-cli-preview.json` (fmt/Clippy, 77/77 tests,
-  release 1m34s). `manou preview --help` lists `scene` and `ui`; `manou doctor
-  --json` reports `mcpSupervisorTools:true`, `mcpProjectRouting:true`,
-  `nativePreview:true`, `cliPreview:true`.
+  release 1m34s). `manou preview --help` lists `scene`, `ui` and `runtime`;
+  `manou doctor --json` reports `mcpSupervisorTools:true`,
+  `mcpProjectRouting:true`, `nativePreview:true`, `cliPreview:true`,
+  `mcpRuntimePreview:true`, `cliRuntimePreview:true`.
 - Still pending for Phase 9: VS Code companion, hierarchy/inspector/console
-  workbench surfaces, runtime preview CLI alias, and packaging/release gates.
+  workbench surfaces, interactive player CLI, and packaging/release gates.
  
 
 ### Phase 4 checkpoint — server

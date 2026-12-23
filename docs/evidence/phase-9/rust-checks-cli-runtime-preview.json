@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "component": "rust-checks-cli-runtime-preview",
+  "commands": [
+    "cargo fmt --all -- --check",
+    "cargo clippy --workspace --all-targets --all-features -- -D warnings",
+    "cargo test --workspace --all-features",
+    "cargo build --workspace --release"
+  ],
+  "result": "PASS",
+  "testsPassed": 77,
+  "testsFailed": 0,
+  "releaseBuildElapsed": "1m 37s",
+  "toolchain": "1.95.0-x86_64-pc-windows-gnu",
+  "cli": {
+    "previewSubcommands": ["scene", "ui", "runtime"],
+    "previewHelpExit": 0,
+    "runtimeHelpExit": 0,
+    "doctorCapabilities": {
+      "nativePreview": true,
+      "cliPreview": true,
+      "mcpRuntimePreview": true,
+      "cliRuntimePreview": true
+    }
+  },
+  "notes": "After adding `manou preview runtime` (managed Play Mode capture, optional settleMs, interactive mode handoff) on top of the MCP runtime capture tool. The release binary was used for docs/evidence/phase-6/runtime-preview-smoke.json (26 assertions including eight CLI runtime checks)."
+}

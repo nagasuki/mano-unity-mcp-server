@@ -9,7 +9,7 @@
 
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve, dirname, basename } from "node:path";
 import { createInterface } from "node:readline";
 import { inflateSync } from "node:zlib";
@@ -357,6 +357,64 @@ return new { success = true, camera = cameraObject.name, ticker = tickerType.Ful
   const stateAfterInteractive = await callUnity("unity_editor_state", {});
   assert(findKey(stateAfterInteractive.parsed, "isPlaying") === false, "interactive rejection did not start Play Mode");
 
+  // CLI runtime preview shares the same worker and must reach the same result.
+  const cliOutDir = join(stateDir, "cli-runtime-previews");
+  removePath(cliOutDir);
+  const cliStdout = runCli(
+    ["preview", "runtime", "--project", projectName, "--size", "320x180", "--settle-ms", "1500", "--out", cliOutDir, "--json"],
+    600000,
+  );
+  let cliResult = null;
+  for (const line of cliStdout.split(/\r?\n/).reverse()) {
+    try {
+      const parsed = JSON.parse(line);
+      if (parsed && parsed.kind === "runtime-preview") {
+        cliResult = parsed;
+        break;
+      }
+    } catch {
+      // ignore non-JSON diagnostics
+    }
+  }
+  assert(Boolean(cliResult) && cliResult.success === true, "CLI preview runtime returned a successful runtime-preview JSON result");
+  assert(
+    cliResult.metadata &&
+      cliResult.metadata.runtimeFrame === true &&
+      cliResult.metadata.composedGameView === false &&
+      cliResult.metadata.enteredPlayMode === true &&
+      cliResult.metadata.stoppedPlayModeByTool === true &&
+      cliResult.metadata.stateRestored === true &&
+      cliResult.metadata.interactive === false,
+    "CLI runtime metadata distinguishes Play Mode capture and restored state",
+  );
+  assert(
+    Array.isArray(cliResult.images) &&
+      cliResult.images.length === 1 &&
+      cliResult.images[0].width === 320 &&
+      cliResult.images[0].height === 180 &&
+      existsSync(cliResult.images[0].path),
+    "CLI preview runtime saved one PNG with the requested dimensions",
+  );
+  const cliPng = decodePng(readFileSync(cliResult.images[0].path));
+  const cliCorner = cliPng.pixel(2, 2);
+  assert(
+    cliCorner[0] > 200 && cliCorner[1] < 60 && cliCorner[2] > 200,
+    `CLI runtime frame corner is magenta from the Play Mode Start() script (got ${cliCorner.join(",")})`,
+  );
+  const cliStateAfter = await callUnity("unity_editor_state", {});
+  assert(findKey(cliStateAfter.parsed, "isPlaying") === false, "worker is not playing after CLI runtime preview");
+
+  const cliInteractive = spawnSync(
+    exe,
+    ["preview", "runtime", "--project", projectName, "--size", "320x180", "--interactive", "--json"],
+    { env, encoding: "utf8", timeout: 120000 },
+  );
+  const cliInteractiveText = `${cliInteractive.stdout ?? ""}${cliInteractive.stderr ?? ""}`;
+  assert(cliInteractive.status === 4, `CLI interactive runtime request exits 4 (got ${cliInteractive.status})`);
+  assert(cliInteractiveText.toLowerCase().includes("interactive"), "CLI interactive runtime rejection mentions interactive player control");
+  const stateAfterCliInteractive = await callUnity("unity_editor_state", {});
+  assert(findKey(stateAfterCliInteractive.parsed, "isPlaying") === false, "CLI interactive rejection did not start Play Mode");
+
   const sourcePreservation = {
     scene: "Assets/ManoRuntimePreviewScene.unity",
     sha256Before: sceneHashBefore,
@@ -397,6 +455,24 @@ return new { success = true, camera = cameraObject.name, ticker = tickerType.Ful
       code: "mode_required",
       text: interactive.text,
       playModeStarted: false,
+    },
+    cliRuntime: {
+      command: "manou preview runtime --project <project> --size 320x180 --settle-ms 1500 --out <dir> --json",
+      success: cliResult.success,
+      kind: cliResult.kind,
+      image: {
+        width: cliResult.images[0].width,
+        height: cliResult.images[0].height,
+        mimeType: cliResult.images[0].mimeType,
+        bytes: cliResult.images[0].bytes,
+        cornerPixel: cliCorner,
+      },
+      metadata: cliResult.metadata,
+      interactiveRejection: {
+        exitCode: cliInteractive.status,
+        textMentionsInteractive: cliInteractiveText.toLowerCase().includes("interactive"),
+        playModeStarted: false,
+      },
     },
     sourcePreservation,
     steps,

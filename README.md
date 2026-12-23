@@ -48,10 +48,10 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
 | 3 — Batch Unity worker | PASS (batch scope) | Manifest+nonce authenticated `batch-gpu` worker; 10 cold launches, 401/403 checks, scene create/save/reopen; `batch-cpu` worker and graphics-null capture guard verified in Phase 6; GUI regression pending |
 | 4 — Shared supervisor | PASS (CLI + additive MCP tools) | Named-pipe daemon, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and nine additive `mano_*` tools exposed through MCP; full action-error matrix partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 blocked** (GUI-only visual SceneView focus, returns structured `mode_required` + safe alternative); headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
-| 6 — Native preview | IN_PROGRESS | `mano_preview_scene` verified at five sizes with decoded pixels, color/RSS bounds and batch-cpu `gpu_required`; `mano_preview_ui` verified for isolated uGUI prefab **and scene input**, TMP LiberationSans SDF and **UI Toolkit prefab+scene UIDocument** (UXML + PanelSettings.targetTexture), with approximate labels, guards and unchanged source hashes; `mano_preview_runtime` captures an offscreen Play Mode camera frame, changes from edit-time pixels, and restores stopped Play Mode; interactive player/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
+| 6 — Native preview | IN_PROGRESS | `mano_preview_scene` verified at five sizes with decoded pixels, color/RSS bounds and batch-cpu `gpu_required`; `mano_preview_ui` verified for isolated uGUI prefab **and scene input**, TMP LiberationSans SDF and **UI Toolkit prefab+scene UIDocument** (UXML + PanelSettings.targetTexture), with approximate labels, guards and unchanged source hashes; `mano_preview_runtime` and `manou preview runtime` capture an offscreen Play Mode camera frame, change from edit-time pixels, and restore stopped Play Mode; interactive player/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
 | 7 — Advanced parity | pending | See `docs/PROGRESS.md` |
 | 8 — Execution parity | pending | See `docs/PROGRESS.md` |
-| 9 — Workbench | IN_PROGRESS | `manou preview scene` and `manou preview ui` save native PNGs via the shared worker; VS Code companion, project picker/inspector and runtime preview CLI pending |
+| 9 — Workbench | IN_PROGRESS | `manou preview scene`, `manou preview ui` and `manou preview runtime` save native PNGs via the shared worker (runtime interactive is an explicit mode handoff); VS Code companion and project picker/inspector pending |
 | 10 — Release gate | pending | See `docs/PROGRESS.md` |
 
 ## Build (developer)
@@ -133,6 +133,7 @@ manou compile --project MyGame --json
 manou preview scene --project MyGame --camera MainCamera --size 1920x1080 --json
 manou preview ui --project MyGame --prefab Assets/UI/Inventory.prefab --size 1920x1080 --json
 manou preview ui --project MyGame --scene Assets/Scenes/Menu.unity --size 1280x720 --json
+manou preview runtime --project MyGame --size 1280x720 --settle-ms 1000 --json
 manou worker stop --project MyGame --json
 manou doctor --json
 manou credits
@@ -145,8 +146,10 @@ manou credits
   saved paths (plus metadata with `--json`). UI previews auto-detect uGUI/TMP
   vs UI Toolkit. Prefab previews require a named active scene; open or save a
   scene first with `unity_scene_open`/`unity_scene_save` if the worker is on an
-  untitled scene. The CLI runtime preview alias remains pending; MCP
-`mano_preview_runtime` captures Play Mode camera frames on the managed worker.
+  untitled scene. `manou preview runtime` and MCP `mano_preview_runtime` enter
+Play Mode on the managed worker and save an offscreen camera frame; this is not
+a composed Game View or interactive player. `--interactive`/`interactive:true`
+returns an explicit mode handoff and never launches a GUI.
 - `manou call` composes the same tool contract as MCP. Advanced tools are routed through
   `unity_advanced_tool` with the same lazy-route/core-gating rules. `--port` is the
   explicit stateless route. `--project` acquires a lease from the shared supervisor

@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use base64::Engine as _;
 use clap::{Args, Parser, Subcommand};
@@ -246,6 +246,8 @@ enum PreviewCommand {
     Scene(PreviewSceneArgs),
     /// Render isolated uGUI, TMP or UI Toolkit content at one or more viewports
     Ui(PreviewUiArgs),
+    /// Enter Play Mode, capture an offscreen camera frame and restore stopped Play Mode
+    Runtime(PreviewRuntimeArgs),
 }
 
 #[derive(Debug, Args)]
@@ -260,6 +262,34 @@ struct PreviewSceneArgs {
     #[arg(long, default_value = "1280x720")]
     size: String,
     /// Directory for saved PNG files (default: OS temp/manou-previews)
+    #[arg(long)]
+    out: Option<PathBuf>,
+    /// Stable per-call agent identity
+    #[arg(long)]
+    agent_id: Option<String>,
+    /// Print a JSON summary (paths, dimensions, metadata)
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Debug, Args)]
+struct PreviewRuntimeArgs {
+    /// Project name from the catalog. Requires a managed worker lease.
+    #[arg(long)]
+    project: String,
+    /// Request interactive player/input control (currently returns an explicit mode handoff)
+    #[arg(long)]
+    interactive: bool,
+    /// WIDTHxHEIGHT or 720p/1080p/1440p/4k/ultrawide
+    #[arg(long, default_value = "1280x720")]
+    size: String,
+    /// Camera scene object name/path; omitted = Camera.main
+    #[arg(long)]
+    camera: Option<String>,
+    /// Milliseconds to wait after Play Mode starts before capture
+    #[arg(long = "settle-ms", default_value_t = 1000)]
+    settle_ms: u64,
+    /// Directory for the saved PNG (default: OS temp/manou-previews)
     #[arg(long)]
     out: Option<PathBuf>,
     /// Stable per-call agent identity
@@ -345,6 +375,7 @@ fn command_wants_json(cli: &Cli) -> bool {
         Commands::Preview { command } => match command {
             PreviewCommand::Scene(args) => args.json,
             PreviewCommand::Ui(args) => args.json,
+            PreviewCommand::Runtime(args) => args.json,
         },
         Commands::Doctor(args) => args.json,
         Commands::Compile(args) => args.json,
@@ -780,6 +811,7 @@ async fn run_preview(command: PreviewCommand) -> Result<i32, ManoError> {
     match command {
         PreviewCommand::Scene(args) => run_preview_scene(args).await,
         PreviewCommand::Ui(args) => run_preview_ui(args).await,
+        PreviewCommand::Runtime(args) => run_preview_runtime(args).await,
     }
 }
 
@@ -893,6 +925,30 @@ fn preview_response_text(response: &ToolResponse) -> String {
 
 fn preview_response_contains(response: &ToolResponse, needle: &str) -> bool {
     preview_response_text(response).contains(needle)
+}
+
+fn preview_response_json(response: &ToolResponse) -> Option<Value> {
+    response.content.iter().find_map(|block| match block {
+        ContentBlock::Text(text) => serde_json::from_str::<Value>(&text.text)
+            .ok()
+            .filter(|value| value.is_object() || value.is_array()),
+        _ => None,
+    })
+}
+
+fn preview_find_key<'a>(value: &'a Value, key: &str) -> Option<&'a Value> {
+    match value {
+        Value::Object(object) => {
+            if let Some(found) = object.get(key) {
+                return Some(found);
+            }
+            object
+                .values()
+                .find_map(|child| preview_find_key(child, key))
+        }
+        Value::Array(items) => items.iter().find_map(|child| preview_find_key(child, key)),
+        _ => None,
+    }
 }
 
 fn preview_response_images(response: &ToolResponse) -> Vec<(String, String)> {
@@ -1246,6 +1302,272 @@ async fn run_preview_ui(args: PreviewUiArgs) -> Result<i32, ManoError> {
                 println!("Saved {path} ({}x{})", image["width"], image["height"]);
             }
         }
+    }
+    Ok(ExitCode::Success.as_i32())
+}
+
+async fn preview_runtime_call(
+    runtime: &Runtime,
+    name: &str,
+    arguments: Map<String, Value>,
+    meta: &Option<Map<String, Value>>,
+) -> ToolResponse {
+    runtime
+        .call_tool(name, Some(arguments), meta.clone(), None)
+        .await
+}
+
+async fn preview_runtime_poll_playing(
+    runtime: &Runtime,
+    meta: &Option<Map<String, Value>>,
+    expected: bool,
+    timeout: Duration,
+) -> Result<Value, String> {
+    let started = Instant::now();
+    loop {
+        let response = preview_runtime_call(runtime, "unity_editor_state", Map::new(), meta).await;
+        let observation = if response.is_error {
+            format!("editor state error: {}", preview_response_text(&response))
+        } else if let Some(payload) = preview_response_json(&response) {
+            let playing = preview_find_key(&payload, "isPlaying").and_then(Value::as_bool);
+            let compiling = preview_find_key(&payload, "isCompiling")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
+            match playing {
+                Some(playing) if playing == expected && !compiling => return Ok(payload),
+                Some(playing) => format!("isPlaying={playing}, isCompiling={compiling}"),
+                None => "editor state response has no isPlaying field".to_string(),
+            }
+        } else {
+            "editor state response was not JSON".to_string()
+        };
+        if started.elapsed() >= timeout {
+            return Err(format!(
+                "timed out after {} ms waiting for Play Mode state isPlaying={expected}; last observation: {observation}",
+                timeout.as_millis()
+            ));
+        }
+        tokio::time::sleep(Duration::from_millis(250)).await;
+    }
+}
+
+async fn run_preview_runtime(args: PreviewRuntimeArgs) -> Result<i32, ManoError> {
+    if args.interactive {
+        return Err(ManoError::ModeOrPackageRequired(
+            "Interactive runtime player/input control is not implemented; omit --interactive for managed Play Mode camera capture, or use an explicit Unity player/editor for interactive control."
+                .into(),
+        ));
+    }
+    let (width, height) = parse_preview_size_input(&args.size)?;
+    let settle_ms = args.settle_ms.min(10_000);
+    let camera = args.camera.clone().unwrap_or_default().trim().to_string();
+    let registry =
+        Arc::new(Registry::load_builtin().map_err(|error| ManoError::Protocol(error.to_string()))?);
+    let directory = preview_output_directory(args.out.clone())?;
+    let (runtime, lease, port) =
+        acquire_preview_worker(Arc::clone(&registry), &args.project).await?;
+    let meta = preview_meta(port, args.agent_id.as_deref());
+    let initial = preview_runtime_call(&runtime, "unity_editor_state", Map::new(), &meta).await;
+    let initial_payload = if initial.is_error {
+        None
+    } else {
+        preview_response_json(&initial)
+    };
+    let mut was_playing = false;
+    let mut failure: Option<(String, String, i32)> = None;
+    match initial_payload {
+        Some(payload) => {
+            was_playing = preview_find_key(&payload, "isPlaying")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
+        }
+        None => {
+            failure = Some((
+                "runtime_state_unavailable".into(),
+                format!(
+                    "Could not read the worker editor state before runtime preview: {}",
+                    preview_response_text(&initial)
+                ),
+                ExitCode::OperationFailed.as_i32(),
+            ));
+        }
+    }
+    let play_requested = failure.is_none() && !was_playing;
+    let mut entered_play_mode = false;
+    let mut stopped_play_mode = false;
+    if play_requested {
+        let mut play_args = Map::new();
+        play_args.insert("action".into(), Value::String("play".into()));
+        let play_response =
+            preview_runtime_call(&runtime, "unity_play_mode", play_args, &meta).await;
+        let play_detail = if play_response.is_error {
+            preview_response_text(&play_response)
+        } else {
+            String::new()
+        };
+        match preview_runtime_poll_playing(&runtime, &meta, true, Duration::from_secs(90)).await {
+            Ok(_) => entered_play_mode = true,
+            Err(error) => {
+                let mut message = error;
+                if !play_detail.is_empty() {
+                    message.push_str("; play request result: ");
+                    message.push_str(&play_detail);
+                }
+                failure = Some((
+                    "runtime_play_mode_failed".into(),
+                    message,
+                    ExitCode::OperationFailed.as_i32(),
+                ));
+            }
+        }
+    }
+    let mut capture_response: Option<ToolResponse> = None;
+    if failure.is_none() {
+        if settle_ms > 0 {
+            tokio::time::sleep(Duration::from_millis(settle_ms)).await;
+        }
+        let mut capture_args = Map::new();
+        capture_args.insert("width".into(), json!(width));
+        capture_args.insert("height".into(), json!(height));
+        if !camera.is_empty() {
+            capture_args.insert("cameraName".into(), Value::String(camera.clone()));
+        }
+        let mut response = preview_runtime_call(
+            &runtime,
+            "unity_graphics_game_capture",
+            capture_args.clone(),
+            &meta,
+        )
+        .await;
+        if response.is_error {
+            tokio::time::sleep(Duration::from_millis(500)).await;
+            response =
+                preview_runtime_call(&runtime, "unity_graphics_game_capture", capture_args, &meta)
+                    .await;
+        }
+        if response.is_error {
+            let content = serde_json::to_value(&response.content).ok();
+            failure = Some((
+                "runtime_capture_failed".into(),
+                format!(
+                    "Camera capture during Play Mode failed: {}",
+                    preview_response_text(&response)
+                ),
+                tool_error_exit_code(response.is_error, content.as_ref()),
+            ));
+        } else if preview_response_images(&response).is_empty() {
+            failure = Some((
+                "runtime_capture_failed".into(),
+                "Camera capture during Play Mode returned no image data.".into(),
+                ExitCode::OperationFailed.as_i32(),
+            ));
+        } else {
+            capture_response = Some(response);
+        }
+    }
+    if play_requested {
+        let mut stop_args = Map::new();
+        stop_args.insert("action".into(), Value::String("stop".into()));
+        let _ = preview_runtime_call(&runtime, "unity_play_mode", stop_args, &meta).await;
+        match preview_runtime_poll_playing(&runtime, &meta, false, Duration::from_secs(90)).await {
+            Ok(_) => stopped_play_mode = true,
+            Err(error) => {
+                failure = Some((
+                    "runtime_stop_failed".into(),
+                    format!(
+                        "Runtime capture finished, but Play Mode could not be confirmed stopped: {error}"
+                    ),
+                    ExitCode::OperationFailed.as_i32(),
+                ));
+            }
+        }
+    }
+    release_preview_worker(lease).await;
+    if let Some((code, message, exit)) = failure {
+        if args.json {
+            println!(
+                "{}",
+                serde_json::to_string(&json!({
+                    "success": false,
+                    "isError": true,
+                    "code": code,
+                    "error": message,
+                    "exitCode": exit,
+                }))
+                .map_err(|error| ManoError::Protocol(error.to_string()))?
+            );
+        } else {
+            eprintln!("manou: {message}");
+        }
+        return Ok(exit);
+    }
+    let Some(response) = capture_response else {
+        return Err(ManoError::OperationFailed(
+            "runtime preview produced no capture response".into(),
+        ));
+    };
+    let images = preview_response_images(&response);
+    if images.len() != 1 {
+        return Err(ManoError::OperationFailed(format!(
+            "runtime preview returned {} image blocks (expected one)",
+            images.len()
+        )));
+    }
+    let (mime, data) = images.into_iter().next().expect("one image");
+    let extension = preview_extension(&mime);
+    let stamp = preview_stamp();
+    let filename = format!(
+        "runtime-{}-{}x{}-{}.{}",
+        preview_safe_component(&args.project),
+        width,
+        height,
+        stamp,
+        extension
+    );
+    let (path, bytes) = save_preview_image(&directory, &filename, &data)?;
+    let runtime_meta = json!({
+        "kind": "runtime-camera-capture",
+        "source": "native Unity Camera.Render to RenderTexture while in Play Mode via managed worker",
+        "runtimeFrame": true,
+        "playMode": true,
+        "captureMethod": "Camera.Render offscreen",
+        "composedGameView": false,
+        "interactive": false,
+        "project": args.project.clone(),
+        "camera": if camera.is_empty() { "Camera.main".to_string() } else { camera.clone() },
+        "requestedSize": format!("{width}x{height}"),
+        "preExistingPlayMode": was_playing,
+        "enteredPlayMode": entered_play_mode,
+        "stoppedPlayModeByTool": stopped_play_mode,
+        "stateRestored": if play_requested { stopped_play_mode } else { true },
+        "settleMs": settle_ms,
+        "emitsPngImageBlock": true,
+    });
+    if args.json {
+        println!(
+            "{}",
+            serde_json::to_string(&json!({
+                "success": true,
+                "kind": "runtime-preview",
+                "project": args.project,
+                "interactive": false,
+                "images": [{
+                    "path": path.display().to_string(),
+                    "width": width,
+                    "height": height,
+                    "mimeType": mime,
+                    "bytes": bytes,
+                }],
+                "metadata": runtime_meta,
+                "pluginMetadata": preview_response_text(&response),
+            }))
+            .map_err(|error| ManoError::Protocol(error.to_string()))?
+        );
+    } else {
+        println!(
+            "Saved {} ({width}x{height}, runtimeFrame=true, composedGameView=false)",
+            path.display()
+        );
     }
     Ok(ExitCode::Success.as_i32())
 }
@@ -1614,7 +1936,9 @@ async fn run_doctor(args: DoctorArgs) -> Result<i32, ManoError> {
             "mcpProjectRouting": true,
             "nativePreview": true,
             "cliPreview": true,
-            "note": "CLI preview scene/ui and MCP project-routed tools/resources/previews are implemented; runtime interactive preview, UI Toolkit runtime interaction, advanced parity and release gates remain in progress."
+            "mcpRuntimePreview": true,
+            "cliRuntimePreview": true,
+            "note": "CLI preview scene/ui/runtime and MCP project-routed tools/resources/previews are implemented; interactive runtime player/input control, UI Toolkit runtime interaction, advanced parity and release gates remain in progress."
         },
         "upstream": {
             "attribution": "Powered by AnkleBreaker MCP",
@@ -1655,7 +1979,7 @@ async fn run_doctor(args: DoctorArgs) -> Result<i32, ManoError> {
             if hub_present { "present" } else { "not found" }
         );
         println!(
-            "Enhanced capabilities in this build: tool contracts/stdio, CLI supervisor + managed batch workers, project catalog, CLI preview scene/ui"
+            "Enhanced capabilities in this build: tool contracts/stdio, CLI supervisor + managed batch workers, project catalog, CLI preview scene/ui/runtime"
         );
         println!(
             "Pending capabilities: runtime interactive preview, UI Toolkit runtime interaction, remaining parity validation and release gates"

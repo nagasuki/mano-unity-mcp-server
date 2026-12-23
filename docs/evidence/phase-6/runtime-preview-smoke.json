@@ -35,9 +35,17 @@
     "worker editor state is not playing after runtime preview",
     "interactive runtime preview is rejected",
     "interactive rejection is structured as mode_required",
-    "interactive rejection did not start Play Mode"
+    "interactive rejection did not start Play Mode",
+    "CLI preview runtime returned a successful runtime-preview JSON result",
+    "CLI runtime metadata distinguishes Play Mode capture and restored state",
+    "CLI preview runtime saved one PNG with the requested dimensions",
+    "CLI runtime frame corner is magenta from the Play Mode Start() script (got 255,0,255)",
+    "worker is not playing after CLI runtime preview",
+    "CLI interactive runtime request exits 4 (got 4)",
+    "CLI interactive runtime rejection mentions interactive player control",
+    "CLI interactive rejection did not start Play Mode"
   ],
-  "assertionsPassed": 18,
+  "assertionsPassed": 26,
   "baseline": {
     "size": [
       320,
@@ -95,10 +103,49 @@
     "text": "{\"success\":false,\"code\":\"mode_required\",\"requiredMode\":\"interactive_player\",\"error\":\"Interactive player/input-driven runtime preview is not implemented in this build. Only managed non-interactive Play Mode capture is available.\",\"safeAlternative\":\"Omit interactive (or pass false) for managed Play Mode camera capture. Use an explicit Unity player/editor session for interactive input control; no GUI was launched by this tool.\"}",
     "playModeStarted": false
   },
+  "cliRuntime": {
+    "command": "manou preview runtime --project <project> --size 320x180 --settle-ms 1500 --out <dir> --json",
+    "success": true,
+    "kind": "runtime-preview",
+    "image": {
+      "width": 320,
+      "height": 180,
+      "mimeType": "image/png",
+      "bytes": 1178,
+      "cornerPixel": [
+        255,
+        0,
+        255
+      ]
+    },
+    "metadata": {
+      "kind": "runtime-camera-capture",
+      "source": "native Unity Camera.Render to RenderTexture while in Play Mode via managed worker",
+      "runtimeFrame": true,
+      "playMode": true,
+      "captureMethod": "Camera.Render offscreen",
+      "composedGameView": false,
+      "interactive": false,
+      "project": "phase5-upm-fixture",
+      "camera": "Camera.main",
+      "requestedSize": "320x180",
+      "preExistingPlayMode": false,
+      "enteredPlayMode": true,
+      "stoppedPlayModeByTool": true,
+      "stateRestored": true,
+      "settleMs": 1500,
+      "emitsPngImageBlock": true
+    },
+    "interactiveRejection": {
+      "exitCode": 4,
+      "textMentionsInteractive": true,
+      "playModeStarted": false
+    }
+  },
   "sourcePreservation": {
     "scene": "Assets/ManoRuntimePreviewScene.unity",
-    "sha256Before": "b7541bf9291422270a14b707b371b40798405238e648cd8a714a02633e3e0a67",
-    "sha256After": "b7541bf9291422270a14b707b371b40798405238e648cd8a714a02633e3e0a67"
+    "sha256Before": "5623654a733f3b3cd5e6564132b45e2d0dc04489c8b41f9f4ab3e24d50385c9d",
+    "sha256After": "5623654a733f3b3cd5e6564132b45e2d0dc04489c8b41f9f4ab3e24d50385c9d"
   },
   "steps": [
     {
@@ -141,6 +188,18 @@
       "tool": "mano_preview_runtime",
       "isError": true,
       "resultBytes": 429,
+      "images": 0
+    },
+    {
+      "tool": "unity_editor_state",
+      "isError": false,
+      "resultBytes": 547,
+      "images": 0
+    },
+    {
+      "tool": "unity_editor_state",
+      "isError": false,
+      "resultBytes": 547,
       "images": 0
     },
     {

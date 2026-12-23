@@ -10305,7 +10305,7 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "batch-gpu",
-      "requirements": "Exposed via MCP `mano_preview_runtime` (non-interactive capture action only). Enters Play Mode on the managed worker, waits for the runtime Start() ticker to change Camera.main background from black to magenta, captures an offscreen Camera.Render frame at 320x180, verifies the runtime pixels, stops Play Mode, and returns metadata marking runtimeFrame:true, composedGameView:false and stateRestored:true. Interactive=true returns structured mode_required with requiredMode interactive_player and does not enter Play Mode. Scene bytes unchanged; worker editor state isPlaying=false after capture. Interactive player/input driving, composed Game View/engine-presented frames, runtime controls and pre-existing Play Mode sessions remain pending.",
+      "requirements": "Exposed via MCP `mano_preview_runtime` (non-interactive capture action only). Enters Play Mode on the managed worker, waits for the runtime Start() ticker to change Camera.main background from black to magenta, captures an offscreen Camera.Render frame at 320x180, verifies the runtime pixels, stops Play Mode, and returns metadata marking runtimeFrame:true, composedGameView:false and stateRestored:true. Interactive=true returns structured mode_required with requiredMode interactive_player and does not enter Play Mode. Scene bytes unchanged; worker editor state isPlaying=false after capture. Interactive player/input driving, composed Game View/engine-presented frames, runtime controls and pre-existing Play Mode sessions remain pending. CLI `manou preview runtime` shares the same non-interactive capture and metadata; `--interactive` exits 4 without entering Play Mode.",
       "expectedContract": "Implemented and verified in its declared phase",
       "contractTestId": "mcp:tools-list:additive-mano",
       "nativeTestId": null,
@@ -10321,8 +10321,10 @@
         "Interactive player/control and scripted input driving are not implemented; interactive=true returns structured mode_required.",
         "Only the default/capture action is implemented; other actions are rejected.",
         "Pre-existing Play Mode preservation logic is implemented but not yet verified in native evidence.",
-        "No-GPU runtime capture behavior and URP/HDRP runtime matrices are unverified."
-      ]
+        "No-GPU runtime capture behavior and URP/HDRP runtime matrices are unverified.",
+        "Interactive runtime CLI returns an explicit exit-4 handoff; no input-driven player/CLI controls are implemented."
+      ],
+      "cliRuntimePreview": true
     },
     {
       "id": "mano_doctor",
