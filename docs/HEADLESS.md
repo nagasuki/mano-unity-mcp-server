@@ -159,20 +159,24 @@ scene and returns one PNG image block per requested viewport size:
 }
 ```
 
-- Supported input in this slice: uGUI **prefab** asset path. `scene` input is
-  not implemented (returns an explicit error), and non-default `state` variants
-  are rejected.
+- Supported input: exactly one of a uGUI **prefab** asset path or a **scene**
+  asset path. A scene that is already open is refused with structured
+  `scene_already_open` (the preview opens its own additive copy); non-default
+  `state` variants are rejected.
 - `sizes` accepts 1..8 entries using `WIDTHxHEIGHT`, `720p`, `1080p`, `1440p`,
   `4k` or `ultrawide`, up to 67,108,864 requested pixels total per call.
-- Each returned image has metadata `manoPreview.kind: "ui-prefab-capture"`,
-  `runtimeFrame:false`, `prefab`, `requestedSize` and `state:"default"`.
-- The prefab copy is isolated: ScreenSpaceOverlay canvases on the copy are
+- Each returned image has metadata `manoPreview.kind: "ui-prefab-capture"` or
+  `"ui-scene-capture"`, `runtimeFrame:false`, `prefab`/`scene`, `requestedSize`
+  and `state:"default"`.
+- The source copy is isolated: ScreenSpaceOverlay canvases on the copy are
   rendered as ScreenSpaceCamera through a preview camera/RenderTexture; the
-  source prefab and current scene bytes are not modified. Legacy Text pixels
-  were verified at 1280x720; TMP text is only attempted when TMPro types are
-  present and has not been fixture-verified. UI Toolkit is not implemented yet.
-- TMP-specific fixtures, scene UI input, presenter state variants, preview
-  caching/cleanup and runtime interactive preview remain Phase-6 work.
+  source prefab/scene files and current scene are not saved or rewritten, and
+  the previous active scene is restored afterward. Legacy Text pixels were
+  verified at 1280x720 for prefab and scene input; TMP text is only attempted
+  when TMPro types are present and has not been fixture-verified. UI Toolkit is
+  not implemented yet.
+- TMP-specific fixtures, presenter state variants, preview caching/cleanup and
+  runtime interactive preview remain Phase-6 work.
 
 ## Limitations and explicit mode gaps
 
@@ -198,12 +202,12 @@ scene and returns one PNG image block per requested viewport size:
   signature/dimension decoding, pixel-color assertion, camera state restoration,
   unchanged saved scene bytes and 50 warmed captures with bounded RSS growth;
   batch-cpu returns structured `gpu_required`.
-- UI preview first slice covers only uGUI **prefab** input (`mano_preview_ui`):
-  verified at 320x180 and 1280x720 with decoded swatch/background/legacy Text
-  pixels, per-size metadata and unchanged prefab/scene hashes. Scene UI input,
-  non-default state variants, TMP-specific fixtures, UI Toolkit and runtime
-  interactive frames/caching remain Phase-6 work. `approximateOverlay:true` is
-  rejected, never faked.
+- UI preview covers uGUI **prefab and additive scene input**
+  (`mano_preview_ui`): verified at 320x180 and 1280x720 with decoded
+  swatch/background/legacy Text pixels, per-size metadata, scene-already-open
+  rejection and unchanged source hashes. Non-default state variants,
+  TMP-specific fixtures, UI Toolkit and runtime interactive frames/caching
+  remain Phase-6 work. `approximateOverlay:true` is rejected, never faked.
 - PlayMode coverage here is a coroutine smoke test; long-running interaction,
   input-driven runtime and player-build workflows remain Phase-8 work.
 - MCP resources are not yet project-routed through supervisor leases.

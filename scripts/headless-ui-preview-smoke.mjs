@@ -145,6 +145,16 @@ function assert(condition, label) {
   assertions.push({ label, passed: Boolean(condition) });
   if (!condition) throw new Error(`assertion failed: ${label}`);
 }
+function whiteTextPixelCount(png) {
+  let count = 0;
+  for (let y = 310; y < 410; y += 2) {
+    for (let x = 340; x < 940; x += 2) {
+      const pixel = png.pixel(x, y);
+      if (pixel[0] > 200 && pixel[1] > 200 && pixel[2] > 200) count++;
+    }
+  }
+  return count;
+}
 
 try {
   spawnSync(exe, ["daemon", "stop", "--discard-unsaved", "--json"], { env, encoding: "utf8" });
@@ -307,13 +317,7 @@ try {
   const largeCorner = large.pixel(8, 8);
   const largeSwatch = large.pixel(400, 200);
   const smallCorner = small.pixel(4, 4);
-  let whiteTextPixels = 0;
-  for (let y = 310; y < 410; y += 2) {
-    for (let x = 340; x < 940; x += 2) {
-      const pixel = large.pixel(x, y);
-      if (pixel[0] > 200 && pixel[1] > 200 && pixel[2] > 200) whiteTextPixels++;
-    }
-  }
+  const whiteTextPixels = whiteTextPixelCount(large);
   assert(isBlack(largeCorner), `1280x720 corner is black clear color (got ${largeCorner.join(",")})`);
   assert(isMagenta(largeSwatch), `1280x720 swatch interior is magenta (got ${largeSwatch.join(",")})`);
   assert(isMagenta(smallCorner), `320x180 corner is magenta because the swatch covers the smaller viewport (got ${smallCorner.join(",")})`);
@@ -331,13 +335,13 @@ try {
     stateRejected = String(error?.message ?? error).includes("state variants are not implemented");
   }
   assert(stateRejected, "non-default UI state is rejected rather than silently ignored");
-  let sceneInputRejected = false;
+  let sceneAlreadyOpenRejected = false;
   try {
     await callTool("mano_preview_ui", { project: projectName, scene: "Assets/ManoUiPreviewScene.unity", sizes: ["320x180"] });
   } catch (error) {
-    sceneInputRejected = String(error?.message ?? error).includes("scene preview is not implemented");
+    sceneAlreadyOpenRejected = String(error?.message ?? error).includes("scene_already_open");
   }
-  assert(sceneInputRejected, "scene UI preview is rejected rather than faked");
+  assert(sceneAlreadyOpenRejected, "previewing an already-open scene returns structured scene_already_open");
   let missingPrefabRejected = false;
   try {
     await callTool("mano_preview_ui", { project: projectName, prefab: "Assets/DoesNotExist.prefab", sizes: ["320x180"] });
@@ -345,6 +349,54 @@ try {
     missingPrefabRejected = String(error?.message ?? error).includes("asset_not_found");
   }
   assert(missingPrefabRejected, "missing UI prefab returns structured asset_not_found");
+
+  // Scene input: switch away from the saved UI scene, then preview it by path so
+  // the plugin opens an isolated additive copy and restores this active scene.
+  await callUnity("unity_scene_new", { discardUnsavedChanges: true });
+  const scenePreview = await callTool(
+    "mano_preview_ui",
+    { project: projectName, scene: "Assets/ManoUiPreviewScene.unity", sizes: ["320x180", "1280x720"] },
+    300000,
+  );
+  assert(scenePreview.images.length === 2, "mano_preview_ui scene input returned two image blocks");
+  const sceneMetadataBlocks = [];
+  for (const block of scenePreview.texts) {
+    try {
+      const parsedBlock = JSON.parse(block);
+      if (parsedBlock && parsedBlock.manoPreview) sceneMetadataBlocks.push(parsedBlock.manoPreview);
+    } catch {
+      // ignore context summaries
+    }
+  }
+  assert(
+    sceneMetadataBlocks.length === 2 &&
+      sceneMetadataBlocks.every(
+        (info) => info.kind === "ui-scene-capture" && info.scene === "Assets/ManoUiPreviewScene.unity" && info.runtimeFrame === false,
+      ),
+    "scene UI preview metadata identifies ui-scene-capture and the source scene",
+  );
+  const sceneDecoded = scenePreview.images.map((image) => {
+    assert(image.mimeType === "image/png", "scene UI preview image MIME is image/png");
+    return decodePng(Buffer.from(image.data.replace(/^data:image\/png;base64,/, ""), "base64"));
+  });
+  const sceneSmall = sceneDecoded.find((png) => png.width === 320 && png.height === 180);
+  const sceneLarge = sceneDecoded.find((png) => png.width === 1280 && png.height === 720);
+  assert(Boolean(sceneSmall) && Boolean(sceneLarge), "scene UI preview PNG dimensions match the two requested viewports");
+  const sceneLargeCorner = sceneLarge.pixel(8, 8);
+  const sceneLargeSwatch = sceneLarge.pixel(400, 200);
+  const sceneSmallCorner = sceneSmall.pixel(4, 4);
+  const sceneWhiteTextPixels = whiteTextPixelCount(sceneLarge);
+  assert(isBlack(sceneLargeCorner), `scene 1280x720 corner is black clear color (got ${sceneLargeCorner.join(",")})`);
+  assert(isMagenta(sceneLargeSwatch), `scene 1280x720 swatch interior is magenta (got ${sceneLargeSwatch.join(",")})`);
+  assert(isMagenta(sceneSmallCorner), `scene 320x180 corner is magenta at the smaller viewport (got ${sceneSmallCorner.join(",")})`);
+  assert(sceneWhiteTextPixels > 20, `scene preview legacy UI Text rendered white pixels (found ${sceneWhiteTextPixels})`);
+  const afterSceneHierarchy = await callUnity("unity_scene_hierarchy", {});
+  assert(
+    !afterSceneHierarchy.text.includes("PreviewCanvas") && !afterSceneHierarchy.text.includes("ManoPreview"),
+    "scene preview restored the previous active scene and left no preview-only objects",
+  );
+  assert(sha256(generatedScene) === sceneHashBefore, "scene file bytes unchanged after scene preview");
+  assert(sha256(generatedPrefab) === prefabHashBefore, "prefab file bytes unchanged after scene preview");
 
   report = {
     schemaVersion: 1,
@@ -373,9 +425,19 @@ try {
       },
     ],
     metadataBlocks,
+    scenePreview: {
+      widths: sceneDecoded.map((png) => [png.width, png.height]),
+      cornerPixel: sceneLargeCorner,
+      swatchInteriorPixel: sceneLargeSwatch,
+      smallViewportCornerPixel: sceneSmallCorner,
+      whiteTextPixelsInLabelRegion: sceneWhiteTextPixels,
+      metadataBlocks: sceneMetadataBlocks,
+      note: "scene input opened as an isolated additive copy; previous active scene restored after capture",
+    },
     sourcePreservation: { prefabSha256Before: prefabHashBefore, prefabSha256After: sha256(generatedPrefab), sceneSha256Before: sceneHashBefore, sceneSha256After: sha256(generatedScene) },
     limitations: [
-      "Only uGUI prefab input is implemented; scene input and state variants are rejected.",
+      "Geometry/script side effects: opening a scene/prefab in edit mode can run editor callbacks; no source files are saved or rewritten but arbitrary script side effects are not sandboxed.",
+      "Non-default presenter state variants are rejected.",
       "UI Toolkit (UIDocument) previews are not verified.",
       "TMP text rebuild is attempted by reflection when TMPro types exist, but TMP coverage was not verified in this smoke.",
       "batch-cpu capture requires the graphics guard path (no preview).",

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "phase": 6,
-  "component": "native-ui-prefab-preview-smoke",
+  "component": "native-ui-preview-smoke",
   "status": "partial-pass",
   "frontend": "MCP stdio via mano_preview_ui",
   "environment": {
@@ -31,8 +31,20 @@
     "UI prefab asset bytes unchanged by previews",
     "saved scene asset bytes unchanged by previews",
     "non-default UI state is rejected rather than silently ignored",
-    "scene UI preview is rejected rather than faked",
-    "missing UI prefab returns structured asset_not_found"
+    "previewing an already-open scene returns structured scene_already_open",
+    "missing UI prefab returns structured asset_not_found",
+    "mano_preview_ui scene input returned two image blocks",
+    "scene UI preview metadata identifies ui-scene-capture and the source scene",
+    "scene UI preview image MIME is image/png",
+    "scene UI preview image MIME is image/png",
+    "scene UI preview PNG dimensions match the two requested viewports",
+    "scene 1280x720 corner is black clear color (got 0,0,0)",
+    "scene 1280x720 swatch interior is magenta (got 255,0,255)",
+    "scene 320x180 corner is magenta at the smaller viewport (got 255,0,255)",
+    "scene preview legacy UI Text rendered white pixels (found 220)",
+    "scene preview restored the previous active scene and left no preview-only objects",
+    "scene file bytes unchanged after scene preview",
+    "prefab file bytes unchanged after scene preview"
   ],
   "previews": [
     {
@@ -64,6 +76,59 @@
       "note": "centered 640x360 magenta Image with a centered legacy Text label"
     }
   ],
+  "scenePreview": {
+    "widths": [
+      [
+        320,
+        180
+      ],
+      [
+        1280,
+        720
+      ]
+    ],
+    "cornerPixel": [
+      0,
+      0,
+      0
+    ],
+    "swatchInteriorPixel": [
+      255,
+      0,
+      255
+    ],
+    "smallViewportCornerPixel": [
+      255,
+      0,
+      255
+    ],
+    "whiteTextPixelsInLabelRegion": 220,
+    "metadataBlocks": [
+      {
+        "kind": "ui-scene-capture",
+        "source": "native uGUI isolated additive scene / ScreenSpaceCamera RenderTexture",
+        "runtimeFrame": false,
+        "approximateOverlay": false,
+        "project": "phase5-upm-fixture",
+        "requestedSize": "320x180",
+        "state": "default",
+        "emitsPngImageBlock": true,
+        "scene": "Assets/ManoUiPreviewScene.unity"
+      },
+      {
+        "kind": "ui-scene-capture",
+        "source": "native uGUI isolated additive scene / ScreenSpaceCamera RenderTexture",
+        "runtimeFrame": false,
+        "approximateOverlay": false,
+        "project": "phase5-upm-fixture",
+        "requestedSize": "1280x720",
+        "state": "default",
+        "emitsPngImageBlock": true,
+        "scene": "Assets/ManoUiPreviewScene.unity"
+      }
+    ],
+    "note": "scene input opened as an isolated additive copy; previous active scene restored after capture"
+  },
   "metadataBlocks": [
     {
       "kind": "ui-prefab-capture",
@@ -71,10 +136,10 @@
       "runtimeFrame": false,
       "approximateOverlay": false,
       "project": "phase5-upm-fixture",
-      "prefab": "Assets/ManoUiPreviewFixture.prefab",
       "requestedSize": "320x180",
       "state": "default",
-      "emitsPngImageBlock": true
+      "emitsPngImageBlock": true,
+      "prefab": "Assets/ManoUiPreviewFixture.prefab"
     },
     {
       "kind": "ui-prefab-capture",
@@ -82,29 +147,30 @@
       "runtimeFrame": false,
       "approximateOverlay": false,
       "project": "phase5-upm-fixture",
-      "prefab": "Assets/ManoUiPreviewFixture.prefab",
       "requestedSize": "1280x720",
       "state": "default",
-      "emitsPngImageBlock": true
+      "emitsPngImageBlock": true,
+      "prefab": "Assets/ManoUiPreviewFixture.prefab"
     }
   ],
   "sourcePreservation": {
-    "prefabSha256Before": "9abd8bc24896af54db9dbc416d0291360a4fcf9d434f2f57ab5334fb11ea7c12",
-    "prefabSha256After": "9abd8bc24896af54db9dbc416d0291360a4fcf9d434f2f57ab5334fb11ea7c12",
-    "sceneSha256Before": "8d57f58b1865fe0761996f96d5fc002684cf0c11eea7e5b467a6eaa02bf35c1b",
-    "sceneSha256After": "8d57f58b1865fe0761996f96d5fc002684cf0c11eea7e5b467a6eaa02bf35c1b"
+    "prefabSha256Before": "009b47033a5c072b430acb526aed3a23d940ecbceb2cffdbea1d62ef7b963ff1",
+    "prefabSha256After": "009b47033a5c072b430acb526aed3a23d940ecbceb2cffdbea1d62ef7b963ff1",
+    "sceneSha256Before": "d5b5a54ff11023a0798f67b700e44f576af63ee5f38730f6eb9dc0c501f5de1e",
+    "sceneSha256After": "d5b5a54ff11023a0798f67b700e44f576af63ee5f38730f6eb9dc0c501f5de1e"
   },
   "toolsList": {
-    "total": 88,
     "additiveMano": 8,
-    "upstream": 80
+    "upstream": 80,
+    "total": 88
   },
   "knownLimitations": [
-    "Only uGUI prefab input is implemented; scene input and state variants are rejected.",
+    "Geometry/script side effects: opening a scene/prefab in edit mode can run editor callbacks; no source files are saved or rewritten but arbitrary script side effects are not sandboxed.",
+    "Non-default presenter state variants are rejected.",
     "UI Toolkit (UIDocument) previews are not verified.",
     "TMP text rebuild is attempted by reflection when TMPro types exist, but TMP coverage was not verified in this smoke.",
     "batch-cpu capture requires the graphics guard path (no preview).",
     "No per-call caching; preview objects and render textures are destroyed in finally."
   ],
-  "note": "Real MCP stdio against an isolated project worker; temporary additive capture scene, uGUI ScreenSpaceOverlay canvases converted on the copy to ScreenSpaceCamera, legacy Text forced and rendered; source prefab/scene hashes unchanged. No absolute paths or tokens are included."
+  "note": "Real MCP stdio against an isolated worker: uGUI prefab input and additive scene input at 320x180/1280x720; decoded magenta swatch and legacy Text pixels; scene metadata ui-scene-capture; already-open scene, non-default state and missing prefab rejected; source prefab/scene hashes unchanged; previous active scene restored."
 }

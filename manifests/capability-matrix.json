@@ -10235,10 +10235,10 @@
       "expectedContract": "Implemented and verified in its declared phase",
       "nativeTestId": null,
       "status": "implemented_unverified",
-      "requirements": "Exposed via MCP `mano_preview_ui`. uGUI prefab input verified in isolated batch-gpu captures at 320x180 and 1280x720: 2 PNG blocks, decoded magenta swatch/white legacy Text pixels, provenance metadata, unchanged prefab/scene hashes; state variants, scene input, TMP verification and UI Toolkit remain pending.",
+      "requirements": "Exposed via MCP `mano_preview_ui`. uGUI prefab input and additive scene input verified in batch-gpu at 320x180 and 1280x720: 2 PNG blocks per input, decoded magenta swatch/white legacy Text pixels, prefab/scene metadata, scene_already_open guard, state/missing-prefab rejection, unchanged source hashes and restored previous active scene. TMP verification, UI Toolkit, non-default state variants and caching/runtime preview pending.",
       "knownLimitations": [
-        "Only uGUI prefab input is implemented; scene input and non-default state variants are rejected.",
-        "TMP rebuild is attempted by reflection only when TMPro types exist; TMP and UI Toolkit fixture verification pending.",
+        "uGUI prefab and additive scene input verified; TMP fixtures, UI Toolkit, and non-default presenter state variants are not verified.",
+        "Scene preview opens an additive copy; editor callbacks from scene/prefab scripts are not sandboxed (no files are saved).",
         "Runtime interactive preview and caching/cleanup pending.",
         "No-GPU capture path is guarded (batch-cpu returns gpu_required)."
       ],
@@ -10348,7 +10348,7 @@
   "contractEvidence": {
     "report": "docs/evidence/phase-2/differential-report.json",
     "reportStatus": "pass",
-    "generatedAt": "2026-12-23T12:43:08.660Z",
+    "generatedAt": "2026-12-23T12:43:08.66Z",
     "differentialCounts": {
       "declaredTools": 349,
       "toolsTested": 349,

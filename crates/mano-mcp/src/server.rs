@@ -284,15 +284,19 @@ impl ManoMcpServer {
             .map(str::trim)
             .filter(|value| !value.is_empty())
             .map(str::to_owned);
-        if scene.is_some() {
-            return Ok(tool_response_into_mcp(ToolResponse::error_text(
-                "mano_preview_ui scene preview is not implemented yet; pass a uGUI prefab asset path instead.",
-            )));
-        }
-        let Some(prefab) = prefab else {
-            return Ok(tool_response_into_mcp(ToolResponse::error_text(
-                "mano_preview_ui requires prefab: a uGUI prefab asset path.",
-            )));
+        let (source_kind, source_path) = match (prefab, scene) {
+            (Some(prefab), None) => ("prefab", prefab),
+            (None, Some(scene)) => ("scene", scene),
+            (None, None) => {
+                return Ok(tool_response_into_mcp(ToolResponse::error_text(
+                    "mano_preview_ui requires exactly one of prefab (uGUI prefab asset path) or scene (scene asset path).",
+                )));
+            }
+            (Some(_), Some(_)) => {
+                return Ok(tool_response_into_mcp(ToolResponse::error_text(
+                    "mano_preview_ui accepts either prefab or scene, not both.",
+                )));
+            }
         };
         let state = args
             .get("state")
@@ -351,7 +355,7 @@ impl ManoMcpServer {
         let mut combined_content = Vec::new();
         for (label, width, height) in sizes {
             let mut route_args = Map::new();
-            route_args.insert("prefab".into(), Value::String(prefab.clone()));
+            route_args.insert(source_kind.into(), Value::String(source_path.clone()));
             route_args.insert("width".into(), Value::from(width));
             route_args.insert("height".into(), Value::from(height));
             let mut response = match self
@@ -374,20 +378,20 @@ impl ManoMcpServer {
             if response.is_error {
                 return Ok(tool_response_into_mcp(response));
             }
-            annotate_preview_metadata(
-                &mut response,
-                json!({
-                    "kind": "ui-prefab-capture",
-                    "source": "native uGUI isolated additive scene / ScreenSpaceCamera RenderTexture",
-                    "runtimeFrame": false,
-                    "approximateOverlay": false,
-                    "project": project,
-                    "prefab": prefab,
-                    "requestedSize": label,
-                    "state": if state.is_empty() { "default" } else { state },
-                    "emitsPngImageBlock": true,
-                }),
-            );
+            let mut preview_info = json!({
+                "kind": if source_kind == "scene" { "ui-scene-capture" } else { "ui-prefab-capture" },
+                "source": "native uGUI isolated additive scene / ScreenSpaceCamera RenderTexture",
+                "runtimeFrame": false,
+                "approximateOverlay": false,
+                "project": project,
+                "requestedSize": label,
+                "state": if state.is_empty() { "default" } else { state },
+                "emitsPngImageBlock": true,
+            });
+            if let Some(object) = preview_info.as_object_mut() {
+                object.insert(source_kind.into(), Value::String(source_path.clone()));
+            }
+            annotate_preview_metadata(&mut response, preview_info);
             combined_content.extend(response.content);
         }
         Ok(tool_response_into_mcp(ToolResponse::blocks(

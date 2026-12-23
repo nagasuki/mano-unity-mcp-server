@@ -27,7 +27,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 3 — Batch bridge | PASS (batch scope) | Plugin managed worker: manifest/nonce/PID/start/project/Unity identity; 10 cold `batch-gpu` launches; Phase-6 addendum verified a `batch-cpu` (`-nographics`) worker and the graphics-null capture guard; GUI regression pending |
 | 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and eight additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene preview/ui prefab preview); compile-error/reload recovery verified; full action-error matrix still partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
-| 6 — Preview | IN_PROGRESS | `mano_preview_scene` verified via MCP: PNG at 720p/1080p/1440p/4K/ultrawide with decoded pixels, camera state restored, scene hash unchanged, 50 warmed captures RSS-bounded; `batch-cpu` capture returns structured `gpu_required`; `mano_preview_ui` uGUI prefab slice verified (2 viewports, magenta swatch + legacy Text pixels, unchanged prefab/scene hashes); UI scene/TMP/UITK, runtime/interactive preview and caching tests pending |
+| 6 — Preview | IN_PROGRESS | `mano_preview_scene` verified via MCP: PNG at 720p/1080p/1440p/4K/ultrawide with decoded pixels, camera state restored, scene hash unchanged, 50 warmed captures RSS-bounded; `batch-cpu` capture returns structured `gpu_required`; `mano_preview_ui` uGUI prefab **and scene input** verified (2 viewports each, magenta swatch + legacy Text pixels, already-open rejection, unchanged source hashes); TMP/UITK, runtime/interactive preview and caching tests pending |
 | 7 — Advanced parity | pending | — |
 | 8 — Execution parity | pending | — |
 | 9 — Workbench | pending | — |
@@ -689,7 +689,8 @@ scenes/prefabs. A managed Unity batch worker process is used under the hood
   EditMode job succeeded (1 passed, 0 failed)**. Evidence:
   `docs/evidence/headless/mcp-project-routing-smoke.json` and
   `docs/evidence/phase-6/scene-preview-smoke.json`.
-- Dedicated UI preview smoke: **21 assertions / 2 image blocks**. Evidence:
+- Dedicated UI preview smoke: **33 assertions / 2 image blocks per input
+  (prefab and scene)**. Evidence:
   `docs/evidence/phase-6/ui-prefab-preview-smoke.json`.
 - Rust workspace checks after adding the tools/previews: fmt, Clippy
   `-D warnings`, **77/77 tests** and release build (1m29s) pass. Evidence:
@@ -743,37 +744,42 @@ MCP stdio:
 
 - Additive bridge route `preview/ui` (plugin `MCPPreviewCommands`, **341 total
   plugin routes** = 338 upstream + 3 Mano additive) and MCP tool
-  `mano_preview_ui`. The tool accepts `project`, `prefab`, `sizes` (1..8 size
-  strings, total <= 67,108,864 pixels) and default `state`; it acquires project
-  leases and returns one PNG image block + metadata per requested size.
-- Native isolation: the plugin creates a temporary additive scene, makes it
-  active only for the capture, instantiates the prefab copy there, converts
-  active ScreenSpaceOverlay canvases on that copy to ScreenSpaceCamera with a
-  private preview camera, forces canvas/layout (+ optional TMP mesh rebuild by
-  reflection), renders to a real RenderTexture, destroys the preview objects,
-  restores RenderTexture.active/previous active scene and closes the scene
-  without saving. Source prefab and scene are never saved or rewritten.
+  `mano_preview_ui`. The tool accepts `project`, exactly one of `prefab` or
+  `scene`, `sizes` (1..8 size strings, total <= 67,108,864 pixels) and default
+  `state`; it acquires project leases and returns one PNG image block + metadata
+  per requested size.
+- Native isolation: for prefab input the plugin creates a temporary additive
+  scene, makes it active only for the capture and instantiates the prefab copy;
+  for scene input it rejects an already-open source scene, opens the source
+  scene additively as an isolated copy and makes it temporarily active. Active
+  ScreenSpaceOverlay canvases on the copy are converted to ScreenSpaceCamera
+  with a private preview camera; canvas/layout (+ optional TMP mesh rebuild by
+  reflection) are forced; the capture goes through a real RenderTexture. Cleanup
+  destroys preview-only objects, restores RenderTexture.active and the previous
+  active scene, and closes the copy without saving. Source prefab and scene files
+  are never saved or rewritten.
 - Verified via real MCP stdio (`scripts/headless-ui-preview-smoke.mjs`,
-  **21 assertions**):
-  - `sizes:["320x180","1280x720"]` returned exactly **2 PNG image blocks** with
-    decoded IHDR 320x180 and 1280x720; each has `manoPreview.kind =
-    "ui-prefab-capture"`, `runtimeFrame:false`, prefab path and requestedSize.
+  **33 assertions**):
+  - prefab input with `sizes:["320x180","1280x720"]` returned exactly **2 PNG
+    image blocks** with decoded IHDR 320x180/1280x720 and `manoPreview.kind =
+    "ui-prefab-capture"`, `runtimeFrame:false`, prefab path and requestedSize;
   - 1280x720: corner pixel black `[0,0,0]`; 640x360 centered magenta Image
     interior `[255,0,255]`; centered legacy `UI Text` produced **220 sampled
-    white pixels** in the label region.
-  - 320x180: the same centered swatch covers the viewport; corner decoded
-    `[255,0,255]`, proving viewport-dependent rendering.
-  - saved current scene still contains `PreviewCanvas` and no preview-only
-    objects; prefab and scene SHA-256 values are unchanged; missing prefab
-    returns structured `asset_not_found`; non-default state and scene input
-    are rejected as not implemented (not silently ignored).
+    white pixels** in the label region; at 320x180 the swatch covers the
+    viewport and the corner decoded `[255,0,255]`;
+  - scene input (after switching to a different scene): 2 PNG blocks with
+    `ui-scene-capture` metadata, same black/magenta/white pixel checks, the
+    previous active scene restored, no PreviewCanvas/preview-only objects in the
+    restored scene and source file hashes unchanged;
+  - previewing the currently open scene returns structured
+    `scene_already_open`; missing prefab/scene returns `asset_not_found`;
+    non-default state is rejected, not silently ignored.
 - Evidence: `docs/evidence/phase-6/ui-prefab-preview-smoke.json`. Matrix:
-  `mano_preview_ui` = `implemented_unverified` (prefab path tested, TMP/UITK,
-  scene input and state variants not yet verified).
-- Still required for Phase 6: scene UI input, non-default presenter states,
-  TMP and UI Toolkit isolated previews, runtime actual-frame
-  capture/interactive player path, preview caching/cleanup, and URP/HDRP
-  verification matrices.
+  `mano_preview_ui` = `implemented_unverified` (prefab + scene paths tested;
+  TMP-specific fixtures, UI Toolkit and state variants not yet verified).
+- Still required for Phase 6: non-default presenter states, TMP and UI Toolkit
+  isolated previews, runtime actual-frame capture/interactive player path,
+  preview caching/cleanup, and URP/HDRP verification matrices.
 - Discovered and fixed while adding the color probe: a dirty scene before an
   EditMode run makes Unity Test Framework call
   `SaveCurrentModifiedScenesIfUserWantsTo`, which blocks the batch worker on a
