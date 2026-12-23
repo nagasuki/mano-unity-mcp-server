@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "advanced-audio-physics-globals-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu",
+    "pluginVersion": "2.42.0",
+    "frontend": "manou CLI advanced-tool gateway through the shared supervisor"
+  },
+  "assertions": [
+    "audio info returned source/listener/global-volume fields",
+    "audio create-source created the named GameObject/AudioSource",
+    "audio create-source echoed the requested volume and loop",
+    "audio info listed the created source with its requested properties",
+    "audio set-global reported volume 0.5 and paused true",
+    "audio info confirms the global volume change",
+    "audio set-global restored volume 1 and unpaused",
+    "audio info confirms restored global volume",
+    "physics gravity read returned a gravity vector",
+    "physics set-gravity reported y=-5",
+    "physics gravity readback returned y=-5",
+    "physics set-gravity restored the baseline vector",
+    "physics gravity readback matches the baseline after restore",
+    "collision matrix baseline includes the Default layer",
+    "physics set-collision-layer accepted Default/UI ignore=true",
+    "collision matrix no longer pairs Default and UI after ignore=true",
+    "physics set-collision-layer accepted Default/UI ignore=false",
+    "collision matrix Default row matches the baseline after restore"
+  ],
+  "assertionsPassed": 18,
+  "audio": {
+    "before": {
+      "sourceCount": 0,
+      "listenerCount": 1,
+      "globalVolume": 1
+    },
+    "created": {
+      "gameObject": "ManoAdvAudioSource",
+      "instanceId": "3298534902079",
+      "volume": 0.4,
+      "loop": true
+    },
+    "afterCreate": {
+      "sourceCount": 1,
+      "sources": [
+        {
+          "gameObject": "ManoAdvAudioSource",
+          "instanceId": "3298534902079",
+          "clip": null,
+          "volume": 0.4,
+          "pitch": 1.5,
+          "loop": true,
+          "playOnAwake": false,
+          "spatialBlend": 0.5,
+          "mute": false,
+          "enabled": true
+        }
+      ],
+      "globalVolume": 1
+    },
+    "paused": {
+      "response": {
+        "success": true,
+        "globalVolume": 0.5,
+        "paused": true
+      },
+      "globalVolume": 0.5
+    },
+    "restored": {
+      "response": {
+        "success": true,
+        "globalVolume": 1,
+        "paused": false
+      },
+      "globalVolume": 1
+    }
+  },
+  "gravity": {
+    "baseline": {
+      "x": 0,
+      "y": -9.81,
+      "z": 0
+    },
+    "during": {
+      "x": 0,
+      "y": -5,
+      "z": 0
+    },
+    "restored": {
+      "x": 0,
+      "y": -9.81,
+      "z": 0
+    }
+  },
+  "collisionLayers": {
+    "baselineDefaultRow": [
+      "Default",
+      "Ignore Raycast",
+      "TransparentFX",
+      "UI",
+      "Water"
+    ],
+    "baselineUiRow": [
+      "Default",
+      "Ignore Raycast",
+      "TransparentFX",
+      "UI",
+      "Water"
+    ],
+    "toggledDefaultRow": [
+      "Default",
+      "Ignore Raycast",
+      "TransparentFX",
+      "Water"
+    ],
+    "toggledUiRow": [
+      "Ignore Raycast",
+      "TransparentFX",
+      "UI",
+      "Water"
+    ],
+    "restoredDefaultRow": [
+      "Default",
+      "Ignore Raycast",
+      "TransparentFX",
+      "UI",
+      "Water"
+    ],
+    "baselineRestored": true
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_scene_save",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 118
+    },
+    {
+      "tool": "unity_audio_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 89
+    },
+    {
+      "tool": "unity_audio_create_source",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 140
+    },
+    {
+      "tool": "unity_audio_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 269
+    },
+    {
+      "tool": "unity_audio_set_global",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 73
+    },
+    {
+      "tool": "unity_audio_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 271
+    },
+    {
+      "tool": "unity_audio_set_global",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 72
+    },
+    {
+      "tool": "unity_audio_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 269
+    },
+    {
+      "tool": "unity_physics_set_gravity",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 59
+    },
+    {
+      "tool": "unity_physics_set_gravity",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 56
+    },
+    {
+      "tool": "unity_physics_set_gravity",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 56
+    },
+    {
+      "tool": "unity_physics_set_gravity",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 59
+    },
+    {
+      "tool": "unity_physics_set_gravity",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 59
+    },
+    {
+      "tool": "unity_physics_collision_matrix",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 382
+    },
+    {
+      "tool": "unity_physics_set_collision_layer",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 96
+    },
+    {
+      "tool": "unity_physics_collision_matrix",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 367
+    },
+    {
+      "tool": "unity_physics_set_collision_layer",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 97
+    },
+    {
+      "tool": "unity_physics_collision_matrix",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 382
+    }
+  ],
+  "knownLimitations": [
+    "Audio source coverage used a source without an AudioClip; clip playback, spatial/listener behavior beyond basic source properties, and AudioListener state were not exercised.",
+    "Audio set-global pause was verified through its response and global volume readback; actual paused playback requires an audio clip/Play Mode and remains unverified.",
+    "Collision-layer mutation was exercised for the built-in Default/UI pair and restored; custom layers/ignore matrices remain unverified.",
+    "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+  ]
+}

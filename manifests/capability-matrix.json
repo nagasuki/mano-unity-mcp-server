@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 223,
-    "verified": 136,
+    "implementedUnverified": 218,
+    "verified": 141,
     "blocked": 1
   },
   "entries": [
@@ -4741,16 +4741,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:a854f48559fa365253b1511781b826ca99689a905c735804e3df53a80637c217;handler:setCollisionLayer",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: with the built-in Default/UI pair, ignore=true removed the pair from both matrix rows; ignore=false restored the Default row to the exact baseline. Custom layer names, indices and other ignore patterns remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_physics_set_collision_layer",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_physics_set_collision_layer]"
-      ]
+      "nativeTestId": "native:phase7:audio-settings-smoke:unity_physics_set_collision_layer",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_physics_set_collision_layer]docs/evidence/phase-7/audio-settings-smoke.jsonscripts/headless-audio-settings-smoke.mjs",
+      "knownLimitations": [
+        "Verified only the built-in Default/UI layer-name pair; custom layers, index-based selection and other collision-matrix cells were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_physics_set_gravity",
@@ -4761,16 +4766,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efc49ebb1b4dc45eb832f5309b43f5bab5c09197f547e7dbdd9bfbd040299b97;handler:setGravity",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: read the baseline (0,-9.81,0), set (0,-5,0), verified readback, then restored the baseline vector and verified it again. Other gravity operations (force modes, 2D physics) were not exercised.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_physics_set_gravity",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_physics_set_gravity]"
-      ]
+      "nativeTestId": "native:phase7:audio-settings-smoke:unity_physics_set_gravity",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_physics_set_gravity]docs/evidence/phase-7/audio-settings-smoke.jsonscripts/headless-audio-settings-smoke.mjs",
+      "knownLimitations": [
+        "Verified read/set/restore of the global gravity vector only; gravity modifiers and 2D physics settings were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_lighting_info",
@@ -4881,16 +4891,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:getAudioInfo",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: returned sourceCount/listenerCount/globalVolume and, after create-source, a sources entry with gameObject/instanceId/clip/volume/pitch/loop/playOnAwake/spatialBlend/mute/enabled. Set-global volume changes were reflected and restored in readback; actual audio playback with a clip and Play Mode remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_audio_info",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_audio_info]"
-      ]
+      "nativeTestId": "native:phase7:audio-settings-smoke:unity_audio_info",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_audio_info]docs/evidence/phase-7/audio-settings-smoke.jsonscripts/headless-audio-settings-smoke.mjs",
+      "knownLimitations": [
+        "Verified edit-mode AudioSource discovery and global volume; clip playback, spatial/listener behavior and Play Mode audio remain unverified.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_audio_create_source",
@@ -4901,16 +4916,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:a888a2e2b58977c875676e334001c37c0efda389e128697697fb0d73892e4b4f;handler:createAudioSource",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: created the named GameObject with AudioSource name/volume 0.4/pitch 1.5/loop true/playOnAwake false/spatialBlend 0.5; unity_audio_info listed the source with the requested properties. clipPath attachment, existing-object attach and Play Mode playback remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_audio_create_source",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_audio_create_source]"
-      ]
+      "nativeTestId": "native:phase7:audio-settings-smoke:unity_audio_create_source",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_audio_create_source]docs/evidence/phase-7/audio-settings-smoke.jsonscripts/headless-audio-settings-smoke.mjs",
+      "knownLimitations": [
+        "Verified a new no-clip AudioSource; attaching to existing objects, clipPath clips and playback behavior were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_audio_set_global",
@@ -4921,16 +4941,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:81577d1b1433b7c685e0d9e4251061886a7da1c664aedd5f6fe9bccacf82919a;handler:setGlobalAudio",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: set-global volume 0.5 + pause true returned success/globalVolume 0.5/paused true and audio_info reflected volume 0.5; restoring volume 1 + pause false returned paused false and audio_info reflected 1. Actual paused playback with a clip remains unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_audio_set_global",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_audio_set_global]"
-      ]
+      "nativeTestId": "native:phase7:audio-settings-smoke:unity_audio_set_global",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_audio_set_global]docs/evidence/phase-7/audio-settings-smoke.jsonscripts/headless-audio-settings-smoke.mjs",
+      "knownLimitations": [
+        "Verified global volume and pause response/readback only; audible pause behavior with an AudioClip/Play Mode was not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_taglayer_info",
