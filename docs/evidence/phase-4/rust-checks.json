@@ -25,5 +25,11 @@
   },
   "formatCheck": "PASS after cargo fmt --all",
   "clippy": "PASS (-D warnings); auto-fixed collapsible-if lints and one needless to_string",
-  "notes": "No Node or network dependency in these tests. Release build is recorded separately."
+  "releaseBuild": {
+    "command": "cargo build --workspace --release",
+    "result": "PASS",
+    "elapsed": "1m 53s",
+    "pinnedToolchain": "1.95.0-x86_64-pc-windows-gnu"
+  },
+  "notes": "No Node or network dependency in these tests."
 }

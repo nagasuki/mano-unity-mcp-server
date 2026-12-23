@@ -26,7 +26,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 2 — Parity server | IN_PROGRESS | Contract port complete: differential 349/349, focused 36/36; GUI-mode old-plugin smoke pending authorization |
 | 3 — Batch bridge | PASS (batch scope) | Plugin managed worker: manifest/nonce/PID/start/project/Unity identity; 10 cold launches; GUI regression/null-device test pending |
 | 4 — Supervisor | PASS (CLI scope) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; compiler-error/reload error paths and MCP-tool mapping pending |
-| 5 — Authoring parity | pending | — |
+| 5 — Authoring parity | IN_PROGRESS | UPM identity migrated (`com.manostudio.unity-mcp@2.42.0`) with native install/uninstall/reinstall; 20-tool native authoring smoke + undo passed; full route coverage pending |
 | 6 — Preview | pending | — |
 | 7 — Advanced parity | pending | — |
 | 8 — Execution parity | pending | — |
@@ -399,6 +399,60 @@ File: `docs/evidence/phase-4/supervisor-integration.json`.
 - Next phase/task: Phase 5 — native authoring parity and package identity
   migration, then previews/advanced/execution/workbench/release phases.
 
+## Phase 5 — Native authoring parity (in progress)
+
+State: **IN_PROGRESS** — UPM identity migration and a representative native
+authoring smoke are complete; the full authoring-route gate is not.
+
+### Completed
+- Plugin commit `54633fd026a3929ff9407d3fb099199699192c9c`
+  (`feat(upm): migrate package identity to com.manostudio.unity-mcp`).
+- UPM identity moved to `com.manostudio.unity-mcp` version 2.42.0. Existing
+  assembly names, namespaces and every existing `.meta` GUID were preserved.
+  Updated name-based self-lookups in `MCPSelfTest`, Welcome package root/catalog,
+  and test/validation fixture dependency keys. Added `docs/MIGRATION.md` and its
+  generated meta.
+- Native install/uninstall/reinstall validation on Unity 6000.6.0f1:
+  - fresh install: compile exit 0 and managed worker smoke passed (token auth
+    401→200, generation 1, scene create/move/save/reopen, normal batch exclusion);
+  - uninstall: compile exit 0, `AnkleBreaker.UnityMCP.Editor.dll` removed and new
+    package id gone from `packages-lock.json`;
+  - reinstall: compile exit 0, assembly/lock restored and worker smoke passed.
+  - Evidence in plugin `Documentation~/validation/phase-5-upm-identity.json`.
+- Added `scripts/phase5-authoring-smoke.ps1` and ran it through the shared
+  supervisor on the migrated fixture. It passed 21 native tool steps:
+  scene new/hierarchy/save/open; GameObject create/info/set-transform/
+  set-active/duplicate/reparent; tag; component add/get-properties/set-property;
+  prefab create/instantiate; search-by-name; selection set/get. Assertions:
+  prefab and scene files exist, and reopened hierarchy contains `AuthoringCube`,
+  `ChildSphere`, `AuthoringCubeCopy` and `AuthoringCubeInstance`.
+- Additional native Undo check in the same worker session: created `UndoProbe`
+  as agent `undo-agent`, called `unity_undo_last`; it reverted one
+  `gameobject/create` (`revertedCount: 1`, `revertedGroupCount: 1`), and a
+  subsequent hierarchy query no longer contained `UndoProbe`.
+- Worker metadata observed: pluginVersion `2.42.0`, protocolVersion 3,
+  generation 1, mode `batch-gpu`.
+- Evidence: `docs/evidence/phase-5/authoring-smoke.json`.
+
+### Not executed / gate still open
+- Full verification of every assigned scene/GameObject/component/prefab/asset/
+  script/asmdef/ScriptableObject/search/taglayer/settings/selection/undo/history
+  and UI/animation authoring route, including error, guard and persistence
+  matrices (nested prefab/variant overrides, inactive objects, duplicate names,
+  failed changes, undo per route, user-confirmation guards).
+- Scripted rollback run against the pinned old package.
+- Script/asmdef/ScriptableObject authoring via this smoke.
+- No capability-matrix entry was promoted to native `verified`; 20 successful
+  representative calls are not the Phase-5 gate. Existing statuses remain
+  `implemented_unverified` / `unverified`.
+- GUI-mode authoring paths remain unverified.
+
+### Phase 5 checkpoint (partial)
+- Server: pending commit `feat(authoring-parity): add UPM identity migration and native authoring smoke`.
+- Plugin: `54633fd026a3929ff9407d3fb099199699192c9c`.
+- Next step: finish all authoring-route native verification, then Phase 6 native
+  previews. Do not claim Phase-5 PASS or full upstream parity yet.
+
 ## Rust test count at Phase 4 close
 
 `scripts/check.ps1 -SkipRelease` PASS: fmt check, Clippy `-D warnings`, workspace
@@ -407,6 +461,7 @@ skipped or ignored. The `mano_supervisor` crate gained 5 tests total (3 catalog
 from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks.json`.
 
 ### Phase 4 checkpoint — server
-- Server commit: this commit (`feat(supervisor): add shared daemon and managed worker lifecycle`).
+- Server commit: `a9953888d82af281d1fcb44bad9de5aaeb28e58c` — `feat(worker-lifecycle): implement shared supervisor and compilation recovery`.
 - Plugin: `c853d07575ef308352cd1e1e80a3e6df4f638d13`.
+- Release build PASS: `cargo build --workspace --release` in 1m 53s on 1.95.0-x86_64-pc-windows-gnu.
 - Next phase: Phase 5 — native authoring parity and package identity migration.

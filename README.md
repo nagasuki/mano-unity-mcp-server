@@ -41,7 +41,8 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
 | 2 — Full native parity server | contract pass; GUI smoke pending | 349/349 tools + 36/36 focused cases match pinned Node oracle; native parity still unverified |
 | 3 — Batch Unity worker | PASS (batch scope) | Manifest+nonce authenticated `batch-gpu` worker; 10 cold launches, 401/403 checks, scene create/save/reopen; GUI regression/null-device test pending |
 | 4 — Shared supervisor | PASS (CLI scope) | Named-pipe daemon, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; compiler-error/reload error paths and MCP-tool mapping pending |
-| 5–10 | pending | See `docs/PROGRESS.md` |
+| 5 — Authoring parity | IN_PROGRESS | UPM identity `com.manostudio.unity-mcp@2.42.0` installed/uninstalled/reinstalled natively; representative authoring smoke + Undo pass; all authoring routes pending |
+| 6–10 | pending | See `docs/PROGRESS.md` |
 
 ## Build (developer)
 

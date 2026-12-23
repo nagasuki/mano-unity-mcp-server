@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "phase": 5,
+  "status": "partial",
+  "component": "native-authoring-smoke",
+  "environment": {
+    "protocolVersion": 3,
+    "mode": "batch-gpu",
+    "unity": "6000.6.0f1",
+    "fixture": ".work/phase5-upm-fixture",
+    "supervisor": "isolated p5test daemon",
+    "workerGeneration": 1,
+    "upmPackage": "com.manostudio.unity-mcp@2.42.0",
+    "pluginVersion": "2.42.0"
+  },
+  "toolSteps": [
+    {
+      "tool": "unity_scene_new",
+      "isError": false,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "isError": false,
+      "resultBytes": 139
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "isError": false,
+      "resultBytes": 146
+    },
+    {
+      "tool": "unity_gameobject_info",
+      "isError": false,
+      "resultBytes": 794
+    },
+    {
+      "tool": "unity_gameobject_set_transform",
+      "isError": false,
+      "resultBytes": 160
+    },
+    {
+      "tool": "unity_gameobject_set_active",
+      "isError": false,
+      "resultBytes": 82
+    },
+    {
+      "tool": "unity_gameobject_duplicate",
+      "isError": false,
+      "resultBytes": 128
+    },
+    {
+      "tool": "unity_gameobject_reparent",
+      "isError": false,
+      "resultBytes": 128
+    },
+    {
+      "tool": "unity_taglayer_set_tag",
+      "isError": false,
+      "resultBytes": 84
+    },
+    {
+      "tool": "unity_component_add",
+      "isError": false,
+      "resultBytes": 132
+    },
+    {
+      "tool": "unity_component_get_properties",
+      "isError": false,
+      "resultBytes": 932
+    },
+    {
+      "tool": "unity_component_set_property",
+      "isError": false,
+      "resultBytes": 120
+    },
+    {
+      "tool": "unity_asset_create_prefab",
+      "isError": false,
+      "resultBytes": 100
+    },
+    {
+      "tool": "unity_asset_instantiate_prefab",
+      "isError": false,
+      "resultBytes": 147
+    },
+    {
+      "tool": "unity_search_by_name",
+      "isError": false,
+      "resultBytes": 684
+    },
+    {
+      "tool": "unity_selection_set",
+      "isError": false,
+      "resultBytes": 58
+    },
+    {
+      "tool": "unity_selection_get",
+      "isError": false,
+      "resultBytes": 156
+    },
+    {
+      "tool": "unity_scene_save",
+      "isError": false,
+      "resultBytes": 102
+    },
+    {
+      "tool": "unity_scene_new",
+      "isError": false,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_scene_open",
+      "isError": false,
+      "resultBytes": 101
+    },
+    {
+      "tool": "unity_scene_hierarchy",
+      "isError": false,
+      "resultBytes": 1704
+    }
+  ],
+  "assertions": {
+    "prefabFileExists": true,
+    "sceneFileExists": true,
+    "reopenedHierarchyContains": {
+      "AuthoringCube": true,
+      "AuthoringCubeCopy": true,
+      "ChildSphere": true,
+      "AuthoringCubeInstance": true
+    }
+  },
+  "additionalUndoCheck": {
+    "agent": "undo-agent",
+    "hierarchyContainedUndoProbeAfterUndo": false,
+    "revertedCount": 1,
+    "createdObject": "UndoProbe",
+    "tool": "unity_undo_last",
+    "message": "Reverted 'gameobject/create'."
+  },
+  "coverage": "Representative scene, GameObject, transform, active, duplicate/reparent, tag, component, prefab, search, selection, save/reopen and undo calls. Not all authoring tools/routes.",
+  "verifiedNativeTools": [
+    "unity_asset_create_prefab",
+    "unity_asset_instantiate_prefab",
+    "unity_component_add",
+    "unity_component_get_properties",
+    "unity_component_set_property",
+    "unity_gameobject_create",
+    "unity_gameobject_duplicate",
+    "unity_gameobject_info",
+    "unity_gameobject_reparent",
+    "unity_gameobject_set_active",
+    "unity_gameobject_set_transform",
+    "unity_scene_hierarchy",
+    "unity_scene_new",
+    "unity_scene_open",
+    "unity_scene_save",
+    "unity_search_by_name",
+    "unity_selection_get",
+    "unity_selection_set",
+    "unity_taglayer_set_tag"
+  ],
+  "notExecuted": [
+    "All remaining authoring routes and their error/guard cases",
+    "Nested prefab/variant override matrices",
+    "Script/asmdef/ScriptableObject authoring",
+    "Settings and taglayer persistence edge cases",
+    "Undo per-route behavior beyond one create",
+    "GUI-dependent authoring paths"
+  ],
+  "note": "This is representative native smoke evidence for Phase 5; capability-matrix entries remain implemented_unverified because the Phase-5 gate requires every assigned authoring route. No absolute paths or tokens are included."
+}
