@@ -26,7 +26,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 2 — Parity server | IN_PROGRESS | Contract port complete: differential 349/349, focused 36/36; GUI-mode old-plugin smoke pending authorization |
 | 3 — Batch bridge | PASS (batch scope) | Plugin managed worker: manifest/nonce/PID/start/project/Unity identity; 10 cold launches; GUI regression/null-device test pending |
 | 4 — Supervisor | PASS (CLI scope) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; compiler-error/reload error paths and MCP-tool mapping pending |
-| 5 — Authoring parity | IN_PROGRESS | UPM identity migrated (`com.manostudio.unity-mcp@2.42.0`) with native install/uninstall/reinstall; 20-tool native authoring smoke + undo passed; full route coverage pending |
+| 5 — Authoring parity | IN_PROGRESS | UPM identity migrated; 67/116 authoring tools have native batch-gpu smoke coverage (66 by supervisor smokes + undo); SO MonoScript safety guard; prefab/animation/UI/delete remain |
 | 6 — Preview | pending | — |
 | 7 — Advanced parity | pending | — |
 | 8 — Execution parity | pending | — |
@@ -440,6 +440,28 @@ authoring smoke are complete; the full authoring-route gate is not.
 - Worker metadata observed: pluginVersion `2.42.0`, protocolVersion 3,
   generation 1, mode `batch-gpu`.
 - Evidence: `docs/evidence/phase-5/authoring-smoke.json`.
+- Added and ran `scripts/phase5-authoring-details-smoke.ps1` through the shared
+  supervisor: **94 tool calls, 60 unique tools, 4 explicit assertions, 0 failed
+  steps, status pass**. It covers script create/read/update and overwrite/empty
+  guards; ScriptableObject list/create/info/set-field; component add/remove/
+  get/set-reference/batch-wire/get-referenceable; tag/layer/static;
+  quality/physics/time/player/render-pipeline settings; search-by-component/
+  tag/layer/name/assets/missing/shader and scene stats/info; selection
+  set/get/find-by-type; `selection focus` correctly refused without a GUI
+  SceneView; save/reopen serialized-reference persistence; asset import/list/
+  delete and overwrite/folder guards; all eight asmdef routes; Undo
+  history/last/clear. Evidence: `docs/evidence/phase-5/authoring-details-smoke.json`.
+- Phase-5 coverage after both smokes: **67/116** authoring-prefixed tools have
+  native batch smoke evidence. Remaining: 18 prefab asset/variant tools, 25
+  animation tools, 5 UI tools and `unity_gameobject_delete`.
+- Safety bug found and fixed (plugin commit
+  `04fb9bd9b422faa64a1709d820af319342633194`): creating a ScriptableObject asset
+  for a type in a mismatched `.cs` file produced `m_Script: {fileID: 0}` and lost
+  its type/references after reload. `scriptableobject/create` now refuses
+  without a resolvable MonoScript (`script_asset_required`) and writes nothing;
+  the native smoke proves the mismatched type fails closed while a correctly
+  filed `ManoProbeSO.cs` persists through save/reopen. This adds an intentional
+  Mano safety rejection to the upstream route.
 
 ### Not executed / gate still open
 - Full verification of every assigned scene/GameObject/component/prefab/asset/
@@ -448,11 +470,14 @@ authoring smoke are complete; the full authoring-route gate is not.
   matrices (nested prefab/variant overrides, inactive objects, duplicate names,
   failed changes, undo per route, user-confirmation guards).
 - Scripted rollback run against the pinned old package.
-- Script/asmdef/ScriptableObject authoring via this smoke.
-- No capability-matrix entry was promoted to native `verified`; 20 successful
-  representative calls are not the Phase-5 gate. Existing statuses remain
+- Remaining 49 authoring tools: 18 prefab asset/variant, 25 animation, 5 UI and
+  `unity_gameobject_delete`. Error/guard cases beyond the ones exercised and
+  animation/UI package-present variants also remain.
+- No capability-matrix entry was promoted to native `verified`; the 67-tool
+  coverage is still not the Phase-5 gate. Existing statuses remain
   `implemented_unverified` / `unverified`.
-- GUI-mode authoring paths remain unverified.
+- GUI-mode authoring paths remain unverified (SceneView focus is one observed
+  GUI dependency).
 
 ### Phase 5 checkpoint (partial)
 - Server: `da70ee0e5e10019f8b2c9f64f701fff66d8c7602` — `feat(authoring-parity): add UPM identity migration and native authoring smoke`; follow-up compiler-error evidence at `665a96459eec5b4c0b89bdffd8fbc78a56611efe`.
