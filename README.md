@@ -20,8 +20,9 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
 - **`manou`** — one native Windows executable (Rust) that serves MCP over stdio and
   provides a JSON-friendly CLI. It does **not** spawn Node.js or require npm at runtime.
 - **Native tool executor** — the upstream 349 tool contracts (347 operations + 2
-  gateways), 80 individually exposed MCP tools, 338 plugin routes and the
-  advanced-tool discovery/dispatch rules are embedded from deterministic manifests.
+  gateways), 80 individually exposed upstream MCP tools plus 6 additive Mano
+  management tools (86 total), 338 upstream plugin routes and the advanced-tool
+  discovery/dispatch rules are embedded from deterministic manifests.
   Differential contract checks currently match the pinned Node server for **349/349
   tools and 36/36 focused cases**; see `docs/evidence/phase-2/differential-report.json`.
 - **Exact queue transport** — local HTTP bridge with protocol-2 negotiation,
@@ -140,9 +141,10 @@ manou credits
 - **Headless MCP routing:** call tools with MCP `_meta.project: "<registered project>"` to
   acquire a shared-supervisor lease, auto-start a managed Unity batch worker if
   needed, and run scene/prefab/test operations without opening the Unity Editor
-  GUI. See [docs/HEADLESS.md](docs/HEADLESS.md). Project registration is currently
-  via `manou project add`; dedicated `mano_project`/`mano_worker` MCP tools are
-  still pending.
+  GUI. See [docs/HEADLESS.md](docs/HEADLESS.md). MCP also exposes six additive
+  management tools: `mano_project`, `mano_worker`, `mano_resources`,
+  `mano_daemon`, `mano_capabilities` and `mano_compile` (86 tools total including
+  the 80 pinned upstream tools); preview/doctor/benchmark tools remain later-phase work.
 - Worker lifecycle: default max **one** managed worker, default policy `warm`,
   idle timeout 120 s. `--mode batch-gpu|batch-cpu`; `--policy cold|warm|persistent`.
   `worker stop` refuses active leases and dirty scenes unless explicitly saved or

@@ -30,8 +30,8 @@
   ],
   "summary": {
     "total": 362,
-    "unverified": 11,
-    "implementedUnverified": 235,
+    "unverified": 5,
+    "implementedUnverified": 241,
     "verified": 115,
     "blocked": 1
   },
@@ -10100,12 +10100,16 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "phase-gated",
+      "requirements": "Exposed in MCP tools/list; MCP stdio smoke covered selected actions for each tool; remaining actions, error paths and later phases unverified",
       "expectedContract": "Implemented and verified in its declared phase",
-      "contractTestId": null,
+      "contractTestId": "mcp:tools-list:additive-mano",
       "nativeTestId": null,
-      "status": "unverified",
-      "evidence": []
+      "status": "implemented_unverified",
+      "evidence": [
+        "docs/evidence/headless/mcp-project-routing-smoke.json",
+        "docs/evidence/headless/rust-checks-mano-tools.json",
+        "crates/mano-mcp/src/mano_tools.rs"
+      ]
     },
     {
       "id": "mano_worker",
@@ -10118,12 +10122,16 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "phase-gated",
+      "requirements": "Exposed in MCP tools/list; MCP stdio smoke covered selected actions for each tool; remaining actions, error paths and later phases unverified",
       "expectedContract": "Implemented and verified in its declared phase",
-      "contractTestId": null,
+      "contractTestId": "mcp:tools-list:additive-mano",
       "nativeTestId": null,
-      "status": "unverified",
-      "evidence": []
+      "status": "implemented_unverified",
+      "evidence": [
+        "docs/evidence/headless/mcp-project-routing-smoke.json",
+        "docs/evidence/headless/rust-checks-mano-tools.json",
+        "crates/mano-mcp/src/mano_tools.rs"
+      ]
     },
     {
       "id": "mano_resources",
@@ -10136,12 +10144,16 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "phase-gated",
+      "requirements": "Exposed in MCP tools/list; MCP stdio smoke covered selected actions for each tool; remaining actions, error paths and later phases unverified",
       "expectedContract": "Implemented and verified in its declared phase",
-      "contractTestId": null,
+      "contractTestId": "mcp:tools-list:additive-mano",
       "nativeTestId": null,
-      "status": "unverified",
-      "evidence": []
+      "status": "implemented_unverified",
+      "evidence": [
+        "docs/evidence/headless/mcp-project-routing-smoke.json",
+        "docs/evidence/headless/rust-checks-mano-tools.json",
+        "crates/mano-mcp/src/mano_tools.rs"
+      ]
     },
     {
       "id": "mano_daemon",
@@ -10154,12 +10166,16 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "phase-gated",
+      "requirements": "Exposed in MCP tools/list; MCP stdio smoke covered selected actions for each tool; remaining actions, error paths and later phases unverified",
       "expectedContract": "Implemented and verified in its declared phase",
-      "contractTestId": null,
+      "contractTestId": "mcp:tools-list:additive-mano",
       "nativeTestId": null,
-      "status": "unverified",
-      "evidence": []
+      "status": "implemented_unverified",
+      "evidence": [
+        "docs/evidence/headless/mcp-project-routing-smoke.json",
+        "docs/evidence/headless/rust-checks-mano-tools.json",
+        "crates/mano-mcp/src/mano_tools.rs"
+      ]
     },
     {
       "id": "mano_capabilities",
@@ -10172,12 +10188,16 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "phase-gated",
+      "requirements": "Exposed in MCP tools/list; MCP stdio smoke covered selected actions for each tool; remaining actions, error paths and later phases unverified",
       "expectedContract": "Implemented and verified in its declared phase",
-      "contractTestId": null,
+      "contractTestId": "mcp:tools-list:additive-mano",
       "nativeTestId": null,
-      "status": "unverified",
-      "evidence": []
+      "status": "implemented_unverified",
+      "evidence": [
+        "docs/evidence/headless/mcp-project-routing-smoke.json",
+        "docs/evidence/headless/rust-checks-mano-tools.json",
+        "crates/mano-mcp/src/mano_tools.rs"
+      ]
     },
     {
       "id": "mano_compile",
@@ -10190,12 +10210,16 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "phase-gated",
+      "requirements": "Exposed in MCP tools/list; MCP stdio smoke covered selected actions for each tool; remaining actions, error paths and later phases unverified",
       "expectedContract": "Implemented and verified in its declared phase",
-      "contractTestId": null,
+      "contractTestId": "mcp:tools-list:additive-mano",
       "nativeTestId": null,
-      "status": "unverified",
-      "evidence": []
+      "status": "implemented_unverified",
+      "evidence": [
+        "docs/evidence/headless/mcp-project-routing-smoke.json",
+        "docs/evidence/headless/rust-checks-mano-tools.json",
+        "crates/mano-mcp/src/mano_tools.rs"
+      ]
     },
     {
       "id": "mano_preview_ui",
@@ -10291,7 +10315,7 @@
   "contractEvidence": {
     "report": "docs/evidence/phase-2/differential-report.json",
     "reportStatus": "pass",
-    "generatedAt": "2026-12-23T07:53:37.276Z",
+    "generatedAt": "2026-12-23T11:32:07.534Z",
     "differentialCounts": {
       "declaredTools": 349,
       "toolsTested": 349,

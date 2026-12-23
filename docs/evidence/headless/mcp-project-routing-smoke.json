@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "component": "headless-mcp-project-routing-smoke",
   "status": "pass",
-  "transport": "MCP stdio JSON-RPC via tools/call `_meta.project`",
+  "transport": "MCP stdio JSON-RPC via tools/call `_meta.project` and additive Mano tools",
   "environment": {
     "os": "Windows 11 x64",
     "unity": "6000.6.0f1",
@@ -11,12 +11,14 @@
     "supervisor": "isolated headlessmcp daemon"
   },
   "summary": {
-    "assertions": 8,
-    "testsPassed": 1,
+    "exposedUpstreamTools": 80,
+    "exposedManoTools": 6,
     "testJobStatus": "succeeded",
-    "exposedTools": 80,
+    "testsPassed": 1,
+    "exposedTools": 86,
     "testsFailed": 0,
-    "steps": 9
+    "steps": 16,
+    "assertions": 21
   },
   "steps": [
     {
@@ -63,20 +65,68 @@
       "tool": "unity_advanced_tool",
       "isError": false,
       "resultBytes": 689
+    },
+    {
+      "tool": "mano_project",
+      "isError": false,
+      "resultBytes": 284
+    },
+    {
+      "tool": "mano_worker",
+      "isError": false,
+      "resultBytes": 5665
+    },
+    {
+      "tool": "mano_resources",
+      "isError": false,
+      "resultBytes": 5664
+    },
+    {
+      "tool": "mano_daemon",
+      "isError": false,
+      "resultBytes": 6001
+    },
+    {
+      "tool": "mano_capabilities",
+      "isError": false,
+      "resultBytes": 2623
+    },
+    {
+      "tool": "mano_compile",
+      "isError": false,
+      "resultBytes": 679
+    },
+    {
+      "tool": "mano_project",
+      "isError": false,
+      "resultBytes": 271
     }
   ],
   "assertions": [
     "MCP initialize identifies mano-unity",
-    "MCP tools/list exposes the pinned 80-tool surface (got 80)",
+    "MCP tools/list exposes 80 pinned upstream tools + 6 additive Mano tools (got 80+6)",
+    "MCP tools/list includes mano_project",
+    "MCP tools/list includes mano_worker",
+    "MCP tools/list includes mano_resources",
+    "MCP tools/list includes mano_daemon",
+    "MCP tools/list includes mano_capabilities",
+    "MCP tools/list includes mano_compile",
     "MCP headless scene edit created McpHeadlessCube",
     "MCP headless prefab instantiate created McpHeadlessInstance",
     "MCP headless prefab asset exists on disk",
     "MCP headless EditMode test status succeeded (got succeeded)",
     "MCP headless EditMode test passed with zero failures",
-    "generated test source exists"
+    "generated test source exists",
+    "mano_project list returns the registered fixture project",
+    "mano_worker status reports READY",
+    "mano_resources returns the owned worker process tree and RSS",
+    "mano_daemon status returns supervisor configuration",
+    "mano_capabilities reports the embedded verified/blocked matrix counts",
+    "mano_compile reports compiled state",
+    "mano_project refresh returns the project record"
   ],
   "testJob": {
-    "jobId": "0757fd0222f6",
+    "jobId": "fd60776d6f6d",
     "status": "succeeded",
     "summary": {
       "total": 1,
@@ -90,9 +140,9 @@
         "name": "PassesThroughMcpProjectRoute",
         "fullName": "McpHeadlessTest.PassesThroughMcpProjectRoute",
         "status": "Passed",
-        "duration": 0.019
+        "duration": 0.025
       }
     ]
   },
-  "note": "A real `manou mcp serve` process (80-tool surface) routed scene/prefab operations and an EditMode test through `_meta.project`; the server auto-started an isolated supervisor daemon and a managed Unity batch-gpu worker. No interactive Unity Editor window was launched. No absolute paths or tokens are included."
+  "note": "A real `manou mcp serve` process exposed 80 pinned upstream tools plus 6 additive Mano tools. Project-pinned MCP calls auto-started an isolated supervisor daemon and managed Unity batch-gpu worker; scene/prefab edits and an EditMode test succeeded. Additive tools (mano_project/worker/resources/daemon/capabilities/compile) were called over the same session. No interactive Unity Editor window was launched. No absolute paths or tokens are included."
 }

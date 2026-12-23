@@ -72,6 +72,14 @@ tests or benchmarks. Statuses are explicit.
   CI batch behavior untouched. GUI/news/welcome startup stays suppressed.
 - This decision preserves the pinned plugin's queue policy and legacy GUI path.
 
+- Additive Mano tools may appear in MCP `tools/list` only when implemented and
+  backed by real tests. Six are exposed now: `mano_project`, `mano_worker`,
+  `mano_resources`, `mano_daemon`, `mano_capabilities` and `mano_compile`.
+  Unimplemented reserved names (previews, doctor, benchmark) stay hidden. The
+  upstream 80-tool list remains byte-for-byte unchanged after filtering out
+  `mano_*` tools, and the differential check enforces exactly those six additive
+  names.
+
 ## D-008 — Mano tool result contract
 - Status: accepted design
 - CLI JSON and MCP payloads preserve upstream envelopes. Additive Mano results

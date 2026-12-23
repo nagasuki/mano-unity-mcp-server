@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "kind": "node-rust-differential-contract-oracle",
-  "generatedAt": "2026-12-23T07:53:37.276Z",
+  "generatedAt": "2026-12-23T11:32:07.534Z",
   "baselines": {
     "generatedAt": "2026-12-23T00:00:00Z",
     "server": {
@@ -44,7 +44,7 @@
     {
       "id": "tools-list",
       "ok": true,
-      "detail": "matched 80 exposed tools"
+      "detail": "matched 80 pinned upstream tools + 6 additive Mano tools"
     },
     {
       "id": "node-stdout-json-only",

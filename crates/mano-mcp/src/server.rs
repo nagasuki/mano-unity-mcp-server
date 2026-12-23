@@ -39,7 +39,7 @@ impl ManoMcpServer {
     fn tools(&self) -> Vec<Tool> {
         let runtime = &self.runtime;
         let compact = runtime.config.compact_tools;
-        runtime
+        let mut tools: Vec<Tool> = runtime
             .registry
             .exposed_tools()
             .map(|spec| {
@@ -55,7 +55,9 @@ impl ManoMcpServer {
                 let schema = schema.as_object().cloned().unwrap_or_default();
                 Tool::new(spec.name.clone(), description, Arc::new(schema))
             })
-            .collect()
+            .collect();
+        tools.extend(crate::mano_tools::exposed_tools(compact));
+        tools
     }
 }
 
@@ -183,6 +185,17 @@ impl ServerHandler for ManoMcpServer {
         request: CallToolRequestParams,
         context: RequestContext<RoleServer>,
     ) -> Result<CallToolResponse, McpError> {
+        if request.name.starts_with("mano_") {
+            let value = crate::mano_tools::call(&request.name, request.arguments).await;
+            let (response, _) = crate::response::ToolOutput::Value(value)
+                .into_response(self.runtime.config.pretty_json);
+            let result = if response.is_error {
+                CallToolResult::error(response.content)
+            } else {
+                CallToolResult::success(response.content)
+            };
+            return Ok(result.into());
+        }
         let meta = merge_meta(request.meta.as_ref(), &context.meta);
         let project = meta
             .as_ref()

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "component": "rust-checks-additive-mano-mcp-tools",
+  "commands": [
+    "cargo fmt --all -- --check",
+    "cargo clippy --workspace --all-targets --all-features -- -D warnings",
+    "cargo test --workspace --all-features",
+    "cargo build --workspace --release"
+  ],
+  "result": "PASS",
+  "testsPassed": 77,
+  "testsFailed": 0,
+  "testBreakdown": {
+    "manouCliUnit": 3,
+    "manouCliMcpStdioIntegration": 17,
+    "manoContracts": 4,
+    "manoMcp": 20,
+    "manoMockBridge": 1,
+    "manoObservability": 1,
+    "manoRegistry": 10,
+    "manoSupervisor": 5,
+    "manoTransport": 16
+  },
+  "releaseBuildElapsed": "1m 53s",
+  "toolchain": "1.95.0-x86_64-pc-windows-gnu",
+  "toolsListCount": 86,
+  "upstreamTools": 80,
+  "additiveManoTools": 6,
+  "notes": "MCP tools/list now returns the unchanged 80 pinned upstream tools plus mano_project, mano_worker, mano_resources, mano_daemon, mano_capabilities and mano_compile. Integration coverage asserts the tool list and mano_capabilities dispatch."
+}

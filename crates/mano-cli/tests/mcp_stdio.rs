@@ -236,13 +236,43 @@ async fn initialize_and_list_tools_match_pinned_surface() {
 
     let tools = mcp.list_tools().await;
     let list = tools["result"]["tools"].as_array().expect("tools");
-    assert_eq!(list.len(), 80, "pinned server exposes 80 individual tools");
+    assert_eq!(
+        list.len(),
+        86,
+        "pinned 80 upstream tools plus 6 implemented additive Mano tools"
+    );
     let names: Vec<&str> = list
         .iter()
         .filter_map(|tool| tool["name"].as_str())
         .collect();
+    let upstream_names: Vec<&str> = names
+        .iter()
+        .copied()
+        .filter(|name| name.starts_with("unity_"))
+        .collect();
+    assert_eq!(
+        upstream_names.len(),
+        80,
+        "pinned upstream surface preserved"
+    );
     assert_eq!(names.first().copied(), Some("unity_list_instances"));
-    assert_eq!(names.last().copied(), Some("unity_get_project_context"));
+    assert_eq!(
+        upstream_names.last().copied(),
+        Some("unity_get_project_context")
+    );
+    for tool_name in [
+        "mano_project",
+        "mano_worker",
+        "mano_resources",
+        "mano_daemon",
+        "mano_capabilities",
+        "mano_compile",
+    ] {
+        assert!(
+            names.contains(&tool_name),
+            "missing additive tool {tool_name}"
+        );
+    }
     assert!(names.contains(&"unity_advanced_tool"));
     assert!(names.contains(&"unity_list_advanced_tools"));
     assert!(!names.contains(&"unity_terrain_create"));
@@ -265,6 +295,26 @@ async fn initialize_and_list_tools_match_pinned_surface() {
         .find(|tool| tool["name"] == "unity_hub_list_editors")
         .unwrap();
     assert!(hub["inputSchema"]["properties"].get("port").is_none());
+}
+
+#[tokio::test]
+async fn mano_capabilities_tool_reports_embedded_matrix_honestly() {
+    let bridge = MockBridge::start().await;
+    let mut mcp = McpProcess::start(bridge.port(), &[]).await;
+    mcp.initialize().await;
+    let result = mcp
+        .call_tool("mano_capabilities", json!({"project": "demo-project"}))
+        .await;
+    assert!(result.get("error").is_none(), "tool error: {result}");
+    assert_eq!(result["result"]["isError"], false, "{result}");
+    let payload = last_json_payload(&result);
+    assert_eq!(payload["success"], true, "{payload}");
+    assert_eq!(payload["project"], "demo-project");
+    assert_eq!(payload["toolCounts"]["upstreamDeclared"], 349);
+    assert_eq!(payload["toolCounts"]["upstreamExposedDirectly"], 80);
+    assert_eq!(payload["toolCounts"]["manoImplemented"], 6);
+    assert!(payload["matrixSummary"]["verified"].as_u64().unwrap() >= 115);
+    assert!(payload["matrixSummary"]["blocked"].as_u64().unwrap() >= 1);
 }
 
 #[tokio::test]
@@ -403,7 +453,7 @@ async fn connection_refused_returns_unavailable_and_recovers() {
     assert!(pong["error"].as_str().unwrap().contains("bridge"));
     // The process must still answer after an unavailable endpoint.
     let tools = mcp.list_tools().await;
-    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 80);
+    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 86);
 
     // Point the same server at a live bridge with explicit routing.
     drop(mcp);
@@ -582,7 +632,7 @@ async fn cancelled_request_is_dropped_and_server_stays_healthy() {
     );
     // The stdio session remains healthy.
     let tools = mcp.list_tools().await;
-    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 80);
+    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 86);
 }
 
 #[tokio::test]

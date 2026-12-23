@@ -537,15 +537,41 @@ async function main() {
     ]);
     const nodeTools = nodeToolsResult.tools || [];
     const rustTools = rustToolsResult.tools || [];
+    const nodeUpstream = nodeTools.filter((tool) => !tool.name.startsWith("mano_"));
+    const rustUpstream = rustTools.filter((tool) => !tool.name.startsWith("mano_"));
     const listedDiff = difference(
       "tools-list",
-      canonical(nodeTools),
-      canonical(rustTools),
+      canonical(nodeUpstream),
+      canonical(rustUpstream),
     );
+    // Additive Mano tools are expected on the Rust side; keep the pinned 80
+    // upstream tools exact and check only the implemented Mano names.
+    const expectedMano = [
+      "mano_project",
+      "mano_worker",
+      "mano_resources",
+      "mano_daemon",
+      "mano_capabilities",
+      "mano_compile",
+    ];
+    const rustMano = rustTools.filter((tool) => tool.name.startsWith("mano_"));
+    const missingMano = expectedMano.filter(
+      (name) => !rustMano.some((tool) => tool.name === name),
+    );
+    const unknownMano = rustMano
+      .map((tool) => tool.name)
+      .filter((name) => !expectedMano.includes(name));
+    const manoDiff =
+      missingMano.length || unknownMano.length
+        ? `Mano tools mismatch; missing=[${missingMano.join(", ")}], unexpected=[${unknownMano.join(", ")}]`
+        : "";
     checks.push({
       id: "tools-list",
-      ok: !listedDiff,
-      detail: listedDiff || `matched ${nodeTools.length} exposed tools`,
+      ok: !listedDiff && !manoDiff,
+      detail:
+        listedDiff ||
+        manoDiff ||
+        `matched ${nodeUpstream.length} pinned upstream tools + ${rustMano.length} additive Mano tools`,
     });
 
     // ── every declared tool ───────────────────────────────────────────

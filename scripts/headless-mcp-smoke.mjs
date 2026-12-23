@@ -196,7 +196,15 @@ try {
 
   const toolList = await request("tools/list", {});
   const exposed = new Set((toolList.tools ?? []).map((tool) => tool.name));
-  assert(exposed.size === 80, `MCP tools/list exposes the pinned 80-tool surface (got ${exposed.size})`);
+  const upstreamExposed = [...exposed].filter((name) => name.startsWith("unity_"));
+  const manoExposed = [...exposed].filter((name) => name.startsWith("mano_"));
+  assert(
+    upstreamExposed.length === 80 && manoExposed.length === 6 && exposed.size === 86,
+    `MCP tools/list exposes 80 pinned upstream tools + 6 additive Mano tools (got ${upstreamExposed.length}+${manoExposed.length})`,
+  );
+  for (const name of ["mano_project", "mano_worker", "mano_resources", "mano_daemon", "mano_capabilities", "mano_compile"]) {
+    assert(exposed.has(name), `MCP tools/list includes ${name}`);
+  }
   const callUnity = async (name, args, timeoutMs = 300000) =>
     exposed.has(name)
       ? callTool(name, args, timeoutMs)
@@ -238,6 +246,25 @@ try {
   const failed = Number(findKey(job, "failed") ?? 0);
   assert(passed >= 1 && failed === 0, "MCP headless EditMode test passed with zero failures");
   assert(existsSync(generatedTest), "generated test source exists");
+
+  // Additive Mano management tools over the same MCP session.
+  const projectList = await callTool("mano_project", { action: "list" });
+  assert(projectList.text.includes(projectName), "mano_project list returns the registered fixture project");
+  const workerStatus = await callTool("mano_worker", { action: "status", project: projectName });
+  assert(workerStatus.text.includes('"READY"'), "mano_worker status reports READY");
+  const resources = await callTool("mano_resources", { project: projectName });
+  assert(resources.text.includes("processTree") && resources.text.includes("totalRssBytes"), "mano_resources returns the owned worker process tree and RSS");
+  const daemonStatus = await callTool("mano_daemon", { action: "status" });
+  assert(daemonStatus.text.includes("workerCount") && daemonStatus.text.includes("maxWorkers"), "mano_daemon status returns supervisor configuration");
+  const capabilities = await callTool("mano_capabilities", { project: projectName });
+  const capSummary = capabilities.parsed?.matrixSummary ?? {};
+  const capVerified = Number(capSummary.verified ?? 0);
+  const capBlocked = Number(capSummary.blocked ?? 0);
+  assert(capVerified >= 115 && capBlocked >= 1, "mano_capabilities reports the embedded verified/blocked matrix counts");
+  const compile = await callTool("mano_compile", { project: projectName, wait: true });
+  assert(compile.text.includes('"phase":"compiled"'), "mano_compile reports compiled state");
+  const fileProject = await callTool("mano_project", { action: "refresh", id: projectName });
+  assert(fileProject.text.includes(projectName), "mano_project refresh returns the project record");
 
   report = {
     schemaVersion: 1,

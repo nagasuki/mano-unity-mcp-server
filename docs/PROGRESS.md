@@ -115,7 +115,8 @@ State: **PASS**
 - Implemented `manou` with `mcp serve`, `tools list/describe`, `call`,
   `project add/list/remove/refresh`, `doctor`, `credits` and the documented
   JSON/exit-code contract. JSON stdout is closed over; logging goes to stderr.
-- Implemented an rmcp 3.17 stdio adapter exposing the pinned 80-tool surface,
+- Implemented an rmcp 3.17 stdio adapter exposing the pinned 80 upstream tools
+  (later extended additively with implemented Mano tools),
   the two-stage advanced catalog/gateway, tool calls, project context resources
   and resource routing.
 - Implemented the exact local queue transport: protocol-2 capability
@@ -552,10 +553,12 @@ scenes/prefabs. A managed Unity batch worker process is used under the hood
 - ProBuilder's shared-runtime-mesh force-guard on GameObject delete was not
   reproduced (no ProBuilder package in this fixture); variant-of-variant
   override matrices were not exhausted.
-- Matrix promotion was applied only to the 115 tools with native batch-gpu
-  evidence in the coverage report. The remaining 233 upstream tools and 2
-  special route entries stay `implemented_unverified`; 11 Mano-specific tools
-  stay `unverified`.
+- Matrix promotion was applied to the 115 upstream tools with native batch-gpu
+  evidence in the coverage report, plus six additive Mano tools promoted to
+  `implemented_unverified` after implementation/exposure. The remaining 233
+  upstream tools and 2 special route entries stay `implemented_unverified`; 5
+  reserved later-phase Mano tools stay `unverified` (see the additive Mano
+  tools section).
 
 ### Phase 5 latest work (this goal round)
 
@@ -577,8 +580,10 @@ scenes/prefabs. A managed Unity batch worker process is used under the hood
 - Capability matrix after promotion:
   - `verified: 115` (all in `batch-gpu`, Unity 6000.6.0f1 / plugin 2.42.0),
   - `blocked: 1` (`unity_selection_focus_scene_view`, GUI SceneView required),
-  - `implemented_unverified: 235`, `unverified: 11`, total `362`.
-  - `docs/CAPABILITY_MATRIX.md` regenerated.
+  - `implemented_unverified: 241`, `unverified: 5`, total `362`.
+  - `docs/CAPABILITY_MATRIX.md` regenerated. The six implemented additive Mano
+    tools are recorded as `implemented_unverified` (partial action coverage)
+    and evidenced by the MCP stdio smoke.
 - The GUI-only route now returns structured `mode_required` data
   (`requiredMode: gui`, reason, safe alternative), and the CLI maps structured
   `mode_required`/`gui_required`/`package_required`/`version_required` tool
@@ -633,9 +638,46 @@ scenes/prefabs. A managed Unity batch worker process is used under the hood
 - Rust workspace after this change: fmt, Clippy `-D warnings`, **76/76 tests**
   and release build (`cargo build --workspace --release`, 1m33s) pass.
   Evidence: `docs/evidence/headless/rust-checks-mcp-routing.json`.
-- Limit: `mano_*` supervisor management tools are still CLI-only; MCP
-  `_meta.project` handles tool execution and test jobs headlessly, but project
-  catalog/worker management still uses `manou project/worker/daemon/compile`.
+- The additive Mano management tools were subsequently exposed in MCP
+  `tools/list`; see the next section. `_meta.project` handles tool execution and
+  test jobs headlessly, and MCP clients can also call `mano_project`,
+  `mano_worker`, `mano_resources`, `mano_daemon`, `mano_capabilities` and
+  `mano_compile` directly.
+
+### Additive Mano management tools exposed through MCP
+
+- MCP `tools/list` now returns **86 tools**: the pinned 80 upstream tools remain
+  byte-for-byte unchanged, followed by six additive Mano tools present in
+  `manifests/mano-tools.json`:
+  - `mano_project`: catalog `add`, `list`, `remove`, `refresh`.
+  - `mano_worker`: `start`, `stop`, `status`, `restart`, `switch`; `drain` returns
+    an explicit not-implemented error (stop already refuses active leases).
+  - `mano_resources`: daemon-wide or project worker process trees/memory.
+  - `mano_daemon`: `status`, `start`, `stop`; `reload` returns an explicit
+    not-implemented error.
+  - `mano_capabilities`: embedded matrix summary, blocked entries, tool counts.
+  - `mano_compile`: waits for compile and returns diagnostics; `baseline`
+    comparison is rejected as not implemented rather than silently ignored.
+- The five later-phase reserved tools (`mano_preview_ui`, `mano_preview_scene`,
+  `mano_preview_runtime`, `mano_doctor`, `mano_benchmark`) remain unexposed until
+  implemented. The contract-only updater and tools-list tests explicitly allow
+  only these six additive names.
+- MCP stdio smoke (real `manou mcp serve`, 2026-12-23) verified all six additive
+  tools over the same session that did scene/prefab edits and an EditMode test:
+  `tools/list` = 80 upstream + 6 Mano; `mano_project list/refresh`,
+  `mano_worker status`, `mano_resources` (process tree/RSS), `mano_daemon status`,
+  `mano_capabilities` (verified 115/blocked 1) and `mano_compile` (compiled) all
+  succeeded. **16 calls, 21 assertions, EditMode job succeeded (1 passed, 0
+  failed)**. Evidence: `docs/evidence/headless/mcp-project-routing-smoke.json`.
+- Rust workspace checks after adding the tools: fmt, Clippy `-D warnings`,
+  **77/77 tests** (new `mano_capabilities` stdio integration test) and release
+  build (1m53s) pass. Evidence:
+  `docs/evidence/headless/rust-checks-mano-tools.json`.
+- Node-vs-Rust differential oracle re-run with the additive tool filter:
+  **349/349 tools, 36/36 focused cases, 3/3 checks pass**
+  (`docs/evidence/phase-2/differential-report.json`). The differential's
+  `tools-list` check compares only the 80 pinned upstream tools and separately
+  requires exactly the six implemented Mano names.
 
 ### Phase 5 checkpoint (headless scope PASS)
 - Relevant earlier commits: server `739b145` (batch smoke), `093d1cb` (matrix

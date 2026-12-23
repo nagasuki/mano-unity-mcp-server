@@ -7,6 +7,7 @@ mod agent_flow;
 mod catalog;
 mod editing;
 mod executor;
+mod mano_tools;
 mod response;
 mod server;
 mod state;

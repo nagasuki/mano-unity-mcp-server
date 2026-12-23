@@ -40,11 +40,12 @@ manou MCP/CLI executor ──► per-user supervisor daemon (named pipe, token a
 | MCP stdio scene edit, prefab creation/instantiation and EditMode test pass using `_meta.project` | real `manou mcp serve` process | `docs/evidence/headless/mcp-project-routing-smoke.json` |
 | Normal CI batch (`-batchmode -nographics -quit`) remains excluded from the managed bridge | direct Unity run | Phase-3 evidence |
 
-The MCP stdio smoke exposed the pinned **80-tool surface** and used
-`_meta.project`; tools not directly exposed were called through
-`unity_advanced_tool` exactly as an MCP client would. The server auto-started
-the isolated supervisor daemon and managed worker. No GUI process or window was
-launched.
+The MCP stdio smoke exposed the pinned **80 upstream tools plus six additive
+Mano management tools** (`mano_project`, `mano_worker`, `mano_resources`,
+`mano_daemon`, `mano_capabilities`, `mano_compile`) and used `_meta.project`;
+tools outside the direct surface were called through `unity_advanced_tool`
+exactly as an MCP client would. The server auto-started the isolated supervisor
+daemon and managed worker. No GUI process or window was launched.
 
 ## Register a project and use it
 
@@ -105,10 +106,15 @@ same `_meta.project`.
   structured `mode_required` result with `requiredMode: "gui"`, a reason and a
   safe alternative. It is marked **blocked** in the capability matrix for full
   upstream GUI parity and is not needed for scene/prefab/test workflows.
-- `mano_*` management tools (`mano_project`, `mano_worker`, `mano_resources`,
-  `mano_compile`, etc.) are reserved but not yet exposed in MCP `tools/list`;
-  project registration and supervisor commands are currently available through
-  the `manou` CLI. MCP `_meta.project` routing itself is implemented and tested.
+- The Phase-4 Mano management tools are exposed in MCP `tools/list`:
+  `mano_project` (catalog add/list/remove/refresh), `mano_worker`
+  (start/stop/status/restart/switch), `mano_resources` (worker/daemon process
+  trees and memory), `mano_daemon` (status/start/stop), `mano_capabilities`
+  (embedded matrix summary/blocked entries) and `mano_compile` (compile wait +
+  diagnostics). Reserved `mano_preview_*`, `mano_doctor` and `mano_benchmark`
+  tools are not exposed yet because their native implementations are later-phase
+  work. Worker `drain` and daemon `reload` actions return explicit
+  not-implemented errors rather than being silently inert.
 - PlayMode coverage here is a coroutine smoke test; long-running interaction,
   input-driven runtime and player-build workflows remain Phase-8 work.
 - MCP resources are not yet project-routed through supervisor leases.
