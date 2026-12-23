@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "phase": 8,
+  "component": "package-operations-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu managed worker, warm policy",
+    "frontend": "manou CLI generic call (native Rust routing)",
+    "fixture": "disposable copy of the phase-5 fixture (no extra packages)"
+  },
+  "assertions": [
+    "fixture starts without the target package",
+    "baseline package list does not contain the target package",
+    "packages/search finds the fully-qualified registry package",
+    "packages/search result includes the package name, version and display name",
+    "partial display-name search is rejected in this Unity build (recorded limitation)",
+    "packages/add installs the requested identifier and version",
+    "packages/info reports the installed package after domain reload",
+    "package list contains the installed package after add",
+    "packages/remove removes the package by name",
+    "package list no longer contains the removed package",
+    "package list returns to the baseline count"
+  ],
+  "assertionsPassed": 11,
+  "results": {
+    "search": {
+      "query": "com.unity.memoryprofiler",
+      "count": 1,
+      "names": [
+        "com.unity.memoryprofiler"
+      ],
+      "shortQueryRejected": true
+    },
+    "add": {
+      "identifier": "com.unity.memoryprofiler@1.2.2",
+      "callMs": 15842,
+      "wait": {
+        "attempts": 5,
+        "busyPolls": 4,
+        "elapsedMs": 37558
+      },
+      "installedVersion": "1.2.2",
+      "listCount": 51
+    },
+    "remove": {
+      "callMs": 8504,
+      "wait": {
+        "attempts": 3,
+        "busyPolls": 2,
+        "elapsedMs": 22634
+      },
+      "finalCount": 50
+    }
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_scene_save",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 122
+    },
+    {
+      "tool": "unity_packages_info",
+      "exitCode": 1,
+      "isError": true,
+      "resultBytes": 80
+    },
+    {
+      "tool": "unity_packages_list",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 16033
+    },
+    {
+      "tool": "unity_packages_search",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 457
+    },
+    {
+      "tool": "unity_packages_search",
+      "exitCode": 1,
+      "isError": true,
+      "resultBytes": 73
+    },
+    {
+      "tool": "unity_packages_add",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 124
+    },
+    {
+      "tool": "unity_packages_info",
+      "exitCode": 3,
+      "isError": true,
+      "resultBytes": 0
+    },
+    {
+      "tool": "unity_packages_info",
+      "exitCode": 3,
+      "isError": true,
+      "resultBytes": 0
+    },
+    {
+      "tool": "unity_packages_info",
+      "exitCode": 3,
+      "isError": true,
+      "resultBytes": 0
+    },
+    {
+      "tool": "unity_packages_info",
+      "exitCode": 3,
+      "isError": true,
+      "resultBytes": 0
+    },
+    {
+      "tool": "unity_packages_info",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 774
+    },
+    {
+      "tool": "unity_packages_info",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 774
+    },
+    {
+      "tool": "unity_packages_list",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 16428
+    },
+    {
+      "tool": "unity_packages_remove",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 77
+    },
+    {
+      "tool": "unity_packages_info",
+      "exitCode": 3,
+      "isError": true,
+      "resultBytes": 0
+    },
+    {
+      "tool": "unity_packages_info",
+      "exitCode": 3,
+      "isError": true,
+      "resultBytes": 0
+    },
+    {
+      "tool": "unity_packages_info",
+      "exitCode": 1,
+      "isError": true,
+      "resultBytes": 80
+    },
+    {
+      "tool": "unity_packages_list",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 16033
+    }
+  ],
+  "limitations": [
+    "One package (com.unity.memoryprofiler@1.2.2) was added and removed on a disposable fixture. Version conflicts, downgrades, transitive dependency changes and offline/cache-only resolution were not exercised.",
+    "packages/search succeeded with fully-qualified package ids; short display-name queries (for example 'cinemachine') returned 'Package [...] cannot be found' in this Unity build. Search is also registry/network dependent.",
+    "Package add/remove triggered a domain reload; subsequent calls returned busy (CLI exit 3) until compilation finished and the smoke polled packages/info. The server does not automatically wait for post-package-operation readiness in this evidence.",
+    "Only Windows 11 x64 and Unity 6000.6.0f1 were tested."
+  ]
+}

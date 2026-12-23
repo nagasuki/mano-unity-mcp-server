@@ -316,6 +316,21 @@ tests or benchmarks. Statuses are explicit.
   `docs/evidence/phase-7/rust-checks-terrain-holes.json`,
   `scripts/headless-terrain-details-holes-grid-smoke.mjs`.
 
+## D-020 — Package operations return busy during post-operation domain reloads
+- Status: verified behavior on 2026-12-24; no server code change.
+- `unity_packages_add`/`unity_packages_remove` use the Unity package manager's
+  native add/remove requests. After success, Unity recompiles/reloads its
+  domain, and subsequent calls can return `code:"busy"` with CLI exit 3 until
+  the bridge is ready. The smoke waits by polling `unity_packages_info`; the
+  server does not automatically wait through that window.
+- `unity_packages_search` returned results for fully-qualified package ids in
+  this Unity build; short display-name queries returned `Package [...] cannot
+  be found`. Search also depends on registry/network availability.
+- Evidence: `docs/evidence/phase-8/package-operations-smoke.json`
+  (`com.unity.memoryprofiler` add: 15.8s call + 37.6s poll through four busy
+  responses; remove: 8.5s + 22.6s through two busy responses; package count
+  50→51→50).
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 77,
-    "verified": 282,
+    "implementedUnverified": 74,
+    "verified": 285,
     "blocked": 1
   },
   "entries": [
@@ -2570,16 +2570,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:5b601ef27d02919615d244b5cf8bb0c3efa0e6a5975a85c79b33979c3c62706e;handler:addPackage",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: adding com.unity.memoryprofiler@1.2.2 returned success with name/displayName/version; after the post-add domain reload, packages/info confirmed Registry/1.2.2 and the package list count rose 50→51.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_packages_add",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_packages_add]"
-      ]
+      "nativeTestId": "native:phase8:package-operations-smoke:unity_packages_add",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_packages_add]docs/evidence/phase-8/package-operations-smoke.jsonscripts/headless-package-operations-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 on a disposable fixture copy; one package add/remove pair was exercised.",
+        "Only one package/version was added; conflicts, downgrades, transitive dependency replacement and offline resolution were not. Post-add calls returned busy (CLI exit 3) until compile/domain reload finished; the caller must poll."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_packages_remove",
@@ -2590,16 +2595,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:2a369116dc18ce91c0d8f784afb4b0682429e88869c38c52f67851dedac19aba;handler:removePackage",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: removing com.unity.memoryprofiler returned removed; after the post-remove reload, package info reported not found and list count returned 51→50.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_packages_remove",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_packages_remove]"
-      ]
+      "nativeTestId": "native:phase8:package-operations-smoke:unity_packages_remove",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_packages_remove]docs/evidence/phase-8/package-operations-smoke.jsonscripts/headless-package-operations-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 on a disposable fixture copy; one package add/remove pair was exercised.",
+        "Only one package was removed; failure/conflict paths and packages with shared dependencies were not. Post-remove calls returned busy until compile/domain reload finished; the caller must poll."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_packages_search",
@@ -2610,16 +2620,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:a998456768477276d1f9c3c7f0aabbfaea7155e478a428b384593e5d5369525d;handler:searchPackage",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: packages/search returned Cinemachine 6.6.0 for query com.unity.cinemachine and the target package record for com.unity.memoryprofiler, with name/displayName/version/description. Only fully-qualified package ids produced results; short queries (cinemachine, probuilder) returned cannot be found in this Unity build.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_packages_search",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_packages_search]"
-      ]
+      "nativeTestId": "native:phase8:package-operations-smoke:unity_packages_search",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_packages_search]docs/evidence/phase-8/package-operations-smoke.jsonscripts/headless-package-operations-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 on a disposable fixture copy; one package add/remove pair was exercised.",
+        "Only fully-qualified package ids were verified; partial/display-name search errors were recorded as a Unity build limitation, and results depend on registry/network access."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_packages_info",
