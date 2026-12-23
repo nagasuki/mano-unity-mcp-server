@@ -1,0 +1,358 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "probuilder-editing-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu managed worker, warm policy",
+    "frontend": "manou CLI generic call (native Rust routing)",
+    "optionalPackages": {
+      "probuilder": "6.1.4",
+      "shaderGraph": "17.6.0",
+      "inputSystem": "1.20.2",
+      "memoryProfiler": "1.2.2",
+      "mppm": "3.0.0"
+    }
+  },
+  "assertions": [
+    "extrude-faces extrudes one face by 0.5",
+    "extrude-faces reports the expanded cube topology",
+    "extrude-faces result remains editable ProBuilder geometry",
+    "bevel-edges bevels four face edges",
+    "bevel-edges adds geometry and leaves a ProBuilder mesh",
+    "subdivide splits all six cube faces",
+    "subdivide result remains editable ProBuilder geometry",
+    "delete-faces removes one cube face",
+    "delete-faces result remains editable ProBuilder geometry",
+    "translate-faces moves one face's vertices",
+    "translate-faces preserves face count",
+    "flip-normals flips all six cube faces",
+    "flip-normals result remains editable ProBuilder geometry",
+    "fixture material is created for face assignment",
+    "set-face-material assigns a material to one face",
+    "face material assignment creates a second submesh",
+    "boolean union returns an editable ProBuilder result",
+    "boolean union records two retained sources",
+    "boolean union result has merged topology and 1.5-unit X bounds",
+    "combine merges two cubes into the first object",
+    "combined object remains a 12-face ProBuilder mesh",
+    "probuilderize converts a regular cube",
+    "probuilderize result is an editable six-face mesh",
+    "center-pivot reports a centered pivot",
+    "center-pivot preserves editable ProBuilder geometry",
+    "export-mesh reports the exported asset path and vertex count",
+    "export-mesh writes the mesh asset under Assets"
+  ],
+  "assertionsPassed": 27,
+  "results": {
+    "extrude": {
+      "faces": 10,
+      "vertices": 40,
+      "newFaces": 4
+    },
+    "bevel": {
+      "faces": 10,
+      "vertices": 40,
+      "beveledEdges": 4
+    },
+    "subdivide": {
+      "faces": 24,
+      "vertices": 96,
+      "subdividedFaces": 6
+    },
+    "deleteFaces": {
+      "faces": 5,
+      "vertices": 20
+    },
+    "translate": {
+      "movedFaces": 1,
+      "translation": {
+        "x": 0,
+        "y": 0.5,
+        "z": 0
+      }
+    },
+    "flip": {
+      "flippedFaces": 6
+    },
+    "faceMaterial": {
+      "faces": 1,
+      "materialPath": "Assets/ManoPBEditingMaterial-1798066168281.mat",
+      "submeshCount": 2
+    },
+    "boolean": {
+      "operation": "union",
+      "vertexCount": 96,
+      "resultingFaces": 20,
+      "boundsX": 1.5
+    },
+    "combine": {
+      "combined": 2,
+      "faces": 12,
+      "vertices": 48
+    },
+    "probuilderize": {
+      "converted": true,
+      "faces": 6,
+      "vertices": 24
+    },
+    "centerPivot": {
+      "centeredPivot": true
+    },
+    "exportMesh": {
+      "assetPath": "Assets/ManoPBEditingMesh-1798066168281.asset",
+      "vertexCount": 24,
+      "fileWritten": true
+    }
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_scene_save",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 120
+    },
+    {
+      "tool": "unity_probuilder_create_shape",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 263
+    },
+    {
+      "tool": "unity_probuilder_extrude_faces",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 185
+    },
+    {
+      "tool": "unity_probuilder_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 363
+    },
+    {
+      "tool": "unity_probuilder_create_shape",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 261
+    },
+    {
+      "tool": "unity_probuilder_bevel_edges",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 182
+    },
+    {
+      "tool": "unity_probuilder_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 351
+    },
+    {
+      "tool": "unity_probuilder_create_shape",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 265
+    },
+    {
+      "tool": "unity_probuilder_subdivide",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 161
+    },
+    {
+      "tool": "unity_probuilder_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 355
+    },
+    {
+      "tool": "unity_probuilder_create_shape",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 262
+    },
+    {
+      "tool": "unity_probuilder_delete_faces",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 154
+    },
+    {
+      "tool": "unity_probuilder_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 350
+    },
+    {
+      "tool": "unity_probuilder_create_shape",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 265
+    },
+    {
+      "tool": "unity_probuilder_translate_faces",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 191
+    },
+    {
+      "tool": "unity_probuilder_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 363
+    },
+    {
+      "tool": "unity_probuilder_create_shape",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 260
+    },
+    {
+      "tool": "unity_probuilder_flip_normals",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 152
+    },
+    {
+      "tool": "unity_probuilder_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 348
+    },
+    {
+      "tool": "unity_material_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 116
+    },
+    {
+      "tool": "unity_probuilder_create_shape",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 264
+    },
+    {
+      "tool": "unity_probuilder_set_face_material",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 262
+    },
+    {
+      "tool": "unity_probuilder_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 352
+    },
+    {
+      "tool": "unity_probuilder_create_shape",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 261
+    },
+    {
+      "tool": "unity_probuilder_create_shape",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 263
+    },
+    {
+      "tool": "unity_probuilder_boolean",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 250
+    },
+    {
+      "tool": "unity_probuilder_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 363
+    },
+    {
+      "tool": "unity_probuilder_create_shape",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 264
+    },
+    {
+      "tool": "unity_probuilder_create_shape",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 264
+    },
+    {
+      "tool": "unity_probuilder_combine",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 153
+    },
+    {
+      "tool": "unity_probuilder_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 358
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 160
+    },
+    {
+      "tool": "unity_probuilder_probuilderize",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 161
+    },
+    {
+      "tool": "unity_probuilder_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 357
+    },
+    {
+      "tool": "unity_probuilder_create_shape",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 262
+    },
+    {
+      "tool": "unity_probuilder_center_pivot",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 158
+    },
+    {
+      "tool": "unity_probuilder_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 350
+    },
+    {
+      "tool": "unity_probuilder_create_shape",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 262
+    },
+    {
+      "tool": "unity_probuilder_export_mesh",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 116
+    }
+  ],
+  "limitations": [
+    "ProBuilder editing verification used default cube objects and one operation per feature. Boolean subtract/intersect, polygon/UV/vertex-color editing, material blending, collider options, pivot edge cases, undo integration and GUI workflows were not exercised.",
+    "Mesh export was checked by asset-path existence and the reported vertex count; reimport into Unity and external use were not exercised.",
+    "Set-face-material used a Standard-shader material created for the fixture; other shader/pipeline materials were not exercised.",
+    "Only Windows 11 x64, Unity 6000.6.0f1, ProBuilder 6.1.4 was exercised."
+  ]
+}

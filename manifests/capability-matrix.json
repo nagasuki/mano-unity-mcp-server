@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 113,
-    "verified": 246,
+    "implementedUnverified": 101,
+    "verified": 258,
     "blocked": 1
   },
   "entries": [
@@ -10429,16 +10429,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:76e1325ff6006028f1917485b9db9915e62e6920fc654aba5d6b01788674115e;handler:probuilderExtrudeFaces",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified on a ProBuilder cube: extruding face 0 by 0.5 produced one extruded face, four new faces, faceCount 10 and vertexCount 40; subsequent info remained editable ProBuilder geometry.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_probuilder_extrude_faces",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_extrude_faces]"
-      ]
+      "nativeTestId": "native:phase7:probuilder-editing-smoke:unity_probuilder_extrude_faces",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_extrude_faces]docs/evidence/phase-7/probuilder-editing-smoke.jsonscripts/headless-probuilder-editing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and ProBuilder 6.1.4 on a disposable fixture; only the listed cube/operation was exercised.",
+        "Only faceNormal extrusion of face 0 by 0.5 was verified; individualFaces/vertexNormal methods and negative distances were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_probuilder_bevel_edges",
@@ -10449,16 +10454,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:605d8208d77697728bbeeb81821c7d5b2cff9fbef97343a5a80541dff49668a6;handler:probuilderBevelEdges",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified on a ProBuilder cube: beveling face boundaries for face 0 with amount 0.1 reported four beveled edges, changed:true, 10 faces and 40 vertices.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_probuilder_bevel_edges",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_bevel_edges]"
-      ]
+      "nativeTestId": "native:phase7:probuilder-editing-smoke:unity_probuilder_bevel_edges",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_bevel_edges]docs/evidence/phase-7/probuilder-editing-smoke.jsonscripts/headless-probuilder-editing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and ProBuilder 6.1.4 on a disposable fixture; only the listed cube/operation was exercised.",
+        "Only one cube face boundary and amount 0.1 was verified; other face selections/amounts and direct edge-index semantics were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_probuilder_subdivide",
@@ -10469,16 +10479,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:5312f823f12229387c5a368fd6a2479eb02d79f14f5300353fdc731f61043990;handler:probuilderSubdivide",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified on a ProBuilder cube: subdividing all faces reported six subdivided faces, 24 faces and 96 vertices, remaining editable.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_probuilder_subdivide",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_subdivide]"
-      ]
+      "nativeTestId": "native:phase7:probuilder-editing-smoke:unity_probuilder_subdivide",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_subdivide]docs/evidence/phase-7/probuilder-editing-smoke.jsonscripts/headless-probuilder-editing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and ProBuilder 6.1.4 on a disposable fixture; only the listed cube/operation was exercised.",
+        "Only full-cube subdivision (faceIndices omitted) was verified; selected-face subdivision and other shapes were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_probuilder_delete_faces",
@@ -10489,16 +10504,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:1dbe095a5b34ad6c1b89bb86dde2ffdf5ac30f2aa8d7676b825b15d831244c2d;handler:probuilderDeleteFaces",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: deleting face 0 from a cube reported deletedFaces:1, five faces and 20 vertices, remaining editable.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_probuilder_delete_faces",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_delete_faces]"
-      ]
+      "nativeTestId": "native:phase7:probuilder-editing-smoke:unity_probuilder_delete_faces",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_delete_faces]docs/evidence/phase-7/probuilder-editing-smoke.jsonscripts/headless-probuilder-editing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and ProBuilder 6.1.4 on a disposable fixture; only the listed cube/operation was exercised.",
+        "Only one face deletion from a cube was verified; invalid indices and multi-face deletions were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_probuilder_translate_faces",
@@ -10509,16 +10529,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:8d939fda0a11b7ac9dc63ca7d5fe532b0fdf6866b63154a28e7065e54e796b60;handler:probuilderTranslateFaces",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: translating face 0 by (0, 0.5, 0) reported movedFaces:1, the translation and preserved face count; info remained editable.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_probuilder_translate_faces",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_translate_faces]"
-      ]
+      "nativeTestId": "native:phase7:probuilder-editing-smoke:unity_probuilder_translate_faces",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_translate_faces]docs/evidence/phase-7/probuilder-editing-smoke.jsonscripts/headless-probuilder-editing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and ProBuilder 6.1.4 on a disposable fixture; only the listed cube/operation was exercised.",
+        "Only one face and one translation vector were verified; vertex coordinates, large movements and invalid indices were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_probuilder_flip_normals",
@@ -10529,16 +10554,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:fc3e1edb0f2c78ef24223093c899f1a1659d208922203c913aaf9a1ccaae9c6d;handler:probuilderFlipNormals",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: flipping normals on a cube reported six flipped faces and remained an editable six-face cube.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_probuilder_flip_normals",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_flip_normals]"
-      ]
+      "nativeTestId": "native:phase7:probuilder-editing-smoke:unity_probuilder_flip_normals",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_flip_normals]docs/evidence/phase-7/probuilder-editing-smoke.jsonscripts/headless-probuilder-editing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and ProBuilder 6.1.4 on a disposable fixture; only the listed cube/operation was exercised.",
+        "Only whole-cube flipping was verified; rendering/backface appearance and partial flips were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_probuilder_set_face_material",
@@ -10549,16 +10579,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:be245e5da0eb5db9126df054fc6231285a7a70895be88d18b892f89cced256cd;handler:probuilderSetFaceMaterial",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: assigning a Standard-shader material asset to face 0 reported faces:1 and materialPath, and info showed two submeshes.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_probuilder_set_face_material",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_set_face_material]"
-      ]
+      "nativeTestId": "native:phase7:probuilder-editing-smoke:unity_probuilder_set_face_material",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_set_face_material]docs/evidence/phase-7/probuilder-editing-smoke.jsonscripts/headless-probuilder-editing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and ProBuilder 6.1.4 on a disposable fixture; only the listed cube/operation was exercised.",
+        "Only one face and a Standard-shader material were verified; material blending, other pipelines and bare-name resolution were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_probuilder_boolean",
@@ -10569,16 +10604,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:d33b3848489cf105755be1bdb23d2cbd7fcb5e4c6813d2cde03288b02c9336a3;handler:probuilderBoolean",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: boolean union of two overlapping cubes with deleteSources:false returned an editable result named from the request, merging topology (20 faces, 1.5-unit X bounds) and retaining source ids.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_probuilder_boolean",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_boolean]"
-      ]
+      "nativeTestId": "native:phase7:probuilder-editing-smoke:unity_probuilder_boolean",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_boolean]docs/evidence/phase-7/probuilder-editing-smoke.jsonscripts/headless-probuilder-editing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and ProBuilder 6.1.4 on a disposable fixture; only the listed cube/operation was exercised.",
+        "Only union with retained sources was verified; subtract/intersect and default source deletion were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_probuilder_combine",
@@ -10589,16 +10629,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:6e3edec3be42112aa467ba975f08733559d62200761fd69dbe73aeec2369fba1;handler:probuilderCombine",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: combining two cubes merged the second into the first, reporting combined:2, 12 faces and 48 vertices, remaining editable.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_probuilder_combine",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_combine]"
-      ]
+      "nativeTestId": "native:phase7:probuilder-editing-smoke:unity_probuilder_combine",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_combine]docs/evidence/phase-7/probuilder-editing-smoke.jsonscripts/headless-probuilder-editing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and ProBuilder 6.1.4 on a disposable fixture; only the listed cube/operation was exercised.",
+        "Only combining two separate cubes was verified; coincident/overlapping geometry and other object counts were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_probuilder_probuilderize",
@@ -10609,16 +10654,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:fc3e1edb0f2c78ef24223093c899f1a1659d208922203c913aaf9a1ccaae9c6d;handler:probuilderProBuilderize",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: converting a regular primitive cube returned converted:true and a six-face/24-vertex ProBuilder mesh.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_probuilder_probuilderize",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_probuilderize]"
-      ]
+      "nativeTestId": "native:phase7:probuilder-editing-smoke:unity_probuilder_probuilderize",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_probuilderize]docs/evidence/phase-7/probuilder-editing-smoke.jsonscripts/headless-probuilder-editing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and ProBuilder 6.1.4 on a disposable fixture; only the listed cube/operation was exercised.",
+        "Only a primitive cube was probuilderized; arbitrary imported meshes and failure cases were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_probuilder_center_pivot",
@@ -10629,16 +10679,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:fc3e1edb0f2c78ef24223093c899f1a1659d208922203c913aaf9a1ccaae9c6d;handler:probuilderCenterPivot",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: centering the pivot of an offset ProBuilder cube reported centeredPivot:true and preserved editable geometry and world bounds.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_probuilder_center_pivot",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_center_pivot]"
-      ]
+      "nativeTestId": "native:phase7:probuilder-editing-smoke:unity_probuilder_center_pivot",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_center_pivot]docs/evidence/phase-7/probuilder-editing-smoke.jsonscripts/headless-probuilder-editing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and ProBuilder 6.1.4 on a disposable fixture; only the listed cube/operation was exercised.",
+        "Only one offset cube was verified; pivot edge cases and local/world transform checks were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_probuilder_export_mesh",
@@ -10649,16 +10704,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:0d5e1b20e024bc61407a4dd227d193c5b5f8a4038c907c675a8a9c503787a569;handler:probuilderExportMesh",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: exporting a cube to a unique Assets/.asset path returned success, 24 vertices and the expected asset path; the file existed on disk.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_probuilder_export_mesh",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_export_mesh]"
-      ]
+      "nativeTestId": "native:phase7:probuilder-editing-smoke:unity_probuilder_export_mesh",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_export_mesh]docs/evidence/phase-7/probuilder-editing-smoke.jsonscripts/headless-probuilder-editing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and ProBuilder 6.1.4 on a disposable fixture; only the listed cube/operation was exercised.",
+        "Only file existence and reported vertex count were checked; reimport, overwrite refusal and other meshes were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "route:_meta/routes",

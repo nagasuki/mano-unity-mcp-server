@@ -28,7 +28,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and nine additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene/ui previews and runtime capture); compile-error/reload recovery verified; full action-error matrix still partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
-| 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs, physics/particles, audio/globals, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas, core utilities, memory/agent/preview metadata and basic ProBuilder/Shader Graph/Input System/MPPM/package-manager operations verified (272 assertions across listed smokes); 118 advanced tools plus 8 additive Mano management tools promoted (`verified` 246); terrain details/holes/grid, lighting, deeper optional-package and debugger-event families remain pending |
+| 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs, physics/particles, audio/globals, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas, core utilities, memory/agent/preview metadata and ProBuilder create/info and all editing/boolean/export operations, Shader Graph/Input System/MPPM/package-manager basic operations verified (299 assertions across listed smokes); 130 advanced tools plus 8 additive Mano management tools promoted (`verified` 258); terrain details/holes/grid, lighting, deeper optional-package and debugger-event families remain pending |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); empty-scenes error path verified; other targets/variants, interactive input, PlayMode step/pause, async package ops, multiplayer and test pagination/cancellation pending |
 | 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build/bench, release packaging and optional VS Code companion are implemented; companion passes 23 mocked-host assertions and a 21-assertion VSIX package/isolated-install/list/uninstall smoke; live extension-host activation, installer/clean-machine rollback remain pending |
 | 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness (mock legacy + 5 ms-poll queue, optional warm batch-gpu worker reads); 41-assertion smoke with actual P50/P95/P99/variance/RSS; Node/GUI/batch-cpu/private-memory/1080p-capture/50-capture matrices and full release gate pending |
@@ -1263,6 +1263,29 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
     Memory Profiler 1.2.2 is installed in this fixture but
     `unity_memory_snapshot` still fails with "MemoryProfiler experimental API
     not found in this Unity version"; package-present snapshot was not promoted.
+- ProBuilder editing smoke: `scripts/headless-probuilder-editing-smoke.mjs` —
+  **27 assertions passed**, evidence
+  `docs/evidence/phase-7/probuilder-editing-smoke.json`.
+  - Extruded face 0 (0.5) → 10 faces/40 vertices with four new faces;
+    beveled face boundaries (0.1) → four beveled edges/10 faces; subdivided a
+    cube → 24 faces/96 vertices; deleted face 0 → 5 faces/20 vertices;
+    translated face 0 by +0.5Y; flipped all six normals.
+  - Assigned a Standard-shader material to one face → two submeshes; boolean
+    union of two overlapping cubes → editable 20-face result (1.5-unit X bounds)
+    with sources retained; combined two cubes → 12 faces/48 vertices;
+    probuilderized a primitive cube; centered an offset cube's pivot; exported
+    a 24-vertex mesh to an asset that existed on disk.
+  - Promoted 12 tools: `unity_probuilder_extrude_faces`,
+    `unity_probuilder_bevel_edges`, `unity_probuilder_subdivide`,
+    `unity_probuilder_delete_faces`, `unity_probuilder_translate_faces`,
+    `unity_probuilder_flip_normals`, `unity_probuilder_set_face_material`,
+    `unity_probuilder_boolean`, `unity_probuilder_combine`,
+    `unity_probuilder_probuilderize`, `unity_probuilder_center_pivot`,
+    `unity_probuilder_export_mesh`. Final matrix: **verified 258,
+    implemented_unverified 101, unverified 2, blocked 1**.
+  - Not exercised: boolean subtract/intersect, source-deletion mode, polygon/
+    UV/vertex-color/material-blend editing, collider options, mesh reimport,
+    other shapes/pipelines and GUI workflows.
 - Still pending in this family: `profiler_frame_data`,
   `playerprefs_delete_all` (intentionally not called to avoid wiping prefs),
   Play Mode live rendering profiler data, Frame Debugger event/event-detail
@@ -1274,9 +1297,9 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   testing of all other advanced families (terrain details, holes, grid/neighbors,
   raw8/texture heightmap variants, normal/mask terrain-layer maps, sprite-atlas
   packing/variants, graphic previews/captures, lighting, deeper optional-package
-  operations (ProBuilder editing/boolean/export, Shader Graph graph editing,
-  Input composite bindings, MPPM scenario/player execution, package
-  add/remove/search) and UMA/Amplify/VFX families,
+  operations (ProBuilder boolean subtract/intersect and advanced editing,
+  Shader Graph graph editing, Input composite bindings, MPPM scenario/player
+  execution, package add/remove/search) and UMA/Amplify/VFX families,
   deeper renderer/LOD/constraint behavior such as custom LOD levels/switching,
   aim/parent/lookat constraints and constraint removal, and navigation custom
   agent types/off-mesh links/NavMeshSurface/Play Mode movement).
