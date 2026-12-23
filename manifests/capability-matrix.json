@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 91,
-    "verified": 268,
+    "implementedUnverified": 84,
+    "verified": 275,
     "blocked": 1
   },
   "entries": [
@@ -9708,16 +9708,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:c223f5b433bedca5bf9d8d0b869e09b21902c13d17f22056f221e6b19417f61c;handler:none",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: activating the created scenario returned success with scenario name/path; status reported activeScenarioName while isRunning false.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_mppm_activate_scenario",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_mppm_activate_scenario]"
-      ]
+      "nativeTestId": "native:phase7:mppm-smoke:unity_mppm_activate_scenario",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_mppm_activate_scenario]docs/evidence/phase-7/mppm-smoke.jsonscripts/headless-mppm-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and MPPM 3.0.0 on the optional fixture, in a batch-gpu worker.",
+        "Only one scenario was activated; switching between multiple scenarios and failure cases were not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_mppm_start",
@@ -9728,16 +9733,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:585873e604feb24b52ba3acdd8b44f4acb68de62b0de1a96243c5cfc14e9bf58;handler:none",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: starting the activated scenario with enterPlayMode:false returned success/enteredPlayMode:false and status became Running with the expected active scenario; stop returned to not running.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_mppm_start",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_mppm_start]"
-      ]
+      "nativeTestId": "native:phase7:mppm-smoke:unity_mppm_start",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_mppm_start]docs/evidence/phase-7/mppm-smoke.jsonscripts/headless-mppm-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and MPPM 3.0.0 on the optional fixture, in a batch-gpu worker.",
+        "Play Mode entry (enterPlayMode:true), Multiplayer Roles, live virtual-editor windows and interactive player input were not verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_mppm_stop",
@@ -9748,16 +9758,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:c256079b9ba44cc8f13b1b5ed8a80d051846153c72317ea907962fe2f2b90352;handler:none",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: stopping the running scenario with exitPlayMode:false returned success/exitedPlayMode:false; status became not running and clone player slots were NotLaunched.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_mppm_stop",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_mppm_stop]"
-      ]
+      "nativeTestId": "native:phase7:mppm-smoke:unity_mppm_stop",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_mppm_stop]docs/evidence/phase-7/mppm-smoke.jsonscripts/headless-mppm-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and MPPM 3.0.0 on the optional fixture, in a batch-gpu worker.",
+        "Stop behavior with Play Mode active or externally launched virtual editors was not verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_mppm_info",
@@ -9799,16 +9814,21 @@
           "dispatchable": false
         }
       ],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: created a uniquely named Host scenario with one Client virtual editor at the default Assets/MPPM path, returning success/path/name and requested role/virtual-editor counts; scenario listing showed two instances and one virtual instance.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_mppm_create_scenario",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_mppm_create_scenario]"
-      ]
+      "nativeTestId": "native:phase7:mppm-smoke:unity_mppm_create_scenario",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_mppm_create_scenario]docs/evidence/phase-7/mppm-smoke.jsonscripts/headless-mppm-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and MPPM 3.0.0 on the optional fixture, in a batch-gpu worker.",
+        "Only one Host/Client scenario with one virtual editor was created; other roles/editor counts and persistence across restarts were not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_mppm_list_players",
@@ -9819,16 +9839,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:none",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: returned four player slots with main editor Launched and clone slots, then reflected player 2 Launching after activation and NotLaunched after deactivation/stop.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_mppm_list_players",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_mppm_list_players]"
-      ]
+      "nativeTestId": "native:phase7:mppm-smoke:unity_mppm_list_players",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_mppm_list_players]docs/evidence/phase-7/mppm-smoke.jsonscripts/headless-mppm-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and MPPM 3.0.0 on the optional fixture, in a batch-gpu worker.",
+        "Player state was observed through MPPM API fields; an actual separate virtual-editor process/window was not inspected."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_mppm_activate_player",
@@ -9839,16 +9864,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:8b33eefdd92bd1460ab246a5b984accc56d41afaa95b65a612fcffdafef53587;handler:none",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: activating player slot 2 returned success with index/name and stateAfter Launching; list-players then showed slot 2 Launching/Launched rather than NotLaunched.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_mppm_activate_player",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_mppm_activate_player]"
-      ]
+      "nativeTestId": "native:phase7:mppm-smoke:unity_mppm_activate_player",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_mppm_activate_player]docs/evidence/phase-7/mppm-smoke.jsonscripts/headless-mppm-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and MPPM 3.0.0 on the optional fixture, in a batch-gpu worker.",
+        "Only slot 2 was activated; slots 3/4, already-launched states and failure/timeout paths were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_mppm_deactivate_player",
@@ -9859,16 +9889,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:59689bdacb90156e01210214a969a7d4b8e86fc2099ca5e93632fa64e0bdcabe;handler:none",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: deactivating player slot 2 returned success with stateAfter NotLaunched; list-players confirmed NotLaunched and clone slots remained NotLaunched after scenario stop.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_mppm_deactivate_player",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_mppm_deactivate_player]"
-      ]
+      "nativeTestId": "native:phase7:mppm-smoke:unity_mppm_deactivate_player",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_mppm_deactivate_player]docs/evidence/phase-7/mppm-smoke.jsonscripts/headless-mppm-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and MPPM 3.0.0 on the optional fixture, in a batch-gpu worker.",
+        "Only slot 2 was deactivated; deactivation of other slots/states was not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_testing_run_tests",

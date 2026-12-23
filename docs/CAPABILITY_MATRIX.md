@@ -6,11 +6,11 @@ Generated from `manifests/capability-matrix.json`. Do not hand-edit this summary
 
 | Surface | Entries | Status |
 |---|---:|---|
-| upstream-tool | 349 | verified: 259, implemented_unverified: 89, blocked: 1 |
+| upstream-tool | 349 | verified: 266, implemented_unverified: 82, blocked: 1 |
 | upstream-route | 2 | implemented_unverified: 2 |
 | mano-tool | 11 | verified: 9, unverified: 2 |
 
-Total: **362** entries — 2 unverified, 91 implemented-unverified, 268 verified, 1 blocked.
+Total: **362** entries — 2 unverified, 84 implemented-unverified, 275 verified, 1 blocked.
 
 ## Verification rules
 
@@ -23,7 +23,7 @@ Total: **362** entries — 2 unverified, 91 implemented-unverified, 268 verified
 | Phase | Unverified | Implemented unverified | Verified | Blocked |
 |---|---:|---:|---:|---:|
 | 2-contract | 0 | 19 | 60 | 1 |
-| 2-or-native | 0 | 70 | 199 | 0 |
+| 2-or-native | 0 | 63 | 206 | 0 |
 | route-special | 0 | 2 | 0 | 0 |
 | new-capability | 2 | 0 | 9 | 0 |
 

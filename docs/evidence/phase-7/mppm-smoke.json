@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "mppm-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu managed worker, warm policy",
+    "frontend": "manou CLI generic call (native Rust routing)",
+    "mppmVersion": "3.0.0"
+  },
+  "assertions": [
+    "MPPM info reports an available initialized package",
+    "MPPM info reports version and main-editor identity",
+    "MPPM status starts not running with state/stage fields",
+    "MPPM scenario list has consistent count/list fields",
+    "MPPM player listing identifies the launched main editor",
+    "MPPM player listing includes clone player slots",
+    "MPPM creates a named scenario asset at the default path",
+    "MPPM scenario reports the requested roles and virtual editor count",
+    "MPPM lists the new scenario with one virtual instance",
+    "MPPM scenario graph contains a main and a virtual editor instance",
+    "MPPM activates the scenario asset",
+    "MPPM status reports the activated scenario while not running",
+    "MPPM activate-player launches player slot 2",
+    "MPPM activate-player transitions player 2 out of NotLaunched",
+    "MPPM list-players reflects player 2 as launched/launching after activation",
+    "MPPM deactivate-player returns player slot 2 to NotLaunched",
+    "MPPM list-players reflects player 2 deactivated",
+    "MPPM starts the scenario with Play Mode entry skipped",
+    "MPPM status reports the scenario running",
+    "MPPM stops the scenario without exiting Play Mode",
+    "MPPM status reports the scenario stopped",
+    "MPPM all clone player slots are NotLaunched after stop"
+  ],
+  "assertionsPassed": 22,
+  "results": {
+    "scenarios": {
+      "countBefore": 1,
+      "countAfter": 2,
+      "scenarioName": "ManoMPPMSmoke-1798066992500",
+      "virtualInstanceCount": 1
+    },
+    "mppm": {
+      "version": "3.0.0",
+      "activate": true,
+      "activatePlayer": {
+        "slot": 2,
+        "stateAfter": "Launching"
+      },
+      "start": {
+        "enteredPlayMode": false,
+        "state": "Running"
+      },
+      "stop": {
+        "exitedPlayMode": false,
+        "running": false
+      },
+      "finalCloneStates": [
+        {
+          "index": 2,
+          "state": "NotLaunched"
+        },
+        {
+          "index": 3,
+          "state": "NotLaunched"
+        },
+        {
+          "index": 4,
+          "state": "NotLaunched"
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_scene_save",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 110
+    },
+    {
+      "tool": "unity_mppm_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 229
+    },
+    {
+      "tool": "unity_mppm_status",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 128
+    },
+    {
+      "tool": "unity_mppm_list_scenarios",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 561
+    },
+    {
+      "tool": "unity_mppm_list_players",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 568
+    },
+    {
+      "tool": "unity_mppm_create_scenario",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 192
+    },
+    {
+      "tool": "unity_mppm_list_scenarios",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 1118
+    },
+    {
+      "tool": "unity_mppm_activate_scenario",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 136
+    },
+    {
+      "tool": "unity_mppm_status",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 151
+    },
+    {
+      "tool": "unity_mppm_activate_player",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 136
+    },
+    {
+      "tool": "unity_mppm_list_players",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 566
+    },
+    {
+      "tool": "unity_mppm_deactivate_player",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 136
+    },
+    {
+      "tool": "unity_mppm_list_players",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 568
+    },
+    {
+      "tool": "unity_mppm_start",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 149
+    },
+    {
+      "tool": "unity_mppm_status",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 158
+    },
+    {
+      "tool": "unity_mppm_stop",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 92
+    },
+    {
+      "tool": "unity_mppm_status",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 151
+    },
+    {
+      "tool": "unity_mppm_list_players",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 568
+    }
+  ],
+  "limitations": [
+    "MPPM was exercised in a batch-gpu worker with start/stop called using enterPlayMode:false and exitPlayMode:false. Play Mode entry, Multiplayer Roles, a separate virtual-editor executable/window and interactive player input were not verified.",
+    "One Host scenario with one Client virtual editor was created; other role combinations, multiple virtual editors and populated-scenario persistence across editor restarts were not exercised.",
+    "Player slot transitions were verified through MPPM state/list APIs (Launching/NotLaunched/Running), not by a live virtual-editor process inspection. Only Windows 11 x64 and Unity 6000.6.0f1 were tested."
+  ]
+}
