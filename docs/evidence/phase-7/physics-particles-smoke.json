@@ -1,0 +1,383 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "advanced-physics-particles-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu",
+    "pluginVersion": "2.42.0",
+    "frontend": "manou CLI advanced-tool gateway through the shared supervisor"
+  },
+  "assertions": [
+    "physics fixture cube created with a collider-bearing primitive",
+    "raycast hit the fixture cube",
+    "raycast hit info names the cube and its BoxCollider",
+    "raycast distance, point and normal match the cube top face",
+    "overlap-sphere returned the fixture cube collider",
+    "overlap-box returned the fixture cube collider",
+    "collision matrix returned layer names with Default/UI layers",
+    "particle system created with the requested name",
+    "particle info returned the created main-module defaults",
+    "particle info returned created max particles, start size and emission rate",
+    "particle info returned the default shape module",
+    "particle set-main reported the requested updates",
+    "particle set-emission reported the requested updates",
+    "particle set-shape reported the requested updates",
+    "particle info confirms main, emission and shape updates",
+    "particle playback accepted play and stop"
+  ],
+  "assertionsPassed": 16,
+  "physics": {
+    "fixtureCube": {
+      "name": "ManoAdvPhysicsCube",
+      "instanceId": "3298534902079"
+    },
+    "raycast": {
+      "hit": true,
+      "hitInfo": {
+        "gameObject": "ManoAdvPhysicsCube",
+        "instanceId": "3298534902079",
+        "point": {
+          "x": 0,
+          "y": 0.5,
+          "z": 0
+        },
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "distance": 4.5,
+        "colliderType": "BoxCollider"
+      },
+      "origin": {
+        "x": 0,
+        "y": 5,
+        "z": 0
+      },
+      "direction": {
+        "x": 0,
+        "y": -1,
+        "z": 0
+      }
+    },
+    "overlapSphere": {
+      "center": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 1.1,
+      "count": 1,
+      "colliders": [
+        {
+          "gameObject": "ManoAdvPhysicsCube",
+          "colliderType": "BoxCollider",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "instanceId": "3298534902079"
+        }
+      ]
+    },
+    "overlapBox": {
+      "center": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "halfExtents": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "count": 1,
+      "colliders": [
+        {
+          "gameObject": "ManoAdvPhysicsCube",
+          "colliderType": "BoxCollider",
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "instanceId": "3298534902079"
+        }
+      ]
+    },
+    "collisionMatrix": {
+      "matrix": {
+        "Default": [
+          "Default",
+          "TransparentFX",
+          "Ignore Raycast",
+          "Water",
+          "UI"
+        ],
+        "TransparentFX": [
+          "Default",
+          "TransparentFX",
+          "Ignore Raycast",
+          "Water",
+          "UI"
+        ],
+        "Ignore Raycast": [
+          "Default",
+          "TransparentFX",
+          "Ignore Raycast",
+          "Water",
+          "UI"
+        ],
+        "Water": [
+          "Default",
+          "TransparentFX",
+          "Ignore Raycast",
+          "Water",
+          "UI"
+        ],
+        "UI": [
+          "Default",
+          "TransparentFX",
+          "Ignore Raycast",
+          "Water",
+          "UI"
+        ]
+      }
+    }
+  },
+  "particles": {
+    "created": {
+      "name": "ManoAdvParticles",
+      "instanceId": "1099511646539"
+    },
+    "defaultInfo": {
+      "name": "ManoAdvParticles",
+      "instanceId": "1099511646539",
+      "isPlaying": false,
+      "isPaused": false,
+      "isStopped": true,
+      "particleCount": 0,
+      "main": {
+        "duration": 2,
+        "loop": false,
+        "startLifetime": 1,
+        "startSpeed": 2,
+        "startSize": 0.2,
+        "startRotation": 0,
+        "maxParticles": 50,
+        "gravityModifier": 0,
+        "simulationSpace": "Local",
+        "playOnAwake": true,
+        "scalingMode": "Local"
+      },
+      "emission": {
+        "enabled": true,
+        "rateOverTime": 10,
+        "rateOverDistance": 0,
+        "burstCount": 0
+      },
+      "shape": {
+        "enabled": true,
+        "shapeType": "Cone",
+        "radius": 1,
+        "angle": 25
+      },
+      "colorOverLifetime": false,
+      "sizeOverLifetime": false,
+      "velocityOverLifetime": false,
+      "forceOverLifetime": false,
+      "noise": false,
+      "collision": false,
+      "subEmitters": false,
+      "trails": false
+    },
+    "updatedInfo": {
+      "name": "ManoAdvParticles",
+      "instanceId": "1099511646539",
+      "isPlaying": false,
+      "isPaused": false,
+      "isStopped": true,
+      "particleCount": 0,
+      "main": {
+        "duration": 2,
+        "loop": true,
+        "startLifetime": 1,
+        "startSpeed": 3.5,
+        "startSize": 0.2,
+        "startRotation": 0,
+        "maxParticles": 42,
+        "gravityModifier": 0,
+        "simulationSpace": "Local",
+        "playOnAwake": true,
+        "scalingMode": "Local"
+      },
+      "emission": {
+        "enabled": true,
+        "rateOverTime": 12,
+        "rateOverDistance": 0,
+        "burstCount": 0
+      },
+      "shape": {
+        "enabled": true,
+        "shapeType": "Sphere",
+        "radius": 0.5,
+        "angle": 25
+      },
+      "colorOverLifetime": false,
+      "sizeOverLifetime": false,
+      "velocityOverLifetime": false,
+      "forceOverLifetime": false,
+      "noise": false,
+      "collision": false,
+      "subEmitters": false,
+      "trails": false
+    },
+    "setMain": {
+      "success": true,
+      "updated": [
+        "loop",
+        "startSpeed",
+        "maxParticles"
+      ]
+    },
+    "setEmission": {
+      "success": true,
+      "updated": [
+        "enabled",
+        "rateOverTime"
+      ]
+    },
+    "setShape": {
+      "success": true,
+      "updated": [
+        "shapeType",
+        "radius"
+      ]
+    },
+    "playback": {
+      "play": {
+        "success": true,
+        "action": "play",
+        "name": "ManoAdvParticles"
+      },
+      "stop": {
+        "success": true,
+        "action": "stop",
+        "name": "ManoAdvParticles"
+      }
+    }
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_scene_save",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 122
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 144
+    },
+    {
+      "tool": "unity_physics_raycast",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 276
+    },
+    {
+      "tool": "unity_physics_overlap_sphere",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 216
+    },
+    {
+      "tool": "unity_physics_overlap_box",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 237
+    },
+    {
+      "tool": "unity_physics_collision_matrix",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 382
+    },
+    {
+      "tool": "unity_particle_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 95
+    },
+    {
+      "tool": "unity_particle_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 678
+    },
+    {
+      "tool": "unity_particle_set_main",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 87
+    },
+    {
+      "tool": "unity_particle_set_emission",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 77
+    },
+    {
+      "tool": "unity_particle_set_shape",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 73
+    },
+    {
+      "tool": "unity_particle_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 683
+    },
+    {
+      "tool": "unity_particle_playback",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 82
+    },
+    {
+      "tool": "unity_particle_playback",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 82
+    },
+    {
+      "tool": "unity_gameobject_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 69
+    },
+    {
+      "tool": "unity_gameobject_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 71
+    }
+  ],
+  "knownLimitations": [
+    "Physics queries were verified against a simple BoxCollider cube in a disposable unsaved scene; layer masks, triggers, non-primitive colliders, gravity/layer-setting mutations remain unverified.",
+    "Particle coverage was verified for create/info/main/emission/shape/playback in edit mode only; Play Mode particle simulation, rendering and VFX Graph remain unverified.",
+    "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified; optional packages and rendering effects remain unverified."
+  ]
+}

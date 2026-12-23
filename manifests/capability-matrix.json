@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 233,
-    "verified": 126,
+    "implementedUnverified": 223,
+    "verified": 136,
     "blocked": 1
   },
   "entries": [
@@ -4641,16 +4641,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:27066fa62b71540e23488fbc24a727b765d050a0dba271b4f0aff9b90497fd5a;handler:physicsRaycast",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: with a freshly created Cube (BoxCollider) at the origin, a ray from (0,5,0) down hit at (0,0.5,0) with normal (0,1,0), distance 4.5 and colliderType BoxCollider. Layer masks, triggers, all-hits mode and non-box colliders remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_physics_raycast",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_physics_raycast]"
-      ]
+      "nativeTestId": "native:phase7:physics-particles-smoke:unity_physics_raycast",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_physics_raycast]docs/evidence/phase-7/physics-particles-smoke.jsonscripts/headless-physics-particles-smoke.mjs",
+      "knownLimitations": [
+        "Verified only a single downward ray against a BoxCollider cube; layerMask, triggers, all-hits and non-box colliders were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_physics_overlap_sphere",
@@ -4661,16 +4666,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:fe6ac177c4dc8df01aa0c2e34d50b694abe24ebdbe815c96f5a00acce5a9cdba;handler:physicsOverlapSphere",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: overlap of a 1.1 radius sphere at the origin around a Cube BoxCollider returned count 1 with the cube collider. Layer masks, trigger colliders and multiple/crowded collider cases remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_physics_overlap_sphere",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_physics_overlap_sphere]"
-      ]
+      "nativeTestId": "native:phase7:physics-particles-smoke:unity_physics_overlap_sphere",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_physics_overlap_sphere]docs/evidence/phase-7/physics-particles-smoke.jsonscripts/headless-physics-particles-smoke.mjs",
+      "knownLimitations": [
+        "Verified one sphere/cube case; layer masks, triggers and overlapping multiple colliders were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_physics_overlap_box",
@@ -4681,16 +4691,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:1ebbc962ef8f4adf97137638760b817956f2780828c703e9fca2eeb985b09826;handler:physicsOverlapBox",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: a box overlap of +/-1 around the origin returned the Cube BoxCollider. Layer masks, triggers, rotated boxes and multiple colliders remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_physics_overlap_box",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_physics_overlap_box]"
-      ]
+      "nativeTestId": "native:phase7:physics-particles-smoke:unity_physics_overlap_box",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_physics_overlap_box]docs/evidence/phase-7/physics-particles-smoke.jsonscripts/headless-physics-particles-smoke.mjs",
+      "knownLimitations": [
+        "Verified one axis-aligned box/cube case; layer masks, triggers, rotations and multiple colliders were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_physics_collision_matrix",
@@ -4701,16 +4716,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:getCollisionMatrix",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: returns a matrix object containing Default and UI layer names. Mutating collisions via physics_set_collision_layer was not part of this verification.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_physics_collision_matrix",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_physics_collision_matrix]"
-      ]
+      "nativeTestId": "native:phase7:physics-particles-smoke:unity_physics_collision_matrix",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_physics_collision_matrix]docs/evidence/phase-7/physics-particles-smoke.jsonscripts/headless-physics-particles-smoke.mjs",
+      "knownLimitations": [
+        "Only the read-back matrix for the default layer set was verified; layer collision mutation and custom layers were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_physics_set_collision_layer",
@@ -8088,16 +8108,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:dbd5377ab53219c2723b1d1e1947548b231120165b90b3dc2676437f05cc2cc4;handler:createParticleSystem",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: created a named particle system and returned a stable instanceId; particle_info reported the requested duration 2, lifetime 1, speed 2, size 0.2 and maxParticles 50. Position/parent and other creation arguments were not individually asserted.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_particle_create",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_particle_create]"
-      ]
+      "nativeTestId": "native:phase7:physics-particles-smoke:unity_particle_create",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_particle_create]docs/evidence/phase-7/physics-particles-smoke.jsonscripts/headless-physics-particles-smoke.mjs",
+      "knownLimitations": [
+        "Verified named creation with main-module arguments; position/parent and nested hierarchy creation were not individually checked.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_particle_info",
@@ -8108,16 +8133,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:f7ad40571349fff121730cf139dfcff26e91f14e9503387a82230424a48be492;handler:getParticleSystemInfo",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: returned name/instanceId, playback flags, main/emission/shape module values, default shape Cone, and feature flags for the created particle system; values correctly reflected later set_main/set_emission/set_shape updates.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_particle_info",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_particle_info]"
-      ]
+      "nativeTestId": "native:phase7:physics-particles-smoke:unity_particle_info",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_particle_info]docs/evidence/phase-7/physics-particles-smoke.jsonscripts/headless-physics-particles-smoke.mjs",
+      "knownLimitations": [
+        "Verified readback on one edit-mode particle system; Play Mode simulation, rendering and VFX Graph remain unverified.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_particle_set_main",
@@ -8128,16 +8158,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:8ed4303b4cda75f72933093ebbf9fcca58f8686cd0abbaf422c280c9fd3c7046;handler:setParticleMainModule",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: updating loop/startSpeed/maxParticles returned the updated field names and particle_info readback reflected 3.5/42/true. Other main fields and invalid values remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_particle_set_main",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_particle_set_main]"
-      ]
+      "nativeTestId": "native:phase7:physics-particles-smoke:unity_particle_set_main",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_particle_set_main]docs/evidence/phase-7/physics-particles-smoke.jsonscripts/headless-physics-particles-smoke.mjs",
+      "knownLimitations": [
+        "Verified loop/startSpeed/maxParticles updates; other fields and error cases were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_particle_set_emission",
@@ -8148,16 +8183,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:27ae28698f65fda0fcff84907c731c1b9079bda906071182372de61273e04569;handler:setParticleEmission",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: setting enabled=true and rateOverTime=12 returned updated field names and particle_info readback reported rateOverTime 12. Burst/rateOverDistance/disabled behavior remains unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_particle_set_emission",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_particle_set_emission]"
-      ]
+      "nativeTestId": "native:phase7:physics-particles-smoke:unity_particle_set_emission",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_particle_set_emission]docs/evidence/phase-7/physics-particles-smoke.jsonscripts/headless-physics-particles-smoke.mjs",
+      "knownLimitations": [
+        "Verified enabled/rateOverTime update; bursts and rateOverDistance were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_particle_set_shape",
@@ -8168,16 +8208,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:892c66cd2d06b34f4c3e4edee180bb01a8e009d1fc429ed438e96a8984550607;handler:setParticleShape",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: setting shapeType=Sphere and radius=0.5 returned updated field names and particle_info readback reported Sphere/0.5. Other shapes and arc/angle/radiusThickness remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_particle_set_shape",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_particle_set_shape]"
-      ]
+      "nativeTestId": "native:phase7:physics-particles-smoke:unity_particle_set_shape",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_particle_set_shape]docs/evidence/phase-7/physics-particles-smoke.jsonscripts/headless-physics-particles-smoke.mjs",
+      "knownLimitations": [
+        "Verified Sphere/radius update; other shapes and shape parameters were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_particle_playback",
@@ -8188,16 +8233,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:380c95aa1765e7539d588f901504299691895d4250b7d011e71bbc8cfd19737d;handler:particlePlayback",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: play and stop actions returned success/action for the named particle system. Pause, restart, clear, simulation progression and Play Mode rendering remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_particle_playback",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_particle_playback]"
-      ]
+      "nativeTestId": "native:phase7:physics-particles-smoke:unity_particle_playback",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_particle_playback]docs/evidence/phase-7/physics-particles-smoke.jsonscripts/headless-physics-particles-smoke.mjs",
+      "knownLimitations": [
+        "Verified play and stop actions only; pause/restart/clear and actual particle simulation/rendering were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_scriptableobject_create",

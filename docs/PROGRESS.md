@@ -28,7 +28,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and nine additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene/ui previews and runtime capture); compile-error/reload recovery verified; full action-error matrix still partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
-| 7 — Advanced parity | IN_PROGRESS | Profiler stats/memory/analyze and PlayerPrefs get/set/delete verified with a batch-gpu smoke (18 assertions); matrix promotes six tools (`verified` 126); terrain/lighting/physics/nav/audio/particles/renderer/optional-package/debugger families remain pending |
+| 7 — Advanced parity | IN_PROGRESS | Profiler stats/memory/analyze + PlayerPrefs get/set/delete verified (18 assertions); physics raycast/overlap-sphere/overlap-box/collision-matrix + particle create/info/main/emission/shape/playback verified (16 assertions); 16 advanced tools promoted (`verified` 136); terrain/lighting/navigation/audio/renderer/optional-package/debugger families remain pending |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); empty-scenes error path verified; other targets/variants, interactive input, PlayMode step/pause, async package ops, multiplayer and test pagination/cancellation pending |
 | 9 — Workbench | IN_PROGRESS | CLI preview commands and `manou player capture` save native frames; `manou test list/run/job` exposes test-runner workflows; runtime interactive is a mode handoff; VS Code companion and project picker/inspector remain pending |
 | 10 — Release gate | pending | — |
@@ -997,15 +997,38 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   - `unity_playerprefs_set/get/delete`: string (`alpha`), int (`42`) and float
     (`1.5`) values round-tripped; delete reported `existed:true`; subsequent get
     reported `exists:false`; all unique keys were removed.
+- Physics and particles family smoke:
+  `scripts/headless-physics-particles-smoke.mjs` — **16 assertions passed**,
+  evidence `docs/evidence/phase-7/physics-particles-smoke.json`. A disposable
+  named scene held a fresh Cube (BoxCollider) and a created particle system;
+  the worker's unsaved state was discarded on stop.
+  - `unity_physics_raycast`: ray from (0,5,0) toward (0,-1,0) hit the cube at
+    point (0,0.5,0), normal (0,1,0), distance 4.5 and colliderType BoxCollider.
+  - `unity_physics_overlap_sphere` (radius 1.1) and
+    `unity_physics_overlap_box` (half extents 1) both returned the cube collider.
+  - `unity_physics_collision_matrix` returned Default/UI layer rows.
+  - `unity_particle_create` created `ManoAdvParticles`; `unity_particle_info`
+    reported duration 2/lifetime 1/speed 2/size 0.2/maxParticles 50 and shape
+    Cone; `unity_particle_set_main` (loop/startSpeed/maxParticles),
+    `unity_particle_set_emission` (enabled/rateOverTime) and
+    `unity_particle_set_shape` (Sphere/radius) reported updates and were
+    confirmed by a second `unity_particle_info`; `unity_particle_playback`
+    accepted play and stop.
 - Matrix promotions (native batch-gpu evidence): `unity_profiler_stats`,
   `unity_profiler_memory`, `unity_profiler_analyze`, `unity_playerprefs_get`,
-  `unity_playerprefs_set`, `unity_playerprefs_delete` are now **verified**
-  (`verified` 126, `implemented_unverified` 233, `unverified` 2, `blocked` 1).
+  `unity_playerprefs_set`, `unity_playerprefs_delete`,
+  `unity_physics_raycast`, `unity_physics_overlap_sphere`,
+  `unity_physics_overlap_box`, `unity_physics_collision_matrix`,
+  `unity_particle_create`, `unity_particle_info`, `unity_particle_set_main`,
+  `unity_particle_set_emission`, `unity_particle_set_shape` and
+  `unity_particle_playback` are now **verified**
+  (`verified` 136, `implemented_unverified` 223, `unverified` 2, `blocked` 1).
 - Still pending in this family: `profiler_enable`, `profiler_frame_data`,
   `playerprefs_delete_all` (intentionally not called to avoid wiping prefs),
-  Play Mode live rendering profiler data, debugger routes, and category testing
-  of all other advanced families (terrain, lighting, physics, navigation, audio,
-  particles, constraints, LOD, optional packages).
+  Play Mode live rendering profiler data, debugger routes, layer-mask/trigger/
+  non-box physics cases, particle Play Mode simulation/rendering, and category
+  testing of all other advanced families (terrain, lighting, navigation, audio,
+  renderer/LOD, constraints, optional packages).
 - Note: the disposable fixture required clearing a stale
   `Library/PackageManager/projectResolution.json`/`ProjectCache` cache (old
   upstream package identity) before Unity re-resolved the local package; no
