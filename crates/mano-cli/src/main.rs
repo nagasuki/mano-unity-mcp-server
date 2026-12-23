@@ -7,6 +7,7 @@ use base64::Engine as _;
 use clap::{Args, Parser, Subcommand};
 use mano_contracts::{ExitCode, ManoError};
 use mano_mcp::{Runtime, ToolResponse, run_stdio};
+use mano_mock_bridge::{MockBridge, MockMode, MockReply};
 use mano_registry::Registry;
 use mano_supervisor::{IpcClient, ProjectCatalog, ensure_daemon, serve_daemon, try_connect};
 use mano_transport::{Config, same_project};
@@ -61,6 +62,8 @@ enum Commands {
     },
     /// Build a Unity player for a target platform through a managed worker
     Build(BuildArgs),
+    /// Run native mock-bridge and optional real-worker latency benchmarks
+    Bench(BenchArgs),
     /// Check native runtime, registry, bridge and environment readiness
     Doctor(DoctorArgs),
     /// Start/stop/status for the shared per-user supervisor daemon
@@ -414,6 +417,28 @@ struct BuildArgs {
 }
 
 #[derive(Debug, Args)]
+struct BenchArgs {
+    /// Optional registered project; enables real managed-worker benchmarks
+    #[arg(long)]
+    project: Option<String>,
+    /// Measured rounds per operation (round medians are reported)
+    #[arg(long, default_value_t = 5)]
+    rounds: u32,
+    /// Sequential calls per round
+    #[arg(long, default_value_t = 10)]
+    samples: u32,
+    /// Excluded warm-up rounds before each measured operation
+    #[arg(long, default_value_t = 1)]
+    warmup: u32,
+    /// Stable per-call agent identity
+    #[arg(long)]
+    agent_id: Option<String>,
+    /// Print compact JSON
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Debug, Args)]
 struct PreviewPlayerCaptureArgs {
     /// Built standalone player executable (must include the Mano runtime capture helper)
     #[arg(long)]
@@ -552,6 +577,7 @@ fn command_wants_json(cli: &Cli) -> bool {
             TestCommand::Job(args) => args.json,
         },
         Commands::Build(args) => args.json,
+        Commands::Bench(args) => args.json,
         Commands::Doctor(args) => args.json,
         Commands::Compile(args) => args.json,
         Commands::Daemon { command } => match command {
@@ -590,6 +616,7 @@ async fn run(cli: Cli) -> Result<i32, ManoError> {
         Commands::Player { command } => run_player(command).await,
         Commands::Test { command } => run_test(command).await,
         Commands::Build(args) => run_build(args).await,
+        Commands::Bench(args) => run_bench(args).await,
         Commands::Doctor(args) => run_doctor(args).await,
         Commands::Daemon { command } => run_daemon(command).await,
         Commands::Worker { command } => run_worker(command).await,
@@ -2314,6 +2341,345 @@ async fn run_build(args: BuildArgs) -> Result<i32, ManoError> {
     outcome
 }
 
+fn bench_percentile(sorted: &[f64], percentile: f64) -> f64 {
+    if sorted.is_empty() {
+        return 0.0;
+    }
+    let rank =
+        ((percentile.clamp(0.0, 1.0) * sorted.len() as f64).ceil() as usize).saturating_sub(1);
+    sorted[rank.min(sorted.len() - 1)]
+}
+
+fn bench_round3(value: f64) -> f64 {
+    (value * 1000.0).round() / 1000.0
+}
+
+fn bench_summary(samples: &[f64], errors: u64) -> Value {
+    if samples.is_empty() {
+        return json!({
+            "samples": 0,
+            "errors": errors,
+            "errorRate": 0.0,
+            "minMs": 0.0,
+            "medianMs": 0.0,
+            "p95Ms": 0.0,
+            "p99Ms": 0.0,
+            "maxMs": 0.0,
+            "meanMs": 0.0,
+            "varianceMs2": 0.0,
+            "stddevMs": 0.0,
+        });
+    }
+    let mut sorted = samples.to_vec();
+    sorted.sort_by(f64::total_cmp);
+    let count = sorted.len() as f64;
+    let mean = sorted.iter().sum::<f64>() / count;
+    let variance = if sorted.len() > 1 {
+        sorted
+            .iter()
+            .map(|sample| (sample - mean).powi(2))
+            .sum::<f64>()
+            / (count - 1.0)
+    } else {
+        0.0
+    };
+    json!({
+        "samples": sorted.len(),
+        "errors": errors,
+        "errorRate": bench_round3(errors as f64 / count),
+        "minMs": bench_round3(sorted[0]),
+        "medianMs": bench_round3(bench_percentile(&sorted, 0.5)),
+        "p95Ms": bench_round3(bench_percentile(&sorted, 0.95)),
+        "p99Ms": bench_round3(bench_percentile(&sorted, 0.99)),
+        "maxMs": bench_round3(sorted[sorted.len() - 1]),
+        "meanMs": bench_round3(mean),
+        "varianceMs2": bench_round3(variance),
+        "stddevMs": bench_round3(variance.sqrt()),
+    })
+}
+
+fn bench_response_failed(response: &ToolResponse) -> bool {
+    response.is_error
+        || preview_response_json(response)
+            .and_then(|value| preview_find_key(&value, "success").and_then(Value::as_bool))
+            == Some(false)
+}
+
+async fn bench_operation(
+    runtime: &Runtime,
+    tool: &str,
+    meta: &Option<Map<String, Value>>,
+    args: &BenchArgs,
+) -> Value {
+    let mut warmup_errors = 0u64;
+    for _ in 0..args.warmup {
+        for _ in 0..args.samples {
+            let response = runtime
+                .call_tool(tool, Some(Map::new()), meta.clone(), None)
+                .await;
+            if bench_response_failed(&response) {
+                warmup_errors += 1;
+            }
+        }
+    }
+    let mut rounds: Vec<Value> = Vec::new();
+    let mut all_samples: Vec<f64> = Vec::new();
+    let mut all_errors = 0u64;
+    for round in 1..=args.rounds {
+        let mut samples = Vec::with_capacity(args.samples as usize);
+        let mut errors = 0u64;
+        for _ in 0..args.samples {
+            let started = Instant::now();
+            let response = runtime
+                .call_tool(tool, Some(Map::new()), meta.clone(), None)
+                .await;
+            samples.push(started.elapsed().as_secs_f64() * 1000.0);
+            if bench_response_failed(&response) {
+                errors += 1;
+            }
+        }
+        all_samples.extend(samples.iter().copied());
+        all_errors += errors;
+        let mut summary = bench_summary(&samples, errors);
+        if let Value::Object(object) = &mut summary {
+            object.insert("round".into(), json!(round));
+        }
+        rounds.push(summary);
+    }
+    json!({
+        "tool": tool,
+        "warmupRounds": args.warmup,
+        "warmupCalls": u64::from(args.warmup) * u64::from(args.samples),
+        "warmupErrors": warmup_errors,
+        "samplesPerRound": args.samples,
+        "rounds": rounds,
+        "aggregate": bench_summary(&all_samples, all_errors),
+    })
+}
+
+async fn run_mock_bench(
+    args: &BenchArgs,
+    registry: Arc<Registry>,
+    legacy: bool,
+    label: &str,
+) -> Result<Value, ManoError> {
+    let bridge = MockBridge::start().await;
+    bridge
+        .on("editor/state", |_| {
+            MockReply::Ok(json!({
+                "success": true,
+                "data": {
+                    "projectName": "ManoBenchMock",
+                    "sceneName": "BenchMockScene",
+                    "isPlaying": false
+                }
+            }))
+        })
+        .await;
+    if legacy {
+        bridge.set_mode(MockMode::Legacy).await;
+        bridge.set_queue_protocol(false).await;
+    }
+    let mut config = Config::from_env();
+    config.editor_bridge_host = "127.0.0.1".into();
+    config.editor_bridge_port = bridge.port();
+    config.worker_token = None;
+    config.editor_bridge_timeout = Duration::from_secs(15);
+    config.queue_poll_interval = Duration::from_millis(5);
+    config.queue_poll_max = Duration::from_millis(10);
+    config.queue_poll_timeout = Duration::from_secs(15);
+    config.instance_registry_path = std::env::temp_dir().join(format!(
+        "mano-bench-no-instances-{}.json",
+        std::process::id()
+    ));
+    let runtime = Runtime::new(config, registry)?;
+    let meta = preview_meta(bridge.port(), args.agent_id.as_deref());
+    let operation = bench_operation(&runtime, "unity_editor_state", &meta, args).await;
+    Ok(json!({
+        "protocol": label,
+        "queuePollIntervalMs": if legacy { Value::Null } else { json!(5) },
+        "note": if legacy {
+            "MockBridge legacy synchronous route (queue protocol disabled); Rust Runtime call_tool path."
+        } else {
+            "MockBridge queue protocol with a 5ms poll interval; Rust Runtime call_tool path."
+        },
+        "operation": operation,
+    }))
+}
+
+async fn query_worker_status(
+    lease: &mut Option<(IpcClient, String)>,
+    project: &str,
+) -> Option<Value> {
+    let (client, _) = lease.as_mut()?;
+    let response = client
+        .request_default("worker.status", json!({ "project": project }))
+        .await
+        .ok()?;
+    response.get("worker").cloned()
+}
+
+fn summarize_worker_status(status: Option<&Value>) -> Value {
+    let Some(worker) = status else {
+        return Value::Null;
+    };
+    let process_tree = worker.get("processTree");
+    json!({
+        "state": worker.get("state").cloned().unwrap_or(Value::Null),
+        "mode": worker.get("mode").cloned().unwrap_or(Value::Null),
+        "policy": worker.get("policy").cloned().unwrap_or(Value::Null),
+        "pid": worker.get("pid").cloned().unwrap_or(Value::Null),
+        "generation": worker.get("generation").cloned().unwrap_or(Value::Null),
+        "processCount": process_tree.and_then(|tree| tree.get("processCount")).cloned().unwrap_or(Value::Null),
+        "totalRssBytes": process_tree.and_then(|tree| tree.get("totalRssBytes")).cloned().unwrap_or(Value::Null),
+        "totalVirtualBytes": process_tree.and_then(|tree| tree.get("totalVirtualBytes")).cloned().unwrap_or(Value::Null),
+    })
+}
+
+async fn run_worker_bench(
+    args: &BenchArgs,
+    project: &str,
+    registry: Arc<Registry>,
+) -> Result<Value, ManoError> {
+    let acquire_started = Instant::now();
+    let (runtime, mut lease, port) =
+        acquire_worker_with_timeout(registry, project, Some(120_000)).await?;
+    let acquired_ms = bench_round3(acquire_started.elapsed().as_secs_f64() * 1000.0);
+    let meta = preview_meta(port, args.agent_id.as_deref());
+    let before = query_worker_status(&mut lease, project).await;
+    let editor_state = bench_operation(&runtime, "unity_editor_state", &meta, args).await;
+    let scene_info = bench_operation(&runtime, "unity_scene_info", &meta, args).await;
+    let after = query_worker_status(&mut lease, project).await;
+    let queue_poll_interval_ms = runtime.config().queue_poll_interval.as_millis();
+    let bridge_timeout_ms = runtime.config().editor_bridge_timeout.as_millis();
+    release_preview_worker(lease).await;
+
+    let before_rss = before
+        .as_ref()
+        .and_then(|worker| worker.get("processTree"))
+        .and_then(|tree| tree.get("totalRssBytes"))
+        .and_then(Value::as_i64);
+    let after_rss = after
+        .as_ref()
+        .and_then(|worker| worker.get("processTree"))
+        .and_then(|tree| tree.get("totalRssBytes"))
+        .and_then(Value::as_i64);
+    let rss_delta_bytes = before_rss
+        .zip(after_rss)
+        .map(|(before, after)| after - before);
+
+    Ok(json!({
+        "project": project,
+        "acquiredMs": acquired_ms,
+        "acquireNote": "Includes managed worker startup when no ready worker existed; excludes measured calls.",
+        "configuration": {
+            "queuePollIntervalMs": queue_poll_interval_ms,
+            "editorBridgeTimeoutMs": bridge_timeout_ms,
+        },
+        "operations": {
+            "unity_editor_state": editor_state,
+            "unity_scene_info": scene_info,
+        },
+        "worker": {
+            "before": summarize_worker_status(before.as_ref()),
+            "after": summarize_worker_status(after.as_ref()),
+            "rssDeltaBytes": rss_delta_bytes,
+        },
+    }))
+}
+
+async fn run_bench(args: BenchArgs) -> Result<i32, ManoError> {
+    if args.rounds == 0 || args.rounds > 1_000 {
+        return Err(ManoError::InvalidInput(
+            "bench rounds must be between 1 and 1000".into(),
+        ));
+    }
+    if args.samples == 0 || args.samples > 1_000 {
+        return Err(ManoError::InvalidInput(
+            "bench samples must be between 1 and 1000".into(),
+        ));
+    }
+    if args.warmup > 100 {
+        return Err(ManoError::InvalidInput(
+            "bench warmup must be between 0 and 100".into(),
+        ));
+    }
+    let registry =
+        Arc::new(Registry::load_builtin().map_err(|error| ManoError::Protocol(error.to_string()))?);
+    let mock_legacy = run_mock_bench(
+        &args,
+        Arc::clone(&registry),
+        true,
+        "legacy (queue protocol disabled)",
+    )
+    .await?;
+    let mock_queue = run_mock_bench(
+        &args,
+        Arc::clone(&registry),
+        false,
+        "queue (5ms poll interval)",
+    )
+    .await?;
+    let worker = match &args.project {
+        Some(project) => Some(run_worker_bench(&args, project, Arc::clone(&registry)).await?),
+        None => None,
+    };
+    let report = json!({
+        "schemaVersion": 1,
+        "kind": "manou-bench",
+        "product": "Mano Unity MCP",
+        "version": env!("CARGO_PKG_VERSION"),
+        "debugBuild": cfg!(debug_assertions),
+        "environment": {
+            "os": std::env::consts::OS,
+            "arch": std::env::consts::ARCH,
+            "binary": "manou",
+            "workerMode": "managed batch-gpu worker (when --project is supplied)",
+        },
+        "config": {
+            "rounds": args.rounds,
+            "samplesPerRound": args.samples,
+            "warmupRounds": args.warmup,
+            "project": args.project,
+            "percentileMethod": "nearest-rank",
+            "varianceMethod": "sample (n-1); 0 for a single sample",
+            "mockPollIntervalMs": 5,
+            "workerAcquireTimeoutMs": 120000,
+        },
+        "mockBridge": {
+            "methodology": "Rust Runtime::call_tool against the in-process protocol-faithful MockBridge; original Node server comparison is not part of this command yet.",
+            "modes": [mock_legacy, mock_queue],
+        },
+        "worker": match worker {
+            Some(value) => value,
+            None => json!({
+                "status": "not-run",
+                "reason": "--project was not supplied"
+            }),
+        },
+        "limitations": [
+            "This is an initial native benchmark harness: it measures Rust Runtime + mock bridge (legacy and fast-poll queue modes) and optionally read-only calls to a managed batch-gpu Unity worker.",
+            "Not yet covered: original Node oracle comparison, normal GUI mode, batch-cpu mode, fully stopped vs warm worker startup distribution, GPU/CPU/private-memory metrics, repeated 1080p captures and 50-capture growth checks, multiplayer and build/test benchmarks.",
+            "Mock modes use a fixed 5ms queue poll interval where applicable; the real-worker mode uses the current environment's queue poll interval (reported in worker.configuration).",
+            "Worker memory figures come from supervisor worker.status process-tree RSS, not private bytes; no memory target is asserted by this command.",
+        ],
+    });
+    if args.json {
+        println!(
+            "{}",
+            serde_json::to_string(&report)
+                .map_err(|error| ManoError::Protocol(error.to_string()))?
+        );
+    } else {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&report)
+                .map_err(|error| ManoError::Protocol(error.to_string()))?
+        );
+    }
+    Ok(ExitCode::Success.as_i32())
+}
+
 async fn run_player(command: PlayerCommand) -> Result<i32, ManoError> {
     match command {
         PlayerCommand::Capture(args) => run_player_capture(args).await,
@@ -2873,7 +3239,8 @@ async fn run_doctor(args: DoctorArgs) -> Result<i32, ManoError> {
             "cliPlayerCapture": true,
             "cliTestRunner": true,
             "cliBuild": true,
-            "note": "CLI preview scene/ui/runtime, explicit windowed-player capture, test-runner list/run/job aliases, build alias and MCP project-routed tools/resources/previews are implemented; interactive input driving, UI Toolkit runtime interaction, advanced parity and release gates remain in progress."
+            "cliBench": true,
+            "note": "CLI preview scene/ui/runtime, explicit windowed-player capture, test-runner list/run/job aliases, build alias, benchmark harness and MCP project-routed tools/resources/previews are implemented; interactive input driving, UI Toolkit runtime interaction, advanced parity and release gates remain in progress."
         },
         "upstream": {
             "attribution": "Powered by AnkleBreaker MCP",
@@ -2914,7 +3281,7 @@ async fn run_doctor(args: DoctorArgs) -> Result<i32, ManoError> {
             if hub_present { "present" } else { "not found" }
         );
         println!(
-            "Enhanced capabilities in this build: tool contracts/stdio, CLI supervisor + managed batch workers, project catalog, CLI preview scene/ui/runtime, CLI player capture, test-runner CLI, build CLI"
+            "Enhanced capabilities in this build: tool contracts/stdio, CLI supervisor + managed batch workers, project catalog, CLI preview scene/ui/runtime, CLI player capture, test-runner CLI, build CLI, benchmark CLI"
         );
         println!(
             "Pending capabilities: runtime interactive preview, UI Toolkit runtime interaction, remaining parity validation and release gates"
@@ -2996,6 +3363,32 @@ mod tests {
         assert_eq!(normalize_build_target("macos").unwrap(), "StandaloneOSX");
         assert_eq!(normalize_build_target("web").unwrap(), "WebGL");
         assert!(normalize_build_target("unknown").is_err());
+    }
+
+    #[test]
+    fn bench_percentiles_use_nearest_rank() {
+        let sorted = [1.0, 2.0, 3.0, 4.0];
+        assert_eq!(bench_percentile(&sorted, 0.5), 2.0);
+        assert_eq!(bench_percentile(&sorted, 0.95), 4.0);
+        assert_eq!(bench_percentile(&sorted, 1.0), 4.0);
+        assert_eq!(bench_percentile(&[], 0.5), 0.0);
+    }
+
+    #[test]
+    fn bench_summary_counts_errors_and_variance() {
+        let summary = bench_summary(&[2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0], 2);
+        assert_eq!(summary["samples"], 8);
+        assert_eq!(summary["errors"], 2);
+        assert_eq!(summary["errorRate"], 0.25);
+        assert_eq!(summary["medianMs"], 4.0);
+        assert_eq!(summary["p95Ms"], 9.0);
+        assert_eq!(summary["minMs"], 2.0);
+        assert_eq!(summary["maxMs"], 9.0);
+        assert!(
+            summary["varianceMs2"]
+                .as_f64()
+                .is_some_and(|value| value > 0.0)
+        );
     }
 
     #[test]

@@ -31,7 +31,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs, physics/particles, audio/globals, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material and sprite-atlas workflows verified (18+16+18+18+13+13+17+17+26+16 assertions); 73 advanced tools promoted (`verified` 193); terrain details/holes/grid, lighting/optional-package/debugger families remain pending |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); empty-scenes error path verified; other targets/variants, interactive input, PlayMode step/pause, async package ops, multiplayer and test pagination/cancellation pending |
 | 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build commands and release packaging are implemented (server+UPM zips, paired manifest, hashes, Node-free extracted CLI validated; `manou build` 14-assertion Windows release smoke); VS Code companion, installer/clean-machine rollback and project picker/inspector/console remain pending |
-| 10 — Release gate | pending | — |
+| 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness (mock legacy + 5 ms-poll queue, optional warm batch-gpu worker reads); 41-assertion smoke with actual P50/P95/P99/variance/RSS; Node/GUI/batch-cpu/private-memory/1080p-capture/50-capture matrices and full release gate pending |
 
 ## Phase 0 — Fork, baseline, license and inventory
 
@@ -1354,3 +1354,41 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
  
 
 ### Phase 4 checkpoint — server
+
+## Phase 10 — Full regression, optimization and release (in progress: initial benchmark harness)
+
+- Added native `manou bench` command (without Node):
+  - `--rounds` default 5, `--samples` default 10 per round, `--warmup` default 1
+    excluded round, `--json`; no project runs mock modes only, `--project`
+    additionally benchmarks two warm batch-gpu worker reads.
+  - Always measures Rust `Runtime::call_tool` against the in-process
+    protocol-faithful `MockBridge` in legacy synchronous mode and queue mode
+    with a 5 ms poll interval. Worker mode reports queue poll interval, worker
+    acquisition time, mode/policy/process counts and RSS before/after.
+  - Latency output: per-round summaries plus aggregate samples, median, P95,
+    P99 (nearest-rank), min/max, mean, sample variance, standard deviation and
+    error rate. No target pass/fail is claimed.
+  - Benchmark smoke: **41 assertions passed**, evidence
+    `docs/evidence/phase-10/bench-smoke.json`. Measured configuration: Windows
+    11 x64, release `manou 0.1.0`, Unity 6000.6.0f1, prestarted warm batch-gpu
+    worker, 150 ms queue poll interval. Actual aggregate results:
+    mock legacy 2.033 ms median / 3.559 ms P95 / 4.079 ms P99 (n=50);
+    mock queue 3.777 / 5.375 / 19.095 ms (n=50);
+    worker `unity_editor_state` 1.858 / 5.251 / 7.413 ms (n=50);
+    worker `unity_scene_info` 1.703 / 5.074 / 155.152 ms (n=50);
+    all error counts 0; worker process tree 17 processes, RSS before/after
+    3,118,567,424/3,150,983,168 bytes (delta +32,415,744); worker acquisition
+    220.708 ms on the prestarted worker.
+  - Rust checks: fmt/Clippy clean, **84/84 tests**, release build 1m58s;
+    evidence `docs/evidence/phase-10/rust-checks-bench.json`.
+  - `manou doctor --json` reports `cliBench:true`. Methodology/results:
+    `docs/BENCHMARK.md`; decision D-016.
+  - Limitations explicitly recorded: no Node oracle comparison, no GUI or
+    batch-cpu modes, only one acquisition observation, RSS rather than private
+    bytes, no GPU/daemon-private memory, no 1080p capture timing, no
+    50-capture growth check, no multiplayer/build/test benchmarks. Phase 10
+    gate remains open.
+- Still pending for Phase 10: complete regression/security suite, Node oracle
+  baseline, GUI/batch-cpu/warm/cold matrix, process/GPU memory metrics, capture
+  performance and growth, compile/import/build benchmarks, target evaluation,
+  release gate, immutable paired version/tag (only after gate), notices.

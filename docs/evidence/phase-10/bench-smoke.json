@@ -1,0 +1,746 @@
+{
+  "schemaVersion": 1,
+  "phase": 10,
+  "component": "bench-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "workerMode": "managed batch-gpu, warm policy, prestarted",
+    "frontend": "manou bench (Rust CLI, release build)",
+    "nodeRequired": false
+  },
+  "assertions": [
+    "project registered in the isolated catalog",
+    "mock-only bench exited 0 (actual 0)",
+    "mock-only bench emitted JSON",
+    "mock bench report has the expected kind/schema",
+    "mock bench was run with a release build",
+    "mock bench config reflects rounds/samples/warmup",
+    "mock bench ran legacy and queue mock modes",
+    "mock-only bench correctly reports worker not-run",
+    "mock legacy protocol is named",
+    "mock legacy samplesPerRound matches",
+    "mock legacy rounds count matches",
+    "mock legacy aggregate sample count is rounds*samples",
+    "mock legacy has no errors",
+    "mock legacy reports positive median/p95/p99 latency",
+    "mock legacy warm-up rounds match",
+    "mock queue protocol is named",
+    "mock queue samplesPerRound matches",
+    "mock queue rounds count matches",
+    "mock queue aggregate sample count is rounds*samples",
+    "mock queue has no errors",
+    "mock queue reports positive median/p95/p99 latency",
+    "mock queue warm-up rounds match",
+    "managed batch-gpu warm worker started",
+    "worker bench exited 0 (actual 0)",
+    "worker bench emitted JSON",
+    "worker bench report is a release manou-bench report",
+    "worker bench identifies the project",
+    "worker bench reports the queue poll interval used",
+    "worker bench measured both read operations",
+    "worker was active (READY/BUSY) in batch-gpu mode before and after measurement",
+    "worker process tree memory is reported",
+    "worker operation is unity_editor_state",
+    "worker unity_editor_state aggregate sample count is rounds*samples",
+    "worker unity_editor_state has no errors",
+    "worker unity_editor_state rounds count matches",
+    "worker unity_editor_state reports positive median/p95/p99 latency",
+    "worker operation is unity_scene_info",
+    "worker unity_scene_info aggregate sample count is rounds*samples",
+    "worker unity_scene_info has no errors",
+    "worker unity_scene_info rounds count matches",
+    "worker unity_scene_info reports positive median/p95/p99 latency"
+  ],
+  "assertionsPassed": 41,
+  "configuration": {
+    "rounds": 5,
+    "samplesPerRound": 10,
+    "warmupRounds": 1
+  },
+  "mockBench": {
+    "schemaVersion": 1,
+    "kind": "manou-bench",
+    "product": "Mano Unity MCP",
+    "version": "0.1.0",
+    "debugBuild": false,
+    "environment": {
+      "os": "windows",
+      "arch": "x86_64",
+      "binary": "manou",
+      "workerMode": "managed batch-gpu worker (when --project is supplied)"
+    },
+    "config": {
+      "rounds": 5,
+      "samplesPerRound": 10,
+      "warmupRounds": 1,
+      "project": null,
+      "percentileMethod": "nearest-rank",
+      "varianceMethod": "sample (n-1); 0 for a single sample",
+      "mockPollIntervalMs": 5,
+      "workerAcquireTimeoutMs": 120000
+    },
+    "mockBridge": {
+      "methodology": "Rust Runtime::call_tool against the in-process protocol-faithful MockBridge; original Node server comparison is not part of this command yet.",
+      "modes": [
+        {
+          "protocol": "legacy (queue protocol disabled)",
+          "queuePollIntervalMs": null,
+          "note": "MockBridge legacy synchronous route (queue protocol disabled); Rust Runtime call_tool path.",
+          "operation": {
+            "tool": "unity_editor_state",
+            "warmupRounds": 1,
+            "warmupCalls": 10,
+            "warmupErrors": 0,
+            "samplesPerRound": 10,
+            "rounds": [
+              {
+                "samples": 10,
+                "errors": 0,
+                "errorRate": 0.0,
+                "minMs": 2.176,
+                "medianMs": 2.467,
+                "p95Ms": 4.079,
+                "p99Ms": 4.079,
+                "maxMs": 4.079,
+                "meanMs": 2.785,
+                "varianceMs2": 0.483,
+                "stddevMs": 0.695,
+                "round": 1
+              },
+              {
+                "samples": 10,
+                "errors": 0,
+                "errorRate": 0.0,
+                "minMs": 1.616,
+                "medianMs": 1.913,
+                "p95Ms": 3.347,
+                "p99Ms": 3.347,
+                "maxMs": 3.347,
+                "meanMs": 2.15,
+                "varianceMs2": 0.314,
+                "stddevMs": 0.56,
+                "round": 2
+              },
+              {
+                "samples": 10,
+                "errors": 0,
+                "errorRate": 0.0,
+                "minMs": 1.507,
+                "medianMs": 2.024,
+                "p95Ms": 2.947,
+                "p99Ms": 2.947,
+                "maxMs": 2.947,
+                "meanMs": 2.013,
+                "varianceMs2": 0.18,
+                "stddevMs": 0.424,
+                "round": 3
+              },
+              {
+                "samples": 10,
+                "errors": 0,
+                "errorRate": 0.0,
+                "minMs": 1.738,
+                "medianMs": 1.933,
+                "p95Ms": 2.476,
+                "p99Ms": 2.476,
+                "maxMs": 2.476,
+                "meanMs": 2.009,
+                "varianceMs2": 0.053,
+                "stddevMs": 0.23,
+                "round": 4
+              },
+              {
+                "samples": 10,
+                "errors": 0,
+                "errorRate": 0.0,
+                "minMs": 1.788,
+                "medianMs": 1.939,
+                "p95Ms": 3.559,
+                "p99Ms": 3.559,
+                "maxMs": 3.559,
+                "meanMs": 2.177,
+                "varianceMs2": 0.309,
+                "stddevMs": 0.556,
+                "round": 5
+              }
+            ],
+            "aggregate": {
+              "samples": 50,
+              "errors": 0,
+              "errorRate": 0.0,
+              "minMs": 1.507,
+              "medianMs": 2.033,
+              "p95Ms": 3.559,
+              "p99Ms": 4.079,
+              "maxMs": 4.079,
+              "meanMs": 2.227,
+              "varianceMs2": 0.33,
+              "stddevMs": 0.575
+            }
+          }
+        },
+        {
+          "protocol": "queue (5ms poll interval)",
+          "queuePollIntervalMs": 5,
+          "note": "MockBridge queue protocol with a 5ms poll interval; Rust Runtime call_tool path.",
+          "operation": {
+            "tool": "unity_editor_state",
+            "warmupRounds": 1,
+            "warmupCalls": 10,
+            "warmupErrors": 0,
+            "samplesPerRound": 10,
+            "rounds": [
+              {
+                "samples": 10,
+                "errors": 0,
+                "errorRate": 0.0,
+                "minMs": 3.392,
+                "medianMs": 3.964,
+                "p95Ms": 5.375,
+                "p99Ms": 5.375,
+                "maxMs": 5.375,
+                "meanMs": 4.231,
+                "varianceMs2": 0.436,
+                "stddevMs": 0.66,
+                "round": 1
+              },
+              {
+                "samples": 10,
+                "errors": 0,
+                "errorRate": 0.0,
+                "minMs": 3.426,
+                "medianMs": 3.71,
+                "p95Ms": 4.386,
+                "p99Ms": 4.386,
+                "maxMs": 4.386,
+                "meanMs": 3.921,
+                "varianceMs2": 0.129,
+                "stddevMs": 0.359,
+                "round": 2
+              },
+              {
+                "samples": 10,
+                "errors": 0,
+                "errorRate": 0.0,
+                "minMs": 3.449,
+                "medianMs": 4.249,
+                "p95Ms": 19.095,
+                "p99Ms": 19.095,
+                "maxMs": 19.095,
+                "meanMs": 5.825,
+                "varianceMs2": 22.112,
+                "stddevMs": 4.702,
+                "round": 3
+              },
+              {
+                "samples": 10,
+                "errors": 0,
+                "errorRate": 0.0,
+                "minMs": 3.067,
+                "medianMs": 3.694,
+                "p95Ms": 3.993,
+                "p99Ms": 3.993,
+                "maxMs": 3.993,
+                "meanMs": 3.553,
+                "varianceMs2": 0.127,
+                "stddevMs": 0.356,
+                "round": 4
+              },
+              {
+                "samples": 10,
+                "errors": 0,
+                "errorRate": 0.0,
+                "minMs": 3.117,
+                "medianMs": 3.569,
+                "p95Ms": 4.066,
+                "p99Ms": 4.066,
+                "maxMs": 4.066,
+                "meanMs": 3.556,
+                "varianceMs2": 0.117,
+                "stddevMs": 0.341,
+                "round": 5
+              }
+            ],
+            "aggregate": {
+              "samples": 50,
+              "errors": 0,
+              "errorRate": 0.0,
+              "minMs": 3.067,
+              "medianMs": 3.777,
+              "p95Ms": 5.375,
+              "p99Ms": 19.095,
+              "maxMs": 19.095,
+              "meanMs": 4.217,
+              "varianceMs2": 4.934,
+              "stddevMs": 2.221
+            }
+          }
+        }
+      ]
+    },
+    "worker": {
+      "status": "not-run",
+      "reason": "--project was not supplied"
+    },
+    "limitations": [
+      "This is an initial native benchmark harness: it measures Rust Runtime + mock bridge (legacy and fast-poll queue modes) and optionally read-only calls to a managed batch-gpu Unity worker.",
+      "Not yet covered: original Node oracle comparison, normal GUI mode, batch-cpu mode, fully stopped vs warm worker startup distribution, GPU/CPU/private-memory metrics, repeated 1080p captures and 50-capture growth checks, multiplayer and build/test benchmarks.",
+      "Mock modes use a fixed 5ms queue poll interval where applicable; the real-worker mode uses the current environment's queue poll interval (reported in worker.configuration).",
+      "Worker memory figures come from supervisor worker.status process-tree RSS, not private bytes; no memory target is asserted by this command."
+    ]
+  },
+  "workerBench": {
+    "schemaVersion": 1,
+    "kind": "manou-bench",
+    "product": "Mano Unity MCP",
+    "version": "0.1.0",
+    "debugBuild": false,
+    "environment": {
+      "os": "windows",
+      "arch": "x86_64",
+      "binary": "manou",
+      "workerMode": "managed batch-gpu worker (when --project is supplied)"
+    },
+    "config": {
+      "rounds": 5,
+      "samplesPerRound": 10,
+      "warmupRounds": 1,
+      "project": "phase5-upm-fixture",
+      "percentileMethod": "nearest-rank",
+      "varianceMethod": "sample (n-1); 0 for a single sample",
+      "mockPollIntervalMs": 5,
+      "workerAcquireTimeoutMs": 120000
+    },
+    "mockBridge": {
+      "methodology": "Rust Runtime::call_tool against the in-process protocol-faithful MockBridge; original Node server comparison is not part of this command yet.",
+      "modes": [
+        {
+          "protocol": "legacy (queue protocol disabled)",
+          "queuePollIntervalMs": null,
+          "note": "MockBridge legacy synchronous route (queue protocol disabled); Rust Runtime call_tool path.",
+          "operation": {
+            "tool": "unity_editor_state",
+            "warmupRounds": 1,
+            "warmupCalls": 10,
+            "warmupErrors": 0,
+            "samplesPerRound": 10,
+            "rounds": [
+              {
+                "samples": 10,
+                "errors": 0,
+                "errorRate": 0.0,
+                "minMs": 1.428,
+                "medianMs": 2.072,
+                "p95Ms": 2.478,
+                "p99Ms": 2.478,
+                "maxMs": 2.478,
+                "meanMs": 2.096,
+                "varianceMs2": 0.133,
+                "stddevMs": 0.365,
+                "round": 1
+              },
+              {
+                "samples": 10,
+                "errors": 0,
+                "errorRate": 0.0,
+                "minMs": 1.536,
+                "medianMs": 1.659,
+                "p95Ms": 3.069,
+                "p99Ms": 3.069,
+                "maxMs": 3.069,
+                "meanMs": 1.903,
+                "varianceMs2": 0.232,
+                "stddevMs": 0.482,
+                "round": 2
+              },
+              {
+                "samples": 10,
+                "errors": 0,
+                "errorRate": 0.0,
+                "minMs": 1.565,
+                "medianMs": 1.879,
+                "p95Ms": 3.562,
+                "p99Ms": 3.562,
+                "maxMs": 3.562,
+                "meanMs": 2.0,
+                "varianceMs2": 0.331,
+                "stddevMs": 0.575,
+                "round": 3
+              },
+              {
+                "samples": 10,
+                "errors": 0,
+                "errorRate": 0.0,
+                "minMs": 1.573,
+                "medianMs": 1.868,
+                "p95Ms": 2.147,
+                "p99Ms": 2.147,
+                "maxMs": 2.147,
+                "meanMs": 1.888,
+                "varianceMs2": 0.031,
+                "stddevMs": 0.177,
+                "round": 4
+              },
+              {
+                "samples": 10,
+                "errors": 0,
+                "errorRate": 0.0,
+                "minMs": 1.739,
+                "medianMs": 2.021,
+                "p95Ms": 2.79,
+                "p99Ms": 2.79,
+                "maxMs": 2.79,
+                "meanMs": 2.073,
+                "varianceMs2": 0.081,
+                "stddevMs": 0.284,
+                "round": 5
+              }
+            ],
+            "aggregate": {
+              "samples": 50,
+              "errors": 0,
+              "errorRate": 0.0,
+              "minMs": 1.428,
+              "medianMs": 1.915,
+              "p95Ms": 2.79,
+              "p99Ms": 3.562,
+              "maxMs": 3.562,
+              "meanMs": 1.992,
+              "varianceMs2": 0.156,
+              "stddevMs": 0.395
+            }
+          }
+        },
+        {
+          "protocol": "queue (5ms poll interval)",
+          "queuePollIntervalMs": 5,
+          "note": "MockBridge queue protocol with a 5ms poll interval; Rust Runtime call_tool path.",
+          "operation": {
+            "tool": "unity_editor_state",
+            "warmupRounds": 1,
+            "warmupCalls": 10,
+            "warmupErrors": 0,
+            "samplesPerRound": 10,
+            "rounds": [
+              {
+                "samples": 10,
+                "errors": 0,
+                "errorRate": 0.0,
+                "minMs": 3.651,
+                "medianMs": 4.452,
+                "p95Ms": 5.024,
+                "p99Ms": 5.024,
+                "maxMs": 5.024,
+                "meanMs": 4.388,
+                "varianceMs2": 0.203,
+                "stddevMs": 0.451,
+                "round": 1
+              },
+              {
+                "samples": 10,
+                "errors": 0,
+                "errorRate": 0.0,
+                "minMs": 3.657,
+                "medianMs": 4.28,
+                "p95Ms": 5.96,
+                "p99Ms": 5.96,
+                "maxMs": 5.96,
+                "meanMs": 4.494,
+                "varianceMs2": 0.459,
+                "stddevMs": 0.677,
+                "round": 2
+              },
+              {
+                "samples": 10,
+                "errors": 0,
+                "errorRate": 0.0,
+                "minMs": 3.889,
+                "medianMs": 4.813,
+                "p95Ms": 8.758,
+                "p99Ms": 8.758,
+                "maxMs": 8.758,
+                "meanMs": 5.219,
+                "varianceMs2": 2.165,
+                "stddevMs": 1.471,
+                "round": 3
+              },
+              {
+                "samples": 10,
+                "errors": 0,
+                "errorRate": 0.0,
+                "minMs": 4.172,
+                "medianMs": 5.18,
+                "p95Ms": 21.231,
+                "p99Ms": 21.231,
+                "maxMs": 21.231,
+                "meanMs": 7.322,
+                "varianceMs2": 27.336,
+                "stddevMs": 5.228,
+                "round": 4
+              },
+              {
+                "samples": 10,
+                "errors": 0,
+                "errorRate": 0.0,
+                "minMs": 4.146,
+                "medianMs": 4.331,
+                "p95Ms": 5.924,
+                "p99Ms": 5.924,
+                "maxMs": 5.924,
+                "meanMs": 4.6,
+                "varianceMs2": 0.345,
+                "stddevMs": 0.587,
+                "round": 5
+              }
+            ],
+            "aggregate": {
+              "samples": 50,
+              "errors": 0,
+              "errorRate": 0.0,
+              "minMs": 3.651,
+              "medianMs": 4.553,
+              "p95Ms": 8.758,
+              "p99Ms": 21.231,
+              "maxMs": 21.231,
+              "meanMs": 5.204,
+              "varianceMs2": 6.832,
+              "stddevMs": 2.614
+            }
+          }
+        }
+      ]
+    },
+    "worker": {
+      "project": "phase5-upm-fixture",
+      "acquiredMs": 220.708,
+      "acquireNote": "Includes managed worker startup when no ready worker existed; excludes measured calls.",
+      "configuration": {
+        "queuePollIntervalMs": 150,
+        "editorBridgeTimeoutMs": 120000
+      },
+      "operations": {
+        "unity_editor_state": {
+          "tool": "unity_editor_state",
+          "warmupRounds": 1,
+          "warmupCalls": 10,
+          "warmupErrors": 0,
+          "samplesPerRound": 10,
+          "rounds": [
+            {
+              "samples": 10,
+              "errors": 0,
+              "errorRate": 0.0,
+              "minMs": 1.543,
+              "medianMs": 1.922,
+              "p95Ms": 6.265,
+              "p99Ms": 6.265,
+              "maxMs": 6.265,
+              "meanMs": 2.667,
+              "varianceMs2": 2.704,
+              "stddevMs": 1.644,
+              "round": 1
+            },
+            {
+              "samples": 10,
+              "errors": 0,
+              "errorRate": 0.0,
+              "minMs": 1.627,
+              "medianMs": 1.858,
+              "p95Ms": 2.675,
+              "p99Ms": 2.675,
+              "maxMs": 2.675,
+              "meanMs": 1.971,
+              "varianceMs2": 0.099,
+              "stddevMs": 0.315,
+              "round": 2
+            },
+            {
+              "samples": 10,
+              "errors": 0,
+              "errorRate": 0.0,
+              "minMs": 1.429,
+              "medianMs": 1.757,
+              "p95Ms": 3.728,
+              "p99Ms": 3.728,
+              "maxMs": 3.728,
+              "meanMs": 2.016,
+              "varianceMs2": 0.445,
+              "stddevMs": 0.667,
+              "round": 3
+            },
+            {
+              "samples": 10,
+              "errors": 0,
+              "errorRate": 0.0,
+              "minMs": 1.625,
+              "medianMs": 1.759,
+              "p95Ms": 7.413,
+              "p99Ms": 7.413,
+              "maxMs": 7.413,
+              "meanMs": 2.717,
+              "varianceMs2": 3.908,
+              "stddevMs": 1.977,
+              "round": 4
+            },
+            {
+              "samples": 10,
+              "errors": 0,
+              "errorRate": 0.0,
+              "minMs": 1.585,
+              "medianMs": 1.764,
+              "p95Ms": 2.073,
+              "p99Ms": 2.073,
+              "maxMs": 2.073,
+              "meanMs": 1.797,
+              "varianceMs2": 0.029,
+              "stddevMs": 0.17,
+              "round": 5
+            }
+          ],
+          "aggregate": {
+            "samples": 50,
+            "errors": 0,
+            "errorRate": 0.0,
+            "minMs": 1.429,
+            "medianMs": 1.858,
+            "p95Ms": 5.251,
+            "p99Ms": 7.413,
+            "maxMs": 7.413,
+            "meanMs": 2.234,
+            "varianceMs2": 1.468,
+            "stddevMs": 1.212
+          }
+        },
+        "unity_scene_info": {
+          "tool": "unity_scene_info",
+          "warmupRounds": 1,
+          "warmupCalls": 10,
+          "warmupErrors": 0,
+          "samplesPerRound": 10,
+          "rounds": [
+            {
+              "samples": 10,
+              "errors": 0,
+              "errorRate": 0.0,
+              "minMs": 1.609,
+              "medianMs": 1.855,
+              "p95Ms": 6.171,
+              "p99Ms": 6.171,
+              "maxMs": 6.171,
+              "meanMs": 2.535,
+              "varianceMs2": 2.485,
+              "stddevMs": 1.576,
+              "round": 1
+            },
+            {
+              "samples": 10,
+              "errors": 0,
+              "errorRate": 0.0,
+              "minMs": 1.42,
+              "medianMs": 1.645,
+              "p95Ms": 2.012,
+              "p99Ms": 2.012,
+              "maxMs": 2.012,
+              "meanMs": 1.668,
+              "varianceMs2": 0.038,
+              "stddevMs": 0.195,
+              "round": 2
+            },
+            {
+              "samples": 10,
+              "errors": 0,
+              "errorRate": 0.0,
+              "minMs": 1.305,
+              "medianMs": 1.433,
+              "p95Ms": 2.038,
+              "p99Ms": 2.038,
+              "maxMs": 2.038,
+              "meanMs": 1.493,
+              "varianceMs2": 0.042,
+              "stddevMs": 0.205,
+              "round": 3
+            },
+            {
+              "samples": 10,
+              "errors": 0,
+              "errorRate": 0.0,
+              "minMs": 1.255,
+              "medianMs": 1.436,
+              "p95Ms": 4.814,
+              "p99Ms": 4.814,
+              "maxMs": 4.814,
+              "meanMs": 2.063,
+              "varianceMs2": 1.646,
+              "stddevMs": 1.283,
+              "round": 4
+            },
+            {
+              "samples": 10,
+              "errors": 0,
+              "errorRate": 0.0,
+              "minMs": 1.686,
+              "medianMs": 2.147,
+              "p95Ms": 155.152,
+              "p99Ms": 155.152,
+              "maxMs": 155.152,
+              "meanMs": 17.689,
+              "varianceMs2": 2333.768,
+              "stddevMs": 48.309,
+              "round": 5
+            }
+          ],
+          "aggregate": {
+            "samples": 50,
+            "errors": 0,
+            "errorRate": 0.0,
+            "minMs": 1.255,
+            "medianMs": 1.703,
+            "p95Ms": 5.074,
+            "p99Ms": 155.152,
+            "maxMs": 155.152,
+            "meanMs": 5.09,
+            "varianceMs2": 470.054,
+            "stddevMs": 21.681
+          }
+        }
+      },
+      "worker": {
+        "before": {
+          "state": "BUSY",
+          "mode": "batch-gpu",
+          "policy": "warm",
+          "pid": 42772,
+          "generation": 1,
+          "processCount": 17,
+          "totalRssBytes": 3118567424,
+          "totalVirtualBytes": 3759579136
+        },
+        "after": {
+          "state": "BUSY",
+          "mode": "batch-gpu",
+          "policy": "warm",
+          "pid": 42772,
+          "generation": 1,
+          "processCount": 17,
+          "totalRssBytes": 3150983168,
+          "totalVirtualBytes": 3817050112
+        },
+        "rssDeltaBytes": 32415744
+      }
+    },
+    "limitations": [
+      "This is an initial native benchmark harness: it measures Rust Runtime + mock bridge (legacy and fast-poll queue modes) and optionally read-only calls to a managed batch-gpu Unity worker.",
+      "Not yet covered: original Node oracle comparison, normal GUI mode, batch-cpu mode, fully stopped vs warm worker startup distribution, GPU/CPU/private-memory metrics, repeated 1080p captures and 50-capture growth checks, multiplayer and build/test benchmarks.",
+      "Mock modes use a fixed 5ms queue poll interval where applicable; the real-worker mode uses the current environment's queue poll interval (reported in worker.configuration).",
+      "Worker memory figures come from supervisor worker.status process-tree RSS, not private bytes; no memory target is asserted by this command."
+    ]
+  },
+  "knownLimitations": [
+    "This is an initial native benchmark harness. It covers Rust Runtime + in-process MockBridge (legacy and 5ms-poll queue protocols) and two warmed read-only managed-worker operations.",
+    "Not covered yet: original Node oracle baseline, normal GUI editor mode, batch-cpu worker mode, stopped-worker startup distribution (acquireMs is a single observation), GPU/private-byte metrics, 1080p capture latency, 50-capture memory-growth checks, multiplayer and build/test benchmarks.",
+    "Mock queue mode uses a 5ms poll interval; real-worker mode used the ambient 150ms queue poll interval. Results are not directly comparable across those configurations.",
+    "Mock and worker latencies are Rust Runtime call_tool measurements (excluding CLI process startup), with warm-up calls excluded; each round reports 10 sequential calls."
+  ]
+}

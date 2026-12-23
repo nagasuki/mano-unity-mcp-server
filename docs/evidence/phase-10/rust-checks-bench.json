@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "testsFailed": 0,
+  "releaseBuildElapsed": "1m 58s",
+  "commands": [
+    "cargo fmt --all -- --check",
+    "cargo clippy --workspace --all-targets --all-features -- -D warnings",
+    "cargo test --workspace --all-features",
+    "cargo build --workspace --release"
+  ],
+  "evidence": [
+    "docs/evidence/phase-10/bench-smoke.json",
+    "scripts/headless-bench-smoke.ps1",
+    "docs/BENCHMARK.md"
+  ],
+  "toolchain": "1.95.0-x86_64-pc-windows-gnu",
+  "benchUnits": [
+    "bench_percentiles_use_nearest_rank",
+    "bench_summary_counts_errors_and_variance"
+  ],
+  "component": "rust-checks-bench",
+  "testsPassed": 84,
+  "result": "PASS"
+}

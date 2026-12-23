@@ -226,6 +226,28 @@ tests or benchmarks. Statuses are explicit.
 - Other targets, Development builds, custom managed-code variants, explicit
   custom output paths, build failures/aborts and build caching remain pending.
 
+## D-016 — Initial benchmark harness exposes scope instead of claiming the full matrix
+- Status: implemented and verified (2026-12-24).
+- Native `manou bench` runs Rust `Runtime::call_tool` against the in-process
+  protocol-faithful `MockBridge`: legacy synchronous mode and queue mode with a
+  5 ms poll interval. With `--project` it additionally measures warm batch-gpu
+  worker reads (`unity_editor_state`, `unity_scene_info`). It reports per-round
+  and aggregate nearest-rank percentiles, sample variance, error counts and
+  worker process-tree RSS before/after.
+- The harness deliberately reports **actual** numbers and limitations; it has
+  no Node-vs-Rust comparison, GUI/batch-cpu matrix, stopped-worker startup
+  distribution, private/GPU memory, 1080p capture timing or 50-capture growth
+  check yet. It does not evaluate or claim the Phase 10 targets, and the release
+  gate remains open.
+- Current verified run: 5 rounds × 10 samples, 1 warm-up round, 50 samples per
+  operation (41 smoke assertions). Mock legacy P95 3.559 ms, mock queue P95
+  5.375 ms, warm-worker `unity_editor_state` P95 5.251 ms and
+  `unity_scene_info` P95 5.074 ms; acquire 220.708 ms on a prestarted worker;
+  worker RSS delta +32,415,744 bytes across the run. `rust-checks-bench.json`
+  records fmt/Clippy, **84/84 tests** and the release build.
+- Evidence: `docs/evidence/phase-10/bench-smoke.json`,
+  `docs/evidence/phase-10/rust-checks-bench.json`, `docs/BENCHMARK.md`.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

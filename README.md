@@ -52,7 +52,7 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
 | 7 — Advanced parity | IN_PROGRESS | Profiler/PlayerPrefs, physics/particles, audio/globals, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material and sprite-atlas workflows verified; 73 advanced tools promoted (`verified` 193); remaining areas include terrain details/holes/grid, lighting/optional packages/debugger |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` StandaloneWindows64 Release verified (0 errors, 191 artifact files); shipped runtime helper + `manou player capture` capture a built player's composed frame; `manou test list/run/job` drives EditMode/PlayMode discovery, runs, failure exit codes and job inspection (22 assertions); other targets/variants, interactive input, async package ops, multiplayer, pagination/cancellation pending |
 | 9 — Workbench | IN_PROGRESS | `manou preview scene/ui/runtime`, `manou player capture`, `manou test list/run/job` and `manou build` are implemented (auto-start worker, 14-assertion Windows Release build smoke; build output under sibling `ManoBuilds`; build/queue timeout and verbatim-path fixes); release packaging creates server/CLI + UPM zips with a paired manifest, SHA256SUMS, and a Node-free extracted-CLI run (56 assertions); VS Code companion, installer/clean-machine rollback exercise, and project picker/inspector/console pending |
-| 10 — Release gate | pending | See `docs/PROGRESS.md` |
+| 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness verified (41 assertions): mock bridge legacy/queue 5 ms-poll latency and warm batch-gpu worker read latency with P50/P95/P99, per-round variance, errors, worker process-tree RSS; full Node/GUI/batch-cpu/memory/capture matrices and release gate pending |
 
 ## Build (developer)
 
@@ -139,6 +139,8 @@ manou test list --project MyGame --mode EditMode --json
 manou test run --project MyGame --mode EditMode --filter MyTests --wait --json
 manou test job --project MyGame --job-id <jobId> --json
 manou build --project MyGame --platform windows --json
+manou bench --json
+manou bench --project MyGame --json
 $env:UNITY_BRIDGE_TIMEOUT='900000'; manou call unity_build --project MyGame --args-file build.json --json
 manou worker stop --project MyGame --json
 manou doctor --json
@@ -184,6 +186,15 @@ returns an explicit mode handoff and never launches a GUI.
   managed worker and exits 0 only when the tool reports `Succeeded`; invalid
   platform/variant values exit 2. Canonical Windows catalog paths have their
   `\\?\` prefix stripped before Unity sees the output path.
+- `manou bench` runs the initial native benchmark harness. Without `--project`
+  it benchmarks the legacy and 5 ms-poll mock-bridge paths; with `--project` it
+  also benchmarks warm batch-gpu worker reads (`unity_editor_state`,
+  `unity_scene_info`) and reports acquisition time plus worker process-tree
+  RSS. `--rounds` (default 5), `--samples` (10/round) and `--warmup` (1 round)
+  control sampling; `--json` emits a machine-readable report with per-round and
+  aggregate median/P95/P99, variance, error counts and limitations. See
+  `docs/BENCHMARK.md`; the full Phase 10 methodology (Node comparison, GUI and
+  batch-cpu modes, private/GPU memory, capture growth) is not complete.
 - `unity_build` is synchronous and can exceed the default bridge timeout; set
   `UNITY_BRIDGE_TIMEOUT=900000` (or higher) for cold builds. Verified for
   StandaloneWindows64 Release through `manou call unity_build`; built player

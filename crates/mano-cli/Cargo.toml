@@ -16,6 +16,7 @@ clap.workspace = true
 rmcp.workspace = true
 mano-contracts.workspace = true
 mano-mcp.workspace = true
+mano-mock-bridge = { path = "../../tests/mock-bridge" }
 mano-observability.workspace = true
 mano-registry.workspace = true
 mano-supervisor.workspace = true
@@ -26,6 +27,5 @@ tokio.workspace = true
 tokio-util.workspace = true
 
 [dev-dependencies]
-mano-mock-bridge = { path = "../../tests/mock-bridge" }
 serde_json.workspace = true
 tokio.workspace = true
