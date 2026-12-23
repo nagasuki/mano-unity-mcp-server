@@ -27,7 +27,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 3 — Batch bridge | PASS (batch scope) | Plugin managed worker: manifest/nonce/PID/start/project/Unity identity; 10 cold `batch-gpu` launches; Phase-6 addendum verified a `batch-cpu` (`-nographics`) worker and the graphics-null capture guard; GUI regression pending |
 | 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and eight additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene preview/ui prefab preview); compile-error/reload recovery verified; full action-error matrix still partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
-| 6 — Preview | IN_PROGRESS | `mano_preview_scene` verified via MCP: PNG at 720p/1080p/1440p/4K/ultrawide with decoded pixels, camera state restored, scene hash unchanged, 50 warmed captures RSS-bounded; `batch-cpu` capture returns structured `gpu_required`; `mano_preview_ui` uGUI prefab **and scene input** verified (2 viewports each, magenta swatch + legacy Text pixels, already-open rejection, unchanged source hashes); TMP/UITK, runtime/interactive preview and caching tests pending |
+| 6 — Preview | IN_PROGRESS | `mano_preview_scene` verified via MCP: PNG at 720p/1080p/1440p/4K/ultrawide with decoded pixels, camera state restored, scene hash unchanged, 50 warmed captures RSS-bounded; `batch-cpu` capture returns structured `gpu_required`; `mano_preview_ui` uGUI prefab **and scene input** verified (2 viewports each, magenta swatch + legacy Text + TMP LiberationSans SDF pixels, already-open rejection, approximate labeling, unchanged source hashes); UI Toolkit, runtime/interactive preview and caching tests pending |
 | 7 — Advanced parity | pending | — |
 | 8 — Execution parity | pending | — |
 | 9 — Workbench | pending | — |
@@ -689,9 +689,9 @@ scenes/prefabs. A managed Unity batch worker process is used under the hood
   EditMode job succeeded (1 passed, 0 failed)**. Evidence:
   `docs/evidence/headless/mcp-project-routing-smoke.json` and
   `docs/evidence/phase-6/scene-preview-smoke.json`.
-- Dedicated UI preview smoke: **35 assertions / 2 image blocks per input
-  (prefab and scene)**, including approximate labeling assertions. Evidence:
-  `docs/evidence/phase-6/ui-prefab-preview-smoke.json`.
+- Dedicated UI preview smoke: **40 assertions / 2 image blocks per input
+  (prefab and scene)**, including approximate labeling and TMP pixel assertions.
+  Evidence: `docs/evidence/phase-6/ui-prefab-preview-smoke.json`.
 - Rust workspace checks after adding the tools/previews: fmt, Clippy
   `-D warnings`, **77/77 tests** and release build (1m29s) pass. Evidence:
   `docs/evidence/phase-6/rust-checks-ui-preview.json`.
@@ -759,7 +759,7 @@ MCP stdio:
   active scene, and closes the copy without saving. Source prefab and scene files
   are never saved or rewritten.
 - Verified via real MCP stdio (`scripts/headless-ui-preview-smoke.mjs`,
-  **35 assertions**):
+  **40 assertions**):
   - prefab input with `sizes:["320x180","1280x720"]` returned exactly **2 PNG
     image blocks** with decoded IHDR 320x180/1280x720 and `manoPreview.kind =
     "ui-prefab-capture"`, `runtimeFrame:false`, prefab path and requestedSize;
@@ -781,16 +781,22 @@ MCP stdio:
     isolated copy for camera capture; it is not an exact composed Game View
     overlay capture. (ScreenSpaceCamera/WorldSpace-native canvases would report
     approximate:false.)
-- TMP readiness probe (not a TMP preview claim): TMP assemblies and
-  Scene/`TMP_FontAsset` types are present in the fixture, but
-  `TMP_FontAsset.CreateFontAsset(LegacyRuntime.ttf)` returned null and TMP
-  Essential Resources are not imported. The smoke therefore does not claim TMP
-  rendering. Evidence: `docs/evidence/phase-6/tmp-fixture-probe.json`.
-- Evidence: `docs/evidence/phase-6/ui-prefab-preview-smoke.json`. Matrix:
-  `mano_preview_ui` = `implemented_unverified` (prefab + scene paths tested and
-  overlay approximation labeled; TMP fixtures, UI Toolkit and state variants
-  not yet verified).
-- Still required for Phase 6: non-default presenter states, TMP and UI Toolkit
+- TMP verified (optional installed dependency): with TMP Essential Resources
+  present, a TMP label created under the uGUI canvas using LiberationSans SDF
+  rendered **189 sampled white pixels** in both the prefab and scene preview
+  images. The smoke first ensures TMP resources exist by importing the official
+  `TMP Essential Resources.unitypackage` through native
+  `AssetDatabase.ImportPackage` (not hand-written TMP YAML); this fallback was
+  exercised from a fixture with no TMP assets and passed. Initial probes without
+  TMP resources failed inside `TMP_Settings` (CreateFontAsset returned
+  null/NullReferenceException) and are not claimed. Custom TMP fonts, fallback
+  fonts, sprite assets and rich-text states remain unverified.
+  Evidence: `docs/evidence/phase-6/tmp-fixture-verification.json`.
+- Evidence: `docs/evidence/phase-6/ui-prefab-preview-smoke.json` (40 assertions).
+  Matrix: `mano_preview_ui` = `implemented_unverified` (prefab + scene paths
+  tested, TMP label rendered and overlay approximation labeled; UI Toolkit and
+  non-default state variants not yet verified).
+- Still required for Phase 6: non-default presenter states, UI Toolkit
   isolated previews, runtime actual-frame capture/interactive player path,
   preview caching/cleanup, and URP/HDRP verification matrices.
 - Discovered and fixed while adding the color probe: a dirty scene before an

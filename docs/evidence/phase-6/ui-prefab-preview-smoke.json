@@ -15,6 +15,9 @@
     "MCP initialize identifies mano-unity",
     "MCP tools/list exposes 80 upstream tools plus 8 additive Mano tools",
     "mano_preview_ui is exposed in tools/list",
+    "TMP Essential Resources native import was requested",
+    "TMP Essential Resources are present before TMP fixture setup",
+    "TMP label was created through native editor code with a real TMP font asset",
     "UI prefab and saved scene exist on disk",
     "mano_preview_ui returned two image blocks for two sizes",
     "mano_preview_ui metadata appears once per requested size",
@@ -28,6 +31,7 @@
     "1280x720 swatch interior is magenta (got 255,0,255)",
     "320x180 corner is magenta because the swatch covers the smaller viewport (got 255,0,255)",
     "legacy UI Text rendered white pixels inside the label region (found 220)",
+    "TMP label rendered white pixels in its own region (found 189)",
     "current scene remains present and no preview-only objects leak into it",
     "UI prefab asset bytes unchanged by previews",
     "saved scene asset bytes unchanged by previews",
@@ -44,10 +48,17 @@
     "scene 1280x720 swatch interior is magenta (got 255,0,255)",
     "scene 320x180 corner is magenta at the smaller viewport (got 255,0,255)",
     "scene preview legacy UI Text rendered white pixels (found 220)",
+    "scene preview TMP label rendered white pixels (found 189)",
     "scene preview restored the previous active scene and left no preview-only objects",
     "scene file bytes unchanged after scene preview",
     "prefab file bytes unchanged after scene preview"
   ],
+  "tmp": {
+    "importedNow": true,
+    "font": "LiberationSans SDF",
+    "prefabWhiteTextPixelsInTmpRegion": 189,
+    "sceneWhiteTextPixelsInTmpRegion": 189
+  },
   "previews": [
     {
       "requested": "320x180",
@@ -75,7 +86,8 @@
         255
       ],
       "whiteTextPixelsInLabelRegion": 220,
-      "note": "centered 640x360 magenta Image with a centered legacy Text label"
+      "tmpWhiteTextPixelsInRegion": 189,
+      "note": "centered 640x360 magenta Image with centered legacy Text and TMP labels"
     }
   ],
   "scenePreview": {
@@ -105,6 +117,7 @@
       255
     ],
     "whiteTextPixelsInLabelRegion": 220,
+    "tmpWhiteTextPixelsInRegion": 189,
     "metadataBlocks": [
       {
         "kind": "ui-scene-capture",
@@ -164,24 +177,24 @@
     }
   ],
   "sourcePreservation": {
-    "prefabSha256Before": "503e017248b64473ecbe186500182aa6db3d3b4aac64f761a9795e05e45b1f72",
-    "prefabSha256After": "503e017248b64473ecbe186500182aa6db3d3b4aac64f761a9795e05e45b1f72",
-    "sceneSha256Before": "e15b37acf8487991afb6a07f63b51f85b6e090564c4cd0c42f2f6a3f8fc89ad2",
-    "sceneSha256After": "e15b37acf8487991afb6a07f63b51f85b6e090564c4cd0c42f2f6a3f8fc89ad2"
+    "prefabSha256Before": "da625f170bcf8452014dd8cc55b08f5fa4275720a20a321004992717f4d37fc3",
+    "prefabSha256After": "da625f170bcf8452014dd8cc55b08f5fa4275720a20a321004992717f4d37fc3",
+    "sceneSha256Before": "f096ba79e795f09995ca9754f9ee8a5a0b02814017b181d4f24d25380d60525b",
+    "sceneSha256After": "f096ba79e795f09995ca9754f9ee8a5a0b02814017b181d4f24d25380d60525b"
   },
   "toolsList": {
+    "additiveMano": 8,
     "total": 88,
-    "upstream": 80,
-    "additiveMano": 8
+    "upstream": 80
   },
   "knownLimitations": [
     "Geometry/script side effects: opening a scene/prefab in edit mode can run editor callbacks; no source files are saved or rewritten but arbitrary script side effects are not sandboxed.",
     "Non-default presenter state variants are rejected.",
     "UI Toolkit (UIDocument) previews are not verified.",
-    "TMP text rebuild is attempted by reflection when TMPro types exist, but TMP coverage was not verified in this smoke.",
+    "TMP coverage uses the imported TMP Essential Resources and LiberationSans SDF in this fixture; custom fonts, fallbacks, sprite assets and rich-text states are not covered.",
     "batch-cpu capture requires the graphics guard path (no preview).",
     "No per-call caching; preview objects and render textures are destroyed in finally.",
     "Overlay canvases are converted to camera rendering on an isolated copy and labeled approximate; these are not exact composed Game View captures."
   ],
-  "note": "Real MCP stdio against an isolated worker: uGUI prefab and additive scene inputs at 320x180/1280x720; magenta swatch and legacy Text pixels; overlay-canvas conversion labeled approximate with convertedOverlayCanvases and reason; scene_already_open/missing-prefab/state rejection; source hashes unchanged; previous active scene restored."
+  "note": "Real MCP stdio against an isolated worker: uGUI prefab and additive scene inputs at 320x180/1280x720; magenta swatch, legacy Text and TMP (LiberationSans SDF) pixels; overlay-canvas conversion labeled approximate; TMP Essential Resources imported through native AssetDatabase.ImportPackage when absent (fallback exercised); source hashes unchanged; previous active scene restored."
 }

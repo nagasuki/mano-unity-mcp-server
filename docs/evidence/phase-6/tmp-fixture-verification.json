@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "phase": 6,
+  "component": "tmp-fixture-and-preview-verification",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu",
+    "comUnityUgui": "2.6.0"
+  },
+  "probes": [
+    {
+      "name": "TMPro.TextMeshProUGUI/TMP_FontAsset types load from Unity.TextMeshPro",
+      "result": true
+    },
+    {
+      "name": "Initial fixture without TMP Essential Resources: TMP_FontAsset.CreateFontAsset(LegacyRuntime.ttf)",
+      "result": "threw NullReferenceException in TMP_Settings.get_clearDynamicDataOnBuild (TMP Settings missing); not claimed"
+    },
+    {
+      "name": "TMP Essential Resources present in Assets/TextMesh Pro after native AssetDatabase.ImportPackage fallback",
+      "result": true
+    },
+    {
+      "name": "TMP label created under isolated uGUI canvas with LiberationSans SDF",
+      "result": true
+    },
+    {
+      "name": "TMP pixel assertion in prefab preview",
+      "result": "189 white pixels"
+    },
+    {
+      "name": "TMP pixel assertion in scene preview",
+      "result": "189 white pixels"
+    }
+  ],
+  "verification": {
+    "smoke": "scripts/headless-ui-preview-smoke.mjs",
+    "font": "LiberationSans SDF",
+    "tmpImportedInThisRun": true,
+    "assertions": 40
+  },
+  "conclusions": [
+    "TMP rendering is verified only with imported TMP Essential Resources (LiberationSans SDF) in this fixture.",
+    "The smoke imports the official TMP Essential Resources unitypackage through Unity native AssetDatabase when TMP Settings are missing.",
+    "Custom fonts, fallback fonts, sprite assets and rich-text states remain unverified."
+  ],
+  "note": "TMP is an optional installed dependency; no TMP features are claimed when its resources are absent."
+}

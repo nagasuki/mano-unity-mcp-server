@@ -174,13 +174,15 @@ scene and returns one PNG image block per requested viewport size:
 - The source copy is isolated: ScreenSpaceOverlay canvases on the copy are
   rendered as ScreenSpaceCamera through a preview camera/RenderTexture; the
   source prefab/scene files and current scene are not saved or rewritten, and
-  the previous active scene is restored afterward. Legacy Text pixels were
-  verified at 1280x720 for prefab and scene input; TMP text is only attempted
-  when TMPro types are present and has not been fixture-verified (a
-  `TMP_FontAsset.CreateFontAsset(LegacyRuntime.ttf)` probe returned null in
-  this fixture). UI Toolkit is not implemented yet.
-- TMP-specific fixtures, presenter state variants, preview caching/cleanup and
-  runtime interactive preview remain Phase-6 work.
+  the previous active scene is restored afterward. Legacy Text and TMP
+  (LiberationSans SDF) pixels were verified at 1280x720 for prefab and scene
+  input. If TMP Essential Resources are absent, the smoke imports the official
+  TMP Essential Resources unitypackage through native
+  `AssetDatabase.ImportPackage`; TMP is an optional dependency and no TMP
+  features are claimed when resources are unavailable. UI Toolkit is not
+  implemented yet.
+- Custom TMP fonts/fallback/sprite/rich-text states, presenter state variants,
+  preview caching/cleanup and runtime interactive preview remain Phase-6 work.
 
 ## Limitations and explicit mode gaps
 
@@ -209,9 +211,10 @@ scene and returns one PNG image block per requested viewport size:
 - UI preview covers uGUI **prefab and additive scene input**
   (`mano_preview_ui`): verified at 320x180 and 1280x720 with decoded
   swatch/background/legacy Text pixels, per-size metadata, scene-already-open
-  rejection and unchanged source hashes. Non-default state variants,
-  TMP-specific fixtures, UI Toolkit and runtime interactive frames/caching
-  remain Phase-6 work. `approximateOverlay:true` is rejected, never faked.
+  rejection and unchanged source hashes. TMP label rendering with imported TMP
+  Essential Resources is verified; custom TMP configurations, non-default state
+  variants, UI Toolkit and runtime interactive frames/caching remain Phase-6
+  work. `approximateOverlay:true` is rejected, never faked.
 - PlayMode coverage here is a coroutine smoke test; long-running interaction,
   input-driven runtime and player-build workflows remain Phase-8 work.
 - MCP resources are not yet project-routed through supervisor leases.

@@ -10235,21 +10235,21 @@
       "expectedContract": "Implemented and verified in its declared phase",
       "nativeTestId": null,
       "status": "implemented_unverified",
-      "requirements": "Exposed via MCP `mano_preview_ui`. uGUI prefab and additive scene inputs verified in batch-gpu at 320x180/1280x720 (2 PNG blocks per input, decoded magenta swatch/white legacy Text pixels, prefab/scene metadata, scene_already_open guard, state/missing-prefab rejection, unchanged source hashes, restored previous active scene). ScreenSpaceOverlay canvases are converted on the isolated copy and labeled approximate:true with convertedOverlayCanvases and reason. TMP fixtures, UI Toolkit, non-default state variants and caching/runtime preview pending.",
+      "requirements": "Exposed via MCP `mano_preview_ui`. uGUI prefab and additive scene inputs verified in batch-gpu at 320x180/1280x720: 2 PNG blocks per input, decoded magenta swatch and white legacy Text pixels, TMP label rendered with LiberationSans SDF after TMP Essential Resources import (189 white TMP pixels per prefab/scene capture), prefab/scene metadata, scene_already_open guard, state/missing-prefab rejection, unchanged source hashes, restored previous active scene. ScreenSpaceOverlay canvases are converted on the isolated copy and labeled approximate. UI Toolkit, non-default state variants, advanced TMP scenarios and caching/runtime preview pending.",
       "knownLimitations": [
-        "uGUI prefab and additive scene input verified; TMP fixtures, UI Toolkit, and non-default presenter state variants are not verified.",
-        "TMP_FontAsset.CreateFontAsset(LegacyRuntime.ttf) returned null in the fixture (TMP Essential Resources not imported); TMP rendering is not claimed.",
+        "uGUI prefab and additive scene input verified; UI Toolkit and non-default presenter state variants are not verified.",
+        "TMP rendering verified only with TMP Essential Resources imported (LiberationSans SDF); custom fonts, fallback fonts, sprite assets and rich-text states are unverified. The smoke imports the official unitypackage through native AssetDatabase when TMP Settings are missing.",
         "ScreenSpaceOverlay snapshots are approximate (converted to ScreenSpaceCamera on an isolated copy), not exact composed Game View captures.",
         "Runtime interactive preview and caching/cleanup pending.",
         "No-GPU capture path is guarded (batch-cpu returns gpu_required)."
       ],
       "evidence": [
         "docs/evidence/phase-6/ui-prefab-preview-smoke.json",
+        "docs/evidence/phase-6/tmp-fixture-verification.json",
         "docs/evidence/headless/mcp-project-routing-smoke.json",
         "scripts/headless-ui-preview-smoke.mjs",
         "Editor/MCPPreviewCommands.cs",
-        "crates/mano-mcp/src/server.rs",
-        "docs/evidence/phase-6/tmp-fixture-probe.json"
+        "crates/mano-mcp/src/server.rs"
       ],
       "contractTestId": "mcp:tools-list:additive-mano"
     },

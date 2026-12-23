@@ -145,10 +145,10 @@ function assert(condition, label) {
   assertions.push({ label, passed: Boolean(condition) });
   if (!condition) throw new Error(`assertion failed: ${label}`);
 }
-function whiteTextPixelCount(png) {
+function whiteTextPixelCount(png, x0 = 340, y0 = 310, x1 = 940, y1 = 410) {
   let count = 0;
-  for (let y = 310; y < 410; y += 2) {
-    for (let x = 340; x < 940; x += 2) {
+  for (let y = y0; y < y1; y += 2) {
+    for (let x = x0; x < x1; x += 2) {
       const pixel = png.pixel(x, y);
       if (pixel[0] > 200 && pixel[1] > 200 && pixel[2] > 200) count++;
     }
@@ -251,6 +251,37 @@ try {
 
   // Set up an isolated uGUI fixture through native MCP authoring tools.
   await callUnity("unity_scene_new", { discardUnsavedChanges: true });
+
+  // TMP is an optional installed dependency. If its Essential Resources are
+  // missing, import the package resource through Unity's native AssetDatabase
+  // API (never hand-written TMP YAML) and wait for the assets to land.
+  const tmpSettingsPath = join(projectPath, "Assets", "TextMesh Pro", "Resources", "TMP Settings.asset");
+  let tmpImportedNow = false;
+  if (!existsSync(tmpSettingsPath)) {
+    const importCode = `
+var root = System.IO.Directory.GetParent(Application.dataPath).FullName;
+var cache = System.IO.Path.Combine(root, "Library", "PackageCache");
+if (!System.IO.Directory.Exists(cache)) return new { requested = false, error = "PackageCache missing" };
+foreach (var dir in System.IO.Directory.GetDirectories(cache, "com.unity.ugui@*"))
+{
+    var pkg = System.IO.Path.Combine(dir, "Package Resources", "TMP Essential Resources.unitypackage");
+    if (System.IO.File.Exists(pkg))
+    {
+        AssetDatabase.ImportPackage(pkg, false);
+        return new { requested = true, package = pkg };
+    }
+}
+return new { requested = false, error = "TMP Essential Resources.unitypackage not found" };
+`;
+    const importResult = await callUnity("unity_execute_code", { code: importCode }, 120000);
+    assert(importResult.text.includes('"requested":true'), "TMP Essential Resources native import was requested");
+    tmpImportedNow = true;
+    for (let attempt = 0; attempt < 120 && !existsSync(tmpSettingsPath); attempt++) {
+      await sleep(1000);
+    }
+  }
+  assert(existsSync(tmpSettingsPath), "TMP Essential Resources are present before TMP fixture setup");
+
   await callUnity("unity_ui_create_canvas", { name: "PreviewCanvas", renderMode: "overlay" });
   await callUnity("unity_ui_create_element", {
     type: "image",
@@ -274,6 +305,28 @@ try {
     color: { r: 1, g: 1, b: 1, a: 1 },
     alignment: "MiddleCenter",
   });
+  const tmpLabelCode = `
+var canvas = GameObject.Find("PreviewCanvas");
+if (canvas == null) return new { success = false, error = "PreviewCanvas not found" };
+var go = new GameObject("TmpLabel");
+go.transform.SetParent(canvas.transform, false);
+var tmp = go.AddComponent<TMPro.TextMeshProUGUI>();
+tmp.text = "TMP";
+tmp.fontSize = 48f;
+tmp.color = Color.white;
+tmp.alignment = TMPro.TextAlignmentOptions.Center;
+var rt = go.GetComponent<RectTransform>();
+rt.sizeDelta = new Vector2(600f, 100f);
+rt.anchoredPosition = new Vector2(0f, -180f);
+tmp.ForceMeshUpdate();
+return new { success = true, type = tmp.GetType().FullName, font = tmp.font != null ? tmp.font.name : null, text = tmp.text };
+`;
+  const tmpLabel = await callUnity("unity_execute_code", { code: tmpLabelCode }, 120000);
+  assert(
+    tmpLabel.text.includes("TMPro.TextMeshProUGUI") && tmpLabel.text.includes("TMP") && tmpLabel.text.includes("LiberationSans SDF"),
+    "TMP label was created through native editor code with a real TMP font asset",
+  );
+  const tmpFontName = findKey(tmpLabel.parsed, "font") ?? "unknown";
   await callUnity("unity_asset_create_prefab", { gameObjectPath: "PreviewCanvas", savePath: "Assets/ManoUiPreviewFixture.prefab" });
   await callUnity("unity_scene_save", { path: "Assets/ManoUiPreviewScene.unity", overwrite: true });
   assert(existsSync(generatedPrefab) && existsSync(generatedScene), "UI prefab and saved scene exist on disk");
@@ -322,10 +375,12 @@ try {
   const largeSwatch = large.pixel(400, 200);
   const smallCorner = small.pixel(4, 4);
   const whiteTextPixels = whiteTextPixelCount(large);
+  const tmpTextPixels = whiteTextPixelCount(large, 340, 490, 940, 590);
   assert(isBlack(largeCorner), `1280x720 corner is black clear color (got ${largeCorner.join(",")})`);
   assert(isMagenta(largeSwatch), `1280x720 swatch interior is magenta (got ${largeSwatch.join(",")})`);
   assert(isMagenta(smallCorner), `320x180 corner is magenta because the swatch covers the smaller viewport (got ${smallCorner.join(",")})`);
   assert(whiteTextPixels > 20, `legacy UI Text rendered white pixels inside the label region (found ${whiteTextPixels})`);
+  assert(tmpTextPixels > 20, `TMP label rendered white pixels in its own region (found ${tmpTextPixels})`);
 
   const hierarchy = await callUnity("unity_scene_hierarchy", {});
   assert(hierarchy.text.includes("PreviewCanvas") && !hierarchy.text.includes("ManoPreview"), "current scene remains present and no preview-only objects leak into it");
@@ -394,10 +449,12 @@ try {
   const sceneLargeSwatch = sceneLarge.pixel(400, 200);
   const sceneSmallCorner = sceneSmall.pixel(4, 4);
   const sceneWhiteTextPixels = whiteTextPixelCount(sceneLarge);
+  const sceneTmpTextPixels = whiteTextPixelCount(sceneLarge, 340, 490, 940, 590);
   assert(isBlack(sceneLargeCorner), `scene 1280x720 corner is black clear color (got ${sceneLargeCorner.join(",")})`);
   assert(isMagenta(sceneLargeSwatch), `scene 1280x720 swatch interior is magenta (got ${sceneLargeSwatch.join(",")})`);
   assert(isMagenta(sceneSmallCorner), `scene 320x180 corner is magenta at the smaller viewport (got ${sceneSmallCorner.join(",")})`);
   assert(sceneWhiteTextPixels > 20, `scene preview legacy UI Text rendered white pixels (found ${sceneWhiteTextPixels})`);
+  assert(sceneTmpTextPixels > 20, `scene preview TMP label rendered white pixels (found ${sceneTmpTextPixels})`);
   const afterSceneHierarchy = await callUnity("unity_scene_hierarchy", {});
   assert(
     !afterSceneHierarchy.text.includes("PreviewCanvas") && !afterSceneHierarchy.text.includes("ManoPreview"),
@@ -409,11 +466,17 @@ try {
   report = {
     schemaVersion: 1,
     phase: 6,
-    component: "native-ui-prefab-preview-smoke",
+    component: "native-ui-preview-smoke",
     status: "partial-pass",
     transport: "MCP stdio JSON-RPC via mano_preview_ui",
     environment: { os: "Windows 11 x64", unity: "6000.6.0f1", mode: "batch-gpu", pluginVersion: "2.42.0", protocolVersion: 3 },
     assertions,
+    tmp: {
+      importedNow: tmpImportedNow,
+      font: tmpFontName,
+      prefabWhiteTextPixelsInTmpRegion: tmpTextPixels,
+      sceneWhiteTextPixelsInTmpRegion: sceneTmpTextPixels,
+    },
     previews: [
       {
         requested: "320x180",
@@ -429,7 +492,8 @@ try {
         cornerPixel: largeCorner,
         swatchInteriorPixel: largeSwatch,
         whiteTextPixelsInLabelRegion: whiteTextPixels,
-        note: "centered 640x360 magenta Image with a centered legacy Text label",
+        tmpWhiteTextPixelsInRegion: tmpTextPixels,
+        note: "centered 640x360 magenta Image with centered legacy Text and TMP labels",
       },
     ],
     metadataBlocks,
@@ -439,6 +503,7 @@ try {
       swatchInteriorPixel: sceneLargeSwatch,
       smallViewportCornerPixel: sceneSmallCorner,
       whiteTextPixelsInLabelRegion: sceneWhiteTextPixels,
+      tmpWhiteTextPixelsInRegion: sceneTmpTextPixels,
       metadataBlocks: sceneMetadataBlocks,
       note: "scene input opened as an isolated additive copy; previous active scene restored after capture",
     },
@@ -447,7 +512,7 @@ try {
       "Geometry/script side effects: opening a scene/prefab in edit mode can run editor callbacks; no source files are saved or rewritten but arbitrary script side effects are not sandboxed.",
       "Non-default presenter state variants are rejected.",
       "UI Toolkit (UIDocument) previews are not verified.",
-      "TMP text rebuild is attempted by reflection when TMPro types exist, but TMP coverage was not verified in this smoke.",
+      "TMP coverage uses the imported TMP Essential Resources and LiberationSans SDF in this fixture; custom fonts, fallbacks, sprite assets and rich-text states are not covered.",
       "batch-cpu capture requires the graphics guard path (no preview).",
       "No per-call caching; preview objects and render textures are destroyed in finally.",
       "Overlay canvases are converted to camera rendering on an isolated copy and labeled approximate; these are not exact composed Game View captures.",
