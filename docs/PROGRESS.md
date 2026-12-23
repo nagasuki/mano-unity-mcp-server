@@ -30,7 +30,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene` verified via MCP at five sizes with pixel-warm-capture checks and batch-cpu `gpu_required`; `mano_preview_ui` verified for uGUI prefab+scene, TMP LiberationSans SDF and **UI Toolkit prefab+scene UIDocument** (UXML + PanelSettings.targetTexture), with approximate labels, guards and unchanged source hashes; UI Toolkit runtime-panel interaction, runtime/interactive preview and caching tests pending |
 | 7 — Advanced parity | pending | — |
 | 8 — Execution parity | pending | — |
-| 9 — Workbench | pending | — |
+| 9 — Workbench | IN_PROGRESS | CLI preview commands (`manou preview scene` and `manou preview ui`) save native PNGs via the shared worker; VS Code companion, project picker/inspector and runtime preview CLI remain pending |
 | 10 — Release gate | pending | — |
 
 ## Phase 0 — Fork, baseline, license and inventory
@@ -883,3 +883,36 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
 - Plugin: `c853d07575ef308352cd1e1e80a3e6df4f638d13`.
 - Release build PASS: `cargo build --workspace --release` in 1m 53s on 1.95.0-x86_64-pc-windows-gnu.
 - Next phase: Phase 5 — native authoring parity and package identity migration.
+
+## Phase 9 — Workbench (in progress: CLI previews)
+
+- Added `manou preview scene|ui` CLI commands. Both acquire a managed worker
+  lease through the shared supervisor and use the same native capture routes as
+  MCP. `preview scene` captures the active worker scene through
+  `graphics/game-capture`; `preview ui` accepts exactly one of `--prefab` or
+  `--scene`, repeats `--size` for multiple viewports, and auto-retries UI Toolkit
+  content via `mano_preview_ui_toolkit` when the uGUI route reports
+  `ui_toolkit_required`.
+- PNGs are saved under `--out <directory>` or the OS temp directory
+  `/manou-previews` by default (never into Assets); JSON mode prints output
+  paths, dimensions and metadata. `gpu_required` is mapped to the CLI's
+  mode/package-required exit code (4).
+- Verified with the release CLI against Unity 6000.6.0f1 batch-gpu:
+  - scene preview 640x360 (PNG IHDR 640x360, 57,204 bytes);
+  - uGUI prefab 320x180 + 640x360 (PNG signatures/IHDRs verified; metadata
+    `approximate:true`, `convertedOverlayCanvases:1`);
+  - uGUI scene 320x180; UI Toolkit prefab 320x180/640x360; UI Toolkit scene
+    320x180 (renderer `ui-toolkit`, metadata `approximate:false`,
+    `framesWaited:10`);
+  - passing both `--prefab` and `--scene` returns exit code 2 with
+    `invalid_input`.
+- Evidence: `docs/evidence/phase-9/cli-preview-smoke.json` and
+  `docs/evidence/phase-9/rust-checks-cli-preview.json` (fmt/Clippy, 77/77 tests,
+  release 1m34s). `manou preview --help` lists `scene` and `ui`; `manou doctor
+  --json` reports `mcpSupervisorTools:true`, `mcpProjectRouting:true`,
+  `nativePreview:true`, `cliPreview:true`.
+- Still pending for Phase 9: VS Code companion, hierarchy/inspector/console
+  workbench surfaces, runtime preview CLI alias, and packaging/release gates.
+ 
+
+### Phase 4 checkpoint — server

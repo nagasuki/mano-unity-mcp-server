@@ -11,7 +11,9 @@ name = "manou"
 path = "src/main.rs"
 
 [dependencies]
+base64.workspace = true
 clap.workspace = true
+rmcp.workspace = true
 mano-contracts.workspace = true
 mano-mcp.workspace = true
 mano-observability.workspace = true

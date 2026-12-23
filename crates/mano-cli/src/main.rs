@@ -1,19 +1,22 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::{SystemTime, UNIX_EPOCH};
 
+use base64::Engine as _;
 use clap::{Args, Parser, Subcommand};
 use mano_contracts::{ExitCode, ManoError};
-use mano_mcp::{Runtime, run_stdio};
+use mano_mcp::{Runtime, ToolResponse, run_stdio};
 use mano_registry::Registry;
-use mano_supervisor::{ProjectCatalog, ensure_daemon, serve_daemon, try_connect};
+use mano_supervisor::{IpcClient, ProjectCatalog, ensure_daemon, serve_daemon, try_connect};
 use mano_transport::{Config, same_project};
+use rmcp::model::ContentBlock;
 use serde_json::{Map, Value, json};
 
 #[derive(Debug, Parser)]
 #[command(
     name = "manou",
     version,
-    about = "Mano Unity MCP native CLI, MCP stdio adapter and (future) supervisor",
+    about = "Mano Unity MCP native CLI, MCP stdio adapter and shared supervisor",
     long_about = "Mano Unity MCP native executable. No Node.js is required at runtime. MCP stdio is served by `manou mcp serve`; stdout in --json mode is JSON only."
 )]
 struct Cli {
@@ -40,6 +43,11 @@ enum Commands {
     },
     /// Invoke any upstream Unity tool through the same native routing contract
     Call(CallArgs),
+    /// Save native scene or UI previews from a managed project worker as PNG files
+    Preview {
+        #[command(subcommand)]
+        command: PreviewCommand,
+    },
     /// Check native runtime, registry, bridge and environment readiness
     Doctor(DoctorArgs),
     /// Start/stop/status for the shared per-user supervisor daemon
@@ -232,6 +240,61 @@ struct DoctorArgs {
     json: bool,
 }
 
+#[derive(Debug, Subcommand)]
+enum PreviewCommand {
+    /// Render one camera from the active project worker's scene
+    Scene(PreviewSceneArgs),
+    /// Render isolated uGUI, TMP or UI Toolkit content at one or more viewports
+    Ui(PreviewUiArgs),
+}
+
+#[derive(Debug, Args)]
+struct PreviewSceneArgs {
+    /// Project name from the catalog. Requires a managed worker lease.
+    #[arg(long)]
+    project: String,
+    /// Camera scene object name/path; omitted = Camera.main
+    #[arg(long)]
+    camera: Option<String>,
+    /// WIDTHxHEIGHT or 720p/1080p/1440p/4k/ultrawide
+    #[arg(long, default_value = "1280x720")]
+    size: String,
+    /// Directory for saved PNG files (default: OS temp/manou-previews)
+    #[arg(long)]
+    out: Option<PathBuf>,
+    /// Stable per-call agent identity
+    #[arg(long)]
+    agent_id: Option<String>,
+    /// Print a JSON summary (paths, dimensions, metadata)
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Debug, Args)]
+struct PreviewUiArgs {
+    /// Project name from the catalog. Requires a managed worker lease.
+    #[arg(long)]
+    project: String,
+    /// uGUI or UI Toolkit prefab asset path (exactly one of prefab/scene)
+    #[arg(long)]
+    prefab: Option<String>,
+    /// Scene asset path (exactly one of prefab/scene)
+    #[arg(long)]
+    scene: Option<String>,
+    /// Viewport size; repeat for multiple outputs (default 1280x720)
+    #[arg(long = "size")]
+    sizes: Vec<String>,
+    /// Directory for saved PNG files (default: OS temp/manou-previews)
+    #[arg(long)]
+    out: Option<PathBuf>,
+    /// Stable per-call agent identity
+    #[arg(long)]
+    agent_id: Option<String>,
+    /// Print a JSON summary (paths, dimensions, metadata)
+    #[arg(long)]
+    json: bool,
+}
+
 #[tokio::main]
 async fn main() {
     let cli = Cli::parse();
@@ -279,6 +342,10 @@ fn command_wants_json(cli: &Cli) -> bool {
             ToolsCommand::Describe(args) => args.json,
         },
         Commands::Call(args) => args.json,
+        Commands::Preview { command } => match command {
+            PreviewCommand::Scene(args) => args.json,
+            PreviewCommand::Ui(args) => args.json,
+        },
         Commands::Doctor(args) => args.json,
         Commands::Compile(args) => args.json,
         Commands::Daemon { command } => match command {
@@ -313,6 +380,7 @@ async fn run(cli: Cli) -> Result<i32, ManoError> {
         Commands::Project { command } => run_project(command),
         Commands::Tools { command } => run_tools(command),
         Commands::Call(args) => run_call(args).await,
+        Commands::Preview { command } => run_preview(command).await,
         Commands::Doctor(args) => run_doctor(args).await,
         Commands::Daemon { command } => run_daemon(command).await,
         Commands::Worker { command } => run_worker(command).await,
@@ -708,6 +776,480 @@ async fn run_call(args: CallArgs) -> Result<i32, ManoError> {
     ))
 }
 
+async fn run_preview(command: PreviewCommand) -> Result<i32, ManoError> {
+    match command {
+        PreviewCommand::Scene(args) => run_preview_scene(args).await,
+        PreviewCommand::Ui(args) => run_preview_ui(args).await,
+    }
+}
+
+fn parse_preview_size_input(value: &str) -> Result<(u32, u32), ManoError> {
+    let text = value.trim().to_ascii_lowercase();
+    let parsed = match text.as_str() {
+        "720p" => Some((1280u32, 720u32)),
+        "1080p" => Some((1920, 1080)),
+        "1440p" => Some((2560, 1440)),
+        "2160p" | "4k" => Some((3840, 2160)),
+        "ultrawide" => Some((3440, 1440)),
+        _ => {
+            let parts: Vec<&str> = text
+                .split(['x', '×'])
+                .map(str::trim)
+                .filter(|part| !part.is_empty())
+                .collect();
+            if parts.len() == 2 {
+                parts[0]
+                    .parse::<u32>()
+                    .ok()
+                    .zip(parts[1].parse::<u32>().ok())
+            } else {
+                None
+            }
+        }
+    }
+    .ok_or_else(|| {
+        ManoError::InvalidInput(format!(
+            "invalid preview size '{value}'; use WIDTHxHEIGHT, 720p, 1080p, 1440p, 4k or ultrawide"
+        ))
+    })?;
+    let (width, height) = parsed;
+    if width == 0
+        || height == 0
+        || width > 8192
+        || height > 8192
+        || u64::from(width) * u64::from(height) > 33_554_432
+    {
+        return Err(ManoError::InvalidInput(format!(
+            "preview size {width}x{height} is outside the native capture limit (1..8192 per axis, at most 33554432 pixels)"
+        )));
+    }
+    Ok((width, height))
+}
+
+fn preview_output_directory(out: Option<PathBuf>) -> Result<PathBuf, ManoError> {
+    let dir = out.unwrap_or_else(|| std::env::temp_dir().join("manou-previews"));
+    std::fs::create_dir_all(&dir).map_err(|error| {
+        ManoError::InvalidInput(format!(
+            "cannot create preview output directory {}: {error}",
+            dir.display()
+        ))
+    })?;
+    Ok(dir)
+}
+
+fn preview_stamp() -> u128 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|duration| duration.as_millis())
+        .unwrap_or(0)
+}
+
+fn preview_safe_component(value: &str) -> String {
+    let cleaned: String = value
+        .chars()
+        .map(|character| {
+            if character.is_ascii_alphanumeric() || matches!(character, '-' | '_') {
+                character
+            } else {
+                '-'
+            }
+        })
+        .collect();
+    let trimmed = cleaned.trim_matches('-');
+    if trimmed.is_empty() {
+        "preview".to_string()
+    } else {
+        trimmed.chars().take(48).collect()
+    }
+}
+
+fn preview_source_component(source: &str) -> String {
+    Path::new(source)
+        .file_stem()
+        .and_then(|stem| stem.to_str())
+        .map(preview_safe_component)
+        .unwrap_or_else(|| "ui".to_string())
+}
+
+fn preview_extension(mime: &str) -> &'static str {
+    if mime.contains("jpeg") || mime.contains("jpg") {
+        "jpg"
+    } else {
+        "png"
+    }
+}
+
+fn preview_response_text(response: &ToolResponse) -> String {
+    response
+        .content
+        .iter()
+        .filter_map(|block| match block {
+            ContentBlock::Text(text) => Some(text.text.clone()),
+            _ => None,
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+fn preview_response_contains(response: &ToolResponse, needle: &str) -> bool {
+    preview_response_text(response).contains(needle)
+}
+
+fn preview_response_images(response: &ToolResponse) -> Vec<(String, String)> {
+    response
+        .content
+        .iter()
+        .filter_map(|block| match block {
+            ContentBlock::Image(image) => Some((image.mime_type.clone(), image.data.clone())),
+            _ => None,
+        })
+        .collect()
+}
+
+fn save_preview_image(
+    directory: &Path,
+    filename: &str,
+    data: &str,
+) -> Result<(PathBuf, usize), ManoError> {
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(data.trim())
+        .map_err(|error| {
+            ManoError::OperationFailed(format!("preview image base64 is invalid: {error}"))
+        })?;
+    let path = directory.join(filename);
+    std::fs::write(&path, &bytes).map_err(|error| {
+        ManoError::OperationFailed(format!(
+            "could not write preview image {}: {error}",
+            path.display()
+        ))
+    })?;
+    Ok((path, bytes.len()))
+}
+
+fn report_preview_failure(response: &ToolResponse, json_output: bool) -> i32 {
+    let content = serde_json::to_value(&response.content).ok();
+    let code = tool_error_exit_code(response.is_error, content.as_ref());
+    let text = preview_response_text(response);
+    if json_output {
+        println!(
+            "{}",
+            json!({
+                "success": false,
+                "isError": response.is_error,
+                "exitCode": code,
+                "content": content,
+            })
+        );
+    } else if text.is_empty() {
+        eprintln!("manou: preview failed without a message");
+    } else {
+        eprintln!("manou: {text}");
+    }
+    code
+}
+
+async fn acquire_preview_worker(
+    registry: Arc<Registry>,
+    project: &str,
+) -> Result<(Arc<Runtime>, Option<(IpcClient, String)>, u16), ManoError> {
+    let mut client = ensure_daemon().await?;
+    let acquired = client
+        .request_default("worker.acquire", json!({ "project": project }))
+        .await?;
+    let lease_id = acquired
+        .get("leaseId")
+        .and_then(Value::as_str)
+        .map(str::to_string);
+    let endpoint = acquired.get("endpoint").cloned().unwrap_or(Value::Null);
+    let endpoint_port = endpoint
+        .get("port")
+        .and_then(Value::as_u64)
+        .and_then(|port| u16::try_from(port).ok());
+    let token = endpoint
+        .get("token")
+        .and_then(Value::as_str)
+        .map(str::to_string);
+    let (Some(lease_id), Some(endpoint_port), Some(token)) =
+        (lease_id.clone(), endpoint_port, token)
+    else {
+        if let Some(lease_id) = lease_id
+            && let Err(error) = client
+                .request_default("worker.release", json!({ "leaseId": lease_id }))
+                .await
+        {
+            eprintln!("manou: warning: failed to release worker lease: {error}");
+        }
+        return Err(ManoError::Protocol(
+            "supervisor worker.acquire returned an invalid endpoint payload".into(),
+        ));
+    };
+    let mut config = Config::from_env();
+    config.editor_bridge_port = endpoint_port;
+    config.worker_token = Some(token);
+    match Runtime::new(config, registry) {
+        Ok(runtime) => Ok((runtime, Some((client, lease_id)), endpoint_port)),
+        Err(error) => {
+            let _ = client
+                .request_default("worker.release", json!({ "leaseId": lease_id }))
+                .await;
+            Err(error)
+        }
+    }
+}
+
+async fn release_preview_worker(lease: Option<(IpcClient, String)>) {
+    if let Some((mut client, lease_id)) = lease
+        && let Err(error) = client
+            .request_default("worker.release", json!({ "leaseId": lease_id }))
+            .await
+    {
+        eprintln!("manou: warning: failed to release worker lease: {error}");
+    }
+}
+
+fn preview_meta(port: u16, agent_id: Option<&str>) -> Option<Map<String, Value>> {
+    let mut meta = Map::new();
+    meta.insert("port".into(), json!(port));
+    if let Some(agent_id) = agent_id {
+        meta.insert("agentId".into(), Value::String(agent_id.to_string()));
+    }
+    Some(meta)
+}
+
+async fn run_preview_scene(args: PreviewSceneArgs) -> Result<i32, ManoError> {
+    let (width, height) = parse_preview_size_input(&args.size)?;
+    let registry =
+        Arc::new(Registry::load_builtin().map_err(|error| ManoError::Protocol(error.to_string()))?);
+    let (runtime, lease, port) =
+        acquire_preview_worker(Arc::clone(&registry), &args.project).await?;
+    let mut call_args = Map::new();
+    call_args.insert("width".into(), json!(width));
+    call_args.insert("height".into(), json!(height));
+    if let Some(camera) = &args.camera
+        && !camera.trim().is_empty()
+    {
+        call_args.insert(
+            "cameraName".into(),
+            Value::String(camera.trim().to_string()),
+        );
+    }
+    let response = runtime
+        .call_tool(
+            "unity_graphics_game_capture",
+            Some(call_args),
+            preview_meta(port, args.agent_id.as_deref()),
+            None,
+        )
+        .await;
+    release_preview_worker(lease).await;
+
+    if response.is_error {
+        return Ok(report_preview_failure(&response, args.json));
+    }
+    let images = preview_response_images(&response);
+    if images.is_empty() {
+        return Err(ManoError::OperationFailed(
+            "scene preview returned no image data".into(),
+        ));
+    }
+    let directory = preview_output_directory(args.out)?;
+    let stamp = preview_stamp();
+    let mut saved = Vec::new();
+    for (index, (mime, data)) in images.into_iter().enumerate() {
+        let extension = preview_extension(&mime);
+        let filename = format!(
+            "scene-{}-{}x{}-{}-{}.{}",
+            preview_safe_component(&args.project),
+            width,
+            height,
+            stamp,
+            index + 1,
+            extension
+        );
+        let (path, bytes) = save_preview_image(&directory, &filename, &data)?;
+        saved.push(json!({
+            "path": path.display().to_string(),
+            "width": width,
+            "height": height,
+            "mimeType": mime,
+            "bytes": bytes,
+        }));
+    }
+    let metadata = preview_response_text(&response);
+    if args.json {
+        println!(
+            "{}",
+            serde_json::to_string(&json!({
+                "success": true,
+                "kind": "scene-preview",
+                "project": args.project,
+                "camera": args.camera,
+                "requestedSize": format!("{width}x{height}"),
+                "images": saved,
+                "metadata": metadata,
+            }))
+            .map_err(|error| ManoError::Protocol(error.to_string()))?
+        );
+    } else {
+        for image in &saved {
+            if let Some(path) = image.get("path").and_then(Value::as_str) {
+                println!("Saved {path} ({width}x{height})");
+            }
+        }
+    }
+    Ok(ExitCode::Success.as_i32())
+}
+
+async fn run_preview_ui(args: PreviewUiArgs) -> Result<i32, ManoError> {
+    let (source_key, source_path) = match (args.prefab.as_deref(), args.scene.as_deref()) {
+        (Some(prefab), None) => ("prefab", prefab),
+        (None, Some(scene)) => ("scene", scene),
+        (Some(_), Some(_)) => {
+            return Err(ManoError::InvalidInput(
+                "use either --prefab or --scene for preview ui, not both".into(),
+            ));
+        }
+        (None, None) => {
+            return Err(ManoError::InvalidInput(
+                "preview ui requires --prefab or --scene".into(),
+            ));
+        }
+    };
+    let labels: Vec<String> = if args.sizes.is_empty() {
+        vec!["1280x720".to_string()]
+    } else {
+        args.sizes.clone()
+    };
+    if labels.len() > 8 {
+        return Err(ManoError::InvalidInput(
+            "preview ui accepts at most 8 sizes".into(),
+        ));
+    }
+    let mut sizes = Vec::with_capacity(labels.len());
+    let mut total_pixels = 0u64;
+    for label in &labels {
+        let (width, height) = parse_preview_size_input(label)?;
+        total_pixels += u64::from(width) * u64::from(height);
+        sizes.push((label.clone(), width, height));
+    }
+    if total_pixels > 67_108_864 {
+        return Err(ManoError::InvalidInput(
+            "preview ui total requested pixels exceed 67,108,864; request fewer or smaller sizes"
+                .into(),
+        ));
+    }
+
+    let registry =
+        Arc::new(Registry::load_builtin().map_err(|error| ManoError::Protocol(error.to_string()))?);
+    let (runtime, lease, port) =
+        acquire_preview_worker(Arc::clone(&registry), &args.project).await?;
+    let meta = preview_meta(port, args.agent_id.as_deref());
+    let directory = preview_output_directory(args.out)?;
+    let stamp = preview_stamp();
+    let source_component = preview_source_component(source_path);
+    let mut renderer = "ugui";
+    let mut saved = Vec::new();
+    let mut metadata = Vec::new();
+    let mut failure: Option<ToolResponse> = None;
+    for (label, width, height) in sizes {
+        let mut call_args = Map::new();
+        call_args.insert(source_key.into(), Value::String(source_path.to_string()));
+        call_args.insert("width".into(), json!(width));
+        call_args.insert("height".into(), json!(height));
+        let tool_name = if renderer == "ui-toolkit" {
+            "mano_preview_ui_toolkit"
+        } else {
+            "mano_preview_ui"
+        };
+        let mut response = runtime
+            .call_tool(tool_name, Some(call_args.clone()), meta.clone(), None)
+            .await;
+        if renderer == "ugui"
+            && response.is_error
+            && preview_response_contains(&response, "ui_toolkit_required")
+        {
+            renderer = "ui-toolkit";
+            response = runtime
+                .call_tool(
+                    "mano_preview_ui_toolkit",
+                    Some(call_args),
+                    meta.clone(),
+                    None,
+                )
+                .await;
+        }
+        if response.is_error {
+            failure = Some(response);
+            break;
+        }
+        let text = preview_response_text(&response);
+        if !text.is_empty() {
+            metadata.push(text);
+        }
+        let images = preview_response_images(&response);
+        if images.len() != 1 {
+            release_preview_worker(lease).await;
+            return Err(ManoError::OperationFailed(format!(
+                "UI preview for {label} returned {} image blocks (expected one)",
+                images.len()
+            )));
+        }
+        let (mime, data) = images.into_iter().next().expect("one image");
+        let extension = preview_extension(&mime);
+        let filename = format!(
+            "ui-{}-{}-{}x{}-{}-{}.{}",
+            preview_safe_component(&args.project),
+            source_component,
+            width,
+            height,
+            stamp,
+            saved.len() + 1,
+            extension
+        );
+        let (path, bytes) = save_preview_image(&directory, &filename, &data)?;
+        saved.push(json!({
+            "requestedSize": label,
+            "path": path.display().to_string(),
+            "width": width,
+            "height": height,
+            "mimeType": mime,
+            "bytes": bytes,
+        }));
+    }
+    release_preview_worker(lease).await;
+    if let Some(response) = failure {
+        for image in &saved {
+            if let Some(path) = image.get("path").and_then(Value::as_str) {
+                let _ = std::fs::remove_file(path);
+            }
+        }
+        return Ok(report_preview_failure(&response, args.json));
+    }
+    if args.json {
+        println!(
+            "{}",
+            serde_json::to_string(&json!({
+                "success": true,
+                "kind": "ui-preview",
+                "project": args.project,
+                "sourceKind": source_key,
+                "source": source_path,
+                "renderer": renderer,
+                "images": saved,
+                "metadata": metadata,
+            }))
+            .map_err(|error| ManoError::Protocol(error.to_string()))?
+        );
+    } else {
+        for image in &saved {
+            if let Some(path) = image.get("path").and_then(Value::as_str) {
+                println!("Saved {path} ({}x{})", image["width"], image["height"]);
+            }
+        }
+    }
+    Ok(ExitCode::Success.as_i32())
+}
+
 /// Map structured native mode/package rejections and unknown outcomes to the
 /// CLI's documented result codes. Ordinary tool errors remain 1.
 fn tool_error_exit_code(is_error: bool, content: Option<&Value>) -> i32 {
@@ -715,9 +1257,10 @@ fn tool_error_exit_code(is_error: bool, content: Option<&Value>) -> i32 {
         return ExitCode::Success.as_i32();
     }
     match content.and_then(find_tool_error_code).as_deref() {
-        Some("mode_required" | "gui_required" | "package_required" | "version_required") => {
-            ExitCode::ModeOrPackageRequired.as_i32()
-        }
+        Some(
+            "mode_required" | "gui_required" | "package_required" | "version_required"
+            | "gpu_required",
+        ) => ExitCode::ModeOrPackageRequired.as_i32(),
         Some("outcome_unknown") => ExitCode::OutcomeUnknown.as_i32(),
         _ => ExitCode::OperationFailed.as_i32(),
     }
@@ -1067,9 +1610,11 @@ async fn run_doctor(args: DoctorArgs) -> Result<i32, ManoError> {
             "managedBatchWorker": true,
             "sharedSupervisorDaemon": true,
             "cliSupervisorIntegration": true,
-            "mcpSupervisorTools": false,
-            "nativePreview": false,
-            "note": "CLI supervisor/worker lifecycle is implemented; MCP-native supervisor tools and native preview are later phases."
+            "mcpSupervisorTools": true,
+            "mcpProjectRouting": true,
+            "nativePreview": true,
+            "cliPreview": true,
+            "note": "CLI preview scene/ui and MCP project-routed tools/resources/previews are implemented; runtime interactive preview, UI Toolkit runtime interaction, advanced parity and release gates remain in progress."
         },
         "upstream": {
             "attribution": "Powered by AnkleBreaker MCP",
@@ -1110,10 +1655,10 @@ async fn run_doctor(args: DoctorArgs) -> Result<i32, ManoError> {
             if hub_present { "present" } else { "not found" }
         );
         println!(
-            "Enhanced capabilities in this build: tool contracts/stdio, CLI supervisor + managed batch workers, project catalog"
+            "Enhanced capabilities in this build: tool contracts/stdio, CLI supervisor + managed batch workers, project catalog, CLI preview scene/ui"
         );
         println!(
-            "Pending capabilities: MCP-native supervisor tools, native preview and remaining parity validation (later phases)"
+            "Pending capabilities: runtime interactive preview, UI Toolkit runtime interaction, remaining parity validation and release gates"
         );
         println!("Attribution: Powered by AnkleBreaker MCP — AnkleBreaker Open License v1.0");
     }

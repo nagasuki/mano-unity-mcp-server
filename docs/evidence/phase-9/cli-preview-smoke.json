@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "phase": 9,
+  "component": "cli-preview-commands",
+  "status": "pass",
+  "environment": {
+    "protocolVersion": 3,
+    "os": "Windows 11 x64",
+    "runtime": "manou.exe release",
+    "mode": "batch-gpu",
+    "pluginVersion": "2.42.0",
+    "unity": "6000.6.0f1"
+  },
+  "commands": [
+    {
+      "argv": "manou call unity_scene_open --project phase5-upm-fixture --args \"{path: Assets/ManoMcpHeadlessScene.unity, discardUnsavedChanges:true}\" --json",
+      "purpose": "Open a saved scene so prefab previews satisfy the named-active-scene requirement",
+      "result": "success",
+      "environmentNote": "isolated supervisor state, one managed worker"
+    },
+    {
+      "argv": "manou preview scene --project phase5-upm-fixture --camera \"Main Camera\" --size 640x360 --out <dir> --json",
+      "result": "success",
+      "kind": "scene-preview",
+      "images": [
+        {
+          "width": 640,
+          "pngBytes": 57204,
+          "pngSignature": true,
+          "mimeType": "image/png",
+          "height": 360
+        }
+      ],
+      "metadata": "cameraName=Main Camera; width=640; height=360"
+    },
+    {
+      "argv": "manou preview ui --project phase5-upm-fixture --prefab Assets/ManoUiPreviewFixture.prefab --size 320x180 --size 640x360 --out <dir> --json",
+      "result": "success",
+      "kind": "ui-preview",
+      "renderer": "ugui",
+      "images": [
+        {
+          "width": 320,
+          "requestedSize": "320x180",
+          "pngSignature": true,
+          "pngBytes": 2395,
+          "height": 180
+        },
+        {
+          "width": 640,
+          "requestedSize": "640x360",
+          "pngSignature": true,
+          "pngBytes": 6806,
+          "height": 360
+        }
+      ],
+      "metadata": "approximate:true, convertedOverlayCanvases:1, approximationReason present"
+    },
+    {
+      "argv": "manou preview ui --project phase5-upm-fixture --scene Assets/ManoUiPreviewScene.unity --size 320x180 --out <dir> --json",
+      "result": "success",
+      "kind": "ui-preview",
+      "renderer": "ugui",
+      "images": [
+        {
+          "width": 320,
+          "requestedSize": "320x180",
+          "pngSignature": true,
+          "pngBytes": 2395,
+          "height": 180
+        }
+      ],
+      "metadata": "approximate:true, convertedOverlayCanvases:1"
+    },
+    {
+      "argv": "manou preview ui --project phase5-upm-fixture --prefab Assets/ManoUitkPreview/ManoUitkFixture.prefab --size 320x180 --size 640x360 --out <dir> --json",
+      "result": "success",
+      "kind": "ui-preview",
+      "renderer": "ui-toolkit",
+      "images": [
+        {
+          "width": 320,
+          "requestedSize": "320x180",
+          "pngSignature": true,
+          "pngBytes": 3829,
+          "height": 180
+        },
+        {
+          "width": 640,
+          "requestedSize": "640x360",
+          "pngSignature": true,
+          "pngBytes": 7746,
+          "height": 360
+        }
+      ],
+      "metadata": "approximate:false, convertedOverlayCanvases:0, framesWaited:10, panelSettingsCopies:1"
+    },
+    {
+      "argv": "manou preview ui --project phase5-upm-fixture --scene Assets/ManoUitkPreview/ManoUitkScene.unity --size 320x180 --out <dir> --json",
+      "result": "success",
+      "kind": "ui-preview",
+      "renderer": "ui-toolkit",
+      "images": [
+        {
+          "width": 320,
+          "requestedSize": "320x180",
+          "pngSignature": true,
+          "pngBytes": 3829,
+          "height": 180
+        }
+      ],
+      "metadata": "approximate:false, framesWaited:10"
+    },
+    {
+      "argv": "manou preview ui --project phase5-upm-fixture --prefab Assets/ManoUiPreviewFixture.prefab --scene Assets/ManoUiPreviewScene.unity --size 320x180 --json",
+      "result": "exit code 2",
+      "errorCode": "invalid_input",
+      "error": "use either --prefab or --scene for preview ui, not both"
+    }
+  ],
+  "outputs": {
+    "pngHeaderValidation": "All seven produced files were decoded from their actual bytes: PNG signature true and IHDR dimensions matched the requested viewport sizes.",
+    "defaultDirectory": "OS temp directory /manou-previews",
+    "explicitDirectory": "the --out directory; paths are intentionally omitted from this sanitized record"
+  },
+  "prerequisites": [
+    "UI prefab/scene fixtures were created by earlier UI preview smokes (uGUI and UI Toolkit with UXML + PanelSettings).",
+    "A saved active scene was opened via unity_scene_open before prefab previews; the plugin returns active_scene_unsaved otherwise."
+  ],
+  "limitations": [
+    "runtime preview and interactive player CLI aliases are not implemented yet.",
+    "The CLI preview commands save PNGs outside Assets by default; they do not inject files into the project.",
+    "The CLI preview UI command auto-retries the UI Toolkit route on ui_toolkit_required, matching the MCP server behavior."
+  ]
+}

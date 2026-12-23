@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "component": "rust-checks-cli-preview",
+  "commands": [
+    "cargo fmt --all -- --check",
+    "cargo clippy --workspace --all-targets --all-features -- -D warnings",
+    "cargo test --workspace --all-features",
+    "cargo build --workspace --release"
+  ],
+  "result": "PASS",
+  "testsPassed": 77,
+  "testsFailed": 0,
+  "releaseBuildElapsed": "1m 34s",
+  "toolchain": "1.95.0-x86_64-pc-windows-gnu",
+  "cli": {
+    "previewSubcommands": ["scene", "ui"],
+    "previewHelpExit": 0,
+    "doctorCapabilities": {
+      "mcpStdio": true,
+      "cliToolInvocation": true,
+      "projectCatalog": true,
+      "managedBatchWorker": true,
+      "sharedSupervisorDaemon": true,
+      "cliSupervisorIntegration": true,
+      "mcpSupervisorTools": true,
+      "mcpProjectRouting": true,
+      "nativePreview": true,
+      "cliPreview": true
+    }
+  },
+  "notes": "After adding manou preview scene/ui with managed worker lease routing, native PNG output, auto-retry for UI Toolkit, CLI image-base64 dependencies, and updated doctor capability flags. The release binary was used for the CLI preview evidence."
+}

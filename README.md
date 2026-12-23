@@ -49,7 +49,10 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
 | 4 — Shared supervisor | PASS (CLI + additive MCP tools) | Named-pipe daemon, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and eight additive `mano_*` tools exposed through MCP; full action-error matrix partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 blocked** (GUI-only visual SceneView focus, returns structured `mode_required` + safe alternative); headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
 | 6 — Native preview | IN_PROGRESS | `mano_preview_scene` verified at five sizes with decoded pixels, color/RSS bounds and batch-cpu `gpu_required`; `mano_preview_ui` verified for isolated uGUI prefab **and scene input**, TMP LiberationSans SDF and **UI Toolkit prefab+scene UIDocument** (UXML + PanelSettings.targetTexture), with approximate labels, guards and unchanged source hashes; UI Toolkit runtime interaction, runtime preview and caching pending |
-| 7–10 | pending | See `docs/PROGRESS.md` |
+| 7 — Advanced parity | pending | See `docs/PROGRESS.md` |
+| 8 — Execution parity | pending | See `docs/PROGRESS.md` |
+| 9 — Workbench | IN_PROGRESS | `manou preview scene` and `manou preview ui` save native PNGs via the shared worker; VS Code companion, project picker/inspector and runtime preview CLI pending |
+| 10 — Release gate | pending | See `docs/PROGRESS.md` |
 
 ## Build (developer)
 
@@ -127,6 +130,9 @@ manou worker start --project MyGame --mode batch-gpu --policy warm --json
 manou worker status --json
 manou call unity_editor_state --project MyGame --json
 manou compile --project MyGame --json
+manou preview scene --project MyGame --camera MainCamera --size 1920x1080 --json
+manou preview ui --project MyGame --prefab Assets/UI/Inventory.prefab --size 1920x1080 --json
+manou preview ui --project MyGame --scene Assets/Scenes/Menu.unity --size 1280x720 --json
 manou worker stop --project MyGame --json
 manou doctor --json
 manou credits
@@ -134,6 +140,12 @@ manou credits
 
 - JSON-mode stdout is JSON only. Diagnostics and logs go to stderr (daemon logs go to
   its own file); stdout is reserved for JSON-RPC in `mcp serve`.
+- `manou preview` saves PNGs (never into `Assets` by default) under
+  `--out <directory>` or the OS temp directory `/manou-previews`, and prints the
+  saved paths (plus metadata with `--json`). UI previews auto-detect uGUI/TMP
+  vs UI Toolkit. Prefab previews require a named active scene; open or save a
+  scene first with `unity_scene_open`/`unity_scene_save` if the worker is on an
+  untitled scene. Runtime preview remains pending.
 - `manou call` composes the same tool contract as MCP. Advanced tools are routed through
   `unity_advanced_tool` with the same lazy-route/core-gating rules. `--port` is the
   explicit stateless route. `--project` acquires a lease from the shared supervisor

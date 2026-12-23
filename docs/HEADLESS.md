@@ -75,6 +75,26 @@ manou call unity_testing_get_job --project MyGame --args '{"jobId":"<jobId>","wa
 `manou call --project` acquires a lease, starts the worker if it is not
 running, and routes the call to that project. It never guesses a port.
 
+### CLI preview commands
+
+```powershell
+manou preview scene --project MyGame --camera MainCamera --size 1920x1080 --json
+manou preview ui --project MyGame --prefab Assets/UI/Inventory.prefab --size 1920x1080 --out C:/Previews --json
+manou preview ui --project MyGame --scene Assets/Scenes/Menu.unity --size 1280x720 --json
+```
+
+- `preview scene` captures the active worker scene through the native camera
+  route; `preview ui` renders prefab or scene UI (uGUI/TMP or UI Toolkit) at one
+  or more `--size` viewports and saves one PNG per size.
+- Outputs go to `--out <directory>` or the OS temp directory
+  `/manou-previews` by default, never into `Assets`. Paths and per-image
+  metadata are printed; `--json` returns a single JSON summary.
+- UI Toolkit detection and retry behavior match the MCP tool; prefab previews
+  require a named active scene (use `unity_scene_open` or save the active scene
+  first if it is untitled).
+- Runtime preview CLI (`manou preview runtime --interactive`) is not implemented
+  yet.
+
 **Save scenes before tests in batch mode.** Unity Test Framework's scene-save
 task calls a modal save dialog when any open scene is dirty; in a headless worker
 that dialog can never be answered and would block the worker. The plugin now
