@@ -179,14 +179,19 @@ tests or benchmarks. Statuses are explicit.
   overlay) and auto-quit. No Unity Editor GUI was opened. The harness is
   `scripts/headless-player-frame-smoke.mjs`; evidence is
   `docs/evidence/phase-6/player-frame-smoke.json`.
+- This is now productized for capture, not interaction: the Unity package ships
+  `Runtime/ManoPlayerCapture.cs` (assembly `Mano.UnityMcp.Runtime`), activated
+  by `-manoCapturePath`/`-manoCaptureFrames`, and `manou player capture` launches
+  a helper-built player in windowed D3D11 mode, waits for the composed PNG and
+  verifies exit. Evidence: `docs/evidence/phase-8/player-capture-helper-smoke.json`
+  (12 assertions, 320x1080, magenta corner, blue uGUI center). Player builds
+  made before the helper was added must be rebuilt.
 - `mano_preview_runtime` therefore remains an offscreen `Camera.Render` capture
-  labeled `runtimeFrame:true` and `composedGameView:false` unless a future
-  productized player mode is implemented and labeled separately. It must never
-  claim to be a composed player frame from its current capture path.
-- Actual player frames and interactive input remain an explicit windowed player
-  path and are not yet exposed as a general Mano tool/CLI command. Requests for
-  interactive mode still return a structured
-  `mode_required`/`interactive_player` handoff instead of opening a window.
+  labeled `runtimeFrame:true` and `composedGameView:false`; it must never claim
+  to be a composed player frame from that capture path. Requests for interactive
+  mode still return a structured `mode_required`/`interactive_player` handoff
+  instead of opening a window. Interactive input/long-running player control
+  remains pending.
 
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local

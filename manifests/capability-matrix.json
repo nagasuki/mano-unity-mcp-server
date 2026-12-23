@@ -10324,7 +10324,7 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "batch-gpu",
-      "requirements": "Exposed via MCP `mano_preview_runtime` (non-interactive capture action). Enters Play Mode on the managed worker, waits for runtime Start() state, captures an offscreen Camera.Render frame at 320x180, verifies runtime-changed pixels, and restores the prior play state. Verified: edit black->runtime magenta, metadata runtimeFrame:true/composedGameView:false, pre-existing Play Mode preserved and labeled, missing-camera error still stops tool-entered Play Mode, scene bytes unchanged, interactive=true structured mode_required/interactive_player without play transition, and batch-cpu top-level gpu_required with playModeRestored:true (CLI exit 4). CLI `manou preview runtime` shares this behavior and is covered by 34-assertion smoke assertions. Interactive player/input driving, composed Game View frames, input driving and URP/HDRP runtime matrices remain pending; ScreenCapture in batch mode produced no file. A standalone windowed D3D11 player harness captured a real composed player frame (magenta camera + blue uGUI overlay) after a batchmode D3D11 player wrote only black pixels; this player-frame capability is not yet exposed through mano_preview_runtime/CLI.",
+      "requirements": "Exposed via MCP `mano_preview_runtime` (non-interactive capture action). Enters Play Mode on the managed worker, waits for runtime Start() state, captures an offscreen Camera.Render frame at 320x180, verifies runtime-changed pixels, and restores the prior play state. Verified: edit black->runtime magenta, metadata runtimeFrame:true/composedGameView:false, pre-existing Play Mode preserved and labeled, missing-camera error still stops tool-entered Play Mode, scene bytes unchanged, interactive=true structured mode_required/interactive_player without play transition, and batch-cpu top-level gpu_required with playModeRestored:true (CLI exit 4). CLI `manou preview runtime` shares this behavior and is covered by 34-assertion smoke assertions. Interactive player/input driving, composed Game View frames, input driving and URP/HDRP runtime matrices remain pending; ScreenCapture in batch mode produced no file. A standalone windowed D3D11 player harness captured a real composed player frame (magenta camera + blue uGUI overlay) after a batchmode D3D11 player wrote only black pixels; this player-frame capability is not yet exposed through mano_preview_runtime/CLI. The player-frame path is productized separately in the Unity package runtime helper (Mano.UnityMcp.Runtime) plus CLI `manou player capture`, verified with a built windowed D3D11 player (magenta camera + blue uGUI overlay, 12 assertions); the MCP preview tool still captures editor Play Mode camera frames.",
       "expectedContract": "Implemented and verified in its declared phase",
       "contractTestId": "mcp:tools-list:additive-mano",
       "nativeTestId": null,
@@ -10334,15 +10334,18 @@
         "docs/evidence/phase-6/runtime-nogpu-guard.json",
         "docs/evidence/phase-6/screencapture-batch-probe.json",
         "docs/evidence/phase-6/player-frame-smoke.json",
+        "docs/evidence/phase-8/player-capture-helper-smoke.json",
         "docs/evidence/headless/mcp-project-routing-smoke.json",
         "scripts/headless-runtime-preview-smoke.mjs",
+        "scripts/headless-player-capture-smoke.mjs",
+        "mano-unity-mcp-plugin/Runtime/ManoPlayerCapture.cs",
         "crates/mano-mcp/src/server.rs",
         "manifests/mano-tools.json"
       ],
       "knownLimitations": [
         "Runtime capture is an offscreen Camera.Render while in Play Mode, not a composed Game View or engine-presented frame and not an interactive player capture.",
         "Interactive player/control and scripted input driving are not implemented; interactive=true or --interactive returns an explicit mode handoff.",
-        "A standalone windowed player with -force-d3d11 captured a composed player frame via a compiled-in test harness; batchmode player capture wrote black pixels and the batch Editor ScreenCapture probe produced no file. Productizing player-frame capture and input remains pending.",
+        "Composed player-frame capture is available through the shipped Unity runtime helper + `manou player capture` (explicit windowed D3D11 player; batchmode wrote black pixels; the batch Editor ScreenCapture probe produced no file), but is not exposed as an MCP preview mode and has no interactive input.",
         "URP/HDRP runtime matrices and runtime control scenarios remain unverified."
       ],
       "cliRuntimePreview": true

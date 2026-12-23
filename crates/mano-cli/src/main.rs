@@ -1,4 +1,5 @@
 use std::path::{Path, PathBuf};
+use std::process::Stdio;
 use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -47,6 +48,11 @@ enum Commands {
     Preview {
         #[command(subcommand)]
         command: PreviewCommand,
+    },
+    /// Launch a player built with the Mano runtime capture helper and save a frame
+    Player {
+        #[command(subcommand)]
+        command: PlayerCommand,
     },
     /// Check native runtime, registry, bridge and environment readiness
     Doctor(DoctorArgs),
@@ -272,6 +278,37 @@ struct PreviewSceneArgs {
     json: bool,
 }
 
+#[derive(Debug, Subcommand)]
+enum PlayerCommand {
+    /// Launch a windowed D3D11 player and capture its composed frame via the Mano runtime helper
+    Capture(PreviewPlayerCaptureArgs),
+}
+
+#[derive(Debug, Args)]
+struct PreviewPlayerCaptureArgs {
+    /// Built standalone player executable (must include the Mano runtime capture helper)
+    #[arg(long)]
+    exe: PathBuf,
+    /// Directory for the saved PNG (default: OS temp/manou-player-frames)
+    #[arg(long)]
+    out: Option<PathBuf>,
+    /// Initial window width passed to the player
+    #[arg(long, default_value_t = 1280)]
+    width: u32,
+    /// Initial window height passed to the player
+    #[arg(long, default_value_t = 720)]
+    height: u32,
+    /// Runtime frames to wait before the helper captures
+    #[arg(long, default_value_t = 2)]
+    frames: u32,
+    /// Maximum time to wait for the player to exit and write the PNG
+    #[arg(long = "timeout-ms", default_value_t = 60000)]
+    timeout_ms: u64,
+    /// Print a JSON summary (path, dimensions, launch metadata)
+    #[arg(long)]
+    json: bool,
+}
+
 #[derive(Debug, Args)]
 struct PreviewRuntimeArgs {
     /// Project name from the catalog. Requires a managed worker lease.
@@ -377,6 +414,9 @@ fn command_wants_json(cli: &Cli) -> bool {
             PreviewCommand::Ui(args) => args.json,
             PreviewCommand::Runtime(args) => args.json,
         },
+        Commands::Player { command } => match command {
+            PlayerCommand::Capture(args) => args.json,
+        },
         Commands::Doctor(args) => args.json,
         Commands::Compile(args) => args.json,
         Commands::Daemon { command } => match command {
@@ -412,6 +452,7 @@ async fn run(cli: Cli) -> Result<i32, ManoError> {
         Commands::Tools { command } => run_tools(command),
         Commands::Call(args) => run_call(args).await,
         Commands::Preview { command } => run_preview(command).await,
+        Commands::Player { command } => run_player(command).await,
         Commands::Doctor(args) => run_doctor(args).await,
         Commands::Daemon { command } => run_daemon(command).await,
         Commands::Worker { command } => run_worker(command).await,
@@ -1618,6 +1659,196 @@ async fn run_preview_runtime(args: PreviewRuntimeArgs) -> Result<i32, ManoError>
     Ok(ExitCode::Success.as_i32())
 }
 
+async fn run_player(command: PlayerCommand) -> Result<i32, ManoError> {
+    match command {
+        PlayerCommand::Capture(args) => run_player_capture(args).await,
+    }
+}
+
+fn png_dimensions(bytes: &[u8]) -> Option<(u32, u32)> {
+    if bytes.len() < 24 || !bytes.starts_with(&[0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a]) {
+        return None;
+    }
+    let width = u32::from_be_bytes(bytes[16..20].try_into().ok()?);
+    let height = u32::from_be_bytes(bytes[20..24].try_into().ok()?);
+    if width == 0 || height == 0 {
+        return None;
+    }
+    Some((width, height))
+}
+
+fn tail_chars(text: &str, limit: usize) -> String {
+    let count = text.chars().count();
+    if count <= limit {
+        return text.to_string();
+    }
+    text.chars().skip(count - limit).collect()
+}
+
+async fn run_player_capture(args: PreviewPlayerCaptureArgs) -> Result<i32, ManoError> {
+    if args.width == 0
+        || args.height == 0
+        || args.width > 8192
+        || args.height > 8192
+        || u64::from(args.width) * u64::from(args.height) > 33_554_432
+    {
+        return Err(ManoError::InvalidInput(
+            "player capture width/height must be 1..8192 each with at most 33554432 total pixels"
+                .into(),
+        ));
+    }
+    if args.frames > 600 {
+        return Err(ManoError::InvalidInput(
+            "player capture frames must be between 0 and 600".into(),
+        ));
+    }
+    if args.timeout_ms == 0 || args.timeout_ms > 600_000 {
+        return Err(ManoError::InvalidInput(
+            "player capture timeout-ms must be between 1 and 600000".into(),
+        ));
+    }
+    if !args.exe.is_file() {
+        return Err(ManoError::InvalidInput(format!(
+            "player executable does not exist: {}",
+            args.exe.display()
+        )));
+    }
+    let directory = preview_output_directory(args.out.clone())?;
+    let stamp = preview_stamp();
+    let player_stem = args
+        .exe
+        .file_stem()
+        .and_then(|stem| stem.to_str())
+        .map(preview_safe_component)
+        .unwrap_or_else(|| "player".to_string());
+    let capture_path = directory.join(format!(
+        "player-{}-{}x{}-{}.png",
+        player_stem, args.width, args.height, stamp
+    ));
+    let log_path = std::env::temp_dir().join(format!(
+        "manou-player-capture-{}-{}.log",
+        stamp,
+        std::process::id()
+    ));
+    let _ = std::fs::remove_file(&capture_path);
+    let _ = std::fs::remove_file(&log_path);
+
+    let launch_args = vec![
+        "-force-d3d11".to_string(),
+        "-screen-fullscreen".to_string(),
+        "0".to_string(),
+        "-screen-width".to_string(),
+        args.width.to_string(),
+        "-screen-height".to_string(),
+        args.height.to_string(),
+        "-manoCapturePath".to_string(),
+        capture_path.to_string_lossy().into_owned(),
+        "-manoCaptureFrames".to_string(),
+        args.frames.to_string(),
+        "-logFile".to_string(),
+        log_path.to_string_lossy().into_owned(),
+    ];
+    let child = tokio::process::Command::new(&args.exe)
+        .args(&launch_args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .kill_on_drop(true)
+        .spawn()
+        .map_err(|error| {
+            ManoError::OperationFailed(format!(
+                "could not launch player {}: {error}",
+                args.exe.display()
+            ))
+        })?;
+    let mut child = child;
+    let wait_result =
+        tokio::time::timeout(Duration::from_millis(args.timeout_ms), child.wait()).await;
+    let (status, timed_out) = match wait_result {
+        Ok(Ok(status)) => (Some(status), false),
+        Ok(Err(error)) => {
+            return Err(ManoError::OperationFailed(format!(
+                "waiting for player {} failed: {error}",
+                args.exe.display()
+            )));
+        }
+        Err(_) => {
+            let _ = child.kill().await;
+            let _ = child.wait().await;
+            (None, true)
+        }
+    };
+    let log_text = std::fs::read_to_string(&log_path)
+        .map(|text| tail_chars(&text, 1200))
+        .unwrap_or_default();
+    if timed_out {
+        let _ = std::fs::remove_file(&log_path);
+        return Err(ManoError::OperationFailed(format!(
+            "player did not exit within {} ms; it was stopped. Is it built with the Mano runtime capture helper (com.manostudio.unity-mcp)? Log tail: {}",
+            args.timeout_ms, log_text
+        )));
+    }
+    if !capture_path.is_file() {
+        let _ = std::fs::remove_file(&log_path);
+        return Err(ManoError::OperationFailed(format!(
+            "player exited ({:?}) but wrote no capture. Rebuild it with the Mano runtime capture helper (com.manostudio.unity-mcp) and retry. Log tail: {}",
+            status.and_then(|status| status.code()),
+            log_text
+        )));
+    }
+    let bytes = std::fs::read(&capture_path).map_err(|error| {
+        ManoError::OperationFailed(format!(
+            "could not read player capture {}: {error}",
+            capture_path.display()
+        ))
+    })?;
+    let Some((png_width, png_height)) = png_dimensions(&bytes) else {
+        return Err(ManoError::OperationFailed(format!(
+            "player capture {} is not a valid PNG",
+            capture_path.display()
+        )));
+    };
+    let _ = std::fs::remove_file(&log_path);
+    let exit_code = status.and_then(|status| status.code());
+    if args.json {
+        println!(
+            "{}",
+            serde_json::to_string(&json!({
+                "success": true,
+                "kind": "player-frame-capture",
+                "player": args.exe.file_name().and_then(|name| name.to_str()).unwrap_or("player"),
+                "image": {
+                    "path": capture_path.display().to_string(),
+                    "width": png_width,
+                    "height": png_height,
+                    "bytes": bytes.len(),
+                },
+                "launch": {
+                    "mode": "windowed",
+                    "graphicsApi": "d3d11",
+                    "requestedWidth": args.width,
+                    "requestedHeight": args.height,
+                    "waitFrames": args.frames,
+                    "timeoutMs": args.timeout_ms,
+                    "exitCode": exit_code,
+                    "timedOut": false,
+                },
+                "helper": "mano-runtime-capture",
+            }))
+            .map_err(|error| ManoError::Protocol(error.to_string()))?
+        );
+    } else {
+        println!(
+            "Captured {} ({png_width}x{png_height}, player exit {})",
+            capture_path.display(),
+            exit_code
+                .map(|code| code.to_string())
+                .unwrap_or_else(|| "unknown".to_string())
+        );
+    }
+    Ok(ExitCode::Success.as_i32())
+}
+
 /// Map structured native mode/package rejections and unknown outcomes to the
 /// CLI's documented result codes. Ordinary tool errors remain 1.
 fn tool_error_exit_code(is_error: bool, content: Option<&Value>) -> i32 {
@@ -1984,7 +2215,8 @@ async fn run_doctor(args: DoctorArgs) -> Result<i32, ManoError> {
             "cliPreview": true,
             "mcpRuntimePreview": true,
             "cliRuntimePreview": true,
-            "note": "CLI preview scene/ui/runtime and MCP project-routed tools/resources/previews are implemented; interactive runtime player/input control, UI Toolkit runtime interaction, advanced parity and release gates remain in progress."
+            "cliPlayerCapture": true,
+            "note": "CLI preview scene/ui/runtime, explicit windowed-player capture via the Mano runtime helper, and MCP project-routed tools/resources/previews are implemented; interactive input driving, UI Toolkit runtime interaction, advanced parity and release gates remain in progress."
         },
         "upstream": {
             "attribution": "Powered by AnkleBreaker MCP",
@@ -2025,7 +2257,7 @@ async fn run_doctor(args: DoctorArgs) -> Result<i32, ManoError> {
             if hub_present { "present" } else { "not found" }
         );
         println!(
-            "Enhanced capabilities in this build: tool contracts/stdio, CLI supervisor + managed batch workers, project catalog, CLI preview scene/ui/runtime"
+            "Enhanced capabilities in this build: tool contracts/stdio, CLI supervisor + managed batch workers, project catalog, CLI preview scene/ui/runtime, CLI player capture"
         );
         println!(
             "Pending capabilities: runtime interactive preview, UI Toolkit runtime interaction, remaining parity validation and release gates"

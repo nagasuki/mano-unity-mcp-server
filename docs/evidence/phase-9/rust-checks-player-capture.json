@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "component": "rust-checks-player-capture",
+  "commands": [
+    "cargo fmt --all -- --check",
+    "cargo clippy --workspace --all-targets --all-features -- -D warnings",
+    "cargo test --workspace --all-features",
+    "cargo build --workspace --release"
+  ],
+  "result": "PASS",
+  "testsPassed": 77,
+  "testsFailed": 0,
+  "releaseBuildElapsed": "1m 42s",
+  "toolchain": "1.95.0-x86_64-pc-windows-gnu",
+  "cli": {
+    "playerSubcommands": ["capture"],
+    "playerHelpExit": 0,
+    "playerCaptureHelpExit": 0,
+    "doctorPlayerCapture": true
+  },
+  "notes": "After adding the host-side `manou player capture` command (explicit windowed D3D11 player launch, helper argument forwarding, timeout/kill, PNG header validation, JSON summary). The release binary was used for the shipped runtime helper smoke (12 assertions)."
+}

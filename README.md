@@ -48,10 +48,10 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
 | 3 — Batch Unity worker | PASS (batch scope) | Manifest+nonce authenticated `batch-gpu` worker; 10 cold launches, 401/403 checks, scene create/save/reopen; `batch-cpu` worker and graphics-null capture guard verified in Phase 6; GUI regression pending |
 | 4 — Shared supervisor | PASS (CLI + additive MCP tools) | Named-pipe daemon, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and nine additive `mano_*` tools exposed through MCP; full action-error matrix partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 blocked** (GUI-only visual SceneView focus, returns structured `mode_required` + safe alternative); headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
-| 6 — Native preview | IN_PROGRESS | `mano_preview_scene` verified at five sizes with decoded pixels, color/RSS bounds and batch-cpu `gpu_required`; `mano_preview_ui` verified for isolated uGUI prefab **and scene input**, TMP LiberationSans SDF and **UI Toolkit prefab+scene UIDocument** (UXML + PanelSettings.targetTexture), with approximate labels, guards and unchanged source hashes; `mano_preview_runtime` and `manou preview runtime` capture an offscreen Play Mode camera frame and restore stopped Play Mode; an explicit windowed D3D11 **standalone player harness** produced a real composed player frame (magenta camera plus blue uGUI overlay); interactive/input driving, productized player-frame tooling, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
+| 6 — Native preview | IN_PROGRESS | `mano_preview_scene` verified at five sizes with decoded pixels, color/RSS bounds and batch-cpu `gpu_required`; `mano_preview_ui` verified for isolated uGUI prefab **and scene input**, TMP LiberationSans SDF and **UI Toolkit prefab+scene UIDocument** (UXML + PanelSettings.targetTexture), with approximate labels, guards and unchanged source hashes; `mano_preview_runtime` and `manou preview runtime` capture an offscreen Play Mode camera frame and restore stopped Play Mode; the shipped Mano runtime capture helper + `manou player capture` produce a real composed player frame from a windowed D3D11 player (magenta camera plus blue uGUI overlay); the MCP runtime tool remains an offscreen camera capture; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
 | 7 — Advanced parity | pending | See `docs/PROGRESS.md` |
-| 8 — Execution parity | IN_PROGRESS | `unity_build` StandaloneWindows64 Release verified (0 errors, 191 artifact files); a built player was launched and its composed frame captured with an explicit windowed D3D11 harness; empty-scene error path verified; other targets/variants, productized player tooling, async package ops and multiplayer pending |
-| 9 — Workbench | IN_PROGRESS | `manou preview scene`, `manou preview ui` and `manou preview runtime` save native PNGs via the shared worker (runtime interactive is an explicit mode handoff); VS Code companion and project picker/inspector pending |
+| 8 — Execution parity | IN_PROGRESS | `unity_build` StandaloneWindows64 Release verified (0 errors, 191 artifact files); the shipped Mano runtime capture helper in the Unity package and `manou player capture` launch a built player, capture its composed frame and restore clean exit; empty-scene error path verified; other targets/variants, interactive player input, async package ops and multiplayer pending |
+| 9 — Workbench | IN_PROGRESS | `manou preview scene`, `manou preview ui` and `manou preview runtime` save native PNGs via the shared worker; `manou player capture` launches an explicit windowed player with the shipped runtime helper and saves a composed frame; VS Code companion and project picker/inspector pending |
 | 10 — Release gate | pending | See `docs/PROGRESS.md` |
 
 ## Build (developer)
@@ -134,6 +134,7 @@ manou preview scene --project MyGame --camera MainCamera --size 1920x1080 --json
 manou preview ui --project MyGame --prefab Assets/UI/Inventory.prefab --size 1920x1080 --json
 manou preview ui --project MyGame --scene Assets/Scenes/Menu.unity --size 1280x720 --json
 manou preview runtime --project MyGame --size 1280x720 --settle-ms 1000 --json
+manou player capture --exe Build/MyGame.exe --out ./captures --json
 $env:UNITY_BRIDGE_TIMEOUT='900000'; manou call unity_build --project MyGame --args-file build.json --json
 manou worker stop --project MyGame --json
 manou doctor --json
@@ -151,6 +152,14 @@ manou credits
 Play Mode on the managed worker and save an offscreen camera frame; this is not
 a composed Game View or interactive player. `--interactive`/`interactive:true`
 returns an explicit mode handoff and never launches a GUI.
+- `manou player capture --exe <player.exe> [--out <dir>] [--width W --height H]
+  [--frames N] [--timeout-ms MS] --json` launches a built player in an explicit
+  windowed Direct3D 11 session, lets the Mano runtime capture helper take a
+  composed frame, waits for the player to auto-exit, and saves the PNG. The
+  player must have been built after adding the Mano Unity package (its runtime
+  helper assembly is `Mano.UnityMcp.Runtime`). This opens a short-lived player
+  window, never a Unity Editor window. Batchmode player capture wrote only black
+  pixels in the verified environment; it is not used by this command.
 - `unity_build` is synchronous and can exceed the default bridge timeout; set
   `UNITY_BRIDGE_TIMEOUT=900000` (or higher) for cold builds. Verified for
   StandaloneWindows64 Release through `manou call unity_build`; built player

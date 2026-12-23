@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "phase": 6,
+  "component": "shipped-player-capture-helper-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "playerTarget": "StandaloneWindows64",
+    "frontend": "manou CLI player capture + code in the Mano Unity package runtime helper",
+    "pluginVersion": "2.42.0"
+  },
+  "assertions": [
+    "editor fixture scene created with a magenta camera and blue uGUI overlay",
+    "helper capture scene saved",
+    "player with the shipped Mano capture helper built successfully",
+    "capture player executable exists",
+    "manou player capture returned a success JSON summary",
+    "player capture identifies the shipped helper and windowed D3D11 launch",
+    "player exited cleanly after the helper captured its frame",
+    "captured frame PNG exists",
+    "CLI image dimensions match the actual PNG",
+    "captured player frame corner is magenta (got 255,0,255)",
+    "captured player frame center is blue from the scene uGUI overlay (got 0,0,255)",
+    "captured frame contains both camera and overlay pixels"
+  ],
+  "assertionsPassed": 12,
+  "build": {
+    "result": "Succeeded",
+    "totalErrors": 0,
+    "totalWarnings": 2,
+    "totalSizeBytes": 100423339,
+    "managedCodeVariant": "Release",
+    "outputRelativePath": ".work/helper-capture-build/ManoHelperCapture.exe"
+  },
+  "capture": {
+    "helper": "mano-runtime-capture",
+    "launch": {
+      "mode": "windowed",
+      "graphicsApi": "d3d11",
+      "requestedWidth": 320,
+      "requestedHeight": 180,
+      "waitFrames": 2,
+      "timeoutMs": 60000,
+      "exitCode": 0,
+      "timedOut": false
+    },
+    "image": {
+      "width": 320,
+      "height": 1080,
+      "bytes": 8599,
+      "relativePath": ".work/helper-capture-out"
+    },
+    "pixels": {
+      "corner": [
+        255,
+        0,
+        255
+      ],
+      "center": [
+        0,
+        0,
+        255
+      ],
+      "magentaSampledPixels": 64800,
+      "blueSampledPixels": 21600
+    },
+    "note": "The scene contains an editor-authored magenta camera and blue uGUI overlay; the runtime helper added by the Mano Unity package captured the composed frame and quit the player."
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "isError": false,
+      "resultBytes": 87
+    },
+    {
+      "tool": "unity_execute_code",
+      "isError": false,
+      "resultBytes": 140
+    },
+    {
+      "tool": "unity_scene_save",
+      "isError": false,
+      "resultBytes": 159
+    },
+    {
+      "tool": "unity_build",
+      "isError": false,
+      "resultBytes": 368
+    }
+  ],
+  "playerLaunchNote": "The player is launched explicitly in windowed D3D11 mode; a short-lived player window appears and auto-exits. No Unity Editor window is opened.",
+  "knownLimitations": [
+    "Only StandaloneWindows64 on Windows 11 with Unity 6000.6.0f1 and forced D3D11 is verified.",
+    "The player must be rebuilt after the Mano Unity package runtime helper is added; older players without the helper time out and are stopped by the CLI.",
+    "This is a host-side player capture command, not an MCP tool or interactive input driver."
+  ]
+}
