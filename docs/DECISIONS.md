@@ -331,6 +331,23 @@ tests or benchmarks. Statuses are explicit.
   responses; remove: 8.5s + 22.6s through two busy responses; package count
   50→51→50).
 
+## D-021 — Play Mode control and latest-frame profiler data verified; headless debugger limits recorded
+- Status: implemented and verified (2026-12-24); plugin fix `5c3dd8b`.
+- `unity_play_mode` verified via editor-state readback: play enters
+  playing/unpaused, pause toggles paused/unpaused while staying in Play Mode,
+  stop returns to edit mode.
+- `unity_profiler_frame_data` previously rejected the documented
+  `frameIndex:-1` default ("Frame -1 out of range"). The plugin now maps
+  negative or omitted indexes to `ProfilerDriver.lastFrameIndex`; the 25-assertion
+  smoke read latest main-thread timing/hierarchy data via both forms.
+- Frame Debugger enable/disable works, but a batch-gpu worker produced no
+  Game-view frame events while playing; `debugger/events` and
+  `debugger/event-details` remain headless limitations. The smoke records the
+  structured no-events response and does not promote those tools.
+- Matrix: verified 287, implemented_unverified 72, unverified 2, blocked 1.
+  Evidence: `docs/evidence/phase-8/playmode-profiler-smoke.json`,
+  `scripts/headless-playmode-profiler-smoke.mjs`.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

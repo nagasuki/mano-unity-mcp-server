@@ -28,8 +28,8 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and nine additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene/ui previews and runtime capture); compile-error/reload recovery verified; full action-error matrix still partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
-| 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs, physics/particles, audio/globals, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas, core utilities, memory/agent/preview metadata and ProBuilder (14/14), Shader Graph (14/14), Input System (8/8), MPPM (10/10), terrain details/holes/grid (7/7) and package-manager operations (5/5) verified (382 assertions across listed smokes); 157 advanced tools plus 8 additive Mano management tools promoted (`verified` 285); lighting, UMA/Amplify/VFX and debugger-event families remain pending |
-| 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); package search/add/remove verified with domain-reload polling (11 assertions); other targets/variants, interactive input, PlayMode step/pause, package failures, multiplayer and test pagination/cancellation pending |
+| 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs/profiler frame data, physics/particles, audio/globals, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas, core utilities, memory/agent/preview metadata and ProBuilder (14/14), Shader Graph (14/14), Input System (8/8), MPPM (10/10), terrain details/holes/grid (7/7) and package-manager operations (5/5) verified (407 assertions across listed smokes); 159 advanced tools plus 8 additive Mano management tools promoted (`verified` 287); lighting, UMA/Amplify/VFX, debugger-event and memory-snapshot families remain pending |
+| 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); package search/add/remove verified with domain-reload polling (11 assertions); Play Mode play/pause/stop and latest-frame profiler readback verified (25 assertions); other targets/variants, interactive input, PlayMode step/long-running, package failures, multiplayer and test pagination/cancellation pending |
 | 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build/bench, release packaging and optional VS Code companion are implemented; companion passes 23 mocked-host assertions and a 21-assertion VSIX package/isolated-install/list/uninstall smoke; live extension-host activation, installer/clean-machine rollback remain pending |
 | 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness (mock legacy + 5 ms-poll queue, optional warm batch-gpu worker reads); 41-assertion smoke with actual P50/P95/P99/variance/RSS; Node/GUI/batch-cpu/private-memory/1080p-capture/50-capture matrices and full release gate pending |
 
@@ -1455,9 +1455,30 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   - Limitation: one package add/remove pair only. Clients must retry the busy
     (CLI exit 3) responses after package-triggered domain reloads; the server
     does not wait automatically. No failure/conflict/downgrade/offline paths.
+- Play Mode/profiler smoke: `scripts/headless-playmode-profiler-smoke.mjs` —
+  **25 assertions passed**, evidence
+  `docs/evidence/phase-8/playmode-profiler-smoke.json`.
+  - Play Mode transitions were verified through editor state: play →
+    `isPlaying:true,isPaused:false`; pause toggles `isPaused` true then false
+    while playing; stop returns to `isPlaying:false`. A probe camera/cube scene
+    was created for the run.
+  - With the profiler enabled, both explicit `frameIndex:-1` and an omitted
+    frameIndex resolved to the latest recorded frame. The latest read returned
+    frame 3,666 (range 1,667–3,666), 0.563 ms total, 1,776.2 fps, 464 samples,
+    and five hierarchy items (PlayerLoop → UpdateScene → BatchModeUpdate → …).
+    The omitted-frameIndex read later resolved to frame 4,298. The plugin fix is
+    P-014 (`profiler/frame-data` maps negative indexes to lastFrameIndex).
+  - Frame Debugger enable/disable succeeded, but even while playing the
+    batch-gpu worker produced no Game-view frame events (structured no-events
+    error); `unity_debugger_events`/`unity_debugger_event_details` remain
+    unverified in headless mode.
+  - Promoted 2 tools: `unity_play_mode`, `unity_profiler_frame_data`. Final
+    matrix: **verified 287, implemented_unverified 72, unverified 2, blocked 1**.
+  - Not exercised: Play Mode step/long-running jobs, script-change reloads,
+    interactive input, deep profiling, non-main threads, frame-index browsing.
 - Still pending for Phase 8: interactive player input/control, other targets and
-  managed-code variants, Play Mode pause/step/long-running jobs, package
-  failure/conflict paths, multiplayer fixtures (MPPM/ParrelSync), build
+  managed-code variants, Play Mode step/long-running jobs, package failure/conflict
+  paths, multiplayer fixtures (MPPM/ParrelSync), build
   abort/oversize failure paths, test filter/pagination/cancellation coverage and
   build-cache behavior.
 

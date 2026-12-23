@@ -1,0 +1,272 @@
+{
+  "schemaVersion": 1,
+  "phase": 8,
+  "component": "playmode-profiler-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu managed worker, warm policy",
+    "frontend": "manou CLI generic call (native Rust routing)",
+    "pluginFix": "profiler/frame-data resolves frameIndex -1/omitted to latest recorded frame"
+  },
+  "assertions": [
+    "Play Mode probe scene has a camera and cube",
+    "editor starts in edit mode",
+    "profiler enable reports profilerEnabled true",
+    "play-mode play action succeeds",
+    "editor reports playing and unpaused after play",
+    "frameIndex -1: frame index is numeric",
+    "frameIndex -1: frame index is within recorded range",
+    "frameIndex -1: main-thread data is returned",
+    "frameIndex -1: frame timing/sample metadata is populated",
+    "frameIndex -1: timing hierarchy items are returned",
+    "frameIndex -1 respects maxItems",
+    "omitted frameIndex: frame index is numeric",
+    "omitted frameIndex: frame index is within recorded range",
+    "omitted frameIndex: main-thread data is returned",
+    "omitted frameIndex: frame timing/sample metadata is populated",
+    "omitted frameIndex: timing hierarchy items are returned",
+    "pause action toggles into paused state",
+    "editor reports paused while still playing",
+    "second pause action toggles back to unpaused",
+    "editor reports unpaused and still playing",
+    "Frame Debugger enable succeeds while playing",
+    "Frame Debugger disable succeeds",
+    "play-mode stop action succeeds",
+    "editor returns to edit mode after stop",
+    "profiler disable reports profilerEnabled false"
+  ],
+  "assertionsPassed": 25,
+  "results": {
+    "playMode": {
+      "entered": true,
+      "wait": {
+        "state": {
+          "isPlaying": true,
+          "isPaused": false,
+          "isCompiling": false,
+          "activeScene": "ManoPlayModeSmokeScene",
+          "activeScenePath": "Assets/ManoPlayModeSmokeScene.unity",
+          "sceneDirty": false,
+          "unityVersion": "6000.6.0f1",
+          "platform": "StandaloneWindows64",
+          "codeExecution": {
+            "metadataCacheEntries": 0,
+            "metadataReferenceImageBytes": 0,
+            "maxMetadataCacheEntries": 512,
+            "maxMetadataReferenceImageBytes": 134217728,
+            "metadataCacheHits": 0,
+            "metadataCacheMisses": 0,
+            "loadedSnippetAssembliesSinceReload": 0
+          }
+        },
+        "attempts": 1,
+        "elapsedMs": 7617
+      }
+    },
+    "profilerFrame": {
+      "latestFrameIndex": 4723,
+      "firstFrame": 2724,
+      "lastFrame": 4723,
+      "frameTotalMs": 0.682,
+      "frameGpuMs": 0,
+      "frameFps": 1466.9,
+      "sampleCount": 464,
+      "itemCount": 5,
+      "topItems": [
+        {
+          "name": "PlayerLoop",
+          "depth": 0,
+          "totalMs": 0.384
+        },
+        {
+          "name": "UpdateScene",
+          "depth": 1,
+          "totalMs": 0.367
+        },
+        {
+          "name": "PostLateUpdate.UpdateAudio",
+          "depth": 2,
+          "totalMs": 0.072
+        },
+        {
+          "name": "AudioManager.Update",
+          "depth": 3,
+          "totalMs": 0.071
+        },
+        {
+          "name": "SoundManager.Update",
+          "depth": 3,
+          "totalMs": 0
+        }
+      ],
+      "omittedFrameIndexReturned": 5355
+    },
+    "pauseToggle": {
+      "paused": true,
+      "resumed": true
+    },
+    "frameDebuggerObservation": {
+      "enabled": true,
+      "eventsError": true,
+      "eventText": "{\"success\":true,\"data\":{\"error\":\"No frame debugger events. Make sure the Frame Debugger is enabled (call debugger/enable) and the game has rendered at least one frame.\",\"eventCount\":0}}",
+      "note": "Batchmode worker did not produce Frame Debugger events; events/event-details remain unverified in headless mode."
+    },
+    "stop": {
+      "stopped": true,
+      "wait": {
+        "state": {
+          "isPlaying": false,
+          "isPaused": false,
+          "isCompiling": false,
+          "activeScene": "ManoPlayModeSmokeScene",
+          "activeScenePath": "Assets/ManoPlayModeSmokeScene.unity",
+          "sceneDirty": false,
+          "unityVersion": "6000.6.0f1",
+          "platform": "StandaloneWindows64",
+          "codeExecution": {
+            "metadataCacheEntries": 0,
+            "metadataReferenceImageBytes": 0,
+            "maxMetadataCacheEntries": 512,
+            "maxMetadataReferenceImageBytes": 134217728,
+            "metadataCacheHits": 0,
+            "metadataCacheMisses": 0,
+            "loadedSnippetAssembliesSinceReload": 0
+          }
+        },
+        "attempts": 1,
+        "elapsedMs": 234
+      },
+      "profilerDisabled": true
+    }
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_scene_save",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 118
+    },
+    {
+      "tool": "unity_execute_code",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 78
+    },
+    {
+      "tool": "unity_editor_state",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 556
+    },
+    {
+      "tool": "unity_profiler_enable",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 116
+    },
+    {
+      "tool": "unity_play_mode",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 56
+    },
+    {
+      "tool": "unity_editor_state",
+      "exitCode": 3,
+      "isError": true,
+      "resultBytes": 0
+    },
+    {
+      "tool": "unity_editor_state",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 544
+    },
+    {
+      "tool": "unity_profiler_frame_data",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 707
+    },
+    {
+      "tool": "unity_profiler_frame_data",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 703
+    },
+    {
+      "tool": "unity_play_mode",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 73
+    },
+    {
+      "tool": "unity_editor_state",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 543
+    },
+    {
+      "tool": "unity_play_mode",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 74
+    },
+    {
+      "tool": "unity_editor_state",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 544
+    },
+    {
+      "tool": "unity_debugger_enable",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 87
+    },
+    {
+      "tool": "unity_debugger_events",
+      "exitCode": 1,
+      "isError": true,
+      "resultBytes": 185
+    },
+    {
+      "tool": "unity_debugger_enable",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 88
+    },
+    {
+      "tool": "unity_play_mode",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 56
+    },
+    {
+      "tool": "unity_editor_state",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 545
+    },
+    {
+      "tool": "unity_profiler_enable",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 121
+    }
+  ],
+  "limitations": [
+    "Profiler frame data was read for the main thread, at the latest recorded frame, with five hierarchy items; deep profiling, other threads, frame-index browsing and long-running profiling were not exercised.",
+    "Play Mode play/pause-toggle/stop and editor-state transitions were verified. Play Mode step, long-running jobs, domain-reload behavior with script changes and interactive game input were not.",
+    "A Frame Debugger was enabled while playing and queried, but the batchmode worker produced no Game-view frame events (structured no-events error). Frame Debugger events/event-details remain unverified in headless mode.",
+    "Only Windows 11 x64 and Unity 6000.6.0f1 were tested."
+  ]
+}

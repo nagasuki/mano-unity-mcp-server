@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 74,
-    "verified": 285,
+    "implementedUnverified": 72,
+    "verified": 287,
     "blocked": 1
   },
   "entries": [
@@ -1566,16 +1566,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:3295dd823237f2766dcff6440b002a767b53a745898cd4ea41905a64a866f566;handler:playMode,getEditorState",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "batch-gpu worker",
+      "requirements": "Verified: play transitions editor state to isPlaying=true/isPaused=false; pause toggles isPaused true then false while still playing; stop returns isPlaying=false in edit mode. State transitions were polled via unity_editor_state and reached after each action.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_play_mode",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_play_mode]"
-      ]
+      "nativeTestId": "native:phase8:playmode-profiler-smoke:unity_play_mode",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_play_mode]docs/evidence/phase-8/playmode-profiler-smoke.jsonscripts/headless-playmode-profiler-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 on a batch-gpu worker.",
+        "Pause is a toggle; Play Mode step/advance, long-running jobs, script-change domain reloads and interactive input were not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_execute_menu_item",
@@ -5911,16 +5916,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:93fa0f369695270ddfc1007ba6bb8a974c512ab0b78e1eac2acbc33e05d891d6;handler:getProfilerFrameData",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "batch-gpu worker",
+      "requirements": "Verified in Play Mode with the profiler enabled: both frameIndex -1 and an omitted frameIndex resolved to the latest recorded frame, returning main-thread frame timing, sample count and up to five hierarchy items (PlayerLoop/UpdateScene/BatchModeUpdate/etc.).",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_profiler_frame_data",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_profiler_frame_data]"
-      ]
+      "nativeTestId": "native:phase8:playmode-profiler-smoke:unity_profiler_frame_data",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_profiler_frame_data]docs/evidence/phase-8/playmode-profiler-smoke.jsonscripts/headless-playmode-profiler-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 on a batch-gpu worker.",
+        "Only main-thread latest-frame reads with five items were verified; deep profiling, other threads, frame browsing, long recordings and non-Play Mode data were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_profiler_analyze",
@@ -5988,9 +5998,8 @@
       "contractTestId": "oracle:differential:unity_debugger_events",
       "nativeTestId": null,
       "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_debugger_events]"
-      ]
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_debugger_events]docs/evidence/phase-8/playmode-profiler-smoke.json",
+      "knownLimitations": "Play Mode smoke (2026-12-24): Frame Debugger enable worked, but a batch-gpu worker produced no Game-view frame events while playing; debugger/events returned structured no-events. Event/event-detail capture remains unverified in headless mode."
     },
     {
       "id": "unity_debugger_event_details",
@@ -6008,9 +6017,8 @@
       "contractTestId": "oracle:differential:unity_debugger_event_details",
       "nativeTestId": null,
       "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_debugger_event_details]"
-      ]
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_debugger_event_details]docs/evidence/phase-8/playmode-profiler-smoke.json",
+      "knownLimitations": "Play Mode smoke (2026-12-24): Frame Debugger enable worked, but a batch-gpu worker produced no Game-view frame events while playing; debugger/events returned structured no-events. Event/event-detail capture remains unverified in headless mode."
     },
     {
       "id": "unity_memory_status",
