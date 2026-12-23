@@ -137,6 +137,22 @@ tests or benchmarks. Statuses are explicit.
 - The batch-cpu mode itself is now verified for managed-worker startup and
   non-rendering commands; full batch-cpu authoring parity remains untested.
 
+## D-012 — Converted overlay-canvas UI snapshots are labeled approximate
+- Status: accepted and verified (2026-12-23)
+- Unity's ScreenSpaceOverlay canvases cannot be captured as a composed Game
+  View overlay through `Camera.Render`. `mano_preview_ui` therefore converts
+  overlay canvases on the isolated copy to ScreenSpaceCamera and captures via a
+  private camera/RenderTexture. This is a real native uGUI snapshot but not an
+  exact composed Game View capture.
+- The plugin route reports `convertedOverlayCanvases`, `approximate` and a
+  reason. The MCP metadata marks `approximate:true` and
+  `convertedOverlayCanvases` whenever overlay canvases were converted; if the
+  conversion count cannot be read, the result is conservatively treated as
+  approximate.
+- Exact composed overlay/runtime frames remain the job of the future runtime
+  preview path; the UI preview must never claim to be that path.
+- Verified for both uGUI prefab and additive-scene inputs (35-assertion smoke).
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

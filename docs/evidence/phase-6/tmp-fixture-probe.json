@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "phase": 6,
+  "component": "tmp-fixture-readiness-probe",
+  "status": "not-verified",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu",
+    "comUnityUgui": "2.6.0"
+  },
+  "probes": [
+    {
+      "name": "TMPro.TextMeshProUGUI and TMPro.TMP_FontAsset types load from Unity.TextMeshPro",
+      "result": true
+    },
+    {
+      "name": "Resources.GetBuiltinResource<Font>(\"LegacyRuntime.ttf\")",
+      "result": true
+    },
+    {
+      "name": "TMP_FontAsset.CreateFontAsset(Font) using the built-in font",
+      "result": "returned null"
+    },
+    {
+      "name": "Assets/TextMesh Pro TMP Essential Resources present in fixture",
+      "result": false
+    }
+  ],
+  "conclusion": "TMP assemblies are present but the fixture has no TMP Essential Resources and TMP_FontAsset.CreateFontAsset returned null for the built-in font. TMP text/rendering is therefore not claimed; Phase-6 TMP verification requires importing TMP resources or supplying a usable TTF/font asset fixture."
+}

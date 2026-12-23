@@ -167,14 +167,18 @@ scene and returns one PNG image block per requested viewport size:
   `4k` or `ultrawide`, up to 67,108,864 requested pixels total per call.
 - Each returned image has metadata `manoPreview.kind: "ui-prefab-capture"` or
   `"ui-scene-capture"`, `runtimeFrame:false`, `prefab`/`scene`, `requestedSize`
-  and `state:"default"`.
+  and `state:"default"`. When ScreenSpaceOverlay canvases are converted for
+  camera capture on the copy, the metadata is labeled `approximate:true` with
+  `convertedOverlayCanvases` and an approximationReason; this is not an exact
+  composed Game View overlay capture.
 - The source copy is isolated: ScreenSpaceOverlay canvases on the copy are
   rendered as ScreenSpaceCamera through a preview camera/RenderTexture; the
   source prefab/scene files and current scene are not saved or rewritten, and
   the previous active scene is restored afterward. Legacy Text pixels were
   verified at 1280x720 for prefab and scene input; TMP text is only attempted
-  when TMPro types are present and has not been fixture-verified. UI Toolkit is
-  not implemented yet.
+  when TMPro types are present and has not been fixture-verified (a
+  `TMP_FontAsset.CreateFontAsset(LegacyRuntime.ttf)` probe returned null in
+  this fixture). UI Toolkit is not implemented yet.
 - TMP-specific fixtures, presenter state variants, preview caching/cleanup and
   runtime interactive preview remain Phase-6 work.
 

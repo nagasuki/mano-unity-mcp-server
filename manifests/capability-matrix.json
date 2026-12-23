@@ -10235,10 +10235,11 @@
       "expectedContract": "Implemented and verified in its declared phase",
       "nativeTestId": null,
       "status": "implemented_unverified",
-      "requirements": "Exposed via MCP `mano_preview_ui`. uGUI prefab input and additive scene input verified in batch-gpu at 320x180 and 1280x720: 2 PNG blocks per input, decoded magenta swatch/white legacy Text pixels, prefab/scene metadata, scene_already_open guard, state/missing-prefab rejection, unchanged source hashes and restored previous active scene. TMP verification, UI Toolkit, non-default state variants and caching/runtime preview pending.",
+      "requirements": "Exposed via MCP `mano_preview_ui`. uGUI prefab and additive scene inputs verified in batch-gpu at 320x180/1280x720 (2 PNG blocks per input, decoded magenta swatch/white legacy Text pixels, prefab/scene metadata, scene_already_open guard, state/missing-prefab rejection, unchanged source hashes, restored previous active scene). ScreenSpaceOverlay canvases are converted on the isolated copy and labeled approximate:true with convertedOverlayCanvases and reason. TMP fixtures, UI Toolkit, non-default state variants and caching/runtime preview pending.",
       "knownLimitations": [
         "uGUI prefab and additive scene input verified; TMP fixtures, UI Toolkit, and non-default presenter state variants are not verified.",
-        "Scene preview opens an additive copy; editor callbacks from scene/prefab scripts are not sandboxed (no files are saved).",
+        "TMP_FontAsset.CreateFontAsset(LegacyRuntime.ttf) returned null in the fixture (TMP Essential Resources not imported); TMP rendering is not claimed.",
+        "ScreenSpaceOverlay snapshots are approximate (converted to ScreenSpaceCamera on an isolated copy), not exact composed Game View captures.",
         "Runtime interactive preview and caching/cleanup pending.",
         "No-GPU capture path is guarded (batch-cpu returns gpu_required)."
       ],
@@ -10247,7 +10248,8 @@
         "docs/evidence/headless/mcp-project-routing-smoke.json",
         "scripts/headless-ui-preview-smoke.mjs",
         "Editor/MCPPreviewCommands.cs",
-        "crates/mano-mcp/src/server.rs"
+        "crates/mano-mcp/src/server.rs",
+        "docs/evidence/phase-6/tmp-fixture-probe.json"
       ],
       "contractTestId": "mcp:tools-list:additive-mano"
     },

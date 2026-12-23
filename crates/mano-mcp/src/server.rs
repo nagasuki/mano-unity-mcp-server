@@ -139,6 +139,35 @@ fn parse_preview_size(value: Option<&str>) -> Result<(u16, u16), ManoError> {
     Ok((width as u16, height as u16))
 }
 
+fn find_nested_key<'a>(value: &'a Value, key: &str) -> Option<&'a Value> {
+    match value {
+        Value::Object(object) => {
+            if let Some(found) = object.get(key) {
+                return Some(found);
+            }
+            object
+                .values()
+                .find_map(|child| find_nested_key(child, key))
+        }
+        Value::Array(items) => items.iter().find_map(|child| find_nested_key(child, key)),
+        _ => None,
+    }
+}
+
+fn response_converted_overlay_count(response: &ToolResponse) -> Option<u64> {
+    for block in &response.content {
+        if let ContentBlock::Text(text) = block
+            && let Ok(parsed) = serde_json::from_str::<Value>(&text.text)
+            && let Some(Value::Number(number)) =
+                find_nested_key(&parsed, "convertedOverlayCanvases")
+            && let Some(count) = number.as_u64()
+        {
+            return Some(count);
+        }
+    }
+    None
+}
+
 fn annotate_preview_metadata(response: &mut ToolResponse, info: Value) {
     for block in response.content.iter_mut().rev() {
         if let ContentBlock::Text(text) = block
@@ -378,11 +407,24 @@ impl ManoMcpServer {
             if response.is_error {
                 return Ok(tool_response_into_mcp(response));
             }
+            let overlay_count = response_converted_overlay_count(&response);
+            let approximate = overlay_count.map(|count| count > 0).unwrap_or(true);
+            let approximation_reason = match overlay_count {
+                Some(count) if count > 0 => {
+                    "ScreenSpaceOverlay canvases were converted to ScreenSpaceCamera on the isolated copy for camera capture; this is not a composed Game View overlay capture."
+                }
+                Some(_) => "",
+                None => {
+                    "Overlay conversion status could not be read from the native preview result; the snapshot is treated as approximate."
+                }
+            };
             let mut preview_info = json!({
                 "kind": if source_kind == "scene" { "ui-scene-capture" } else { "ui-prefab-capture" },
                 "source": "native uGUI isolated additive scene / ScreenSpaceCamera RenderTexture",
                 "runtimeFrame": false,
-                "approximateOverlay": false,
+                "approximate": approximate,
+                "convertedOverlayCanvases": overlay_count,
+                "approximationReason": approximation_reason,
                 "project": project,
                 "requestedSize": label,
                 "state": if state.is_empty() { "default" } else { state },

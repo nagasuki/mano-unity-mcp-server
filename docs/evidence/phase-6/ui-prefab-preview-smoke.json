@@ -19,6 +19,7 @@
     "mano_preview_ui returned two image blocks for two sizes",
     "mano_preview_ui metadata appears once per requested size",
     "UI preview metadata identifies prefab capture and non-runtime frames",
+    "overlay-canvas conversion is labeled approximate with a reason",
     "UI preview metadata records both requested sizes",
     "UI preview image MIME is image/png",
     "UI preview image MIME is image/png",
@@ -35,6 +36,7 @@
     "missing UI prefab returns structured asset_not_found",
     "mano_preview_ui scene input returned two image blocks",
     "scene UI preview metadata identifies ui-scene-capture and the source scene",
+    "scene UI overlay-canvas conversion is labeled approximate",
     "scene UI preview image MIME is image/png",
     "scene UI preview image MIME is image/png",
     "scene UI preview PNG dimensions match the two requested viewports",
@@ -108,7 +110,9 @@
         "kind": "ui-scene-capture",
         "source": "native uGUI isolated additive scene / ScreenSpaceCamera RenderTexture",
         "runtimeFrame": false,
-        "approximateOverlay": false,
+        "approximate": true,
+        "convertedOverlayCanvases": 1,
+        "approximationReason": "ScreenSpaceOverlay canvases were converted to ScreenSpaceCamera on the isolated copy for camera capture; this is not a composed Game View overlay capture.",
         "project": "phase5-upm-fixture",
         "requestedSize": "320x180",
         "state": "default",
@@ -119,7 +123,9 @@
         "kind": "ui-scene-capture",
         "source": "native uGUI isolated additive scene / ScreenSpaceCamera RenderTexture",
         "runtimeFrame": false,
-        "approximateOverlay": false,
+        "approximate": true,
+        "convertedOverlayCanvases": 1,
+        "approximationReason": "ScreenSpaceOverlay canvases were converted to ScreenSpaceCamera on the isolated copy for camera capture; this is not a composed Game View overlay capture.",
         "project": "phase5-upm-fixture",
         "requestedSize": "1280x720",
         "state": "default",
@@ -134,7 +140,9 @@
       "kind": "ui-prefab-capture",
       "source": "native uGUI isolated additive scene / ScreenSpaceCamera RenderTexture",
       "runtimeFrame": false,
-      "approximateOverlay": false,
+      "approximate": true,
+      "convertedOverlayCanvases": 1,
+      "approximationReason": "ScreenSpaceOverlay canvases were converted to ScreenSpaceCamera on the isolated copy for camera capture; this is not a composed Game View overlay capture.",
       "project": "phase5-upm-fixture",
       "requestedSize": "320x180",
       "state": "default",
@@ -145,7 +153,9 @@
       "kind": "ui-prefab-capture",
       "source": "native uGUI isolated additive scene / ScreenSpaceCamera RenderTexture",
       "runtimeFrame": false,
-      "approximateOverlay": false,
+      "approximate": true,
+      "convertedOverlayCanvases": 1,
+      "approximationReason": "ScreenSpaceOverlay canvases were converted to ScreenSpaceCamera on the isolated copy for camera capture; this is not a composed Game View overlay capture.",
       "project": "phase5-upm-fixture",
       "requestedSize": "1280x720",
       "state": "default",
@@ -154,15 +164,15 @@
     }
   ],
   "sourcePreservation": {
-    "prefabSha256Before": "009b47033a5c072b430acb526aed3a23d940ecbceb2cffdbea1d62ef7b963ff1",
-    "prefabSha256After": "009b47033a5c072b430acb526aed3a23d940ecbceb2cffdbea1d62ef7b963ff1",
-    "sceneSha256Before": "d5b5a54ff11023a0798f67b700e44f576af63ee5f38730f6eb9dc0c501f5de1e",
-    "sceneSha256After": "d5b5a54ff11023a0798f67b700e44f576af63ee5f38730f6eb9dc0c501f5de1e"
+    "prefabSha256Before": "503e017248b64473ecbe186500182aa6db3d3b4aac64f761a9795e05e45b1f72",
+    "prefabSha256After": "503e017248b64473ecbe186500182aa6db3d3b4aac64f761a9795e05e45b1f72",
+    "sceneSha256Before": "e15b37acf8487991afb6a07f63b51f85b6e090564c4cd0c42f2f6a3f8fc89ad2",
+    "sceneSha256After": "e15b37acf8487991afb6a07f63b51f85b6e090564c4cd0c42f2f6a3f8fc89ad2"
   },
   "toolsList": {
-    "additiveMano": 8,
+    "total": 88,
     "upstream": 80,
-    "total": 88
+    "additiveMano": 8
   },
   "knownLimitations": [
     "Geometry/script side effects: opening a scene/prefab in edit mode can run editor callbacks; no source files are saved or rewritten but arbitrary script side effects are not sandboxed.",
@@ -170,7 +180,8 @@
     "UI Toolkit (UIDocument) previews are not verified.",
     "TMP text rebuild is attempted by reflection when TMPro types exist, but TMP coverage was not verified in this smoke.",
     "batch-cpu capture requires the graphics guard path (no preview).",
-    "No per-call caching; preview objects and render textures are destroyed in finally."
+    "No per-call caching; preview objects and render textures are destroyed in finally.",
+    "Overlay canvases are converted to camera rendering on an isolated copy and labeled approximate; these are not exact composed Game View captures."
   ],
-  "note": "Real MCP stdio against an isolated worker: uGUI prefab input and additive scene input at 320x180/1280x720; decoded magenta swatch and legacy Text pixels; scene metadata ui-scene-capture; already-open scene, non-default state and missing prefab rejected; source prefab/scene hashes unchanged; previous active scene restored."
+  "note": "Real MCP stdio against an isolated worker: uGUI prefab and additive scene inputs at 320x180/1280x720; magenta swatch and legacy Text pixels; overlay-canvas conversion labeled approximate with convertedOverlayCanvases and reason; scene_already_open/missing-prefab/state rejection; source hashes unchanged; previous active scene restored."
 }

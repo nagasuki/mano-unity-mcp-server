@@ -689,8 +689,8 @@ scenes/prefabs. A managed Unity batch worker process is used under the hood
   EditMode job succeeded (1 passed, 0 failed)**. Evidence:
   `docs/evidence/headless/mcp-project-routing-smoke.json` and
   `docs/evidence/phase-6/scene-preview-smoke.json`.
-- Dedicated UI preview smoke: **33 assertions / 2 image blocks per input
-  (prefab and scene)**. Evidence:
+- Dedicated UI preview smoke: **35 assertions / 2 image blocks per input
+  (prefab and scene)**, including approximate labeling assertions. Evidence:
   `docs/evidence/phase-6/ui-prefab-preview-smoke.json`.
 - Rust workspace checks after adding the tools/previews: fmt, Clippy
   `-D warnings`, **77/77 tests** and release build (1m29s) pass. Evidence:
@@ -759,7 +759,7 @@ MCP stdio:
   active scene, and closes the copy without saving. Source prefab and scene files
   are never saved or rewritten.
 - Verified via real MCP stdio (`scripts/headless-ui-preview-smoke.mjs`,
-  **33 assertions**):
+  **35 assertions**):
   - prefab input with `sizes:["320x180","1280x720"]` returned exactly **2 PNG
     image blocks** with decoded IHDR 320x180/1280x720 and `manoPreview.kind =
     "ui-prefab-capture"`, `runtimeFrame:false`, prefab path and requestedSize;
@@ -774,9 +774,22 @@ MCP stdio:
   - previewing the currently open scene returns structured
     `scene_already_open`; missing prefab/scene returns `asset_not_found`;
     non-default state is rejected, not silently ignored.
+  - Overlay-canvas conversion is now labeled faithfully: each Mano metadata
+    block for both inputs carries `approximate:true`,
+    `convertedOverlayCanvases:1` and an approximationReason explaining that the
+    ScreenSpaceOverlay canvas was converted to ScreenSpaceCamera on the
+    isolated copy for camera capture; it is not an exact composed Game View
+    overlay capture. (ScreenSpaceCamera/WorldSpace-native canvases would report
+    approximate:false.)
+- TMP readiness probe (not a TMP preview claim): TMP assemblies and
+  Scene/`TMP_FontAsset` types are present in the fixture, but
+  `TMP_FontAsset.CreateFontAsset(LegacyRuntime.ttf)` returned null and TMP
+  Essential Resources are not imported. The smoke therefore does not claim TMP
+  rendering. Evidence: `docs/evidence/phase-6/tmp-fixture-probe.json`.
 - Evidence: `docs/evidence/phase-6/ui-prefab-preview-smoke.json`. Matrix:
-  `mano_preview_ui` = `implemented_unverified` (prefab + scene paths tested;
-  TMP-specific fixtures, UI Toolkit and state variants not yet verified).
+  `mano_preview_ui` = `implemented_unverified` (prefab + scene paths tested and
+  overlay approximation labeled; TMP fixtures, UI Toolkit and state variants
+  not yet verified).
 - Still required for Phase 6: non-default presenter states, TMP and UI Toolkit
   isolated previews, runtime actual-frame capture/interactive player path,
   preview caching/cleanup, and URP/HDRP verification matrices.

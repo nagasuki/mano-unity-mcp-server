@@ -301,6 +301,10 @@ try {
     metadataBlocks.every((info) => info.kind === "ui-prefab-capture" && info.runtimeFrame === false && info.prefab === "Assets/ManoUiPreviewFixture.prefab"),
     "UI preview metadata identifies prefab capture and non-runtime frames",
   );
+  assert(
+    metadataBlocks.every((info) => info.approximate === true && info.convertedOverlayCanvases >= 1 && String(info.approximationReason).includes("ScreenSpaceOverlay")),
+    "overlay-canvas conversion is labeled approximate with a reason",
+  );
   const requestedSizes = new Set(metadataBlocks.map((info) => info.requestedSize));
   assert(requestedSizes.has("320x180") && requestedSizes.has("1280x720"), "UI preview metadata records both requested sizes");
 
@@ -375,6 +379,10 @@ try {
       ),
     "scene UI preview metadata identifies ui-scene-capture and the source scene",
   );
+  assert(
+    sceneMetadataBlocks.every((info) => info.approximate === true && info.convertedOverlayCanvases >= 1),
+    "scene UI overlay-canvas conversion is labeled approximate",
+  );
   const sceneDecoded = scenePreview.images.map((image) => {
     assert(image.mimeType === "image/png", "scene UI preview image MIME is image/png");
     return decodePng(Buffer.from(image.data.replace(/^data:image\/png;base64,/, ""), "base64"));
@@ -442,6 +450,7 @@ try {
       "TMP text rebuild is attempted by reflection when TMPro types exist, but TMP coverage was not verified in this smoke.",
       "batch-cpu capture requires the graphics guard path (no preview).",
       "No per-call caching; preview objects and render textures are destroyed in finally.",
+      "Overlay canvases are converted to camera rendering on an isolated copy and labeled approximate; these are not exact composed Game View captures.",
     ],
   };
   console.log(`UI preview smoke passed: ${assertions.length} assertions, previews ${preview.images.length}`);
