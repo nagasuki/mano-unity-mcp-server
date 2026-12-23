@@ -1,0 +1,313 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "optional-packages-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu managed worker, warm policy",
+    "frontend": "manou CLI generic call (native Rust routing)",
+    "fixture": "disposable copy of the phase-5 fixture plus optional packages",
+    "fixtureSetupScript": "scripts/new-optional-packages-fixture.ps1",
+    "workerStartupTimeoutMs": 1200000
+  },
+  "assertions": [
+    "package list reports the optional-package fixture inventory",
+    "package list contains com.unity.probuilder 6.1.4",
+    "package list contains com.unity.inputsystem 1.20.2",
+    "package list contains com.unity.memoryprofiler 1.2.2",
+    "package list contains com.unity.multiplayer.playmode 3.0.0",
+    "packages/info returns metadata for com.unity.probuilder",
+    "packages/info returns metadata for com.unity.inputsystem",
+    "packages/info returns metadata for com.unity.memoryprofiler",
+    "packages/info returns metadata for com.unity.multiplayer.playmode",
+    "ProBuilder creates a cube shape",
+    "ProBuilder cube reports six faces and 24 vertices",
+    "ProBuilder info reports the editable cube topology",
+    "ProBuilder info reports edges and bounds",
+    "Shader Graph is installed and VFX Graph is absent",
+    "Shader Graph status advertises the graph APIs",
+    "Shader Graph list returns installed graphs",
+    "Shader Graph list entries include asset paths and property counts",
+    "Shader Graph creates a blank graph asset",
+    "Shader Graph info reads the created graph metadata",
+    "Shader Graph node types include AddNode",
+    "Input System creates an .inputactions asset with one map",
+    "Input System info reports the initial Gameplay map",
+    "Input System adds a second action map",
+    "Input System adds a Value action",
+    "Input System adds a keyboard binding",
+    "Input System info shows the added action and expected control type after save",
+    "Input System info shows the keyboard binding after save",
+    "Input System removes the action",
+    "Input System removes the UI map",
+    "Input System info confirms the final map is empty",
+    "MPPM info reports an available, initialized package",
+    "MPPM info reports version and main-editor identity",
+    "MPPM status returns scenario execution state fields",
+    "MPPM list-scenarios returns a consistent scenario list",
+    "MPPM info includes a tags array",
+    "memory status reports the installed Memory Profiler package and snapshot command",
+    "memory snapshot reports the known Memory Profiler experimental API gap"
+  ],
+  "assertionsPassed": 37,
+  "results": {
+    "packages": {
+      "count": 54,
+      "present": [
+        {
+          "name": "com.unity.probuilder",
+          "version": "6.1.4",
+          "source": "Registry"
+        },
+        {
+          "name": "com.unity.inputsystem",
+          "version": "1.20.2",
+          "source": "Registry"
+        },
+        {
+          "name": "com.unity.memoryprofiler",
+          "version": "1.2.2",
+          "source": "Registry"
+        },
+        {
+          "name": "com.unity.multiplayer.playmode",
+          "version": "3.0.0",
+          "source": "BuiltIn"
+        }
+      ]
+    },
+    "packageInfo": {
+      "directPackageInfoVerified": [
+        "com.unity.probuilder",
+        "com.unity.inputsystem",
+        "com.unity.memoryprofiler",
+        "com.unity.multiplayer.playmode"
+      ]
+    },
+    "probuilder": {
+      "shape": "cube",
+      "faceCount": 6,
+      "vertexCount": 24,
+      "edgeCount": 24,
+      "isProBuilder": true
+    },
+    "shaderGraph": {
+      "installed": true,
+      "vfxInstalled": false,
+      "listTotalFound": 5,
+      "nodeTypeCount": 200,
+      "blankGraphCreated": true
+    },
+    "input": {
+      "created": true,
+      "addMap": true,
+      "addAction": true,
+      "addBinding": true,
+      "removeAction": true,
+      "removeMap": true,
+      "finalMapCount": 1
+    },
+    "mppm": {
+      "available": true,
+      "version": "3.0.0",
+      "packageInstalled": true,
+      "playerWorkflowInitialized": true,
+      "scenarioCount": 0,
+      "isRunning": false
+    },
+    "memoryProfiler": {
+      "packageInstalled": true,
+      "totalAllocatedMB": 479.35
+    },
+    "memorySnapshotGuard": {
+      "packageInstalled": true,
+      "failed": true,
+      "error": "MemoryProfiler experimental API not found in this Unity version."
+    }
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_scene_save",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 118
+    },
+    {
+      "tool": "unity_packages_list",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 17427
+    },
+    {
+      "tool": "unity_packages_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 805
+    },
+    {
+      "tool": "unity_packages_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 499
+    },
+    {
+      "tool": "unity_packages_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 774
+    },
+    {
+      "tool": "unity_packages_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 375
+    },
+    {
+      "tool": "unity_probuilder_create_shape",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 253
+    },
+    {
+      "tool": "unity_probuilder_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 341
+    },
+    {
+      "tool": "unity_shadergraph_status",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 285
+    },
+    {
+      "tool": "unity_shadergraph_list",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 1048
+    },
+    {
+      "tool": "unity_shadergraph_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 253
+    },
+    {
+      "tool": "unity_shadergraph_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 356
+    },
+    {
+      "tool": "unity_shadergraph_get_node_types",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 21137
+    },
+    {
+      "tool": "unity_asset_delete",
+      "isError": true,
+      "exitCode": 1,
+      "resultBytes": 104
+    },
+    {
+      "tool": "unity_input_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 137
+    },
+    {
+      "tool": "unity_input_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 296
+    },
+    {
+      "tool": "unity_input_add_map",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 130
+    },
+    {
+      "tool": "unity_input_add_action",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 163
+    },
+    {
+      "tool": "unity_input_add_binding",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 171
+    },
+    {
+      "tool": "unity_input_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 615
+    },
+    {
+      "tool": "unity_input_remove_action",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 145
+    },
+    {
+      "tool": "unity_input_remove_map",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 133
+    },
+    {
+      "tool": "unity_input_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 296
+    },
+    {
+      "tool": "unity_mppm_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 229
+    },
+    {
+      "tool": "unity_mppm_status",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 128
+    },
+    {
+      "tool": "unity_mppm_list_scenarios",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_memory_status",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 284
+    },
+    {
+      "tool": "unity_memory_snapshot",
+      "isError": true,
+      "exitCode": 1,
+      "resultBytes": 100
+    }
+  ],
+  "limitations": [
+    "Optional packages were present via registry/Unity dependencies: ProBuilder 6.1.4, Input System 1.20.2, Memory Profiler 1.2.2, Multiplayer Play Mode 3.0.0; Shader Graph 17.6.0 was installed via ProBuilder's dependency. UMA and Amplify Shader Editor are Asset Store packages and were not installed.",
+    "Only basic operations were verified per family: ProBuilder create/info; Shader Graph status/list/create/info/node-type catalog; Input System create/info/add-map/add-action/add-binding/remove-action/remove-map; MPPM status/info/list-scenarios. Deep ProBuilder editing, Shader Graph node editing, Input composite bindings, MPPM scenario/player execution, package add/remove/search and other optional families remain unverified.",
+    "Memory Profiler's snapshot API still fails with 'MemoryProfiler experimental API not found in this Unity version' even with the package installed; that failure was observed and recorded, not promoted as success.",
+    "VFX Graph is not installed and its tools were not exercised. The package manager add/remove paths were not exercised in this smoke.",
+    "First import after adding packages needs a longer startup budget; the worker readiness fix lets capability verification use that budget. Only Windows 11 x64, Unity 6000.6.0f1 was exercised."
+  ]
+}

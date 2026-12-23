@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 132,
-    "verified": 227,
+    "implementedUnverified": 113,
+    "verified": 246,
     "blocked": 1
   },
   "entries": [
@@ -2545,16 +2545,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:listPackages",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified with the optional fixture: returned count 54 and installed package records, including ProBuilder, Input System, Memory Profiler and MPPM with expected versions/sources.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_packages_list",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_packages_list]"
-      ]
+      "nativeTestId": "native:phase7:optional-packages-smoke:unity_packages_list",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_packages_list]docs/evidence/phase-7/optional-packages-smoke.jsonscripts/headless-optional-packages-smoke.mjsscripts/new-optional-packages-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and a disposable fixture carrying ProBuilder 6.1.4, Input System 1.20.2, Memory Profiler 1.2.2, MPPM 3.0.0 and Shader Graph 17.6.0 (ProBuilder dependency); only the listed basic operations were exercised.",
+        "Search/add/remove and other package actions were not exercised by this smoke."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_packages_add",
@@ -2625,16 +2630,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:2a369116dc18ce91c0d8f784afb4b0682429e88869c38c52f67851dedac19aba;handler:getPackageInfo",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified with the optional fixture: returned metadata (name, version, source, description, compatible versions/dependencies) for ProBuilder, Input System, Memory Profiler and MPPM. Shader Graph was reported not found by this action despite being available via ProBuilder dependency; package add/remove/search remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_packages_info",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_packages_info]"
-      ]
+      "nativeTestId": "native:phase7:optional-packages-smoke:unity_packages_info",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_packages_info]docs/evidence/phase-7/optional-packages-smoke.jsonscripts/headless-optional-packages-smoke.mjsscripts/new-optional-packages-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and a disposable fixture carrying ProBuilder 6.1.4, Input System 1.20.2, Memory Profiler 1.2.2, MPPM 3.0.0 and Shader Graph 17.6.0 (ProBuilder dependency); only the listed basic operations were exercised.",
+        "Only metadata for four direct packages was verified; add/remove/search and package-info for Shader Graph were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_queue_info",
@@ -5259,16 +5269,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:48c07dbc6f6f8042b8881364109531cb4f4f9454bf4689a83dc5e29596a6045d;handler:createInputActions",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified with Input System 1.20.2: created an .inputactions asset with one Gameplay map and returned success/path/name/map count.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_input_create",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_input_create]"
-      ]
+      "nativeTestId": "native:phase7:optional-packages-smoke:unity_input_create",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_input_create]docs/evidence/phase-7/optional-packages-smoke.jsonscripts/headless-optional-packages-smoke.mjsscripts/new-optional-packages-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and a disposable fixture carrying ProBuilder 6.1.4, Input System 1.20.2, Memory Profiler 1.2.2, MPPM 3.0.0 and Shader Graph 17.6.0 (ProBuilder dependency); only the listed basic operations were exercised.",
+        "Only creation with one initial map was verified; control schemes, other name/map variants and overwrite behavior were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_input_info",
@@ -5279,16 +5294,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:fb3c66abf63ea72cce99d4286503607f3b3c2542130c57090cc213bef19705b1;handler:getInputActionsInfo",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: after creation and edits, info returned maps, action names/types/expected control types and keyboard binding data.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_input_info",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_input_info]"
-      ]
+      "nativeTestId": "native:phase7:optional-packages-smoke:unity_input_info",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_input_info]docs/evidence/phase-7/optional-packages-smoke.jsonscripts/headless-optional-packages-smoke.mjsscripts/new-optional-packages-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and a disposable fixture carrying ProBuilder 6.1.4, Input System 1.20.2, Memory Profiler 1.2.2, MPPM 3.0.0 and Shader Graph 17.6.0 (ProBuilder dependency); only the listed basic operations were exercised.",
+        "Info was read for a simple fixture; control schemes, composites and large assets were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_input_add_map",
@@ -5299,16 +5319,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:207e7615d8551a98418a65aa9b5b407955eda7e8057f5a80947d63b40dec4b01;handler:addInputActionMap",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: adding a UI map returned success and totalMaps 2.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_input_add_map",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_input_add_map]"
-      ]
+      "nativeTestId": "native:phase7:optional-packages-smoke:unity_input_add_map",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_input_add_map]docs/evidence/phase-7/optional-packages-smoke.jsonscripts/headless-optional-packages-smoke.mjsscripts/new-optional-packages-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and a disposable fixture carrying ProBuilder 6.1.4, Input System 1.20.2, Memory Profiler 1.2.2, MPPM 3.0.0 and Shader Graph 17.6.0 (ProBuilder dependency); only the listed basic operations were exercised.",
+        "Only adding one additional map was exercised; duplicate/invalid names were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_input_remove_map",
@@ -5319,16 +5344,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:6f73dd27f0f0517e0fcc1c60a230d9c5ce74597e7cbc01afac1fd7fb65d28fc7;handler:removeInputActionMap",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: removing the UI map returned success, removedMap UI and totalMaps 1; subsequent info confirmed one remaining map.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_input_remove_map",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_input_remove_map]"
-      ]
+      "nativeTestId": "native:phase7:optional-packages-smoke:unity_input_remove_map",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_input_remove_map]docs/evidence/phase-7/optional-packages-smoke.jsonscripts/headless-optional-packages-smoke.mjsscripts/new-optional-packages-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and a disposable fixture carrying ProBuilder 6.1.4, Input System 1.20.2, Memory Profiler 1.2.2, MPPM 3.0.0 and Shader Graph 17.6.0 (ProBuilder dependency); only the listed basic operations were exercised.",
+        "Only removal of one empty map was exercised; missing/duplicate removals were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_input_add_action",
@@ -5339,16 +5369,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:654ee1d3bbd5d6647101c7422a2b409e5f3956526b28a497d1d06237456d3981;handler:addInputAction",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: adding a Value action Move with expectedControlType Vector2 to Gameplay returned success and the expected action fields.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_input_add_action",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_input_add_action]"
-      ]
+      "nativeTestId": "native:phase7:optional-packages-smoke:unity_input_add_action",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_input_add_action]docs/evidence/phase-7/optional-packages-smoke.jsonscripts/headless-optional-packages-smoke.mjsscripts/new-optional-packages-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and a disposable fixture carrying ProBuilder 6.1.4, Input System 1.20.2, Memory Profiler 1.2.2, MPPM 3.0.0 and Shader Graph 17.6.0 (ProBuilder dependency); only the listed basic operations were exercised.",
+        "Button/PassThrough actions and duplicate/invalid names were not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_input_remove_action",
@@ -5359,16 +5394,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:9da382eca343237f1f7b9f2cfe16bf689b716d84260393b05fd20bfe142ea514;handler:removeInputAction",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: removing Gameplay/Move returned success and removedAction Move; final info showed an empty Gameplay map.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_input_remove_action",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_input_remove_action]"
-      ]
+      "nativeTestId": "native:phase7:optional-packages-smoke:unity_input_remove_action",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_input_remove_action]docs/evidence/phase-7/optional-packages-smoke.jsonscripts/headless-optional-packages-smoke.mjsscripts/new-optional-packages-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and a disposable fixture carrying ProBuilder 6.1.4, Input System 1.20.2, Memory Profiler 1.2.2, MPPM 3.0.0 and Shader Graph 17.6.0 (ProBuilder dependency); only the listed basic operations were exercised.",
+        "Only removal of one simple action was exercised; composites and missing-target errors were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_input_add_binding",
@@ -5379,16 +5419,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:b09ff1a2bf98b9cd084ee465ea6c4e08eb14255930a9239ea8183c8b1b147707;handler:addInputBinding",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: adding <Keyboard>/w to Gameplay/Move returned success and the binding path; info showed the binding with action name.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_input_add_binding",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_input_add_binding]"
-      ]
+      "nativeTestId": "native:phase7:optional-packages-smoke:unity_input_add_binding",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_input_add_binding]docs/evidence/phase-7/optional-packages-smoke.jsonscripts/headless-optional-packages-smoke.mjsscripts/new-optional-packages-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and a disposable fixture carrying ProBuilder 6.1.4, Input System 1.20.2, Memory Profiler 1.2.2, MPPM 3.0.0 and Shader Graph 17.6.0 (ProBuilder dependency); only the listed basic operations were exercised.",
+        "Only a simple keyboard binding was verified; composites, gamepad paths and validation errors were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_input_add_composite_binding",
@@ -6062,9 +6107,8 @@
       "contractTestId": "oracle:differential:unity_memory_snapshot",
       "nativeTestId": null,
       "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_memory_snapshot]"
-      ]
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_memory_snapshot]docs/evidence/phase-7/optional-packages-smoke.json",
+      "knownLimitations": "Memory Profiler 1.2.2 is installed in the optional fixture, but the snapshot call still returns: MemoryProfiler experimental API not found in this Unity version. Package-present snapshot remains unverified."
     },
     {
       "id": "unity_shadergraph_status",
@@ -6075,16 +6119,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:getShaderGraphStatus",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified with the optional fixture: shaderGraphInstalled true, vfxGraphInstalled false, and the expected available command list. Shader Graph was present via ProBuilder dependency; VFX Graph was absent.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_shadergraph_status",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_status]"
-      ]
+      "nativeTestId": "native:phase7:optional-packages-smoke:unity_shadergraph_status",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_status]docs/evidence/phase-7/optional-packages-smoke.jsonscripts/headless-optional-packages-smoke.mjsscripts/new-optional-packages-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and a disposable fixture carrying ProBuilder 6.1.4, Input System 1.20.2, Memory Profiler 1.2.2, MPPM 3.0.0 and Shader Graph 17.6.0 (ProBuilder dependency); only the listed basic operations were exercised.",
+        "Shader Graph presence verified through the ProBuilder dependency; VFX Graph and shader graph runtime rendering were not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_shader_list",
@@ -6121,16 +6170,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:86f2ea8c8db009779595a4421680bb0d0e788224b6dfabc8cc7beb91a53314f6;handler:listShaderGraphs",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: returned totalFound 5 and graph records with name/assetPath/propertyCount/renderQueue/passCount/fileSizeKB, including TextMeshPro and ProBuilder graphs.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_shadergraph_list",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_list]"
-      ]
+      "nativeTestId": "native:phase7:optional-packages-smoke:unity_shadergraph_list",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_list]docs/evidence/phase-7/optional-packages-smoke.jsonscripts/headless-optional-packages-smoke.mjsscripts/new-optional-packages-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and a disposable fixture carrying ProBuilder 6.1.4, Input System 1.20.2, Memory Profiler 1.2.2, MPPM 3.0.0 and Shader Graph 17.6.0 (ProBuilder dependency); only the listed basic operations were exercised.",
+        "Only the default list with maxResults=5 was verified; name/path filters and larger result sets were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_shadergraph_info",
@@ -6141,16 +6195,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:9662eff08741985f856d90a2e141bf1e6a61bfa7a5e80c79e6947744fa6262b0;handler:getShaderGraphInfo",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: read the newly created blank graph and returned isSupported, render queue/pass counts, property count and graph metadata including estimated node count/file size.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_shadergraph_info",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_info]"
-      ]
+      "nativeTestId": "native:phase7:optional-packages-smoke:unity_shadergraph_info",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_info]docs/evidence/phase-7/optional-packages-smoke.jsonscripts/headless-optional-packages-smoke.mjsscripts/new-optional-packages-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and a disposable fixture carrying ProBuilder 6.1.4, Input System 1.20.2, Memory Profiler 1.2.2, MPPM 3.0.0 and Shader Graph 17.6.0 (ProBuilder dependency); only the listed basic operations were exercised.",
+        "Metadata was verified only on a blank graph; complex graph properties and runtime rendering were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_shader_get_properties",
@@ -6187,16 +6246,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:9367c7d3aacc72db56c6f161b2ad82fd66748ca579a21d7d9e481812cc9740a6;handler:createShaderGraph",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: created a blank .shadergraph asset via the Shader Graph API and returned success, assetPath and template blank.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_shadergraph_create",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_create]"
-      ]
+      "nativeTestId": "native:phase7:optional-packages-smoke:unity_shadergraph_create",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_create]docs/evidence/phase-7/optional-packages-smoke.jsonscripts/headless-optional-packages-smoke.mjsscripts/new-optional-packages-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and a disposable fixture carrying ProBuilder 6.1.4, Input System 1.20.2, Memory Profiler 1.2.2, MPPM 3.0.0 and Shader Graph 17.6.0 (ProBuilder dependency); only the listed basic operations were exercised.",
+        "Only the blank template was verified; urp_lit/urp_unlit templates, overwrite refusal and node editing were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_shadergraph_open",
@@ -6439,16 +6503,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:getShaderGraphNodeTypes",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: returned 200 Shader Graph node types with name/fullName/title, including AddNode.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_shadergraph_get_node_types",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_get_node_types]"
-      ]
+      "nativeTestId": "native:phase7:optional-packages-smoke:unity_shadergraph_get_node_types",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_get_node_types]docs/evidence/phase-7/optional-packages-smoke.jsonscripts/headless-optional-packages-smoke.mjsscripts/new-optional-packages-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and a disposable fixture carrying ProBuilder 6.1.4, Input System 1.20.2, Memory Profiler 1.2.2, MPPM 3.0.0 and Shader Graph 17.6.0 (ProBuilder dependency); only the listed basic operations were exercised.",
+        "The catalog was read but nodes were not added/connected to a graph."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_amplify_status",
@@ -9539,16 +9608,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:none",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: returned an empty scenarios array with count 0 for the fresh optional fixture.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_mppm_list_scenarios",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_mppm_list_scenarios]"
-      ]
+      "nativeTestId": "native:phase7:optional-packages-smoke:unity_mppm_list_scenarios",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_mppm_list_scenarios]docs/evidence/phase-7/optional-packages-smoke.jsonscripts/headless-optional-packages-smoke.mjsscripts/new-optional-packages-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and a disposable fixture carrying ProBuilder 6.1.4, Input System 1.20.2, Memory Profiler 1.2.2, MPPM 3.0.0 and Shader Graph 17.6.0 (ProBuilder dependency); only the listed basic operations were exercised.",
+        "Only the empty scenario list was verified; populated lists would require scenario creation/activation tools."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_mppm_status",
@@ -9559,16 +9633,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:none",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified with MPPM 3.0.0: status returned isRunning false plus scenario name, state, current stage and progress fields.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_mppm_status",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_mppm_status]"
-      ]
+      "nativeTestId": "native:phase7:optional-packages-smoke:unity_mppm_status",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_mppm_status]docs/evidence/phase-7/optional-packages-smoke.jsonscripts/headless-optional-packages-smoke.mjsscripts/new-optional-packages-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and a disposable fixture carrying ProBuilder 6.1.4, Input System 1.20.2, Memory Profiler 1.2.2, MPPM 3.0.0 and Shader Graph 17.6.0 (ProBuilder dependency); only the listed basic operations were exercised.",
+        "Status was read in a not-running/empty scenario state; start/stop/activate behavior was not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_mppm_activate_scenario",
@@ -9639,16 +9718,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:none",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: info reported mppmAvailable true, version 3.0.0, packageInstalled true, playerWorkflowInitialized true, main-editor identity, role fields and tags.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_mppm_info",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_mppm_info]"
-      ]
+      "nativeTestId": "native:phase7:optional-packages-smoke:unity_mppm_info",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_mppm_info]docs/evidence/phase-7/optional-packages-smoke.jsonscripts/headless-optional-packages-smoke.mjsscripts/new-optional-packages-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and a disposable fixture carrying ProBuilder 6.1.4, Input System 1.20.2, Memory Profiler 1.2.2, MPPM 3.0.0 and Shader Graph 17.6.0 (ProBuilder dependency); only the listed basic operations were exercised.",
+        "MPPM scenario creation/activation and player window control were not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_mppm_create_scenario",
@@ -10295,16 +10379,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:097cab7bf8f6f50a9a80e0d0ce0684a04d09d8a923969989fdff4d97fb40e4aa;handler:probuilderCreateShape",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified with ProBuilder 6.1.4: create_shape for a 1x1x1 cube returned success, name, shape cube, six faces, 24 vertices, instanceId and applied transform/layer fields.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_probuilder_create_shape",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_create_shape]"
-      ]
+      "nativeTestId": "native:phase7:optional-packages-smoke:unity_probuilder_create_shape",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_create_shape]docs/evidence/phase-7/optional-packages-smoke.jsonscripts/headless-optional-packages-smoke.mjsscripts/new-optional-packages-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and a disposable fixture carrying ProBuilder 6.1.4, Input System 1.20.2, Memory Profiler 1.2.2, MPPM 3.0.0 and Shader Graph 17.6.0 (ProBuilder dependency); only the listed basic operations were exercised.",
+        "Only the default cube creation was exercised; other shapes/options and subsequent topology edits were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_probuilder_info",
@@ -10315,16 +10404,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:fc3e1edb0f2c78ef24223093c899f1a1659d208922203c913aaf9a1ccaae9c6d;handler:probuilderInfo",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified with ProBuilder 6.1.4: info for the created cube returned isProBuilder true, six faces, 24 vertices, edge/shared-vertex counts and bounds.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_probuilder_info",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_info]"
-      ]
+      "nativeTestId": "native:phase7:optional-packages-smoke:unity_probuilder_info",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_probuilder_info]docs/evidence/phase-7/optional-packages-smoke.jsonscripts/headless-optional-packages-smoke.mjsscripts/new-optional-packages-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and a disposable fixture carrying ProBuilder 6.1.4, Input System 1.20.2, Memory Profiler 1.2.2, MPPM 3.0.0 and Shader Graph 17.6.0 (ProBuilder dependency); only the listed basic operations were exercised.",
+        "Only info on a freshly created cube was verified; editing operations and mesh export were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_probuilder_extrude_faces",
