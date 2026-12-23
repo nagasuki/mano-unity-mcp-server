@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 208,
-    "verified": 151,
+    "implementedUnverified": 204,
+    "verified": 155,
     "blocked": 1
   },
   "entries": [
@@ -8985,16 +8985,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:731fd8132a657ef2baee5dacfa959ce846984fba634ec08ec3eaad7719e325c6;handler:addConstraint",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: added PositionConstraint with a source and activate=true, RotationConstraint with a source and activate=false, and ScaleConstraint without a source; responses reported constraintType and hasSource correctly. aim/parent/lookat types, removal and runtime constraint solving remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_constraint_add",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_constraint_add]"
-      ]
+      "nativeTestId": "native:phase7:lod-constraints-smoke:unity_constraint_add",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_constraint_add]docs/evidence/phase-7/lod-constraints-smoke.jsonscripts/headless-lod-constraints-smoke.mjs",
+      "knownLimitations": [
+        "Verified position, rotation and source-less scale creation only; aim/parent/lookat, multiple sources, removal and runtime solve behavior were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_constraint_info",
@@ -9005,16 +9010,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:20fe7a5bf4179c62b47f9f9125cbc9bc5d1241bcc338b4790a67642344eec0d0;handler:getConstraintInfo",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: returned count/constraints with type, active, weight and sourceCount for position/rotation constraints and for an object with two constraints (rotation + source-less scale). Actual constraint transform behavior and constraint removal remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_constraint_info",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_constraint_info]"
-      ]
+      "nativeTestId": "native:phase7:lod-constraints-smoke:unity_constraint_info",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_constraint_info]docs/evidence/phase-7/lod-constraints-smoke.jsonscripts/headless-lod-constraints-smoke.mjs",
+      "knownLimitations": [
+        "Verified info readback for up to two constraints on one object; active weight/source animation, runtime solving and removal were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_lod_create",
@@ -9025,16 +9035,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:1ad171e10bfac4d62c1c76db1f1c9ced79f5016bed9aa66e8feb09c0e5755904;handler:createLODGroup",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: added a 3-level LODGroup to a Cube renderer and returned gameObject/lodLevels 3. The first level owns the cube renderer; later levels are empty under the implementation scheme. Multi-renderer/custom level arrays and runtime LOD switching remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_lod_create",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_lod_create]"
-      ]
+      "nativeTestId": "native:phase7:lod-constraints-smoke:unity_lod_create",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_lod_create]docs/evidence/phase-7/lod-constraints-smoke.jsonscripts/headless-lod-constraints-smoke.mjs",
+      "knownLimitations": [
+        "Verified one cube with numeric levels 3; custom levels arrays, multi-renderer LODs and runtime switching/culling were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_lod_info",
@@ -9045,16 +9060,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:4aefd8769b24ef6c5233c718c4aab243c8142da07e7681f1541355fa4c48621f;handler:getLODGroupInfo",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: returned gameObject, lodCount 3, size 1 and three LOD entries with transition heights 0.6667/0.3333/0 and renderer counts 1/0/0 for the created cube. Other LOD configurations remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_lod_info",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_lod_info]"
-      ]
+      "nativeTestId": "native:phase7:lod-constraints-smoke:unity_lod_info",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_lod_info]docs/evidence/phase-7/lod-constraints-smoke.jsonscripts/headless-lod-constraints-smoke.mjs",
+      "knownLimitations": [
+        "Verified one 3-level LODGroup readback; custom transition arrays, multi-renderer levels and switching behavior were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_editorprefs_get",

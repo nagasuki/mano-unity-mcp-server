@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "advanced-lod-constraints-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu",
+    "pluginVersion": "2.42.0",
+    "frontend": "manou CLI advanced-tool gateway through the shared supervisor"
+  },
+  "assertions": [
+    "LOD fixture cube created",
+    "constraint source/target empties created",
+    "LOD create added a 3-level LODGroup to the cube",
+    "LOD info returned three levels for the cube",
+    "LOD level renderer assignment matches the implemented level scheme",
+    "LOD info includes transition heights and size",
+    "position constraint added with a source and activate=true",
+    "constraint info listed the position constraint",
+    "position constraint info reports active=true, one source and weight 1",
+    "rotation constraint added with a source and activate=false",
+    "rotation constraint info reports inactive with one source",
+    "scale constraint without a source reports hasSource=false",
+    "constraint info lists multiple constraints with source counts"
+  ],
+  "assertionsPassed": 13,
+  "lod": {
+    "create": {
+      "success": true,
+      "gameObject": "ManoAdvLODCube",
+      "lodLevels": 3
+    },
+    "info": {
+      "gameObject": "ManoAdvLODCube",
+      "lodCount": 3,
+      "size": 1,
+      "lods": [
+        {
+          "index": 0,
+          "screenRelativeTransitionHeight": 0.6666667,
+          "rendererCount": 1
+        },
+        {
+          "index": 1,
+          "screenRelativeTransitionHeight": 0.333333343,
+          "rendererCount": 0
+        },
+        {
+          "index": 2,
+          "screenRelativeTransitionHeight": 0,
+          "rendererCount": 0
+        }
+      ]
+    }
+  },
+  "constraints": {
+    "position": {
+      "add": {
+        "success": true,
+        "gameObject": "ManoAdvConstraintTarget",
+        "constraintType": "PositionConstraint",
+        "hasSource": true
+      },
+      "info": {
+        "gameObject": "ManoAdvConstraintTarget",
+        "count": 1,
+        "constraints": [
+          {
+            "type": "PositionConstraint",
+            "active": true,
+            "weight": 1,
+            "sourceCount": 1
+          }
+        ]
+      }
+    },
+    "rotation": {
+      "add": {
+        "success": true,
+        "gameObject": "ManoAdvRotationTarget",
+        "constraintType": "RotationConstraint",
+        "hasSource": true
+      },
+      "info": {
+        "gameObject": "ManoAdvRotationTarget",
+        "count": 1,
+        "constraints": [
+          {
+            "type": "RotationConstraint",
+            "active": false,
+            "weight": 1,
+            "sourceCount": 1
+          }
+        ]
+      }
+    },
+    "scaleWithoutSource": {
+      "add": {
+        "success": true,
+        "gameObject": "ManoAdvRotationTarget",
+        "constraintType": "ScaleConstraint",
+        "hasSource": false
+      },
+      "info": {
+        "gameObject": "ManoAdvRotationTarget",
+        "count": 2,
+        "constraints": [
+          {
+            "type": "RotationConstraint",
+            "active": false,
+            "weight": 1,
+            "sourceCount": 1
+          },
+          {
+            "type": "ScaleConstraint",
+            "active": false,
+            "weight": 1,
+            "sourceCount": 0
+          }
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_scene_save",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 136
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 140
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 149
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 149
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 147
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 147
+    },
+    {
+      "tool": "unity_lod_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 84
+    },
+    {
+      "tool": "unity_lod_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 299
+    },
+    {
+      "tool": "unity_constraint_add",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 134
+    },
+    {
+      "tool": "unity_constraint_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 161
+    },
+    {
+      "tool": "unity_constraint_add",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 132
+    },
+    {
+      "tool": "unity_constraint_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 160
+    },
+    {
+      "tool": "unity_constraint_add",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 130
+    },
+    {
+      "tool": "unity_constraint_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 229
+    },
+    {
+      "tool": "unity_gameobject_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 74
+    },
+    {
+      "tool": "unity_gameobject_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 74
+    },
+    {
+      "tool": "unity_gameobject_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 76
+    },
+    {
+      "tool": "unity_gameobject_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 76
+    },
+    {
+      "tool": "unity_gameobject_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 67
+    }
+  ],
+  "knownLimitations": [
+    "LOD coverage checked LODGroup creation/info on one renderer; LOD switching/culling, multi-renderer level assignment and custom transition arrays remain unverified.",
+    "Constraint coverage added position/rotation/scale constraints and checked info (active/weight/sourceCount); actual solve behavior, aim/parent/lookat types, activation progression and removal were not exercised.",
+    "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+  ]
+}

@@ -28,7 +28,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and nine additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene/ui previews and runtime capture); compile-error/reload recovery verified; full action-error matrix still partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
-| 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs, physics/particles, audio/gravity/layers and terrain create/info/list/flatten/heights/region/steepness verified (18+16+18+18 assertions); 31 advanced tools promoted (`verified` 151); terrain layers/trees/details/holes, lighting/navigation/renderer/optional-package/debugger families remain pending |
+| 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs, physics/particles, audio/globals, terrain sculpting and LODGroup/constraint tools verified (18+16+18+18+13 assertions); 35 advanced tools promoted (`verified` 155); terrain layers/trees/details/holes, lighting/navigation/optional-package/debugger families remain pending |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); empty-scenes error path verified; other targets/variants, interactive input, PlayMode step/pause, async package ops, multiplayer and test pagination/cancellation pending |
 | 9 — Workbench | IN_PROGRESS | CLI preview commands and `manou player capture` save native frames; `manou test list/run/job` exposes test-runner workflows; runtime interactive is a mode handoff; VS Code companion and project picker/inspector remain pending |
 | 10 — Release gate | pending | — |
@@ -1045,6 +1045,17 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
     x/z 0.25/0.25, a numeric steepness and normal.
   - The generated TerrainData asset was removed after the test; the disposable
     named scene asset remains fixture-only.
+- Renderer/LOD and constraint smoke:
+  `scripts/headless-lod-constraints-smoke.mjs` — **13 assertions passed**,
+  evidence `docs/evidence/phase-7/lod-constraints-smoke.json`.
+  - `unity_lod_create` added a 3-level LODGroup to the fixture cube;
+    `unity_lod_info` returned lodCount 3, size 1, transition heights
+    0.6667/0.3333/0 and renderer counts 1/0/0.
+  - `unity_constraint_add` added a PositionConstraint (source, active=true), a
+    RotationConstraint (source, active=false) and a source-less ScaleConstraint;
+    responses reported constraintType/hasSource correctly.
+  - `unity_constraint_info` reported count/type/active/weight/sourceCount for the
+    single constraints and for one object holding two constraints.
 - Matrix promotions (native batch-gpu evidence): `unity_profiler_stats`,
   `unity_profiler_memory`, `unity_profiler_analyze`, `unity_playerprefs_get`,
   `unity_playerprefs_set`, `unity_playerprefs_delete`,
@@ -1058,9 +1069,10 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   `unity_terrain_info`, `unity_terrain_list`, `unity_terrain_flatten`,
   `unity_terrain_get_height`, `unity_terrain_set_height`,
   `unity_terrain_raise_lower`, `unity_terrain_set_heights_region`,
-  `unity_terrain_get_heights_region` and `unity_terrain_get_steepness` are now
-  **verified** (`verified` 151, `implemented_unverified` 208, `unverified` 2,
-  `blocked` 1).
+  `unity_terrain_get_heights_region`, `unity_terrain_get_steepness`,
+  `unity_lod_create`, `unity_lod_info`, `unity_constraint_add` and
+  `unity_constraint_info` are now **verified**
+  (`verified` 155, `implemented_unverified` 204, `unverified` 2, `blocked` 1).
 - Still pending in this family: `profiler_enable`, `profiler_frame_data`,
   `playerprefs_delete_all` (intentionally not called to avoid wiping prefs),
   Play Mode live rendering profiler data, debugger routes, layer-mask/trigger/
@@ -1068,7 +1080,9 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   clip/spatial-listener behavior, custom collision-layer pairs, and category
   testing of all other advanced families (terrain layers/textures, trees,
   details, holes, resize, grid/neighbors and heightmap import/export; lighting,
-  navigation, renderer/LOD, constraints, optional packages).
+  navigation, optional packages, and deeper renderer/LOD/constraint behavior
+  such as custom LOD levels/switching, aim/parent/lookat constraints and
+  constraint removal).
 - Note: the disposable fixture required clearing a stale
   `Library/PackageManager/projectResolution.json`/`ProjectCache` cache (old
   upstream package identity) before Unity re-resolved the local package; no
