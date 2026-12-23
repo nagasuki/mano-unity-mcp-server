@@ -24,10 +24,10 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 0 — Baseline | PASS | 349 tools / 338 routes frozen; Node 293/293; 3 native suites pass on 6000.6.0f1 |
 | 1 — Rust foundations | PASS | Native `manou` MCP stdio + CLI; 70/70 Rust tests; fmt/clippy/release pass |
 | 2 — Parity server | IN_PROGRESS | Contract port complete: differential 349/349, focused 36/36; GUI-mode old-plugin smoke pending authorization |
-| 3 — Batch bridge | PASS (batch scope) | Plugin managed worker: manifest/nonce/PID/start/project/Unity identity; 10 cold launches; GUI regression/null-device test pending |
+| 3 — Batch bridge | PASS (batch scope) | Plugin managed worker: manifest/nonce/PID/start/project/Unity identity; 10 cold `batch-gpu` launches; Phase-6 addendum verified a `batch-cpu` (`-nographics`) worker and the graphics-null capture guard; GUI regression pending |
 | 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and seven additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene preview); compile-error/reload recovery verified; full action-error matrix still partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
-| 6 — Preview | IN_PROGRESS | `mano_preview_scene` verified via MCP: native offscreen camera PNG at 720p/1080p/1440p/4K/ultrawide, camera state restored and scene hash unchanged; UI/TMP/UI Toolkit, runtime/interactive preview and caching/growth tests pending |
+| 6 — Preview | IN_PROGRESS | `mano_preview_scene` verified via MCP: PNG at 720p/1080p/1440p/4K/ultrawide with decoded pixels, camera state restored, scene hash unchanged, 50 warmed captures RSS-bounded; `batch-cpu` capture returns structured `gpu_required`; UI/TMP/UI Toolkit, runtime/interactive preview and caching tests pending |
 | 7 — Advanced parity | pending | — |
 | 8 — Execution parity | pending | — |
 | 9 — Workbench | pending | — |
@@ -307,6 +307,14 @@ test are still pending.
 - Dedicated AssetImportWorker negative test not isolated; its guard is in code
   and no duplicate managed registry entry appeared during imports.
 - Package identity still `com.anklebreaker.unity-mcp`.
+
+### Phase-6 addendum
+- `batch-cpu` managed worker (`-nographics`) now verified on Unity 6000.6.0f1:
+  mode switch from batch-gpu started generation 2 on port 7890, the bridge
+  responded, and MCP capture calls returned structured `gpu_required` instead of
+  rendering or hanging. Offscreen capture entry points (game/scene/asset
+  preview) gained the explicit graphics-device guard. Evidence:
+  `docs/evidence/phase-6/no-gpu-capture.json`.
 
 ## Phase 4 — Shared supervisor, lifecycle and safe stop
 
@@ -717,10 +725,16 @@ MCP stdio:
   `mano_preview_scene` moved to `verified` (`batch-gpu`).
 - Environment: Unity 6000.6.0f1 batch-gpu managed worker, plugin 2.42.0,
   protocol 3, isolated supervisor instance, no interactive Editor window.
+- `batch-cpu` no-GPU behavior verified: after `mano_worker` switched the
+  project to batch-cpu (generation 2, `-nographics`), both `mano_preview_scene`
+  and direct `unity_graphics_game_capture` returned structured
+  `code:"gpu_required", requiredMode:"batch-gpu"` with a safe alternative and no
+  image. Plugin guards all offscreen capture entry points. Evidence:
+  `docs/evidence/phase-6/no-gpu-capture.json`.
+- MCP smoke total after the no-GPU phase: **40 recorded steps / 57 assertions**.
 - Still required for Phase 6: UI/TMP + UI Toolkit isolated previews at explicit
   viewport sizes, runtime actual-frame capture/interactive player path,
-  caching/cleanup, no-GPU structured errors, batch-cpu and URP/HDRP verification
-  matrices.
+  caching/cleanup, and URP/HDRP verification matrices.
 - Discovered and fixed while adding the color probe: a dirty scene before an
   EditMode run makes Unity Test Framework call
   `SaveCurrentModifiedScenesIfUserWantsTo`, which blocks the batch worker on a

@@ -121,6 +121,22 @@ tests or benchmarks. Statuses are explicit.
   `isError=true` and `code=scene_dirty`; after `unity_scene_save` the same
   EditMode job completes 1 passed / 0 failed.
 
+## D-011 — Offscreen capture in batch-cpu fails explicitly with `gpu_required`
+- Status: accepted and verified (2026-12-23)
+- A `batch-cpu` managed worker is launched by the supervisor with `-nographics`.
+  Unity native graphics capture is not available in that mode; silently
+  returning a black PNG or hanging would be unsafe for headless callers.
+- Plugin `MCPGraphicsCommands` checks for a non-null graphics device and
+  render-texture support at game capture, Scene View capture and asset preview
+  entry points, returning `{success:false, code:"gpu_required",
+  requiredMode:"batch-gpu", safeAlternative}` before attempting rendering.
+- Verified on a real batch-cpu generation-2 worker: both `mano_preview_scene`
+  and direct `unity_graphics_game_capture` returned structured `gpu_required`
+  while the worker stayed responsive. Headless callers should switch the project
+  to `batch-gpu` for previews (or use the CLI/supervisor mode switch).
+- The batch-cpu mode itself is now verified for managed-worker startup and
+  non-rendering commands; full batch-cpu authoring parity remains untested.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

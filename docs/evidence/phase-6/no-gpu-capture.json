@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "phase": 6,
+  "component": "native-capture-no-gpu-guard",
+  "status": "pass",
+  "environment": {
+    "protocolVersion": 3,
+    "pluginVersion": "2.42.0",
+    "mode": "batch-cpu",
+    "unity": "6000.6.0f1",
+    "os": "Windows 11 x64"
+  },
+  "worker": {
+    "launchFlag": "-nographics",
+    "generation": 2,
+    "switchedTo": "batch-cpu",
+    "switchedFrom": "batch-gpu",
+    "graphicsDeviceType": "Null (nographics)"
+  },
+  "verified": {
+    "noImageBlock": true,
+    "unityGraphicsGameCapture": {
+      "requiredMode": "batch-gpu",
+      "errorCode": "gpu_required"
+    },
+    "workerStillResponsiveToMCPTools": true,
+    "manoPreviewScene": {
+      "requiredMode": "batch-gpu",
+      "safeAlternative": "Switch the project worker to batch-gpu (mano_worker action switch with mode batch-gpu, or manou worker switch --mode batch-gpu), then retry the preview.",
+      "errorCode": "gpu_required",
+      "errorMessage": "Native offscreen capture (graphics/game-capture) requires a graphics device; this managed worker is running without one (batch-cpu/-nographics)."
+    }
+  },
+  "assertions": [
+    "mano_worker switch to batch-cpu returned a result",
+    "mano_worker status reports batch-cpu after switch",
+    "mano_preview_scene returns structured gpu_required on batch-cpu (got mano_preview_scene returned an MCP tool error: {\"success\":false,\"data\":{\"success\":false,\"error\":\"Native offscreen capture (graphics/game-capture) requires a graphics device; this managed worker is running without one (batch-cpu/-nographics).\",\"code\":\"gpu_required\",\"requiredMode\":\"batch-gpu\",\"safeAlternative\":\"Switch the project worker to batch-gpu (mano_worker action switch with mode batch-gpu, or manou worker switch --mode batch-gpu), then retry the preview.\"},\"error\":\"Game capture returned no )",
+    "unity_graphics_game_capture returns structured gpu_required on batch-cpu (got unity_graphics_game_capture returned an MCP tool error: {\"success\":false,\"data\":{\"success\":false,\"error\":\"Native offscreen capture (graphics/game-capture) requires a graphics device; this managed worker is running without one (batch-cpu/-nographics).\",\"code\":\"gpu_required\",\"requiredMode\":\"batch-gpu\",\"safeAlternative\":\"Switch the project worker to batch-gpu (mano_worker action switch with mode batch-gpu, or manou worker switch --mode batch-gpu), then retry the preview.\"},\"error\":\"Game capture ret)"
+  ],
+  "evidence": "docs/evidence/headless/mcp-project-routing-smoke.json",
+  "note": "Guard added in plugin MCPGraphicsCommands to all offscreen capture entry points (game, scene, asset preview sync/async). Batch-cpu worker startup (with -nographics) and bridge responsiveness verified; structured errors returned instead of bogus images/hangs."
+}

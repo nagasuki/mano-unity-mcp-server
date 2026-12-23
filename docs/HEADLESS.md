@@ -136,8 +136,12 @@ path:
   signature/dimension decoding, a solid-green pixel assertion (corner and center
   decoded to RGB [0,255,0]), restored camera state, unchanged saved-scene bytes,
   and 50 warmed 320x180 captures whose worker RSS grew by 50,667,520 bytes
-  (below the 96 MiB threshold). Batch-cpu has no graphics device and is not
-  verified for this tool.
+  (below the 96 MiB threshold).
+- Batch-cpu (`-nographics`) is verified as a structured failure path: after a
+  worker mode switch to batch-cpu, both `mano_preview_scene` and raw
+  `unity_graphics_game_capture` return `code: "gpu_required"`,
+  `requiredMode: "batch-gpu"` and a safeAlternative, with no image and no hang.
+  Use batch-gpu for captures; the worker itself remains responsive in batch-cpu.
 
 ## Limitations and explicit mode gaps
 
@@ -160,10 +164,10 @@ path:
 - Scene preview covers only native camera capture (`mano_preview_scene`):
   verified at 720p, 1080p, 1440p, 4K and ultrawide in batch-gpu with PNG
   signature/dimension decoding, pixel-color assertion, camera state restoration,
-  unchanged saved scene bytes and 50 warmed captures with bounded RSS growth.
-  UI/TMP and UI Toolkit previews, runtime interactive frames, caching/cleanup
-  and batch-cpu/no-GPU behavior remain Phase-6 work. `approximateOverlay:true`
-  is rejected, never faked.
+  unchanged saved scene bytes and 50 warmed captures with bounded RSS growth;
+  batch-cpu returns structured `gpu_required`. UI/TMP and UI Toolkit previews,
+  runtime interactive frames and caching/cleanup remain Phase-6 work.
+  `approximateOverlay:true` is rejected, never faked.
 - PlayMode coverage here is a coroutine smoke test; long-running interaction,
   input-driven runtime and player-build workflows remain Phase-8 work.
 - MCP resources are not yet project-routed through supervisor leases.

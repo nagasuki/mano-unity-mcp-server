@@ -6,18 +6,18 @@
   "environment": {
     "os": "Windows 11 x64",
     "unity": "6000.6.0f1",
-    "workerMode": "batch-gpu",
+    "workerMode": "batch-gpu then batch-cpu final phase",
     "runtime": "manou.exe release",
     "supervisor": "isolated headlessmcp daemon"
   },
   "summary": {
-    "steps": 35,
-    "assertions": 53,
-    "exposedUpstreamTools": 80,
-    "testsFailed": 0,
+    "exposedTools": 87,
     "testJobStatus": "succeeded",
     "exposedManoTools": 7,
-    "exposedTools": 87,
+    "exposedUpstreamTools": 80,
+    "assertions": 57,
+    "steps": 40,
+    "testsFailed": 0,
     "testsPassed": 1
   },
   "scenePreviews": [
@@ -73,9 +73,14 @@
   },
   "warmedCaptures": 50,
   "workerRssDeltaBytes": {
-    "before": 4305432576,
-    "after": 4356100096,
-    "deltaBytes": 50667520
+    "before": 4304838656,
+    "after": 4360708096,
+    "deltaBytes": 55869440
+  },
+  "noGpuEvidence": {
+    "mode": "batch-cpu",
+    "previewGpuError": "mano_preview_scene returned an MCP tool error: {\"success\":false,\"data\":{\"success\":false,\"error\":\"Native offscreen capture (graphics/game-capture) requires a graphics device; this managed worker is running without one (batch-cpu/-nographics).\",\"code\":\"gpu_required\",\"requiredMode\":\"batch-gpu\",\"safeAlternative\":\"Switch the project worker to batch-gpu (mano_worker action switch with mode batch-gpu, or manou worker switch --mode batch-gpu), then retry the preview.\"},\"error\":\"Game capture returned no image data\"}",
+    "genericCaptureGpuError": "unity_graphics_game_capture returned an MCP tool error: {\"success\":false,\"data\":{\"success\":false,\"error\":\"Native offscreen capture (graphics/game-capture) requires a graphics device; this managed worker is running without one (batch-cpu/-nographics).\",\"code\":\"gpu_required\",\"requiredMode\":\"batch-gpu\",\"safeAlternative\":\"Switch the project worker to batch-gpu (mano_worker action switch with mode batch-gpu, or manou worker switch --mode batch-gpu), then retry the preview.\"},\"error\":\"Game capture returned no image data\"}"
   },
   "steps": [
     {
@@ -196,12 +201,12 @@
     {
       "tool": "mano_resources",
       "isError": false,
-      "resultBytes": 5919
+      "resultBytes": 5926
     },
     {
       "tool": "mano_resources",
       "isError": false,
-      "resultBytes": 6173
+      "resultBytes": 6179
     },
     {
       "tool": "mano_preview_scene",
@@ -226,17 +231,17 @@
     {
       "tool": "mano_worker",
       "isError": false,
-      "resultBytes": 6171
+      "resultBytes": 6179
     },
     {
       "tool": "mano_resources",
       "isError": false,
-      "resultBytes": 6173
+      "resultBytes": 6180
     },
     {
       "tool": "mano_daemon",
       "isError": false,
-      "resultBytes": 6508
+      "resultBytes": 6516
     },
     {
       "tool": "mano_capabilities",
@@ -252,6 +257,31 @@
       "tool": "mano_project",
       "isError": false,
       "resultBytes": 271
+    },
+    {
+      "tool": "unity_scene_save",
+      "isError": false,
+      "resultBytes": 114
+    },
+    {
+      "tool": "mano_worker",
+      "isError": false,
+      "resultBytes": 4502
+    },
+    {
+      "tool": "mano_worker",
+      "isError": false,
+      "resultBytes": 4501
+    },
+    {
+      "tool": "mano_preview_scene",
+      "isError": true,
+      "resultBytes": 465
+    },
+    {
+      "tool": "unity_graphics_game_capture",
+      "isError": true,
+      "resultBytes": 465
     }
   ],
   "assertions": [
@@ -296,7 +326,7 @@
     "color preview setup left the saved scene asset unchanged",
     "dirty-scene test run is refused early with scene_dirty (got {\"success\":true,\"data\":{\"success\":false,\"code\":\"scene_dirty\",\"error\":\"Cannot start Unity Test Runner in batch mode while scenes have unsaved changes: the Test Framework's save task would block on a dialog that cannot be answered headlessly. Save or discard the dirty scene(s) before running tests.\",\"requiredMode\":\"saved_or_empty_scene\",\"dirtyScenes\":[{\"name\":\"ManoMcpHeadlessScene\",\"path\":\"Assets/ManoMcpHeadlessScene.unity\",\"untitled\":false}],\"safeAlternative\":\"Call unity_scene_save for each named dirty scene (or save an untitled scene to an Assets path), then re-run the test job. Use unity_scen)",
     "50 warmed native captures each returned one image block",
-    "warmed captures keep worker RSS growth bounded (4305432576 -> 4356100096, delta 50667520)",
+    "warmed captures keep worker RSS growth bounded (4304838656 -> 4360708096, delta 55869440)",
     "approximateOverlay preview is rejected rather than silently faked",
     "MCP headless EditMode test status succeeded (got succeeded)",
     "MCP headless EditMode test passed with zero failures",
@@ -307,26 +337,30 @@
     "mano_daemon status returns supervisor configuration",
     "mano_capabilities reports the embedded verified/blocked matrix counts",
     "mano_compile reports compiled state",
-    "mano_project refresh returns the project record"
+    "mano_project refresh returns the project record",
+    "mano_worker switch to batch-cpu returned a result",
+    "mano_worker status reports batch-cpu after switch",
+    "mano_preview_scene returns structured gpu_required on batch-cpu (got mano_preview_scene returned an MCP tool error: {\"success\":false,\"data\":{\"success\":false,\"error\":\"Native offscreen capture (graphics/game-capture) requires a graphics device; this managed worker is running without one (batch-cpu/-nographics).\",\"code\":\"gpu_required\",\"requiredMode\":\"batch-gpu\",\"safeAlternative\":\"Switch the project worker to batch-gpu (mano_worker action switch with mode batch-gpu, or manou worker switch --mode batch-gpu), then retry the preview.\"},\"error\":\"Game capture returned no )",
+    "unity_graphics_game_capture returns structured gpu_required on batch-cpu (got unity_graphics_game_capture returned an MCP tool error: {\"success\":false,\"data\":{\"success\":false,\"error\":\"Native offscreen capture (graphics/game-capture) requires a graphics device; this managed worker is running without one (batch-cpu/-nographics).\",\"code\":\"gpu_required\",\"requiredMode\":\"batch-gpu\",\"safeAlternative\":\"Switch the project worker to batch-gpu (mano_worker action switch with mode batch-gpu, or manou worker switch --mode batch-gpu), then retry the preview.\"},\"error\":\"Game capture ret)"
   ],
   "testJob": {
-    "jobId": "1e9b65878d03",
+    "jobId": "83d2575e8c8a",
     "status": "succeeded",
     "summary": {
       "total": 1,
       "passed": 1,
       "failed": 0,
       "skipped": 0,
-      "duration": 0.05
+      "duration": 0.06
     },
     "tests": [
       {
         "name": "PassesThroughMcpProjectRoute",
         "fullName": "McpHeadlessTest.PassesThroughMcpProjectRoute",
         "status": "Passed",
-        "duration": 0.016
+        "duration": 0.018
       }
     ]
   },
-  "note": "Real `manou mcp serve` (87 tools: 80 upstream + 7 additive Mano), MCP `_meta.project` routing, additive Mano tools, native scene previews at five sizes with decoded pixel-color checks, 50 warmed captures with bounded RSS delta, dirty-scene test guard, and an EditMode test job. No interactive Unity Editor window and no absolute paths or tokens are included."
+  "note": "Real `manou mcp serve` (87 tools: 80 upstream + 7 additive Mano), MCP `_meta.project` routing, additive Mano tools, native scene previews at five sizes with decoded pixel-color checks, 50 warmed captures with bounded RSS delta, dirty-scene test guard, an EditMode test job, and a later switch to a batch-cpu worker where both the Mano preview and raw graphics capture return structured gpu_required. No interactive Unity Editor window and no absolute paths or tokens are included."
 }

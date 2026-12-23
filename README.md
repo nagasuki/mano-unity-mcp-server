@@ -45,10 +45,10 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
 | 0 — Fork/baseline/license | PASS | Pinned clones, manifests, NOTICE, Node + native baseline suites |
 | 1 — Rust foundations/protocol | PASS | Workspace, rmcp stdio, CLI, mock bridge, budgets, cancellation |
 | 2 — Full native parity server | contract pass; GUI smoke pending | 349/349 tools + 36/36 focused cases match pinned Node oracle; native parity is tracked per tool in the capability matrix (115 authoring tools in Phase 5 + scene preview in Phase 6 native-verified, remaining tools unverified) |
-| 3 — Batch Unity worker | PASS (batch scope) | Manifest+nonce authenticated `batch-gpu` worker; 10 cold launches, 401/403 checks, scene create/save/reopen; GUI regression/null-device test pending |
+| 3 — Batch Unity worker | PASS (batch scope) | Manifest+nonce authenticated `batch-gpu` worker; 10 cold launches, 401/403 checks, scene create/save/reopen; `batch-cpu` worker and graphics-null capture guard verified in Phase 6; GUI regression pending |
 | 4 — Shared supervisor | PASS (CLI + additive MCP tools) | Named-pipe daemon, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and seven additive `mano_*` tools exposed through MCP; full action-error matrix partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 blocked** (GUI-only visual SceneView focus, returns structured `mode_required` + safe alternative); headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
-| 6 — Native preview | IN_PROGRESS | `mano_preview_scene` verified via MCP at five sizes (PNG signature/dimensions, camera state restored, scene hash unchanged); UI/TMP, runtime/interactive preview, caching/cleanup and growth tests pending |
+| 6 — Native preview | IN_PROGRESS | `mano_preview_scene` verified via MCP at five sizes with decoded pixels, color assertion, 50 warmed captures with bounded RSS, restored camera/scene bytes; batch-cpu returns structured `gpu_required`; UI/TMP, runtime preview and caching tests pending |
 | 7–10 | pending | See `docs/PROGRESS.md` |
 
 ## Build (developer)

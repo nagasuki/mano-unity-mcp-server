@@ -83,6 +83,14 @@
       "kind": "scene-camera-capture",
       "runtimeFrame": false,
       "approximateOverlay": false
+    },
+    "batchCpuGuard": {
+      "workerMode": "batch-cpu",
+      "generation": 2,
+      "manoPreviewErrorCode": "gpu_required",
+      "requiredMode": "batch-gpu",
+      "genericCaptureErrorCode": "gpu_required",
+      "noImageReturned": true
     }
   },
   "assertions": [
@@ -120,7 +128,6 @@
   ],
   "notYetVerified": [
     "UI/TMP and UI Toolkit preview, runtime frame capture/interactive player, preview cache/cleanup.",
-    "batch-cpu/no-GPU structured failure behavior.",
     "URP/HDRP mode matrix."
   ],
   "note": "Native offscreen Unity Camera.Render to RenderTexture, returned as MCP image content blocks. Full machine details are in the linked headless MCP smoke evidence."

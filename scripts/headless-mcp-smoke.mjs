@@ -493,6 +493,40 @@ try {
   const fileProject = await callTool("mano_project", { action: "refresh", id: projectName });
   assert(fileProject.text.includes(projectName), "mano_project refresh returns the project record");
 
+  // No-GPU mode: switch the same project to a batch-cpu (-nographics) worker and
+  // verify capture routes fail with a structured gpu_required result instead of
+  // rendering a bogus image or hanging.
+  await callUnity("unity_scene_save", { path: "Assets/ManoMcpHeadlessScene.unity", overwrite: true });
+  const noGpuSwitch = await callTool("mano_worker", { action: "switch", project: projectName, mode: "batch-cpu" }, 300000);
+  assert(noGpuSwitch.text.length > 0, "mano_worker switch to batch-cpu returned a result");
+  const noGpuStatus = await callTool("mano_worker", { action: "status", project: projectName });
+  assert(noGpuStatus.text.includes('"mode":"batch-cpu"'), "mano_worker status reports batch-cpu after switch");
+  let previewGpuError = null;
+  try {
+    await callTool("mano_preview_scene", { project: projectName, size: "320x180" });
+  } catch (error) {
+    previewGpuError = String(error?.message ?? error);
+  }
+  assert(
+    previewGpuError?.includes("gpu_required") && previewGpuError.includes("batch-gpu") && previewGpuError.includes("graphics/game-capture"),
+    `mano_preview_scene returns structured gpu_required on batch-cpu (got ${previewGpuError?.slice(0, 500)})`,
+  );
+  let genericGpuError = null;
+  try {
+    await callTool("unity_graphics_game_capture", { width: 160, height: 90 });
+  } catch (error) {
+    genericGpuError = String(error?.message ?? error);
+  }
+  assert(
+    genericGpuError?.includes("gpu_required"),
+    `unity_graphics_game_capture returns structured gpu_required on batch-cpu (got ${genericGpuError?.slice(0, 500)})`,
+  );
+  const noGpuEvidence = {
+    mode: "batch-cpu",
+    previewGpuError: previewGpuError?.slice(0, 1000) ?? null,
+    genericCaptureGpuError: genericGpuError?.slice(0, 1000) ?? null,
+  };
+
   report = {
     schemaVersion: 1,
     component: "headless-mcp-smoke",
@@ -500,7 +534,7 @@ try {
     transport: "MCP stdio JSON-RPC via tools/call _meta.project (no interactive Unity Editor)",
     project: projectName,
     projectPath: ".work/phase5-upm-fixture",
-    environment: { os: "Windows 11 x64", unity: "6000.6.0f1", workerMode: "batch-gpu", runtime: "manou.exe release", supervisor: "isolated headlessmcp daemon" },
+    environment: { os: "Windows 11 x64", unity: "6000.6.0f1", workerMode: "batch-gpu then batch-cpu final phase", runtime: "manou.exe release", supervisor: "isolated headlessmcp daemon" },
     steps,
     assertions,
     scenePreviews: previews,
@@ -508,6 +542,7 @@ try {
     sceneDirtyGuard,
     warmedCaptures,
     workerRssDeltaBytes: { before: rssBefore, after: rssAfter, deltaBytes: rssDeltaBytes },
+    noGpuEvidence,
     testJob: { jobId, status, summary: findKey(job, "summary") ?? null, tests: findKey(job, "tests") ?? null },
   };
   console.log(`Headless MCP smoke passed: ${assertions.length} assertions, test job ${jobId} ${status}`);
