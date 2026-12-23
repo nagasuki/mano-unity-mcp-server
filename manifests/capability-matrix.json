@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 101,
-    "verified": 258,
+    "implementedUnverified": 91,
+    "verified": 268,
     "blocked": 1
   },
   "entries": [
@@ -5444,16 +5444,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:d724d576897507d148b181660a91f1b17d816bd0bbda485d5cf2e83d13d2e016;handler:addInputCompositeBinding",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified with Input System 1.20.2: added a 2DVector composite WASD with up/down/left/right keyboard parts to Gameplay/Move; info returned bindingCount 5, composite name/type and the four part names/paths.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_input_add_composite_binding",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_input_add_composite_binding]"
-      ]
+      "nativeTestId": "native:phase7:shadergraph-editing-smoke:unity_input_add_composite_binding",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_input_add_composite_binding]docs/evidence/phase-7/shadergraph-editing-smoke.jsonscripts/headless-shadergraph-editing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and Shader Graph 17.6.0 on the optional fixture; only the listed blank-graph operations were exercised.",
+        "Only one 2DVector WASD composite was verified; 1DAxis composites, other devices, invalid parts and runtime input were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_asmdef_create",
@@ -6271,16 +6276,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:9662eff08741985f856d90a2e141bf1e6a61bfa7a5e80c79e6947744fa6262b0;handler:openShaderGraph",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified on a newly created blank .shadergraph: open returned success and the asset path.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_shadergraph_open",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_open]"
-      ]
+      "nativeTestId": "native:phase7:shadergraph-editing-smoke:unity_shadergraph_open",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_open]docs/evidence/phase-7/shadergraph-editing-smoke.jsonscripts/headless-shadergraph-editing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and Shader Graph 17.6.0 on the optional fixture; only the listed blank-graph operations were exercised.",
+        "Headless open reports success but no interactive Shader Graph window/visual interaction was verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_shadergraph_list_subgraphs",
@@ -6291,16 +6301,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:listSubGraphs",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: returned at least 40 installed subgraphs (43 in the run) with assetPath under .shadersubgraph and names.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_shadergraph_list_subgraphs",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_list_subgraphs]"
-      ]
+      "nativeTestId": "native:phase7:shadergraph-editing-smoke:unity_shadergraph_list_subgraphs",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_list_subgraphs]docs/evidence/phase-7/shadergraph-editing-smoke.jsonscripts/headless-shadergraph-editing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and Shader Graph 17.6.0 on the optional fixture; only the listed blank-graph operations were exercised.",
+        "Only the installed catalog was listed; importing/using subgraphs was not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_vfx_list",
@@ -6363,16 +6378,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:9662eff08741985f856d90a2e141bf1e6a61bfa7a5e80c79e6947744fa6262b0;handler:getShaderGraphNodes",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: an empty blank graph returned zero nodes; after adding Add and Multiply, get_nodes returned eight serialized objects (nodes + slots) including requested node objectIds, types and positions.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_shadergraph_get_nodes",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_get_nodes]"
-      ]
+      "nativeTestId": "native:phase7:shadergraph-editing-smoke:unity_shadergraph_get_nodes",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_get_nodes]docs/evidence/phase-7/shadergraph-editing-smoke.jsonscripts/headless-shadergraph-editing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and Shader Graph 17.6.0 on the optional fixture; only the listed blank-graph operations were exercised.",
+        "Slot IDs are not exposed by this JSON parser output; only node/slot presence, types, ids and positions were verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_shadergraph_get_edges",
@@ -6383,16 +6403,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:9662eff08741985f856d90a2e141bf1e6a61bfa7a5e80c79e6947744fa6262b0;handler:getShaderGraphEdges",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: edgeCount went 0 → 1 after connect and back to 0 after disconnect; the returned edge matched the exact output/input node and slot tuple.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_shadergraph_get_edges",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_get_edges]"
-      ]
+      "nativeTestId": "native:phase7:shadergraph-editing-smoke:unity_shadergraph_get_edges",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_get_edges]docs/evidence/phase-7/shadergraph-editing-smoke.jsonscripts/headless-shadergraph-editing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and Shader Graph 17.6.0 on the optional fixture; only the listed blank-graph operations were exercised.",
+        "One Add-to-Multiply edge was verified; multiple/parallel edges and other node types were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_shadergraph_add_node",
@@ -6403,16 +6428,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:ff598d6e3881cd44133495c5b9e6d772e4f5280b61692aacd9da8e4cda2c0bf0;handler:addShaderGraphNode",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: added an Add node at (0,0) and a Multiply node at (200,0), returning success, nodeId, nodeType and requested positions.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_shadergraph_add_node",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_add_node]"
-      ]
+      "nativeTestId": "native:phase7:shadergraph-editing-smoke:unity_shadergraph_add_node",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_add_node]docs/evidence/phase-7/shadergraph-editing-smoke.jsonscripts/headless-shadergraph-editing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and Shader Graph 17.6.0 on the optional fixture; only the listed blank-graph operations were exercised.",
+        "Only Add and Multiply nodes at the requested positions were verified; Property nodes, invalid types and other node classes were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_shadergraph_remove_node",
@@ -6423,16 +6453,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:f2d04b6f35882005dd07abd214078320a91e52cd7127813a37d8dc7a872fb6eb;handler:removeShaderGraphNode",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: removing Multiply then Add returned success/removedNodeId and reduced serialized node+slot objects from eight to four to zero.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_shadergraph_remove_node",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_remove_node]"
-      ]
+      "nativeTestId": "native:phase7:shadergraph-editing-smoke:unity_shadergraph_remove_node",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_remove_node]docs/evidence/phase-7/shadergraph-editing-smoke.jsonscripts/headless-shadergraph-editing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and Shader Graph 17.6.0 on the optional fixture; only the listed blank-graph operations were exercised.",
+        "Removal with connected edges and invalid node ids were not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_shadergraph_connect",
@@ -6443,16 +6478,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:a6d654e9b84b4b8358ccb32f6add13da536b169c4064b9ff509a407194bb8b07;handler:connectShaderGraphNodes",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: connecting Add output slot 2 to Multiply input slot 0 returned success with the full node/slot tuple and persisted into get_edges.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_shadergraph_connect",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_connect]"
-      ]
+      "nativeTestId": "native:phase7:shadergraph-editing-smoke:unity_shadergraph_connect",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_connect]docs/evidence/phase-7/shadergraph-editing-smoke.jsonscripts/headless-shadergraph-editing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and Shader Graph 17.6.0 on the optional fixture; only the listed blank-graph operations were exercised.",
+        "Incompatible slots, cycle prevention and alternative node types/slot ids were not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_shadergraph_disconnect",
@@ -6463,16 +6503,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:b7fc659b5f373c4e400a6566cee6b53759c3d4b519e0eab7b6b277c804e81ef1;handler:disconnectShaderGraphNodes",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: disconnecting the exact Add(2)→Multiply(0) tuple returned removedEdges:1 and get_edges became empty.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_shadergraph_disconnect",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_disconnect]"
-      ]
+      "nativeTestId": "native:phase7:shadergraph-editing-smoke:unity_shadergraph_disconnect",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_disconnect]docs/evidence/phase-7/shadergraph-editing-smoke.jsonscripts/headless-shadergraph-editing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and Shader Graph 17.6.0 on the optional fixture; only the listed blank-graph operations were exercised.",
+        "Wildcard/missing-edge disconnects and multiple edges were not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_shadergraph_set_node_property",
@@ -6483,16 +6528,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:a6e1bfe406dc4aaf7190022f59711c9c8f0c02d640c5d8e2e64f572982a8a3d5;handler:setShaderGraphNodeProperty",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified: setting m_Precision to 1 on the Add node returned success and the graph remained loadable via get_nodes.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_shadergraph_set_node_property",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_set_node_property]"
-      ]
+      "nativeTestId": "native:phase7:shadergraph-editing-smoke:unity_shadergraph_set_node_property",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_shadergraph_set_node_property]docs/evidence/phase-7/shadergraph-editing-smoke.jsonscripts/headless-shadergraph-editing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 and Shader Graph 17.6.0 on the optional fixture; only the listed blank-graph operations were exercised.",
+        "Only a numeric m_Precision property on AddNode was verified; string/boolean/object properties and error paths were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_shadergraph_get_node_types",

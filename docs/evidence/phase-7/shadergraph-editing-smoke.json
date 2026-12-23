@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "shadergraph-editing-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu managed worker, warm policy",
+    "frontend": "manou CLI generic call (native Rust routing)",
+    "optionalPackages": {
+      "shaderGraph": "17.6.0",
+      "inputSystem": "1.20.2"
+    }
+  },
+  "assertions": [
+    "Shader Graph is installed (VFX Graph absent)",
+    "blank Shader Graph asset is created",
+    "fresh blank graph has no serialized nodes",
+    "open reports success for the graph asset",
+    "Shader Graph subgraph catalog returns installed subgraphs",
+    "subgraph catalog entries have asset paths and names",
+    "add-node adds an Add node at the requested position",
+    "add-node adds a Multiply node at the requested position",
+    "get-nodes lists node and slot objects after adding two nodes",
+    "get-nodes reports the AddNode and MultiplyNode types and ids",
+    "get-nodes exposes serialized slot objects",
+    "connect accepts Add output slot 2 to Multiply input slot 0",
+    "get-edges reports one edge after connect",
+    "get-edges returns the exact connected slot tuple",
+    "set-node-property updates m_Precision on the Add node",
+    "graph remains loadable after setting a node property",
+    "disconnect removes the connected edge",
+    "get-edges reports no edges after disconnect",
+    "remove-node removes the Multiply node",
+    "Multiply node and its slots are absent after removal",
+    "remove-node removes the Add node",
+    "graph is empty after removing both nodes",
+    "Input System fixture asset is created",
+    "Value action Move is added to Gameplay",
+    "2DVector composite binding WASD is added",
+    "input info reports five bindings and a Vector2 Move action",
+    "input info reports the composite binding name/type",
+    "input info lists the four composite parts with keyboard paths"
+  ],
+  "assertionsPassed": 28,
+  "results": {
+    "shaderGraph": {
+      "installed": true,
+      "subgraphCount": 43,
+      "addNodeId": "ee0d86155d79440d9efe35276bff6a94",
+      "multiplyNodeId": "69fe60ccc66b4262b24aa4157adbb1a5",
+      "edgeTuple": {
+        "outputSlot": 2,
+        "inputSlot": 0
+      },
+      "propertySet": "m_Precision=1",
+      "connectDisconnectRoundTrip": true,
+      "nodesRemoved": true
+    },
+    "inputComposite": {
+      "bindingCount": 5,
+      "compositeName": "WASD",
+      "compositePath": "2DVector",
+      "partNames": [
+        "up",
+        "down",
+        "left",
+        "right"
+      ]
+    }
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_scene_save",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 120
+    },
+    {
+      "tool": "unity_shadergraph_status",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 285
+    },
+    {
+      "tool": "unity_shadergraph_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 243
+    },
+    {
+      "tool": "unity_shadergraph_get_nodes",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 111
+    },
+    {
+      "tool": "unity_shadergraph_open",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 141
+    },
+    {
+      "tool": "unity_shadergraph_list_subgraphs",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 5804
+    },
+    {
+      "tool": "unity_shadergraph_add_node",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 187
+    },
+    {
+      "tool": "unity_shadergraph_add_node",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 194
+    },
+    {
+      "tool": "unity_shadergraph_get_nodes",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 1372
+    },
+    {
+      "tool": "unity_shadergraph_connect",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 233
+    },
+    {
+      "tool": "unity_shadergraph_get_edges",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 244
+    },
+    {
+      "tool": "unity_shadergraph_set_node_property",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 125
+    },
+    {
+      "tool": "unity_shadergraph_get_nodes",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 1372
+    },
+    {
+      "tool": "unity_shadergraph_disconnect",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 118
+    },
+    {
+      "tool": "unity_shadergraph_get_edges",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 111
+    },
+    {
+      "tool": "unity_shadergraph_remove_node",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 152
+    },
+    {
+      "tool": "unity_shadergraph_get_nodes",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 738
+    },
+    {
+      "tool": "unity_shadergraph_remove_node",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 152
+    },
+    {
+      "tool": "unity_shadergraph_get_nodes",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 111
+    },
+    {
+      "tool": "unity_asset_delete",
+      "isError": true,
+      "exitCode": 1,
+      "resultBytes": 98
+    },
+    {
+      "tool": "unity_input_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 125
+    },
+    {
+      "tool": "unity_input_add_action",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 157
+    },
+    {
+      "tool": "unity_input_add_composite_binding",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 159
+    },
+    {
+      "tool": "unity_input_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 879
+    }
+  ],
+  "limitations": [
+    "Shader Graph editing was verified on one blank (targetless) graph using Add and Multiply nodes. URP-target templates, Property-node binding, additional node types, graph compilation/rendering and visual Shader Graph window interaction were not exercised.",
+    "The connected edge used Add output slot 2 to Multiply input slot 0; slot-discovery behavior beyond serialized node/slot reads was not exercised.",
+    "Input System composite verification used one 2DVector WASD composite; 1DAxis composites, other device paths and player-input behavior were not exercised.",
+    "Shader Graph was available through ProBuilder's package dependency; VFX Graph was absent. Only Windows 11 x64 and Unity 6000.6.0f1 were tested."
+  ]
+}
