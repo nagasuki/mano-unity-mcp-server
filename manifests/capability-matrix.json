@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 204,
-    "verified": 155,
+    "implementedUnverified": 198,
+    "verified": 161,
     "blocked": 1
   },
   "entries": [
@@ -8615,16 +8615,22 @@
           "dispatchable": false
         }
       ],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: after marking a 20x0.2x20 floor and wall cube static, bake built a mesh with 58 vertices/26 triangles; a wall obstacle later raised triangulation to 74/34. Without static geometry the same bake reports success with zero vertices, and agent* arguments/custom bake settings remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_navmesh_bake",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_navmesh_bake]"
-      ]
+      "nativeTestId": "native:phase7:navigation-smoke:unity_navmesh_bake",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_navmesh_bake]docs/evidence/phase-7/navigation-smoke.jsonscripts/headless-navigation-smoke.mjs",
+      "knownLimitations": [
+        "Bake requires navigation-static geometry prepared via unity_taglayer_set_static; custom agentRadius/Height/Slope/Climb arguments and off-mesh links were not exercised.",
+        "Play Mode navigation, AI Navigation package surfaces and runtime rebaking were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_navmesh_clear",
@@ -8641,16 +8647,21 @@
           "dispatchable": false
         }
       ],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: clear returned success and navmesh_info changed from hasNavMesh true/74 vertices/34 triangles to false/0/0 while agent and obstacle counts remained 1. Partial/region clearing and Play Mode clearing remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_navmesh_clear",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_navmesh_clear]"
-      ]
+      "nativeTestId": "native:phase7:navigation-smoke:unity_navmesh_clear",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_navmesh_clear]docs/evidence/phase-7/navigation-smoke.jsonscripts/headless-navigation-smoke.mjs",
+      "knownLimitations": [
+        "Verified clearing all navmesh geometry for one scene while keeping components; partial clears and Play Mode were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_navmesh_add_agent",
@@ -8667,16 +8678,21 @@
           "dispatchable": false
         }
       ],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: added a NavMeshAgent to an Empty and returned speed 2, angularSpeed 120, acceleration 8, stoppingDistance 0.5, radius 0.5 and height 2; subsequent navmesh_info reported agentCount 1. Actual agent placement/movement and other components remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_navmesh_add_agent",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_navmesh_add_agent]"
-      ]
+      "nativeTestId": "native:phase7:navigation-smoke:unity_navmesh_add_agent",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_navmesh_add_agent]docs/evidence/phase-7/navigation-smoke.jsonscripts/headless-navigation-smoke.mjs",
+      "knownLimitations": [
+        "Verified creation/parameter readback and agentCount; actual agent movement/steering, avoidance and Play Mode remain unverified.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_navmesh_add_obstacle",
@@ -8693,16 +8709,21 @@
           "dispatchable": false
         }
       ],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: added a carving Box NavMeshObstacle to the wall cube and returned carving true/shape Box; subsequent info reported obstacleCount 1 and triangulation changed (58/26 → 74/34). Capsule shape and carving behavior in Play Mode remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_navmesh_add_obstacle",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_navmesh_add_obstacle]"
-      ]
+      "nativeTestId": "native:phase7:navigation-smoke:unity_navmesh_add_obstacle",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_navmesh_add_obstacle]docs/evidence/phase-7/navigation-smoke.jsonscripts/headless-navigation-smoke.mjs",
+      "knownLimitations": [
+        "Verified one carving Box obstacle; Capsule shape, non-carving behavior and Play Mode carving pathfinding were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_navmesh_info",
@@ -8719,16 +8740,21 @@
           "dispatchable": false
         }
       ],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: before bake hasNavMesh false/0 vertices; after bake it reported 58 vertices/26 triangles and later 74/34, agentCount/obstacleCount transitions (0→1), cleared 0 geometry while counts remained, and the Humanoid agent type settings. Other agent types and off-mesh links remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_navmesh_info",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_navmesh_info]"
-      ]
+      "nativeTestId": "native:phase7:navigation-smoke:unity_navmesh_info",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_navmesh_info]docs/evidence/phase-7/navigation-smoke.jsonscripts/headless-navigation-smoke.mjs",
+      "knownLimitations": [
+        "Verified one scene with Default/Humanoid agent geometry; custom agent types, links and Play Mode navmesh state were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_navmesh_set_destination",
@@ -8745,16 +8771,21 @@
           "dispatchable": false
         }
       ],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: set-destination on the added agent accepted (5, 0.1, 5) and returned success/gameObject/destination string while info stayed consistent. Agent parking/steering and unreachable destinations remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_navmesh_set_destination",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_navmesh_set_destination]"
-      ]
+      "nativeTestId": "native:phase7:navigation-smoke:unity_navmesh_set_destination",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_navmesh_set_destination]docs/evidence/phase-7/navigation-smoke.jsonscripts/headless-navigation-smoke.mjs",
+      "knownLimitations": [
+        "Verified API acceptance and readback only in edit mode; path following, path calculation, unreachable destinations and Play Mode were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_ui_create_canvas",

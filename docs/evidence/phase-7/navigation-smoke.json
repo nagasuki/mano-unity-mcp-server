@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "advanced-navigation-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu",
+    "pluginVersion": "2.42.0",
+    "frontend": "manou CLI advanced-tool gateway through the shared supervisor"
+  },
+  "assertions": [
+    "navigation floor, wall and agent-object fixtures created",
+    "floor and wall marked static so the NavMesh bake can consume their geometry",
+    "navmesh bake produced vertices and triangles",
+    "navmesh info reports a baked mesh with no agents or obstacles",
+    "navmesh info returned agent type settings",
+    "navmesh add-agent applied the requested agent settings",
+    "navmesh info reports the added agent",
+    "navmesh add-obstacle added a carving Box obstacle",
+    "navmesh info reports the added obstacle",
+    "navmesh set-destination accepted the agent destination",
+    "navmesh info remains consistent after setting a destination",
+    "navmesh clear accepted the request",
+    "navmesh info reports cleared geometry while agent/obstacle counts remain"
+  ],
+  "assertionsPassed": 13,
+  "navigation": {
+    "fixtures": {
+      "floor": "ManoAdvNavFloor",
+      "wall": "ManoAdvNavWall",
+      "agentObject": "ManoAdvNavAgentObject",
+      "staticFlags": {
+        "floor": true,
+        "wall": true
+      }
+    },
+    "bake": {
+      "success": true,
+      "vertices": 58,
+      "triangles": 26
+    },
+    "infoAfterBake": {
+      "hasNavMesh": true,
+      "vertices": 58,
+      "triangles": 26,
+      "agentCount": 0,
+      "obstacleCount": 0,
+      "agentTypes": [
+        {
+          "id": 0,
+          "name": "Humanoid",
+          "radius": 0.5,
+          "height": 2,
+          "slope": 45,
+          "climb": 0.75
+        }
+      ]
+    },
+    "agent": {
+      "add": {
+        "success": true,
+        "gameObject": "ManoAdvNavAgentObject",
+        "speed": 2,
+        "angularSpeed": 120,
+        "acceleration": 8,
+        "stoppingDistance": 0.5,
+        "radius": 0.5,
+        "height": 2
+      },
+      "infoAfter": {
+        "hasNavMesh": true,
+        "vertices": 58,
+        "triangles": 26,
+        "agentCount": 1,
+        "obstacleCount": 0,
+        "agentTypes": [
+          {
+            "id": 0,
+            "name": "Humanoid",
+            "radius": 0.5,
+            "height": 2,
+            "slope": 45,
+            "climb": 0.75
+          }
+        ]
+      }
+    },
+    "obstacle": {
+      "add": {
+        "success": true,
+        "gameObject": "ManoAdvNavWall",
+        "carving": true,
+        "shape": "Box"
+      },
+      "infoAfter": {
+        "hasNavMesh": true,
+        "vertices": 74,
+        "triangles": 34,
+        "agentCount": 1,
+        "obstacleCount": 1,
+        "agentTypes": [
+          {
+            "id": 0,
+            "name": "Humanoid",
+            "radius": 0.5,
+            "height": 2,
+            "slope": 45,
+            "climb": 0.75
+          }
+        ]
+      }
+    },
+    "destination": {
+      "response": {
+        "success": true,
+        "gameObject": "ManoAdvNavAgentObject",
+        "destination": "(5, 0.1, 5)"
+      },
+      "infoAfter": {
+        "hasNavMesh": true,
+        "vertices": 74,
+        "triangles": 34,
+        "agentCount": 1,
+        "obstacleCount": 1,
+        "agentTypes": [
+          {
+            "id": 0,
+            "name": "Humanoid",
+            "radius": 0.5,
+            "height": 2,
+            "slope": 45,
+            "climb": 0.75
+          }
+        ]
+      }
+    },
+    "clear": {
+      "response": {
+        "success": true,
+        "message": "All NavMeshes cleared"
+      },
+      "infoAfter": {
+        "hasNavMesh": false,
+        "vertices": 0,
+        "triangles": 0,
+        "agentCount": 1,
+        "obstacleCount": 1,
+        "agentTypes": [
+          {
+            "id": 0,
+            "name": "Humanoid",
+            "radius": 0.5,
+            "height": 2,
+            "slope": 45,
+            "climb": 0.75
+          }
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_scene_save",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 128
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 141
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 140
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 147
+    },
+    {
+      "tool": "unity_taglayer_set_static",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 111
+    },
+    {
+      "tool": "unity_taglayer_set_static",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 110
+    },
+    {
+      "tool": "unity_navmesh_bake",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 69
+    },
+    {
+      "tool": "unity_navmesh_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 195
+    },
+    {
+      "tool": "unity_navmesh_add_agent",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 170
+    },
+    {
+      "tool": "unity_navmesh_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 195
+    },
+    {
+      "tool": "unity_navmesh_add_obstacle",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 99
+    },
+    {
+      "tool": "unity_navmesh_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 195
+    },
+    {
+      "tool": "unity_navmesh_set_destination",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 105
+    },
+    {
+      "tool": "unity_navmesh_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 195
+    },
+    {
+      "tool": "unity_navmesh_clear",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 74
+    },
+    {
+      "tool": "unity_navmesh_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 194
+    },
+    {
+      "tool": "unity_gameobject_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 74
+    },
+    {
+      "tool": "unity_gameobject_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 67
+    },
+    {
+      "tool": "unity_gameobject_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 68
+    }
+  ],
+  "knownLimitations": [
+    "NavMesh geometry was made static via unity_taglayer_set_static; the bake tools themselves do not mark renderers as navigation-static. Baking without static flags is reported as success with zero geometry.",
+    "Agent movement and obstacle carving behavior were verified only at the API/readback level in edit mode; no Play Mode pathfinding/steering simulation was exercised.",
+    "Custom agent types, off-mesh links, NavMeshSurface/AI Navigation package workflows and runtime rebaking remain unverified.",
+    "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+  ]
+}
