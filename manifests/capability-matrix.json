@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 173,
-    "verified": 186,
+    "implementedUnverified": 166,
+    "verified": 193,
     "blocked": 1
   },
   "entries": [
@@ -9704,16 +9704,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:1412a93624059e3ca9660acbd3855cfe1aa27f87f17495493bbbc8c304bffa64;handler:createSpriteAtlas",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: create with includeInBuild=true returned success/path; info listed no packables and include flag true; atlas immediately appeared in list. Variants, packing and overwrite behavior remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_spriteatlas_create",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_spriteatlas_create]"
-      ]
+      "nativeTestId": "native:phase7:spriteatlas-smoke:unity_spriteatlas_create",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_spriteatlas_create]docs/evidence/phase-7/spriteatlas-smoke.jsonscripts/headless-spriteatlas-smoke.mjs",
+      "knownLimitations": [
+        "Verified one new atlas; existing-atlas overwrite/error, variants and packing results were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_spriteatlas_info",
@@ -9724,16 +9729,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:ff26f5b7014d5c5f1360148eaa8fa61ec7f20b6427cf692984740dc92adaf8aa;handler:getSpriteAtlasInfo",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: returned path/name/includeInBuild/spriteCount/packables/textureSettings/packingSettings for an empty atlas, one-packable atlas and post-settings state. Packing results, variants and atlas texture output remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_spriteatlas_info",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_spriteatlas_info]"
-      ]
+      "nativeTestId": "native:phase7:spriteatlas-smoke:unity_spriteatlas_info",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_spriteatlas_info]docs/evidence/phase-7/spriteatlas-smoke.jsonscripts/headless-spriteatlas-smoke.mjs",
+      "knownLimitations": [
+        "Verified metadata readback across empty/packable/configured states; actual packed atlas output and variants were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_spriteatlas_add",
@@ -9744,16 +9754,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:4055ee03eb9ed2c269837b7673ab40e9d1fb59304ab14d49a89393fd9974c769;handler:addToSpriteAtlas",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: adding a Sprite-mode texture assetPath returned added:[path], totalPackables 1 and info listed the packable path. Missing/invalid assets and bulk arrays remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_spriteatlas_add",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_spriteatlas_add]"
-      ]
+      "nativeTestId": "native:phase7:spriteatlas-smoke:unity_spriteatlas_add",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_spriteatlas_add]docs/evidence/phase-7/spriteatlas-smoke.jsonscripts/headless-spriteatlas-smoke.mjs",
+      "knownLimitations": [
+        "Verified one texture packable; invalid/array inputs and folder packables were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_spriteatlas_remove",
@@ -9764,16 +9779,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:cc46a4d66847d71f703b8c6cc799f67c52b30baf7f93f14025ec61979a150cb0;handler:removeFromSpriteAtlas",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: removing the added texture returned removed:[path], totalPackables 0 and info showed no packables. Non-member and invalid paths remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_spriteatlas_remove",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_spriteatlas_remove]"
-      ]
+      "nativeTestId": "native:phase7:spriteatlas-smoke:unity_spriteatlas_remove",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_spriteatlas_remove]docs/evidence/phase-7/spriteatlas-smoke.jsonscripts/headless-spriteatlas-smoke.mjs",
+      "knownLimitations": [
+        "Verified removal of one known packable; not-in-atlas/missing files and bulk arrays were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_spriteatlas_settings",
@@ -9784,16 +9804,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:14e2b5a7cd20c102a976f971ef43d30c1573c897a0bab13295f8ca636d64d63e;handler:setSpriteAtlasSettings",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: updating includeInBuild/enableRotation/enableTightPacking/padding/readable/generateMipMaps/sRGB/filterMode returned all eight updated fields and info reflected those settings. Invalid values and variants remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_spriteatlas_settings",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_spriteatlas_settings]"
-      ]
+      "nativeTestId": "native:phase7:spriteatlas-smoke:unity_spriteatlas_settings",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_spriteatlas_settings]docs/evidence/phase-7/spriteatlas-smoke.jsonscripts/headless-spriteatlas-smoke.mjs",
+      "knownLimitations": [
+        "Verified one full settings update and readback; invalid enum values, variants and render effects were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_spriteatlas_delete",
@@ -9804,16 +9829,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:063cb756c3b9b22c17a398902487aaf3118ea8fc41c4c6b05f4c326029b72fa1;handler:deleteSpriteAtlas",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: delete returned deleted:path and a subsequent folder list returned count 0. Missing paths, variants and references from scenes remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_spriteatlas_delete",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_spriteatlas_delete]"
-      ]
+      "nativeTestId": "native:phase7:spriteatlas-smoke:unity_spriteatlas_delete",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_spriteatlas_delete]docs/evidence/phase-7/spriteatlas-smoke.jsonscripts/headless-spriteatlas-smoke.mjs",
+      "knownLimitations": [
+        "Verified deletion of one unreferenced atlas; missing paths, variant atlases and scene references were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_spriteatlas_list",
@@ -9824,16 +9854,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:56b2bf2d3700d070617db6e2e18a4e0b330cf837b0a7b5865ddd1850a78c66d3;handler:listSpriteAtlases",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: listing Assets/ManoAdvAtlasSmoke found the created atlas with packableCount 1, and returned count 0 after deletion. Other folders and large projects remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_spriteatlas_list",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_spriteatlas_list]"
-      ]
+      "nativeTestId": "native:phase7:spriteatlas-smoke:unity_spriteatlas_list",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_spriteatlas_list]docs/evidence/phase-7/spriteatlas-smoke.jsonscripts/headless-spriteatlas-smoke.mjs",
+      "knownLimitations": [
+        "Verified one small generated folder; folder filtering edge cases and larger projects were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_uma_inspect_fbx",

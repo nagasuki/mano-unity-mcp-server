@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "advanced-spriteatlas-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu",
+    "pluginVersion": "2.42.0",
+    "frontend": "manou CLI advanced-tool gateway through the shared supervisor"
+  },
+  "assertions": [
+    "generated a source PNG for the sprite texture",
+    "asset import placed the sprite PNG in Assets",
+    "texture switched to Sprite mode for atlas packing",
+    "sprite-atlas create returned the atlas path and include flag",
+    "new atlas info shows no packables and includeInBuild true",
+    "atlas info includes texture/packing settings and a sprite count",
+    "atlas add recorded the texture packable",
+    "atlas info lists the added texture packable",
+    "atlas list found the new atlas with one packable",
+    "atlas settings reported all requested updates",
+    "atlas info reflects the changed packing and texture settings",
+    "atlas remove reported the texture was removed",
+    "atlas info shows no packables after removal",
+    "atlas delete removed the atlas asset",
+    "atlas list is empty after delete",
+    "generated sprite texture was deleted"
+  ],
+  "assertionsPassed": 16,
+  "spriteAtlas": {
+    "atlasPath": "Assets/ManoAdvAtlasSmoke/ManoAdvSmoke.spriteatlas",
+    "texturePath": "Assets/ManoAdvAtlasSmokeSprite.png",
+    "create": {
+      "path": "Assets/ManoAdvAtlasSmoke/ManoAdvSmoke.spriteatlas",
+      "includeInBuild": true
+    },
+    "emptyInfo": {
+      "name": "ManoAdvSmoke",
+      "packables": [],
+      "textureSettings": {
+        "readable": false,
+        "generateMipMaps": false,
+        "sRGB": true,
+        "filterMode": "Bilinear"
+      },
+      "packingSettings": {
+        "blockOffset": 1,
+        "padding": 4,
+        "enableRotation": true,
+        "enableTightPacking": true,
+        "enableAlphaDilation": false
+      }
+    },
+    "add": {
+      "added": [
+        "Assets/ManoAdvAtlasSmokeSprite.png"
+      ],
+      "totalPackables": 1
+    },
+    "list": {
+      "count": 1,
+      "path": "Assets/ManoAdvAtlasSmoke/ManoAdvSmoke.spriteatlas"
+    },
+    "settings": {
+      "updated": [
+        "includeInBuild",
+        "enableRotation",
+        "enableTightPacking",
+        "padding",
+        "readable",
+        "generateMipMaps",
+        "sRGB",
+        "filterMode"
+      ],
+      "changed": {
+        "readable": true,
+        "generateMipMaps": true,
+        "sRGB": true,
+        "filterMode": "Bilinear"
+      },
+      "packing": {
+        "blockOffset": 1,
+        "padding": 8,
+        "enableRotation": true,
+        "enableTightPacking": true,
+        "enableAlphaDilation": false
+      }
+    },
+    "remove": {
+      "removed": [
+        "Assets/ManoAdvAtlasSmokeSprite.png"
+      ],
+      "totalPackables": 0
+    },
+    "delete": {
+      "deleted": "Assets/ManoAdvAtlasSmoke/ManoAdvSmoke.spriteatlas",
+      "listAfter": 0
+    },
+    "cleanup": {
+      "textureDeleted": true,
+      "folderDeleted": true
+    }
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_scene_save",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 118
+    },
+    {
+      "tool": "unity_asset_import",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 92
+    },
+    {
+      "tool": "unity_texture_set_sprite",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 129
+    },
+    {
+      "tool": "unity_spriteatlas_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 121
+    },
+    {
+      "tool": "unity_spriteatlas_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 398
+    },
+    {
+      "tool": "unity_spriteatlas_add",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 196
+    },
+    {
+      "tool": "unity_spriteatlas_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 500
+    },
+    {
+      "tool": "unity_spriteatlas_list",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 182
+    },
+    {
+      "tool": "unity_spriteatlas_settings",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 225
+    },
+    {
+      "tool": "unity_spriteatlas_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 499
+    },
+    {
+      "tool": "unity_spriteatlas_remove",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 197
+    },
+    {
+      "tool": "unity_spriteatlas_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 397
+    },
+    {
+      "tool": "unity_spriteatlas_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 102
+    },
+    {
+      "tool": "unity_spriteatlas_list",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 48
+    },
+    {
+      "tool": "unity_asset_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 149
+    },
+    {
+      "tool": "unity_asset_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 138
+    }
+  ],
+  "knownLimitations": [
+    "Sprite-atlas coverage added a single 1x1 Sprite texture and verified atlas create/info/list/add/settings/remove/delete at the API/readback level; packing results, sprite counts after packing, variants, late binding and rendering were not exercised.",
+    "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+  ]
+}
