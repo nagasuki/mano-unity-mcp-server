@@ -106,6 +106,21 @@ tests or benchmarks. Statuses are explicit.
   scene/prefab edits via MCP stdio and CLI, EditMode pass/failure reporting and
   a PlayMode coroutine test, all without a GUI Editor.
 
+## D-010 — Dirty scenes fail tests early with structured `scene_dirty` in batch mode
+- Status: accepted and verified (2026-12-23)
+- Unity Test Framework's `SaveModifiedSceneTask` calls
+  `SaveCurrentModifiedScenesIfUserWantsTo`; in batch mode that opens a modal
+  dialog with no way to answer and blocks the managed worker's main thread.
+- Plugin `MCPTestRunnerCommands.RunTests` checks open scene dirty flags when
+  `Application.isBatchMode` and returns a structured error
+  `{ success:false, code:"scene_dirty", dirtyScenes, requiredMode, safeAlternative }`
+  before invoking the native Test Runner.
+- Headless callers must save named scenes (or explicitly discard/rewrite an
+  untitled scene) before starting a test run. Interactive GUI mode is unchanged.
+- Verified via MCP: the dirty-scene request is refused immediately with
+  `isError=true` and `code=scene_dirty`; after `unity_scene_save` the same
+  EditMode job completes 1 passed / 0 failed.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

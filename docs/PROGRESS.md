@@ -702,17 +702,34 @@ MCP stdio:
   3440x1440 (ultrawide)**: PNG signature and IHDR dimensions decoded for each;
   exactly one image block; camera serialized state equal before/after; saved
   scene asset SHA-256 unchanged; `approximateOverlay:true` rejected.
+- Pixel-color assertion: camera temporarily set to solid clear color pure green
+  with `m_CullingMask=0`; a 160x90 capture decoded to RGB corner and center
+  pixels **[0,255,0]** in both. Exact serialized camera state was restored and
+  the saved scene hash stayed unchanged.
+- Repeated-capture growth check: 5 warm-up + **50 warmed 320x180 captures**;
+  worker process-tree RSS went from 4,305,432,576 to 4,356,100,096 bytes
+  (**delta 50,667,520 bytes**, threshold 96 MiB) while every capture returned one
+  image block.
+- MCP smoke total after these checks: **35 recorded steps / 53 assertions**, with
+  EditMode test job still 1 passed / 0 failed.
 - Evidence: `docs/evidence/phase-6/scene-preview-smoke.json`; MCP smoke steps in
   `docs/evidence/headless/mcp-project-routing-smoke.json`. Capability matrix:
   `mano_preview_scene` moved to `verified` (`batch-gpu`).
 - Environment: Unity 6000.6.0f1 batch-gpu managed worker, plugin 2.42.0,
   protocol 3, isolated supervisor instance, no interactive Editor window.
 - Still required for Phase 6: UI/TMP + UI Toolkit isolated previews at explicit
-  viewport sizes, runtime actual-frame capture/interactive player path, visual
-  pixel color assertions for the wrapper (upstream GraphicsCapture baseline
-  already covers expected-color and render-state checks), caching/cleanup,
-  repeated-capture growth checks (50 warmed captures), no-GPU structured errors,
-  batch-cpu and URP/HDRP verification matrices.
+  viewport sizes, runtime actual-frame capture/interactive player path,
+  caching/cleanup, no-GPU structured errors, batch-cpu and URP/HDRP verification
+  matrices.
+- Discovered and fixed while adding the color probe: a dirty scene before an
+  EditMode run makes Unity Test Framework call
+  `SaveCurrentModifiedScenesIfUserWantsTo`, which blocks the batch worker on a
+  modal dialog. Plugin `MCPTestRunnerCommands.RunTests` now refuses early in
+  batch mode with structured `scene_dirty` + `dirtyScenes` + `safeAlternative`
+  instead of hanging. Verified through MCP: the refused call returned
+  `isError=true` / `code=scene_dirty` in 60 s timeout; after `unity_scene_save`
+  the same test job succeeded 1 passed / 0 failed. Evidence:
+  `docs/evidence/headless/test-runner-dirty-scene-guard.json`.
 - New additive tool and preview smoke increased MCP tools/list to 87; the MCP
   stdio integration test for additive tools expects 7 implemented Mano tools.
 

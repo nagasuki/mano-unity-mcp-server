@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "component": "headless-test-runner-dirty-scene-guard",
+  "status": "pass",
+  "environment": {
+    "unity": "6000.6.0f1",
+    "os": "Windows 11 x64",
+    "protocolVersion": 3,
+    "mode": "batch-gpu",
+    "pluginVersion": "2.42.0"
+  },
+  "observedBeforeFix": "Starting EditMode tests with an unsaved dirty scene caused Unity Test Framework SaveCurrentModifiedScenesIfUserWantsTo to call DisplayDialog in batch mode; the worker main thread blocked on the modal.",
+  "fix": "Plugin MCPTestRunnerCommands.RunTests now checks open scene dirty flags when Application.isBatchMode and returns a structured scene_dirty error with dirtyScenes and safeAlternative before invoking TestRunnerApi.",
+  "verified": {
+    "dirtySceneRefusedEarly": true,
+    "structuredResult": {
+      "isError": true,
+      "code": "scene_dirty",
+      "responseBytes": 660
+    },
+    "cleanSceneJobAfterSave": "succeeded",
+    "cleanSceneTestsPassed": 1,
+    "cleanSceneTestsFailed": 0
+  },
+  "evidence": "docs/evidence/headless/mcp-project-routing-smoke.json",
+  "note": "No dialog/hang after the fix; the test job still succeeds after saving the dirty scene."
+}

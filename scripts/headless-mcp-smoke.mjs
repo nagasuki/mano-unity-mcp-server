@@ -12,6 +12,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve, basename } from "node:path";
 import { createInterface } from "node:readline";
+import { inflateSync } from "node:zlib";
 
 const argv = process.argv.slice(2);
 const arg = (name, fallback = null) => {
@@ -70,6 +71,82 @@ function jsonStrings(text) {
   } catch {
     return [];
   }
+}
+
+function decodePng(buffer) {
+  const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  if (buffer.length < 33 || !buffer.subarray(0, 8).equals(signature)) {
+    throw new Error("not a PNG: bad signature");
+  }
+  let offset = 8;
+  let width = 0;
+  let height = 0;
+  let bitDepth = 0;
+  let colorType = 0;
+  let interlace = 0;
+  const idat = [];
+  while (offset + 12 <= buffer.length) {
+    const length = buffer.readUInt32BE(offset);
+    const type = buffer.toString("ascii", offset + 4, offset + 8);
+    const data = buffer.subarray(offset + 8, offset + 8 + length);
+    if (type === "IHDR") {
+      width = data.readUInt32BE(0);
+      height = data.readUInt32BE(4);
+      bitDepth = data[8];
+      colorType = data[9];
+      interlace = data[12];
+    } else if (type === "IDAT") {
+      idat.push(data);
+    } else if (type === "IEND") {
+      break;
+    }
+    offset += 12 + length;
+  }
+  const channels = colorType === 6 ? 4 : colorType === 2 ? 3 : 0;
+  if (!channels || bitDepth !== 8 || interlace !== 0) {
+    throw new Error(`unsupported PNG profile: bitDepth=${bitDepth} colorType=${colorType} interlace=${interlace}`);
+  }
+  const raw = inflateSync(Buffer.concat(idat));
+  const stride = width * channels;
+  if (raw.length < (stride + 1) * height) throw new Error("PNG pixel stream is truncated");
+  const pixels = Buffer.alloc(height * stride);
+  let source = 0;
+  for (let y = 0; y < height; y++) {
+    const filter = raw[source++];
+    const row = raw.subarray(source, source + stride);
+    source += stride;
+    const outStart = y * stride;
+    const out = pixels.subarray(outStart, outStart + stride);
+    for (let x = 0; x < stride; x++) {
+      const left = x >= channels ? out[x - channels] : 0;
+      const above = y > 0 ? pixels[outStart - stride + x] : 0;
+      const upperLeft = y > 0 && x >= channels ? pixels[outStart - stride + x - channels] : 0;
+      let value;
+      if (filter === 0) value = row[x];
+      else if (filter === 1) value = (row[x] + left) & 0xff;
+      else if (filter === 2) value = (row[x] + above) & 0xff;
+      else if (filter === 3) value = (row[x] + Math.floor((left + above) / 2)) & 0xff;
+      else if (filter === 4) {
+        const p = left + above - upperLeft;
+        const pa = Math.abs(p - left);
+        const pb = Math.abs(p - above);
+        const pc = Math.abs(p - upperLeft);
+        const predictor = pa <= pb && pa <= pc ? left : pb <= pc ? above : upperLeft;
+        value = (row[x] + predictor) & 0xff;
+      } else {
+        throw new Error(`unsupported PNG filter ${filter}`);
+      }
+      out[x] = value;
+    }
+  }
+  return {
+    width,
+    height,
+    pixel(x, y) {
+      const index = (y * width + x) * channels;
+      return [pixels[index], pixels[index + 1], pixels[index + 2]];
+    },
+  };
 }
 
 const asmdef = `{
@@ -181,7 +258,7 @@ try {
   send({ jsonrpc: "2.0", method: "notifications/initialized" });
 
   const meta = { project: projectName, agentId: "mcp-headless-smoke" };
-  const callTool = async (name, args, timeoutMs = 300000) => {
+  const callTool = async (name, args, timeoutMs = 300000, recordStep = true) => {
     const response = await request("tools/call", { name, arguments: args ?? {}, _meta: meta }, timeoutMs);
     const texts = (response.content ?? []).filter((block) => block.type === "text").map((block) => block.text ?? "");
     const text = texts.join("\n");
@@ -191,7 +268,7 @@ try {
       if (parsedBlocks.length) parsed = parsedBlocks[0];
     }
     const isError = response.isError === true;
-    steps.push({ tool: name, isError, resultBytes: text.length, preview: text.slice(0, 240) });
+    if (recordStep) steps.push({ tool: name, isError, resultBytes: text.length, preview: text.slice(0, 240) });
     if (isError) throw new Error(`${name} returned an MCP tool error: ${text}`);
     const images = (response.content ?? [])
       .filter((block) => block.type === "image")
@@ -268,6 +345,103 @@ try {
   assert(camBefore.text === camAfter.text, "scene previews restored Camera state");
   const sceneHashAfter = createHash("sha256").update(readFileSync(generatedScene)).digest("hex");
   assert(sceneHashBefore === sceneHashAfter, "scene previews left the saved scene asset unchanged");
+
+  // Deterministic pixel assertion: configure the camera to a solid pure-green
+  // background with all layers culled, capture, decode the PNG and inspect
+  // corner/center pixels. Restore the exact serialized camera values afterward.
+  const cameraProperties = findKey(camBefore.parsed, "properties") ?? [];
+  const cameraProperty = (name) => cameraProperties.find((entry) => entry && entry.name === name);
+  const clearFlags = cameraProperty("m_ClearFlags");
+  const backgroundColor = cameraProperty("m_BackGroundColor");
+  const cullingMask = cameraProperty("m_CullingMask");
+  assert(
+    Boolean(clearFlags?.enumValue !== undefined && backgroundColor?.value && cullingMask?.value !== undefined),
+    "Camera exposes serialized clear flags, background color and culling mask",
+  );
+  const setCameraProperty = async (propertyName, value) => {
+    const result = await callUnity("unity_component_set_property", {
+      gameObjectPath: "Main Camera",
+      componentType: "Camera",
+      propertyName,
+      value,
+    });
+    if (result.parsed?.error || /"error"\s*:/.test(result.text)) {
+      throw new Error(`failed to set camera property ${propertyName}: ${result.text.slice(0, 500)}`);
+    }
+  };
+  await setCameraProperty("m_ClearFlags", { enumValue: 2 });
+  await setCameraProperty("m_BackGroundColor", { r: 0, g: 1, b: 0, a: 1 });
+  await setCameraProperty("m_CullingMask", 0);
+  const colorCapture = await callTool("mano_preview_scene", { project: projectName, size: "160x90" });
+  assert(colorCapture.images.length === 1, "solid-green camera capture returned one image block");
+  const colorPng = decodePng(Buffer.from(colorCapture.images[0].data.replace(/^data:image\/png;base64,/, ""), "base64"));
+  const cornerPixel = colorPng.pixel(4, 4);
+  const centerPixel = colorPng.pixel(80, 45);
+  const colorProbe = { width: colorPng.width, height: colorPng.height, cornerPixel, centerPixel };
+  const isPureGreen = (pixel) => pixel[0] <= 2 && pixel[1] >= 253 && pixel[2] <= 2;
+  assert(
+    colorPng.width === 160 && colorPng.height === 90 && isPureGreen(cornerPixel) && isPureGreen(centerPixel),
+    `solid-green camera background decoded as expected pixels (got corner ${cornerPixel.join(",")}, center ${centerPixel.join(",")})`,
+  );
+  await setCameraProperty("m_ClearFlags", { enumValue: clearFlags.enumValue });
+  await setCameraProperty("m_BackGroundColor", backgroundColor.value);
+  await setCameraProperty("m_CullingMask", cullingMask.value);
+  const camRestored = await callUnity("unity_component_get_properties", {
+    gameObjectPath: "Main Camera",
+    componentType: "Camera",
+  });
+  assert(camRestored.text === camBefore.text, "camera state restored after solid-color preview setup");
+  const sceneHashAfterColor = createHash("sha256").update(readFileSync(generatedScene)).digest("hex");
+  assert(sceneHashAfterColor === sceneHashBefore, "color preview setup left the saved scene asset unchanged");
+  // The camera test setup leaves the scene dirty. Unity's Test Runner would call
+  // SaveCurrentModifiedScenesIfUserWantsTo and block on a batch-mode dialog, so
+  // the plugin must refuse early with a structured error instead of hanging.
+  const dirtyGuardResponse = await request(
+    "tools/call",
+    {
+      name: "unity_advanced_tool",
+      arguments: { tool: "unity_testing_run_tests", params: { mode: "EditMode", filter: "McpHeadlessTest" } },
+      _meta: meta,
+    },
+    60000,
+  );
+  const dirtyGuardText = (dirtyGuardResponse.content ?? [])
+    .filter((block) => block.type === "text")
+    .map((block) => block.text ?? "")
+    .join("\n");
+  assert(
+    dirtyGuardText.includes("scene_dirty") && dirtyGuardText.includes("dirtyScenes") && dirtyGuardText.includes("ManoMcpHeadlessScene"),
+    `dirty-scene test run is refused early with scene_dirty (got ${dirtyGuardText.slice(0, 600)})`,
+  );
+  const sceneDirtyGuard = {
+    isError: dirtyGuardResponse.isError === true,
+    code: "scene_dirty",
+    responseBytes: dirtyGuardText.length,
+  };
+  // Clear the dirty flag before the real test job.
+  await callUnity("unity_scene_save", { path: "Assets/ManoMcpHeadlessScene.unity", overwrite: true });
+
+  // 50 warmed captures with a bounded worker RSS delta (5 warm-up calls first).
+  for (let i = 0; i < 5; i++) {
+    const warm = await callTool("mano_preview_scene", { project: projectName, size: "320x180" }, 300000, false);
+    if (warm.images.length !== 1) throw new Error(`warm-up capture ${i + 1} returned no image block`);
+  }
+  const resourcesBefore = await callTool("mano_resources", { project: projectName });
+  let warmedCaptures = 0;
+  for (let i = 0; i < 50; i++) {
+    const warm = await callTool("mano_preview_scene", { project: projectName, size: "320x180" }, 300000, false);
+    if (warm.images.length === 1) warmedCaptures++;
+  }
+  assert(warmedCaptures === 50, "50 warmed native captures each returned one image block");
+  const resourcesAfter = await callTool("mano_resources", { project: projectName });
+  const rssBefore = Number(findKey(resourcesBefore.parsed, "totalRssBytes") ?? NaN);
+  const rssAfter = Number(findKey(resourcesAfter.parsed, "totalRssBytes") ?? NaN);
+  const rssDeltaBytes = rssAfter - rssBefore;
+  assert(
+    Number.isFinite(rssBefore) && Number.isFinite(rssAfter) && rssDeltaBytes < 96 * 1024 * 1024,
+    `warmed captures keep worker RSS growth bounded (${rssBefore} -> ${rssAfter}, delta ${rssDeltaBytes})`,
+  );
+
   let approximateRejected = false;
   try {
     await callTool("mano_preview_scene", { project: projectName, size: "720p", approximateOverlay: true });
@@ -330,6 +504,10 @@ try {
     steps,
     assertions,
     scenePreviews: previews,
+    colorProbe,
+    sceneDirtyGuard,
+    warmedCaptures,
+    workerRssDeltaBytes: { before: rssBefore, after: rssAfter, deltaBytes: rssDeltaBytes },
     testJob: { jobId, status, summary: findKey(job, "summary") ?? null, tests: findKey(job, "tests") ?? null },
   };
   console.log(`Headless MCP smoke passed: ${assertions.length} assertions, test job ${jobId} ${status}`);

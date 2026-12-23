@@ -72,6 +72,15 @@ manou call unity_testing_get_job --project MyGame --args '{"jobId":"<jobId>","wa
 `manou call --project` acquires a lease, starts the worker if it is not
 running, and routes the call to that project. It never guesses a port.
 
+**Save scenes before tests in batch mode.** Unity Test Framework's scene-save
+task calls a modal save dialog when any open scene is dirty; in a headless worker
+that dialog can never be answered and would block the worker. The plugin now
+detects this in batch mode and `unity_testing_run_tests` returns a structured
+`scene_dirty` error with `dirtyScenes` and `safeAlternative` instead of hanging.
+Call `unity_scene_save` (or explicitly discard an untitled scene) and re-run the
+test job. Verified in
+[`test-runner-dirty-scene-guard.json`](evidence/headless/test-runner-dirty-scene-guard.json).
+
 ### MCP stdio (`manou mcp serve` + `_meta.project`)
 
 Send the project name in the MCP request's `_meta`:
@@ -123,7 +132,11 @@ path:
   frame and not an approximation of overlays.
 - `approximateOverlay: true` is explicitly rejected in this build; UI/TMP/UI
   Toolkit preview and runtime frame capture are later Phase-6 work.
-- Verified on a batch-gpu worker; batch-cpu has no graphics device and is not
+- Verified on a batch-gpu worker at 720p/1080p/1440p/4K/ultrawide with PNG
+  signature/dimension decoding, a solid-green pixel assertion (corner and center
+  decoded to RGB [0,255,0]), restored camera state, unchanged saved-scene bytes,
+  and 50 warmed 320x180 captures whose worker RSS grew by 50,667,520 bytes
+  (below the 96 MiB threshold). Batch-cpu has no graphics device and is not
   verified for this tool.
 
 ## Limitations and explicit mode gaps
@@ -146,10 +159,11 @@ path:
   rather than being silently inert.
 - Scene preview covers only native camera capture (`mano_preview_scene`):
   verified at 720p, 1080p, 1440p, 4K and ultrawide in batch-gpu with PNG
-  signature/dimension decoding, camera state restoration and unchanged saved
-  scene bytes. UI/TMP and UI Toolkit previews, runtime interactive frames,
-  caching/cleanup, repeated-capture growth and batch-cpu/no-GPU behavior remain
-  Phase-6 work. `approximateOverlay:true` is rejected, never faked.
+  signature/dimension decoding, pixel-color assertion, camera state restoration,
+  unchanged saved scene bytes and 50 warmed captures with bounded RSS growth.
+  UI/TMP and UI Toolkit previews, runtime interactive frames, caching/cleanup
+  and batch-cpu/no-GPU behavior remain Phase-6 work. `approximateOverlay:true`
+  is rejected, never faked.
 - PlayMode coverage here is a coroutine smoke test; long-running interaction,
   input-driven runtime and player-build workflows remain Phase-8 work.
 - MCP resources are not yet project-routed through supervisor leases.

@@ -5,11 +5,11 @@
   "status": "partial-pass",
   "frontend": "MCP stdio via mano_preview_scene",
   "environment": {
-    "pluginProtocol": 3,
-    "pluginVersion": "2.42.0",
-    "os": "Windows 11 x64",
     "unity": "6000.6.0f1",
-    "mode": "batch-gpu"
+    "os": "Windows 11 x64",
+    "protocolVersion": 3,
+    "mode": "batch-gpu",
+    "pluginVersion": "2.42.0"
   },
   "previews": [
     {
@@ -55,12 +55,33 @@
       "3840x2160",
       "3440x1440"
     ],
+    "solidBackgroundPixel": {
+      "cameraClearFlags": "solid color",
+      "requested": "160x90",
+      "cullingMask": 0,
+      "centerPixel": [
+        0,
+        255,
+        0
+      ],
+      "cornerPixel": [
+        0,
+        255,
+        0
+      ]
+    },
+    "warmedCaptures": 50,
+    "workerRssDeltaBytes": {
+      "before": 4305432576,
+      "after": 4356100096,
+      "deltaBytes": 50667520
+    },
     "cameraSerializedStateRestored": true,
     "savedSceneHashUnchanged": true,
     "approximateOverlayRejected": true,
     "provenanceMetadata": {
-      "runtimeFrame": false,
       "kind": "scene-camera-capture",
+      "runtimeFrame": false,
       "approximateOverlay": false
     }
   },
@@ -88,13 +109,19 @@
     "mano_preview_scene(ultrawide) labels provenance and non-runtime capture",
     "scene previews restored Camera state",
     "scene previews left the saved scene asset unchanged",
-    "approximateOverlay preview is rejected rather than silently faked"
+    "solid-green camera capture returned one image block",
+    "solid-green camera background decoded as expected pixels (got corner 0,255,0, center 0,255,0)",
+    "camera state restored after solid-color preview setup",
+    "color preview setup left the saved scene asset unchanged",
+    "50 warmed native captures each returned one image block",
+    "warmed captures keep worker RSS growth bounded (4305432576 -> 4356100096, delta 50667520)",
+    "approximateOverlay preview is rejected rather than silently faked",
+    "mano_resources returns the owned worker process tree and RSS"
   ],
   "notYetVerified": [
-    "Expected-pixel color assertions for the Mano preview wrapper (upstream GraphicsCapture baseline covers color and render-state checks separately).",
-    "UI/TMP and UI Toolkit preview, runtime frame capture/interactive player, preview cache/cleanup and 50 warmed capture growth checks.",
+    "UI/TMP and UI Toolkit preview, runtime frame capture/interactive player, preview cache/cleanup.",
     "batch-cpu/no-GPU structured failure behavior.",
     "URP/HDRP mode matrix."
   ],
-  "note": "Native offscreen Unity Camera.Render to RenderTexture, returned as MCP image content blocks. Full log/machine details are in the linked headless MCP smoke evidence."
+  "note": "Native offscreen Unity Camera.Render to RenderTexture, returned as MCP image content blocks. Full machine details are in the linked headless MCP smoke evidence."
 }

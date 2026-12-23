@@ -10252,7 +10252,7 @@
         "batch-gpu"
       ],
       "graphicsRequirement": "graphics-device (batch-gpu verified; batch-cpu/no-GPU untested)",
-      "requirements": "Verified through MCP stdio mano_preview_scene against a real Unity 6000.6.0f1 batch-gpu worker at 720p/1080p/1440p/4K/ultrawide; PNG signature/dimensions decoded, provenance metadata checked, camera state and scene hash unchanged, approximateOverlay rejected. UI/TMP, runtime preview, cache/growth and color assertions remain follow-up work.",
+      "requirements": "Verified through MCP stdio mano_preview_scene against a real Unity 6000.6.0f1 batch-gpu worker at 720p/1080p/1440p/4K/ultrawide: PNG signature/dimensions decoded, decoded solid-green pixels [0,255,0] at corner and center, camera serialized state restored, saved scene SHA-256 unchanged, 5 warm-up + 50 warmed captures with RSS delta 50,667,520 bytes under the 96 MiB threshold, provenance metadata checked, approximateOverlay rejected.",
       "expectedContract": "Implemented and verified in its declared phase",
       "contractTestId": null,
       "nativeTestId": "native:phase6:mcp-scene-preview-smoke:mano_preview_scene",
@@ -10265,8 +10265,9 @@
       "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
       "packageRequirement": "manou native server + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3 (batch-gpu worker)",
       "knownLimitations": [
-        "Only native Camera.Render scene capture at listed sizes is verified. UI/TMP/UI Toolkit previews, runtime frame capture, caching/cleanup, batch-cpu and URP/HDRP matrices are later Phase-6 work.",
-        "approximateOverlay=true is rejected rather than approximated."
+        "UI/TMP and UI Toolkit previews, runtime actual-frame capture/interactive player, caching/cleanup, batch-cpu/no-GPU and URP/HDRP matrices are later Phase-6 work.",
+        "approximateOverlay=true is rejected rather than approximated.",
+        "Dirty-scene test-run guard is separate and documented in docs/evidence/headless/test-runner-dirty-scene-guard.json."
       ],
       "verifiedEnvironment": {
         "os": "Windows 11 x64",

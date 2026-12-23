@@ -11,11 +11,11 @@
     "supervisor": "isolated headlessmcp daemon"
   },
   "summary": {
-    "testJobStatus": "succeeded",
-    "steps": 24,
+    "steps": 35,
+    "assertions": 53,
     "exposedUpstreamTools": 80,
-    "assertions": 45,
     "testsFailed": 0,
+    "testJobStatus": "succeeded",
     "exposedManoTools": 7,
     "exposedTools": 87,
     "testsPassed": 1
@@ -52,6 +52,31 @@
       "imageBytes": 563116
     }
   ],
+  "colorProbe": {
+    "width": 160,
+    "height": 90,
+    "cornerPixel": [
+      0,
+      255,
+      0
+    ],
+    "centerPixel": [
+      0,
+      255,
+      0
+    ]
+  },
+  "sceneDirtyGuard": {
+    "isError": true,
+    "code": "scene_dirty",
+    "responseBytes": 660
+  },
+  "warmedCaptures": 50,
+  "workerRssDeltaBytes": {
+    "before": 4305432576,
+    "after": 4356100096,
+    "deltaBytes": 50667520
+  },
   "steps": [
     {
       "tool": "unity_scene_new",
@@ -124,6 +149,61 @@
       "resultBytes": 3957
     },
     {
+      "tool": "unity_component_set_property",
+      "isError": false,
+      "resultBytes": 114
+    },
+    {
+      "tool": "unity_component_set_property",
+      "isError": false,
+      "resultBytes": 119
+    },
+    {
+      "tool": "unity_component_set_property",
+      "isError": false,
+      "resultBytes": 115
+    },
+    {
+      "tool": "mano_preview_scene",
+      "isError": false,
+      "resultBytes": 345
+    },
+    {
+      "tool": "unity_component_set_property",
+      "isError": false,
+      "resultBytes": 114
+    },
+    {
+      "tool": "unity_component_set_property",
+      "isError": false,
+      "resultBytes": 119
+    },
+    {
+      "tool": "unity_component_set_property",
+      "isError": false,
+      "resultBytes": 115
+    },
+    {
+      "tool": "unity_component_get_properties",
+      "isError": false,
+      "resultBytes": 3957
+    },
+    {
+      "tool": "unity_scene_save",
+      "isError": false,
+      "resultBytes": 114
+    },
+    {
+      "tool": "mano_resources",
+      "isError": false,
+      "resultBytes": 5919
+    },
+    {
+      "tool": "mano_resources",
+      "isError": false,
+      "resultBytes": 6173
+    },
+    {
       "tool": "mano_preview_scene",
       "isError": true,
       "resultBytes": 138
@@ -146,17 +226,17 @@
     {
       "tool": "mano_worker",
       "isError": false,
-      "resultBytes": 5905
+      "resultBytes": 6171
     },
     {
       "tool": "mano_resources",
       "isError": false,
-      "resultBytes": 5906
+      "resultBytes": 6173
     },
     {
       "tool": "mano_daemon",
       "isError": false,
-      "resultBytes": 6242
+      "resultBytes": 6508
     },
     {
       "tool": "mano_capabilities",
@@ -209,6 +289,14 @@
     "mano_preview_scene(ultrawide) labels provenance and non-runtime capture",
     "scene previews restored Camera state",
     "scene previews left the saved scene asset unchanged",
+    "Camera exposes serialized clear flags, background color and culling mask",
+    "solid-green camera capture returned one image block",
+    "solid-green camera background decoded as expected pixels (got corner 0,255,0, center 0,255,0)",
+    "camera state restored after solid-color preview setup",
+    "color preview setup left the saved scene asset unchanged",
+    "dirty-scene test run is refused early with scene_dirty (got {\"success\":true,\"data\":{\"success\":false,\"code\":\"scene_dirty\",\"error\":\"Cannot start Unity Test Runner in batch mode while scenes have unsaved changes: the Test Framework's save task would block on a dialog that cannot be answered headlessly. Save or discard the dirty scene(s) before running tests.\",\"requiredMode\":\"saved_or_empty_scene\",\"dirtyScenes\":[{\"name\":\"ManoMcpHeadlessScene\",\"path\":\"Assets/ManoMcpHeadlessScene.unity\",\"untitled\":false}],\"safeAlternative\":\"Call unity_scene_save for each named dirty scene (or save an untitled scene to an Assets path), then re-run the test job. Use unity_scen)",
+    "50 warmed native captures each returned one image block",
+    "warmed captures keep worker RSS growth bounded (4305432576 -> 4356100096, delta 50667520)",
     "approximateOverlay preview is rejected rather than silently faked",
     "MCP headless EditMode test status succeeded (got succeeded)",
     "MCP headless EditMode test passed with zero failures",
@@ -222,23 +310,23 @@
     "mano_project refresh returns the project record"
   ],
   "testJob": {
-    "jobId": "db4a1510d458",
+    "jobId": "1e9b65878d03",
     "status": "succeeded",
     "summary": {
       "total": 1,
       "passed": 1,
       "failed": 0,
       "skipped": 0,
-      "duration": 0.06
+      "duration": 0.05
     },
     "tests": [
       {
         "name": "PassesThroughMcpProjectRoute",
         "fullName": "McpHeadlessTest.PassesThroughMcpProjectRoute",
         "status": "Passed",
-        "duration": 0.017
+        "duration": 0.016
       }
     ]
   },
-  "note": "Real `manou mcp serve` (87 tools: 80 upstream + 7 additive Mano), MCP `_meta.project` routing, additive Mano tools, native scene preview at five sizes, an EditMode test job, and no interactive Unity Editor window. No absolute paths or tokens are included."
+  "note": "Real `manou mcp serve` (87 tools: 80 upstream + 7 additive Mano), MCP `_meta.project` routing, additive Mano tools, native scene previews at five sizes with decoded pixel-color checks, 50 warmed captures with bounded RSS delta, dirty-scene test guard, and an EditMode test job. No interactive Unity Editor window and no absolute paths or tokens are included."
 }
