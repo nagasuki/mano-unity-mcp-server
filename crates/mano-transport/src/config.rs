@@ -9,7 +9,7 @@ use mano_contracts::{
 
 /// Runtime configuration read from the same environment variables as the
 /// pinned server, with safe bounded fallbacks. No setting writes to stdout.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct Config {
     pub editor_bridge_host: String,
     pub editor_bridge_port: u16,
@@ -29,6 +29,27 @@ pub struct Config {
     pub response_hard_limit_bytes: usize,
     pub compact_tools: bool,
     pub pretty_json: bool,
+    /// Optional launch token for a managed worker bridge. Supplied from
+    /// `MANO_WORKER_TOKEN` by the supervisor (never logged or printed).
+    pub worker_token: Option<String>,
+}
+
+impl std::fmt::Debug for Config {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Config")
+            .field("editor_bridge_host", &self.editor_bridge_host)
+            .field("editor_bridge_port", &self.editor_bridge_port)
+            .field("port_range", &(self.port_range_start, self.port_range_end))
+            .field("editor_bridge_timeout", &self.editor_bridge_timeout)
+            .field("http_response_limit_bytes", &self.http_response_limit_bytes)
+            .field("agent_state_limit", &self.agent_state_limit)
+            .field("agent_state_bytes", &self.agent_state_bytes)
+            .field(
+                "worker_token",
+                &self.worker_token.as_ref().map(|_| "<redacted>"),
+            )
+            .finish_non_exhaustive()
+    }
 }
 
 impl Config {
@@ -99,6 +120,7 @@ impl Config {
             response_hard_limit_bytes: hard,
             compact_tools: env_string("UNITY_MCP_COMPACT_TOOLS").as_deref() == Some("1"),
             pretty_json: env_string("UNITY_MCP_PRETTY_JSON").as_deref() == Some("1"),
+            worker_token: env_string("MANO_WORKER_TOKEN"),
         }
     }
 

@@ -110,7 +110,20 @@ pub struct BridgeClient {
 
 impl BridgeClient {
     pub fn new(config: Arc<Config>) -> Result<Self, BridgeError> {
+        let mut default_headers = reqwest::header::HeaderMap::new();
+        if let Some(token) = &config.worker_token {
+            let value = reqwest::header::HeaderValue::from_str(token).map_err(|_| {
+                BridgeError::message(
+                    "MANO_WORKER_TOKEN is not a valid HTTP header value; refusing to start",
+                )
+            })?;
+            default_headers.insert(
+                reqwest::header::HeaderName::from_static("x-mano-worker-token"),
+                value,
+            );
+        }
         let http = reqwest::Client::builder()
+            .default_headers(default_headers)
             .no_proxy()
             .redirect(Policy::none())
             .pool_max_idle_per_host(8)

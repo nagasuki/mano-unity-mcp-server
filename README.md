@@ -39,8 +39,8 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
 | 0 — Fork/baseline/license | PASS | Pinned clones, manifests, NOTICE, Node + native baseline suites |
 | 1 — Rust foundations/protocol | PASS | Workspace, rmcp stdio, CLI, mock bridge, budgets, cancellation |
 | 2 — Full native parity server | contract pass; GUI smoke pending | 349/349 tools + 36/36 focused cases match pinned Node oracle; native parity still unverified |
-| 3 — Batch Unity worker | pending | Phase-3 work |
-| 4 — Shared supervisor | pending | Phase-4 work |
+| 3 — Batch Unity worker | PASS (batch scope) | Manifest+nonce authenticated `batch-gpu` worker; 10 cold launches, 401/403 checks, scene create/save/reopen; GUI regression/null-device test pending |
+| 4 — Shared supervisor | PASS (CLI scope) | Named-pipe daemon, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; compiler-error/reload error paths and MCP-tool mapping pending |
 | 5–10 | pending | See `docs/PROGRESS.md` |
 
 ## Build (developer)
@@ -112,16 +112,32 @@ manou call unity_scene_open --args-file open.json --json
 manou project add --path D:/Projects/MyGame --json
 manou project list --json
 manou project remove MyGame
+manou daemon start --json
+manou daemon status --json
+manou daemon stop --json
+manou worker start --project MyGame --mode batch-gpu --policy warm --json
+manou worker status --json
+manou call unity_editor_state --project MyGame --json
+manou compile --project MyGame --json
+manou worker stop --project MyGame --json
 manou doctor --json
 manou credits
 ```
 
-- JSON-mode stdout is JSON only. Diagnostics and logs go to stderr; stdout is reserved
-  for JSON-RPC in `mcp serve`.
+- JSON-mode stdout is JSON only. Diagnostics and logs go to stderr (daemon logs go to
+  its own file); stdout is reserved for JSON-RPC in `mcp serve`.
 - `manou call` composes the same tool contract as MCP. Advanced tools are routed through
   `unity_advanced_tool` with the same lazy-route/core-gating rules. `--port` is the
-  explicit stateless route. `--project` needs a verified worker lease once Phase 4 lands;
-  until then it fails closed rather than guessing a port.
+  explicit stateless route. `--project` acquires a lease from the shared supervisor
+  daemon (auto-started hidden on first use) and calls only the verified project worker;
+  no port guessing.
+- Worker lifecycle: default max **one** managed worker, default policy `warm`,
+  idle timeout 120 s. `--mode batch-gpu|batch-cpu`; `--policy cold|warm|persistent`.
+  `worker stop` refuses active leases and dirty scenes unless explicitly saved or
+  discarded; unnamed dirty scenes always require an explicit save path first.
+- `manou compile --project <name>` waits for the current native compile and reports
+  compile/domain state plus errors. A nonzero exit means compilation failed or was
+  incomplete.
 - Exit-code contract: 0 verified success, 1 operation failed, 2 invalid input,
   3 busy/not ready, 4 mode/package required, 5 unknown outcome.
 
@@ -133,19 +149,26 @@ manou credits
 `UNITY_HTTP_RESPONSE_LIMIT`, `UNITY_RESPONSE_SOFT_LIMIT`, `UNITY_RESPONSE_HARD_LIMIT`,
 `UNITY_MCP_AGENT_STATE_LIMIT`, `UNITY_MCP_AGENT_STATE_BYTES`, `UNITY_HUB_PATH`,
 `UNITY_REGISTRY_STALENESS_TIMEOUT`, `UNITY_MCP_COMPACT_TOOLS`, `UNITY_MCP_PRETTY_JSON`,
-`MANO_LOG` / `LOG_LEVEL`, `MANO_LOG_FORMAT`.
+`MANO_LOG` / `LOG_LEVEL`, `MANO_LOG_FORMAT`, `MANO_WORKER_TOKEN` (managed worker HTTP
+auth; normally injected by the supervisor), `MANO_UNITY_EDITOR_PATH` (path template
+supporting `{version}`), `MANO_MAX_WORKERS`, `MANO_WORKER_MODE`, `MANO_WORKER_POLICY`,
+`MANO_WORKER_IDLE_MS`, `MANO_WORKER_STARTUP_TIMEOUT_MS`, `MANO_LEASE_TTL_MS`,
+`MANO_PROJECTS_FILE`, `MANO_SUPERVISOR_DIR`, `MANO_SUPERVISOR_INSTANCE` (test isolation).
 
 ## Architecture
 
 ```text
 MCP client ──stdio JSON-RPC──► manou mcp serve (rmcp 3.17)
                                    │
-CLI / future supervisor ───────────┤ native contract registry (mano-registry)
-                                   ▼
+CLI / MCP project calls ───────────┤ native contract registry (mano-registry)
+                                   │
+                    manou daemon (named pipe, user-scoped, auto-start)
+                       │ manifest + nonce + PID/start/project identity
+                       ▼
+                managed Unity batch worker (C# bridge, token-authenticated)
+                                   ▲
+                                   │ /api/queue/info → submit-once → status-scoped
                          mano-transport (pooled loopback HTTP)
-                                   │  /api/queue/info → submit-once → status-scoped
-                                   ▼
-                        existing authenticated Unity HTTP bridge
                                    │
                                    ▼
                        C# main-thread queue → native Unity APIs

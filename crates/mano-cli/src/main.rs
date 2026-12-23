@@ -5,8 +5,8 @@ use clap::{Args, Parser, Subcommand};
 use mano_contracts::{ExitCode, ManoError};
 use mano_mcp::{Runtime, run_stdio};
 use mano_registry::Registry;
-use mano_supervisor::ProjectCatalog;
-use mano_transport::same_project;
+use mano_supervisor::{ProjectCatalog, ensure_daemon, serve_daemon, try_connect};
+use mano_transport::{Config, same_project};
 use serde_json::{Map, Value, json};
 
 #[derive(Debug, Parser)]
@@ -42,8 +42,103 @@ enum Commands {
     Call(CallArgs),
     /// Check native runtime, registry, bridge and environment readiness
     Doctor(DoctorArgs),
+    /// Start/stop/status for the shared per-user supervisor daemon
+    Daemon {
+        #[command(subcommand)]
+        command: DaemonCommand,
+    },
+    /// Start/stop/status/switch managed Unity batch workers
+    Worker {
+        #[command(subcommand)]
+        command: WorkerCommand,
+    },
+    /// Wait for current Unity compilation state and return durable diagnostics
+    Compile(CompileArgs),
     /// Show upstream attribution and license information
     Credits,
+}
+
+#[derive(Debug, Subcommand)]
+enum DaemonCommand {
+    /// Run the supervisor daemon in the foreground (usually spawned hidden)
+    #[command(hide = true)]
+    Serve,
+    /// Ensure the daemon is running and show its status
+    Start(DaemonJsonArgs),
+    /// Show daemon status without auto-starting it
+    Status(DaemonJsonArgs),
+    /// Stop idle managed workers and shut the daemon down
+    Stop(DaemonStopArgs),
+}
+
+#[derive(Debug, Subcommand)]
+enum WorkerCommand {
+    /// Start (or ensure) a managed worker for a project
+    Start(WorkerStartArgs),
+    /// Show one project worker or all workers with memory metrics
+    Status(WorkerStatusArgs),
+    /// Safely stop an idle managed worker
+    Stop(WorkerStopArgs),
+    /// Switch graphics mode by safely restarting an idle worker
+    Switch(WorkerStartArgs),
+}
+
+#[derive(Debug, Args)]
+struct DaemonJsonArgs {
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Debug, Args)]
+struct DaemonStopArgs {
+    #[arg(long)]
+    save_named: bool,
+    #[arg(long)]
+    discard_unsaved: bool,
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Debug, Args)]
+struct WorkerStartArgs {
+    #[arg(long)]
+    project: String,
+    #[arg(long)]
+    mode: Option<String>,
+    #[arg(long)]
+    policy: Option<String>,
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Debug, Args)]
+struct WorkerStatusArgs {
+    #[arg(long)]
+    project: Option<String>,
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Debug, Args)]
+struct WorkerStopArgs {
+    #[arg(long)]
+    project: String,
+    #[arg(long)]
+    save_named: bool,
+    #[arg(long)]
+    discard_unsaved: bool,
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Debug, Args)]
+struct CompileArgs {
+    #[arg(long)]
+    project: String,
+    #[arg(long)]
+    wait_ms: Option<u64>,
+    #[arg(long)]
+    json: bool,
 }
 
 #[derive(Debug, Subcommand)]
@@ -139,8 +234,21 @@ struct DoctorArgs {
 
 #[tokio::main]
 async fn main() {
-    mano_observability::init_logging();
     let cli = Cli::parse();
+    let daemon_serve = matches!(
+        &cli.command,
+        Commands::Daemon {
+            command: DaemonCommand::Serve
+        }
+    );
+    if daemon_serve {
+        let log_path = std::env::var("MANO_DAEMON_LOG_FILE")
+            .map(PathBuf::from)
+            .unwrap_or_else(|_| mano_supervisor::paths::daemon_log_path());
+        mano_observability::init_logging_to_file(&log_path);
+    } else {
+        mano_observability::init_logging();
+    }
     let wants_json = command_wants_json(&cli);
     match run(cli).await {
         Ok(code) => std::process::exit(code),
@@ -172,6 +280,17 @@ fn command_wants_json(cli: &Cli) -> bool {
         },
         Commands::Call(args) => args.json,
         Commands::Doctor(args) => args.json,
+        Commands::Compile(args) => args.json,
+        Commands::Daemon { command } => match command {
+            DaemonCommand::Serve => false,
+            DaemonCommand::Start(args) | DaemonCommand::Status(args) => args.json,
+            DaemonCommand::Stop(args) => args.json,
+        },
+        Commands::Worker { command } => match command {
+            WorkerCommand::Start(args) | WorkerCommand::Switch(args) => args.json,
+            WorkerCommand::Status(args) => args.json,
+            WorkerCommand::Stop(args) => args.json,
+        },
     }
 }
 
@@ -195,6 +314,9 @@ async fn run(cli: Cli) -> Result<i32, ManoError> {
         Commands::Tools { command } => run_tools(command),
         Commands::Call(args) => run_call(args).await,
         Commands::Doctor(args) => run_doctor(args).await,
+        Commands::Daemon { command } => run_daemon(command).await,
+        Commands::Worker { command } => run_worker(command).await,
+        Commands::Compile(args) => run_compile(args).await,
         Commands::Credits => {
             print_credits();
             Ok(ExitCode::Success.as_i32())
@@ -412,45 +534,99 @@ async fn run_call(args: CallArgs) -> Result<i32, ManoError> {
         ));
     };
 
-    let (registry, runtime) = registry_runtime().await?;
+    let registry =
+        Arc::new(Registry::load_builtin().map_err(|error| ManoError::Protocol(error.to_string()))?);
     let mut port = args.port;
+    let mut worker_lease: Option<(mano_supervisor::IpcClient, String)> = None;
+    let mut runtime_override: Option<Arc<Runtime>> = None;
+
     if let Some(project_name) = &args.project {
-        let catalog = ProjectCatalog::load_default().map_err(ManoError::from)?;
-        let Some(project) = catalog.get(project_name).cloned() else {
-            return Err(ManoError::InvalidInput(format!(
-                "project \"{project_name}\" is not registered. Run `manou project add --path ...` first."
-            )));
-        };
-        let Some(selected_port) = port else {
-            return Err(ManoError::ModeOrPackageRequired(format!(
-                "no managed worker is available for project \"{}\" in this build (shared supervisor worker lifecycle is implemented in Phase 4); pass --port explicitly to target a verified bridge",
-                project.name
-            )));
-        };
-        let live = runtime.discover_live_instances().await;
-        let Some(instance) = live.iter().find(|instance| {
-            instance.get("port").and_then(Value::as_u64) == Some(u64::from(selected_port))
-        }) else {
-            return Err(ManoError::Busy(format!(
-                "no live Unity bridge was verified on port {selected_port}; refusing to route project-pinned work"
-            )));
-        };
-        let project_identity = json!({
-            "projectPath": project.path,
-            "projectName": project.name,
-        });
-        if !same_project(instance, &project_identity) {
-            return Err(ManoError::Busy(format!(
-                "port {selected_port} belongs to a different Unity project ({}) than catalog project \"{}\"; refusing cross-project routing",
-                instance
-                    .get("projectName")
-                    .and_then(Value::as_str)
-                    .unwrap_or("unknown"),
-                project.name
-            )));
+        if port.is_none() {
+            // Project-pinned invocation goes through the single shared supervisor:
+            // acquire a lease, receive the verified worker endpoint/token, then call.
+            let mut client = ensure_daemon().await?;
+            let acquired = client
+                .request_default("worker.acquire", json!({ "project": project_name }))
+                .await?;
+            let lease_id = acquired
+                .get("leaseId")
+                .and_then(Value::as_str)
+                .map(str::to_string);
+            let endpoint = acquired.get("endpoint").cloned().unwrap_or(Value::Null);
+            let endpoint_port = endpoint
+                .get("port")
+                .and_then(Value::as_u64)
+                .and_then(|port| u16::try_from(port).ok());
+            let token = endpoint
+                .get("token")
+                .and_then(Value::as_str)
+                .map(str::to_string);
+            let (Some(lease_id), Some(endpoint_port), Some(token)) =
+                (lease_id.clone(), endpoint_port, token)
+            else {
+                if let Some(lease_id) = lease_id {
+                    let _ = client
+                        .request_default("worker.release", json!({ "leaseId": lease_id }))
+                        .await;
+                }
+                return Err(ManoError::Protocol(
+                    "supervisor worker.acquire returned an invalid endpoint payload".into(),
+                ));
+            };
+            let mut config = Config::from_env();
+            config.editor_bridge_port = endpoint_port;
+            config.worker_token = Some(token);
+            match Runtime::new(config, Arc::clone(&registry)) {
+                Ok(runtime) => {
+                    port = Some(endpoint_port);
+                    runtime_override = Some(runtime);
+                    worker_lease = Some((client, lease_id));
+                }
+                Err(error) => {
+                    let _ = client
+                        .request_default("worker.release", json!({ "leaseId": lease_id }))
+                        .await;
+                    return Err(error);
+                }
+            }
+        } else {
+            let runtime = Runtime::from_env(Arc::clone(&registry))?;
+            let catalog = ProjectCatalog::load_default().map_err(ManoError::from)?;
+            let Some(project) = catalog.get(project_name).cloned() else {
+                return Err(ManoError::InvalidInput(format!(
+                    "project \"{project_name}\" is not registered. Run `manou project add --path ...` first."
+                )));
+            };
+            let selected_port = port.unwrap_or(0);
+            let live = runtime.discover_live_instances().await;
+            let Some(instance) = live.iter().find(|instance| {
+                instance.get("port").and_then(Value::as_u64) == Some(u64::from(selected_port))
+            }) else {
+                return Err(ManoError::Busy(format!(
+                    "no live Unity bridge was verified on port {selected_port}; refusing to route project-pinned work"
+                )));
+            };
+            let project_identity = json!({
+                "projectPath": project.path,
+                "projectName": project.name,
+            });
+            if !same_project(instance, &project_identity) {
+                return Err(ManoError::Busy(format!(
+                    "port {selected_port} belongs to a different Unity project ({}) than catalog project \"{}\"; refusing cross-project routing",
+                    instance
+                        .get("projectName")
+                        .and_then(Value::as_str)
+                        .unwrap_or("unknown"),
+                    project.name
+                )));
+            }
+            runtime_override = Some(runtime);
         }
-        port = Some(selected_port);
     }
+    let runtime = match runtime_override {
+        Some(runtime) => runtime,
+        None => Runtime::from_env(Arc::clone(&registry))?,
+    };
 
     let exposed = registry
         .tool(&args.tool)
@@ -477,6 +653,13 @@ async fn run_call(args: CallArgs) -> Result<i32, ManoError> {
     let response = runtime
         .call_tool(&invoked_name, Some(invoked_args), meta, None)
         .await;
+    if let Some((mut client, lease_id)) = worker_lease
+        && let Err(error) = client
+            .request_default("worker.release", json!({ "leaseId": lease_id }))
+            .await
+    {
+        eprintln!("manou: warning: failed to release worker lease: {error}");
+    }
 
     if args.json {
         let content = serde_json::to_value(&response.content)
@@ -519,6 +702,266 @@ async fn run_call(args: CallArgs) -> Result<i32, ManoError> {
         }
     }
     Ok(if response.is_error {
+        ExitCode::OperationFailed.as_i32()
+    } else {
+        ExitCode::Success.as_i32()
+    })
+}
+
+fn format_bytes(bytes: u64) -> String {
+    if bytes >= 1024 * 1024 * 1024 {
+        format!("{:.2} GiB", bytes as f64 / (1024.0 * 1024.0 * 1024.0))
+    } else {
+        format!("{:.1} MiB", bytes as f64 / (1024.0 * 1024.0))
+    }
+}
+
+fn print_human_workers(result: &Value) {
+    let workers = result
+        .get("workers")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    if workers.is_empty() {
+        println!("No managed workers running.");
+        return;
+    }
+    for worker in workers {
+        let rss = worker
+            .pointer("/processTree/totalRssBytes")
+            .and_then(Value::as_u64)
+            .unwrap_or(0);
+        let virtual_bytes = worker
+            .pointer("/processTree/totalVirtualBytes")
+            .and_then(Value::as_u64)
+            .unwrap_or(0);
+        println!(
+            "{} [{}] pid={} port={} mode={} policy={} generation={} leases={} rss={} virtual={}",
+            worker["project"].as_str().unwrap_or("?"),
+            worker["state"].as_str().unwrap_or("?"),
+            worker["pid"].as_u64().unwrap_or(0),
+            worker["port"].as_u64().unwrap_or(0),
+            worker["mode"].as_str().unwrap_or("?"),
+            worker["policy"].as_str().unwrap_or("?"),
+            worker["generation"].as_u64().unwrap_or(0),
+            worker["activeLeases"].as_u64().unwrap_or(0),
+            format_bytes(rss),
+            format_bytes(virtual_bytes),
+        );
+    }
+}
+
+fn print_daemon_status(result: &Value, json_mode: bool) -> Result<(), ManoError> {
+    if json_mode {
+        println!(
+            "{}",
+            serde_json::to_string(result)
+                .map_err(|error| ManoError::Protocol(error.to_string()))?
+        );
+    } else {
+        println!(
+            "Supervisor pid={} uptime={}ms workers={} maxWorkers={} idleTimeout={}ms dataDir={}",
+            result["pid"].as_u64().unwrap_or(0),
+            result["uptimeMs"].as_u64().unwrap_or(0),
+            result["workerCount"].as_u64().unwrap_or(0),
+            result["maxWorkers"].as_u64().unwrap_or(0),
+            result["idleTimeoutMs"].as_u64().unwrap_or(0),
+            result["dataDir"].as_str().unwrap_or("?"),
+        );
+        print_human_workers(result);
+    }
+    Ok(())
+}
+
+async fn run_daemon(command: DaemonCommand) -> Result<i32, ManoError> {
+    match command {
+        DaemonCommand::Serve => {
+            serve_daemon().await?;
+        }
+        DaemonCommand::Start(args) => {
+            let mut client = ensure_daemon().await?;
+            let status = client.request_default("daemon.status", json!({})).await?;
+            print_daemon_status(&status, args.json)?;
+        }
+        DaemonCommand::Status(args) => match try_connect().await {
+            Some(mut client) => {
+                let status = client.request_default("daemon.status", json!({})).await?;
+                print_daemon_status(&status, args.json)?;
+            }
+            None => {
+                if args.json {
+                    println!("{}", json!({ "running": false }));
+                } else {
+                    println!("Supervisor daemon is not running.");
+                }
+            }
+        },
+        DaemonCommand::Stop(args) => {
+            let Some(mut client) = try_connect().await else {
+                if args.json {
+                    println!("{}", json!({ "running": false, "shutdown": true }));
+                } else {
+                    println!("Supervisor daemon is not running.");
+                }
+                return Ok(0);
+            };
+            let result = client
+                .request_default(
+                    "daemon.shutdown",
+                    json!({
+                        "saveNamedScenes": args.save_named,
+                        "discardUnsaved": args.discard_unsaved,
+                    }),
+                )
+                .await?;
+            if args.json {
+                println!(
+                    "{}",
+                    serde_json::to_string(&result)
+                        .map_err(|error| ManoError::Protocol(error.to_string()))?
+                );
+            } else {
+                println!("Supervisor stopped all managed workers and is shutting down.");
+            }
+        }
+    }
+    Ok(ExitCode::Success.as_i32())
+}
+
+async fn run_worker(command: WorkerCommand) -> Result<i32, ManoError> {
+    match command {
+        WorkerCommand::Start(args) | WorkerCommand::Switch(args) => {
+            let mut client = ensure_daemon().await?;
+            let mut params = serde_json::Map::new();
+            params.insert("project".into(), Value::String(args.project.clone()));
+            if let Some(mode) = &args.mode {
+                params.insert("mode".into(), Value::String(mode.clone()));
+            }
+            if let Some(policy) = &args.policy {
+                params.insert("policy".into(), Value::String(policy.clone()));
+            }
+            let result = client
+                .request_default("worker.ensure", Value::Object(params))
+                .await?;
+            if args.json {
+                println!(
+                    "{}",
+                    serde_json::to_string(&result)
+                        .map_err(|error| ManoError::Protocol(error.to_string()))?
+                );
+            } else if let Some(worker) = result.get("worker") {
+                let mut wrapper = serde_json::Map::new();
+                wrapper.insert("workers".into(), json!([worker]));
+                print_human_workers(&Value::Object(wrapper));
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&result).unwrap_or_default()
+                );
+            }
+        }
+        WorkerCommand::Status(args) => {
+            let Some(mut client) = try_connect().await else {
+                if args.json {
+                    println!("{}", json!({ "running": false, "workers": [] }));
+                } else {
+                    println!("Supervisor daemon is not running.");
+                }
+                return Ok(0);
+            };
+            let params = match &args.project {
+                Some(project) => json!({ "project": project }),
+                None => json!({}),
+            };
+            let result = client.request_default("worker.status", params).await?;
+            if args.json {
+                println!(
+                    "{}",
+                    serde_json::to_string(&result)
+                        .map_err(|error| ManoError::Protocol(error.to_string()))?
+                );
+            } else if let Some(worker) = result.get("worker") {
+                let mut wrapper = serde_json::Map::new();
+                wrapper.insert("workers".into(), json!([worker]));
+                print_human_workers(&Value::Object(wrapper));
+            } else {
+                print_daemon_status(&result, false)?;
+            }
+        }
+        WorkerCommand::Stop(args) => {
+            let Some(mut client) = try_connect().await else {
+                if args.json {
+                    println!("{}", json!({ "stopped": true, "alreadyStopped": true }));
+                } else {
+                    println!("No worker is running (supervisor daemon is not running).");
+                }
+                return Ok(0);
+            };
+            let result = client
+                .request_default(
+                    "worker.stop",
+                    json!({
+                        "project": args.project,
+                        "saveNamedScenes": args.save_named,
+                        "discardUnsaved": args.discard_unsaved,
+                    }),
+                )
+                .await?;
+            if args.json {
+                println!(
+                    "{}",
+                    serde_json::to_string(&result)
+                        .map_err(|error| ManoError::Protocol(error.to_string()))?
+                );
+            } else {
+                println!(
+                    "Stopped managed worker for {}",
+                    result["project"].as_str().unwrap_or(&args.project)
+                );
+            }
+        }
+    }
+    Ok(ExitCode::Success.as_i32())
+}
+
+async fn run_compile(args: CompileArgs) -> Result<i32, ManoError> {
+    let mut client = ensure_daemon().await?;
+    let mut params = serde_json::Map::new();
+    params.insert("project".into(), Value::String(args.project.clone()));
+    if let Some(wait_ms) = args.wait_ms {
+        params.insert("waitMs".into(), json!(wait_ms));
+    }
+    let result = client
+        .request_default("compile.wait", Value::Object(params))
+        .await?;
+    let failed = result.get("success").and_then(Value::as_bool) != Some(true)
+        || result
+            .get("compileErrors")
+            .and_then(Value::as_array)
+            .is_some_and(|errors| !errors.is_empty());
+    if args.json {
+        println!(
+            "{}",
+            serde_json::to_string(&result)
+                .map_err(|error| ManoError::Protocol(error.to_string()))?
+        );
+    } else {
+        println!(
+            "Compile phase: {} (compileFinished={} domainReady={})",
+            result["phase"].as_str().unwrap_or("unknown"),
+            result["compileFinished"].as_bool().unwrap_or(false),
+            result["domainReady"].as_bool().unwrap_or(false)
+        );
+        if let Some(errors) = result.get("compileErrors").and_then(Value::as_array) {
+            for error in errors {
+                println!("{}", error.as_str().unwrap_or(""));
+            }
+        }
+        if let Some(error) = result.get("error").and_then(Value::as_str) {
+            println!("error: {error}");
+        }
+    }
+    Ok(if failed {
         ExitCode::OperationFailed.as_i32()
     } else {
         ExitCode::Success.as_i32()
@@ -572,10 +1015,12 @@ async fn run_doctor(args: DoctorArgs) -> Result<i32, ManoError> {
             "mcpStdio": true,
             "cliToolInvocation": true,
             "projectCatalog": true,
-            "managedBatchWorker": false,
-            "sharedSupervisorDaemon": false,
+            "managedBatchWorker": true,
+            "sharedSupervisorDaemon": true,
+            "cliSupervisorIntegration": true,
+            "mcpSupervisorTools": false,
             "nativePreview": false,
-            "note": "Flags reflect this Phase-1 build; later phases update them with native evidence."
+            "note": "CLI supervisor/worker lifecycle is implemented; MCP-native supervisor tools and native preview are later phases."
         },
         "upstream": {
             "attribution": "Powered by AnkleBreaker MCP",
@@ -616,10 +1061,10 @@ async fn run_doctor(args: DoctorArgs) -> Result<i32, ManoError> {
             if hub_present { "present" } else { "not found" }
         );
         println!(
-            "Enhanced capabilities in this build: tool contracts/stdio, CLI tool invocation, project catalog"
+            "Enhanced capabilities in this build: tool contracts/stdio, CLI supervisor + managed batch workers, project catalog"
         );
         println!(
-            "Pending capabilities: managed batch worker, shared supervisor, native preview (later phases)"
+            "Pending capabilities: MCP-native supervisor tools, native preview and remaining parity validation (later phases)"
         );
         println!("Attribution: Powered by AnkleBreaker MCP — AnkleBreaker Open License v1.0");
     }

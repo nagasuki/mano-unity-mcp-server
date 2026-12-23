@@ -840,12 +840,18 @@ name = "mano-supervisor"
 version = "0.1.0"
 dependencies = [
  "mano-contracts",
+ "mano-transport",
+ "reqwest",
  "serde",
  "serde_json",
+ "sha2",
+ "sysinfo",
  "thiserror",
  "time",
  "tokio",
  "tracing",
+ "uuid",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

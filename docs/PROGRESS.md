@@ -24,8 +24,8 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 0 — Baseline | PASS | 349 tools / 338 routes frozen; Node 293/293; 3 native suites pass on 6000.6.0f1 |
 | 1 — Rust foundations | PASS | Native `manou` MCP stdio + CLI; 70/70 Rust tests; fmt/clippy/release pass |
 | 2 — Parity server | IN_PROGRESS | Contract port complete: differential 349/349, focused 36/36; GUI-mode old-plugin smoke pending authorization |
-| 3 — Batch bridge | pending | — |
-| 4 — Supervisor | pending | — |
+| 3 — Batch bridge | PASS (batch scope) | Plugin managed worker: manifest/nonce/PID/start/project/Unity identity; 10 cold launches; GUI regression/null-device test pending |
+| 4 — Supervisor | PASS (CLI scope) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; compiler-error/reload error paths and MCP-tool mapping pending |
 | 5 — Authoring parity | pending | — |
 | 6 — Preview | pending | — |
 | 7 — Advanced parity | pending | — |
@@ -254,7 +254,7 @@ No full-parity release is claimed.
   fixture was available/claimed in this phase.
 
 ### Phase 2 checkpoint
-- Server: pending commit `feat(parity-server): port complete AnkleBreaker server to Rust`.
+- Server: `d1a76ee78cb4883102a52eb67541fbedbc938cac` — `feat(parity-server): port complete AnkleBreaker server to Rust`.
 - Plugin: unchanged, `1ad40dacc23ad8f53ebb79f93f16c092a252a3fa`.
 
 ### Next phase/task
@@ -262,3 +262,151 @@ Phase 3 — implement the safe managed batch Unity worker (opt-in launch
 manifest/nonce, registry/identity, authenticated endpoint, GUI/news guards,
 AssetImportWorker exclusion) and validate with native Unity fixtures. GUI smoke
 remains an explicit pending gate requiring user authorization.
+
+## Phase 3 — Managed batch Unity worker
+
+State: **PASS (batch-worker scope)** — GUI regression and graphics-null-device
+test are still pending.
+
+### Completed
+- Plugin commit `1379210e3f4c6f02255dad8be231bf883126f881`
+  (`feat(batch-bridge): enable safe managed Unity batch workers`).
+- Added `Editor/Mano/MCPManagedWorker.cs`: launch manifest v1 validation
+  (schema, role, generation, PID, process start ±5 s, canonical project path,
+  installed Unity executable/version, mode, nonce, expiry) and SessionState
+  domain-reload claim. Requires `-manoWorkerManifest` under the user worker root;
+  rejects `-quit`, `-executeMethod`, AssetImportWorker processes, and modes that
+  disagree with `-nographics`/graphics-device null.
+- Both original batch early-returns in `MCPBridgeServer` are preserved and only
+  bypassed for a verified managed worker. Managed workers start regardless of
+  interactive auto-start settings, do not mutate interactive port settings, and
+  suppress MCP news/welcome behavior.
+- Every managed HTTP endpoint requires `X-Mano-Worker-Token` (constant-time
+  comparison); unauthenticated requests return 401. Registry entries gain
+  `managed`, `workerGeneration`, `workerMode`, `workerId`,
+  `processStartTimeUtc`.
+- Added additive read-only route `mano/worker-info` (339 generated routes at
+  Phase-3 close; baseline remains 338).
+- Server transport now supports `MANO_WORKER_TOKEN` as a redacted Config field
+  and default `X-Mano-Worker-Token` header. No token is printed in Debug output.
+- Native evidence (plugin `Documentation~/validation/phase-3-managed-worker.json`):
+  10/10 managed `batch-gpu` cold launches on Unity 6000.6.0f1, PID/generation
+  registration, same port 7891 reclaimed each run, ping 401→200, worker-info
+  verified, cross-origin 403, unauthenticated queue submit 401, and native scene
+  create → create GameObject → move → save → new → reopen with the Cube present.
+  Normal `-batchmode -nographics -quit` CI job neither started the bridge nor
+  registered.
+- Server transport tests pass; no full-suite numeric count recorded for this
+  phase alone (see Phase 4 final test run).
+
+### Limitations / not executed
+- GUI-mode regression not run (no authorization to launch Unity GUI).
+- Real graphics-null-device path not reproduced on an RTX 3060 host; code
+  rejects null device for `batch-gpu`, but only D3D11/`batch-gpu` succeeded.
+- Dedicated AssetImportWorker negative test not isolated; its guard is in code
+  and no duplicate managed registry entry appeared during imports.
+- Package identity still `com.anklebreaker.unity-mcp`.
+
+## Phase 4 — Shared supervisor, lifecycle and safe stop
+
+State: **PASS (CLI supervisor scope)** — compiler-error startup and mid-reload
+error paths are implemented but not exercised end to end.
+
+### Completed
+- New Rust modules in `mano-supervisor`: `ipc` (per-user Windows named pipe,
+  random token, `daemon.json`, auto-start using Win32 `CreateProcessW` with
+  handle inheritance disabled), `daemon` (lifecycle/state), `metrics`
+  (owned process tree RSS/virtual snapshot), `paths`.
+- Daemon features:
+  - single-instance pipe; PID/token file; hidden auto-start from CLI; direct
+    detached launch avoids blocking caller output pipelines;
+  - project resolution from the durable catalog; canonical path cleaning for
+    Unity launch args/manifest;
+  - worker launch with manifest/nonce, authenticated verification, startup
+    timeout, structured startup-failure diagnostics from Unity logs;
+  - policy/state fields, default max **1** worker, warm/cold/persistent policy,
+    idle monitor, lease TTL, global worker budget;
+  - idle eviction only of idle non-persistent workers; active/persistent workers
+    are never killed;
+  - worker crash detection/reaping and replacement on next ensure;
+  - authenticated `worker-info` validation and process-tree memory metrics in
+    CLI/daemon status;
+  - no forced daemon kill path: safe stop via new plugin route
+    `mano/worker-exit`, exit-code verification and manifest cleanup.
+- Plugin commit `c853d07575ef308352cd1e1e80a3e6df4f638d13`
+  (`feat(worker): add authenticated safe worker-exit route`): 340 generated
+  routes, compile-time checks for compilation/update/play, unnamed dirty scene
+  refusal, explicit save/discard for named dirty scenes, 0.5 s delayed
+  `EditorApplication.Exit(0)`.
+- CLI commands: `daemon start|status|stop`, `worker start|status|stop|switch`,
+  `compile`; `manou call --project` acquires a supervisor lease and calls with
+  the returned worker token/port. `--port` remains the explicit stateless route.
+- `doctor` flags updated (managed worker + shared daemon + CLI integration true;
+  MCP supervisor tools and native preview remain false).
+- Plugin worker-exit compile validation: zero errors in disposable Unity
+  6000.6.0f1 fixtures.
+
+### Evidence (actual run, sanitized)
+File: `docs/evidence/phase-4/supervisor-integration.json`.
+- Worker start through daemon: READY in 23.3 s, pid 25588, port 7891,
+  generation 1, protocol 3, pluginVersion 2.41.5, own process tree snapshot 17
+  processes / 2.984 GB RSS / 3.627 GB virtual.
+- `manou call unity_editor_state --project ...` succeeded through a lease;
+  leases returned to 0.
+- `manou compile --project ...` returned phase `compiled`, compileFinished true,
+  domainReady true, zero compile errors.
+- Dirty guard: unnamed dirty scene refused with code `unnamed_dirty_scene` for
+  both default and discard stop requests; worker survived. After explicit
+  `scene/save` to a named path, modifying it and stopping with
+  `--discard-unsaved` returned exitCode 0.
+- Idle test (warm, 5000 ms, worker pid 39240/generation 2): worker count 0 after
+  8 s.
+- Max-one test (`MANO_MAX_WORKERS=1`): project 1 pid 7072/generation 3 was
+  evicted when project 2 pid 48080/generation 4 started; project 1 process no
+  longer alive.
+- Concurrency: two separate CLI processes (`agent-a`, `agent-b`) both called
+  `unity_editor_state` successfully against one worker; activeLeases returned
+  to 0.
+- Crash recovery: externally killing owned worker pid 48080; `worker start`
+  returned pid 14156/generation 5 on port 7891.
+- Daemon stop: safe worker exit code 0, worker and daemon both gone afterwards.
+- Pipeline test: `daemon start --json | Out-Null` in a background job completed
+  with exit 0 after switching detached launch to non-inheriting Win32
+  CreateProcessW.
+
+### Tests / commands
+- `pwsh scripts/check.ps1 -SkipRelease` (fmt, clippy, tests) — see final test
+  count below.
+- All supervisor integration commands are enumerated in the Phase 4 evidence
+  JSON.
+
+### Known limitations
+- Compiler-error startup and genuine mid-compile domain-reload error behavior
+  were not executed with a broken C# fixture; only the success compile state and
+  post-crash restart are verified.
+- No adoption of already-running workers after a daemon crash; daemon startup
+  currently starts from an empty worker table.
+- Lease expiry is implemented but not time-tested.
+- Plugin safe exit does not inspect Unity Test Runner job state yet.
+- Process tree memory is RSS + virtual; not private-byte accounting.
+- Supervisor IPC is Windows named-pipe code; other platforms are not verified.
+- MCP-native Mano tools (`mano_*`) are not yet mapped onto the supervisor; CLI
+  is the integrated client in this phase.
+- GUI regression and real graphics-null-device test remain pending.
+
+### Phase 4 checkpoint
+- Server: this commit; plugin `c853d07575ef308352cd1e1e80a3e6df4f638d13`.
+- Next phase/task: Phase 5 — native authoring parity and package identity
+  migration, then previews/advanced/execution/workbench/release phases.
+
+## Rust test count at Phase 4 close
+
+`scripts/check.ps1 -SkipRelease` PASS: fmt check, Clippy `-D warnings`, workspace
+tests **74/74 pass** (72 previous + 2 supervisor metrics tests). No tests were
+skipped or ignored. The `mano_supervisor` crate gained 5 tests total (3 catalog
+from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks.json`.
+
+### Phase 4 checkpoint — server
+- Server commit: this commit (`feat(supervisor): add shared daemon and managed worker lifecycle`).
+- Plugin: `c853d07575ef308352cd1e1e80a3e6df4f638d13`.
+- Next phase: Phase 5 — native authoring parity and package identity migration.

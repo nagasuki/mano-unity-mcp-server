@@ -1,7 +1,12 @@
-//! Supervisor-side foundations: project catalog, canonical project identity and
-//! later worker lifecycle/IPC. Phase 1 implements the durable catalog; worker
-//! lifecycle is added in Phase 4 rather than stubbed with fake success values.
+//! Supervisor-side foundations: durable project catalog, worker lifecycle,
+//! owned-process metrics, compile diagnostics and the per-user daemon IPC.
 
 pub mod catalog;
+pub mod daemon;
+pub mod ipc;
+pub mod metrics;
+pub mod paths;
 
 pub use catalog::{CatalogError, ProjectCatalog, ProjectRecord};
+pub use daemon::{Policy, Supervisor, WorkerMode, WorkerState, serve_daemon};
+pub use ipc::{DaemonInfo, IpcClient, ensure_daemon, try_connect};

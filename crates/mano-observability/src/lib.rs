@@ -41,6 +41,33 @@ pub fn init_logging() -> bool {
     }
 }
 
+/// Initialize logging into an append-only file. Used by the detached supervisor
+/// daemon so its inherited handles never keep a caller's stdout pipeline open.
+pub fn init_logging_to_file(path: &std::path::Path) -> bool {
+    let filter = std::env::var("MANO_LOG")
+        .or_else(|_| std::env::var("LOG_LEVEL"))
+        .ok()
+        .and_then(|value| EnvFilter::try_new(value).ok())
+        .unwrap_or_else(|| EnvFilter::new("info"));
+    if let Some(parent) = path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    let Ok(file) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+    else {
+        return init_logging();
+    };
+    fmt()
+        .with_env_filter(filter)
+        .with_writer(file)
+        .with_ansi(false)
+        .with_target(true)
+        .try_init()
+        .is_ok()
+}
+
 /// A tiny helper for structured, greppable stderr diagnostics outside the tracing
 /// pipeline (used at startup before a subscriber exists).
 pub fn stderr_line(message: &str) {

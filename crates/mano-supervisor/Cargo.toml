@@ -8,9 +8,15 @@ description = "Project catalog, worker supervision and local IPC for Mano Unity 
 
 [dependencies]
 mano-contracts.workspace = true
+mano-transport.workspace = true
+reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
+sysinfo.workspace = true
 thiserror.workspace = true
 time.workspace = true
 tokio.workspace = true
 tracing.workspace = true
+uuid.workspace = true
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_System_Threading"] }

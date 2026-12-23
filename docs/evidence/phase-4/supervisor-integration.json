@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "phase": 4,
+  "component": "shared-supervisor-daemon-and-worker-lifecycle",
+  "environment": {
+    "os": "Windows 11 x64",
+    "rustBinary": "target/debug/manou.exe (Rust 1.95.0)",
+    "unity": "6000.6.0f1",
+    "fixtures": [".work/phase3-managed-worker-fixture", ".work/phase3-fixture"],
+    "stateIsolation": "MANO_SUPERVISOR_DIR=.work/phase4-daemon-state; MANO_PROJECTS_FILE=<same>/projects.json; MANO_SUPERVISOR_INSTANCE=p4test",
+    "note": "Unity workers and manifests are owned disposable test processes. Tokens are omitted from this record."
+  },
+  "verified": {
+    "daemon": {
+      "singleInstanceNamedPipe": true,
+      "autoStartFromCli": true,
+      "autoStartDoesNotBlockCallerPipeline": true,
+      "pipeName": "\\\\.\\pipe\\mano-unity-supervisor-v1-<userhash>-p4test",
+      "stateDirectory": ".work/phase4-daemon-state"
+    },
+    "workerStartViaDaemon": {
+      "project": "phase3-managed-worker-fixture",
+      "ready": true,
+      "elapsedSeconds": 23.3,
+      "pid": 25588,
+      "port": 7891,
+      "generation": 1,
+      "mode": "batch-gpu",
+      "protocolVersion": 3,
+      "pluginVersion": "2.41.5",
+      "registryManaged": true,
+      "processTreeSnapshot": {
+        "processCount": 17,
+        "totalRssBytes": 2984001536,
+        "totalVirtualBytes": 3627368448,
+        "caveat": "RSS/virtual sums across the owned tree; shared pages are not private-byte accounting."
+      }
+    },
+    "cliToolInvocationThroughLease": {
+      "tool": "unity_editor_state",
+      "isError": false,
+      "success": true,
+      "leaseReleased": true,
+      "activeLeasesAfterCall": 0
+    },
+    "compileWait": {
+      "success": true,
+      "phase": "compiled",
+      "compileFinished": true,
+      "domainReady": true,
+      "compileErrors": 0,
+      "editorStateIsCompiling": false
+    },
+    "dirtyGuard": {
+      "unnamedDirtySceneRefused": true,
+      "unnamedRefusalCode": "unnamed_dirty_scene",
+      "workerSurvivedRefusal": true,
+      "namedDirtySceneSavedThenModified": true,
+      "stopWithDiscardUnsaved": {
+        "stopped": true,
+        "exitCode": 0
+      }
+    },
+    "idleRelease": {
+      "policy": "warm",
+      "configuredIdleTimeoutMs": 5000,
+      "workerReadyPid": 39240,
+      "generation": 2,
+      "workerBudgetAfterSeconds": 8,
+      "workerCountAfterIdle": 0
+    },
+    "maxOneManagedWorkerDefault": {
+      "maxWorkers": 1,
+      "firstProject": "phase3-managed-worker-fixture",
+      "firstPid": 7072,
+      "firstGeneration": 3,
+      "secondProject": "phase3-fixture",
+      "secondPid": 48080,
+      "secondGeneration": 4,
+      "firstWorkerAliveAfterSwitch": false,
+      "firstEvictedOnlyWhenIdleAndNonPersistent": true
+    },
+    "concurrentCliAgents": {
+      "agentA": "agent-a",
+      "agentB": "agent-b",
+      "bothToolCallsSucceeded": true,
+      "activeLeasesAfterBoth": 0,
+      "oneSharedWorker": true
+    },
+    "crashRecovery": {
+      "killedExternalPid": 48080,
+      "restartReturnedPid": 14156,
+      "generationBefore": 4,
+      "generationAfter": 5,
+      "replacedDeadWorker": true,
+      "portReused": 7891
+    },
+    "daemonShutdown": {
+      "workerSafeExit": true,
+      "workerExitCode": 0,
+      "workerAliveAfterStop": false,
+      "daemonAliveAfterStop": false,
+      "responses": "stopped=[phase3-fixture pid=14156 exitCode=0], shutdown=true"
+    }
+  },
+  "commandsRun": [
+    "manou project add --path <fixture> --json",
+    "manou daemon start --json",
+    "manou daemon status --json",
+    "manou worker start --project <fixture> --policy warm --json",
+    "manou call unity_editor_state --project <fixture> --json",
+    "manou compile --project <fixture> --json",
+    "manou call unity_scene_new --project <fixture> --args '{\"discardUnsavedChanges\":true}' --json",
+    "manou call unity_gameobject_create --project <fixture> --args '{\"name\":\"DirtyCube\",\"primitiveType\":\"Cube\"}' --json",
+    "manou worker stop --project <fixture> --json (expected refusal)",
+    "manou call unity_scene_save --project <fixture> --args '{\"path\":\"Assets/Phase4DirtyScene.unity\",\"overwrite\":true}' --json",
+    "manou call unity_gameobject_create --project <fixture> --args '{\"name\":\"NamedDirtyCube\",\"primitiveType\":\"Cube\"}' --json",
+    "manou worker stop --project <fixture> --discard-unsaved --json",
+    "manou worker start --project <fixture> --policy warm --json (after restarting daemon with 5 s idle)",
+    "manou worker status --json (after idle timeout)",
+    "manou worker start --project <second-fixture> --policy warm --json (maxWorkers=1)",
+    "two concurrent `manou call unity_editor_state --project phase3-fixture --json` jobs",
+    "Stop-Process -Id <owned worker pid> -Force; manou worker start --project phase3-fixture --json",
+    "manou daemon stop --json"
+  ],
+  "notExecuted": [
+    "Compiler-error startup case and durable diagnostics across a real domain reload: compile.wait success path is verified; error path is implemented but not exercised with a broken C# project.",
+    "Mid-compile reload recovery through the supervisor: only normal compile.wait and post-crash restart are verified.",
+    "Lease TTL expiry and stale-client cleanup: implemented; not explicitly timed in this run.",
+    "Adoption of pre-existing workers after a daemon crash/restart: not implemented (workers are started/owned by the current daemon).",
+    "Unity Test Runner background jobs are not yet inspected inside the plugin safe-exit handler; supervisor leases do not cover plugin-managed jobs.",
+    "Mapping MCP tools (mano_* names) onto the supervisor: CLI only in this phase.",
+    "Actual Unity GUI regression and graphics-null-device test."
+  ],
+  "note": "No forced kill is used by the daemon for shutdown. The only forced kills in this test were explicit test cleanup of owned disposable workers for the crash-recovery and Phase-3 smoke cases."
+}
