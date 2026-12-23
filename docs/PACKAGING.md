@@ -30,6 +30,27 @@ the packaged CLI/MCP server does not require Node.js or the repository checkout
 at runtime. The plugin archive is the Unity Editor package; use it in a project
 as `com.manostudio.unity-mcp`.
 
+### VS Code companion VSIX
+
+The optional lightweight VS Code companion is packaged separately (it is not
+currently folded into the server/UPM release manifest):
+
+```powershell
+pwsh -File scripts/package-vscode-extension.ps1
+# default output: dist\mano-unity-mcp-0.1.0.vsix
+code --install-extension dist\mano-unity-mcp-0.1.0.vsix
+```
+
+Packaging uses the developer-only `@vscode/vsce` tool via `npx`; the installed
+extension has no npm runtime dependencies. `scripts/headless-vscode-vsix-smoke.ps1`
+builds the VSIX, checks its manifest/content, then installs, lists and
+uninstalls it with `code` using isolated `--extensions-dir` and
+`--user-data-dir` directories. It passes **21 assertions**; evidence is
+`docs/evidence/phase-9/vscode-vsix-smoke.json`. Marketplace publishing and a
+live extension-host activation are not performed. VS Code CLI offline
+uninstall may leave the on-disk extension folder behind after removing the
+extension from its registry.
+
 ## Installation / uninstall / rollback notes
 
 - Server/CLI: extract the server archive to a stable directory and run

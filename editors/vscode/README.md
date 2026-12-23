@@ -51,12 +51,32 @@ picking/adding, tool routing/arguments, output-channel formatting, preview
 image opening, doctor output and error handling. It does not replace a live
 VS Code host/VSIX installation test.
 
-## Packaging (next step)
+## Packaging and install
 
-The extension is currently an unpacked source extension under
-`editors/vscode/`. A VSIX packaging/install check and Marketplace metadata are
-planned; until then, developers can copy this folder into their VS Code
-extensions folder or load it in an Extension Development Host.
+`@vscode/vsce` is a developer-only packaging tool; the extension itself has no
+npm runtime dependencies or bundled Node.
+
+```powershell
+# from the server repository root
+pwsh -File scripts/package-vscode-extension.ps1
+# default output: dist/mano-unity-mcp-0.1.0.vsix
+code --install-extension dist\mano-unity-mcp-0.1.0.vsix
+```
+
+The repeatable packaging/install check is
+`scripts/headless-vscode-vsix-smoke.ps1`: it packages with vsce 4.1.1, checks
+the VSIX manifest/contents and absence of test files, installs into isolated
+`--extensions-dir`/`--user-data-dir` locations, verifies
+`code --list-extensions`, uninstalls, and checks the isolated extension
+registry is empty. That smoke passes **21 assertions**; the separate
+mocked-host command test passes **23 assertions**. Evidence:
+`docs/evidence/phase-9/vscode-vsix-smoke.json` and
+`docs/evidence/phase-9/vscode-extension-smoke.json`.
+
+Limitations: no Marketplace publish or live extension-host activation was run;
+the VS Code CLI leaves the on-disk extension folder behind after an offline
+uninstall (the registry and `--list-extensions` remove it), pending normal VS
+Code cleanup.
 
 ## Attribution
 

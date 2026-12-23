@@ -51,7 +51,7 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
 | 6 — Native preview | IN_PROGRESS | `mano_preview_scene` verified at five sizes with decoded pixels, color/RSS bounds and batch-cpu `gpu_required`; `mano_preview_ui` verified for isolated uGUI prefab **and scene input**, TMP LiberationSans SDF and **UI Toolkit prefab+scene UIDocument** (UXML + PanelSettings.targetTexture), with approximate labels, guards and unchanged source hashes; `mano_preview_runtime` and `manou preview runtime` capture an offscreen Play Mode camera frame and restore stopped Play Mode; the shipped Mano runtime capture helper + `manou player capture` / MCP `mano_preview_runtime` with `playerExe` produce a real composed player frame from a windowed D3D11 player (magenta camera plus blue uGUI overlay; `composedGameView:true`); the tool's default path remains an offscreen Play Mode camera capture; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
 | 7 — Advanced parity | IN_PROGRESS | Profiler/PlayerPrefs, physics/particles, audio/globals, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material and sprite-atlas workflows verified; 73 advanced tools promoted (`verified` 193); remaining areas include terrain details/holes/grid, lighting/optional packages/debugger |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` StandaloneWindows64 Release verified (0 errors, 191 artifact files); shipped runtime helper + `manou player capture` capture a built player's composed frame; `manou test list/run/job` drives EditMode/PlayMode discovery, runs, failure exit codes and job inspection (22 assertions); other targets/variants, interactive input, async package ops, multiplayer, pagination/cancellation pending |
-| 9 — Workbench | IN_PROGRESS | `manou preview scene/ui/runtime`, `manou player capture`, `manou test list/run/job`, `manou build` and `manou bench` are implemented; release packaging creates server/CLI + UPM zips with a paired manifest/SHA256SUMS and a Node-free extracted-CLI run (56 assertions); the optional lightweight VS Code companion source (project picker, hierarchy, inspector, console, preview, doctor) passes a 23-assertion mocked-host command smoke; live VS Code host/VSIX packaging, installer/clean-machine rollback exercise, and final parity/release gates pending |
+| 9 — Workbench | IN_PROGRESS | `manou preview scene/ui/runtime`, `manou player capture`, `manou test list/run/job`, `manou build` and `manou bench` are implemented; release packaging creates server/CLI + UPM zips with a paired manifest/SHA256SUMS and a Node-free extracted-CLI run (56 assertions); the optional lightweight VS Code companion (project picker, hierarchy, inspector, console, preview, doctor) passes a 23-assertion mocked-host command smoke and packages as a 10,439-byte VSIX; isolated VS Code CLI install/list/uninstall passes 21 assertions; live extension-host activation, installer/clean-machine rollback exercise, and final parity/release gates pending |
 | 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness verified (41 assertions): mock bridge legacy/queue 5 ms-poll latency and warm batch-gpu worker read latency with P50/P95/P99, per-round variance, errors, worker process-tree RSS; full Node/GUI/batch-cpu/memory/capture matrices and release gate pending |
 
 ## Build (developer)
@@ -239,9 +239,12 @@ channel instead of webviews. It calls the native `manou` executable via argv
 Current validation: **23 assertions** pass with a mocked VS Code API and a
 deterministic fake CLI, covering command registration, project add/select,
 tool arguments, output formatting, preview opening, doctor and error handling.
-A live VS Code host run, VSIX packaging and installation are still pending;
-see `editors/vscode/README.md` and
-`docs/evidence/phase-9/vscode-extension-smoke.json`.
+The VSIX is reproducible with `scripts/package-vscode-extension.ps1`; an
+isolated VS Code 1.151.1 CLI install/list/uninstall smoke passes **21
+assertions** (VSIX 10,439 bytes, vsce 4.1.1). A live extension-host activation
+is still pending; see `editors/vscode/README.md`,
+`docs/evidence/phase-9/vscode-extension-smoke.json` and
+`docs/evidence/phase-9/vscode-vsix-smoke.json`.
 
 ### Environment variables (compatible with the pinned bridge)
 

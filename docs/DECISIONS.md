@@ -249,8 +249,9 @@ tests or benchmarks. Statuses are explicit.
   `docs/evidence/phase-10/rust-checks-bench.json`, `docs/BENCHMARK.md`.
 
 ## D-017 — VS Code companion stays a thin CLI workbench
-- Status: source extension implemented and harness-tested (2026-12-24); VSIX
-  packaging and a live VS Code host install are still pending.
+- Status: source extension implemented, harness-tested, packaged as a VSIX and
+  CLI-installed/uninstalled in isolated VS Code directories (2026-12-24); a
+  live extension-host activation remains pending.
 - `editors/vscode/` is plain JavaScript with no npm runtime dependencies and
   contributes six commands: Select Project, Show Hierarchy, Inspect Object,
   Show Console, Preview Scene and Doctor. It uses a status bar item and the
@@ -263,10 +264,18 @@ tests or benchmarks. Statuses are explicit.
 - Its Node test drives activation and all commands with a mocked VS Code API
   and deterministic fake CLI: 23 assertions cover command registration,
   pick/add project, tool routing/args, output formatting, preview opening,
-  doctor and error handling. A live VS Code host, VSIX packaging/installation
-  and an actual worker-backed extension command run remain unverified.
+  doctor and error handling. A live VS Code extension-host activation and an
+  actual worker-backed extension command run remain unverified.
+- The VSIX is built with `scripts/package-vscode-extension.ps1` (vsce 4.1.1,
+  developer-only npm tooling) and validated by
+  `scripts/headless-vscode-vsix-smoke.ps1` (21 assertions): manifest/content
+  checks and isolated VS Code 1.151.1 CLI install/list/uninstall. No
+  Marketplace publish or live extension-host activation was run.
 - Evidence: `docs/evidence/phase-9/vscode-extension-smoke.json`,
-  `editors/vscode/test/run-tests.js`, `editors/vscode/README.md`.
+  `docs/evidence/phase-9/vscode-vsix-smoke.json`,
+  `editors/vscode/test/run-tests.js`, `editors/vscode/README.md`,
+  `scripts/package-vscode-extension.ps1`,
+  `scripts/headless-vscode-vsix-smoke.ps1`.
 
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local

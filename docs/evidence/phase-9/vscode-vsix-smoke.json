@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "phase": 9,
+  "component": "vscode-vsix-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "node": "v26.13.0",
+    "npm": "11.19.0",
+    "vsce": "4.1.1",
+    "vscode": "1.151.1",
+    "extensionsDir": "isolated .work extension directory",
+    "userDataDir": "isolated .work user-data directory"
+  },
+  "assertions": [
+    "VSIX artifact was produced",
+    "VSIX artifact has plausible size",
+    "VSIX contains [Content_Types].xml",
+    "VSIX contains extension.vsixmanifest",
+    "VSIX contains extension/package.json",
+    "VSIX contains extension/extension.js",
+    "VSIX contains extension/lib/cli.js",
+    "VSIX contains extension/LICENSE.txt",
+    "VSIX contains extension/NOTICE",
+    "VSIX contains extension/readme.md",
+    "VSIX contains extension/changelog.md",
+    "VSIX excludes extension test files",
+    "VSIX manifest identity matches package.json",
+    "VSIX extension/package.json matches the source identity",
+    "VSIX installs into an isolated VS Code extensions directory",
+    "installed extension appears in isolated code --list-extensions",
+    "installed extension directory contains extension.js",
+    "installed extension directory contains package.json",
+    "VSIX uninstalls from the isolated extensions directory",
+    "extension is absent after isolated uninstall",
+    "isolated extension registry is empty after uninstall"
+  ],
+  "assertionsPassed": 21,
+  "artifact": {
+    "name": "mano-unity-mcp-0.1.0.vsix",
+    "bytes": 10439,
+    "sha256": "d00430958d482adcb375e7a3e56069f09dd1e26f439a55c6924612aceb73af6b"
+  },
+  "extensionId": "mano-studio.mano-unity-mcp@0.1.0",
+  "vsixEntries": [
+    "[Content_Types].xml",
+    "extension.vsixmanifest",
+    "extension/changelog.md",
+    "extension/extension.js",
+    "extension/lib/cli.js",
+    "extension/LICENSE.txt",
+    "extension/NOTICE",
+    "extension/package.json",
+    "extension/readme.md"
+  ],
+  "install": {
+    "exitCode": 0,
+    "output": "Installing extensions...\nExtension 'mano-unity-mcp-0.1.0.vsix' was successfully installed.\n(node:49288) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.\n(Use `Code --trace-deprecation ...` to show where the warning was created)"
+  },
+  "uninstall": {
+    "exitCode": 0,
+    "output": "Uninstalling mano-studio.mano-unity-mcp...\nExtension 'mano-studio.mano-unity-mcp' was successfully uninstalled!"
+  },
+  "installedListBefore": [
+    "mano-studio.mano-unity-mcp@0.1.0"
+  ],
+  "installedListAfter": [],
+  "knownLimitations": [
+    "The VSIX was packaged with @vscode/vsce and installed/uninstalled via the VS Code CLI into isolated extension and user-data directories; no Marketplace publish or live extension-host activation test was run.",
+    "The VS Code CLI removed the extension from the isolated registry and --list-extensions output; it left the on-disk extension folder behind after the offline uninstall (normal VS Code startup cleanup may remove it later).",
+    "Extension command behavior is validated separately by a 23-assertion mocked VS Code API test; no GUI window or real worker-backed extension command was exercised here.",
+    "The VSIX requires the native manou executable to be available (PATH or manoUnityMCP.executablePath); this packaging test did not install or launch the server binary."
+  ]
+}

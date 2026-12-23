@@ -30,7 +30,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
 | 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs, physics/particles, audio/globals, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material and sprite-atlas workflows verified (18+16+18+18+13+13+17+17+26+16 assertions); 73 advanced tools promoted (`verified` 193); terrain details/holes/grid, lighting/optional-package/debugger families remain pending |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); empty-scenes error path verified; other targets/variants, interactive input, PlayMode step/pause, async package ops, multiplayer and test pagination/cancellation pending |
-| 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build/bench commands, release packaging and optional VS Code companion source (project picker/hierarchy/inspector/console/preview/doctor; 23 mocked-host assertions) are implemented; live VS Code host/VSIX install, installer/clean-machine rollback remain pending |
+| 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build/bench, release packaging and optional VS Code companion are implemented; companion passes 23 mocked-host assertions and a 21-assertion VSIX package/isolated-install/list/uninstall smoke; live extension-host activation, installer/clean-machine rollback remain pending |
 | 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness (mock legacy + 5 ms-poll queue, optional warm batch-gpu worker reads); 41-assertion smoke with actual P50/P95/P99/variance/RSS; Node/GUI/batch-cpu/private-memory/1080p-capture/50-capture matrices and full release gate pending |
 
 ## Phase 0 — Fork, baseline, license and inventory
@@ -1357,9 +1357,23 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   CLI) passes **23 assertions**: command registration, status bar, project
   pick/add, tool args/routing, pretty output, preview opening, doctor and
   error handling. Evidence: `docs/evidence/phase-9/vscode-extension-smoke.json`;
-  decision D-017. A live VS Code host, VSIX packaging/install and worker-backed
-  extension command execution remain unverified.
-- Still pending for Phase 9: VSIX packaging/live VS Code host validation,
+  decision D-017. A live VS Code host and worker-backed extension command
+  execution remain unverified.
+- VSIX packaging/install verified: `scripts/package-vscode-extension.ps1`
+  builds `mano-unity-mcp-0.1.0.vsix` with vsce 4.1.1 (10,439 bytes at
+  validation; sha256
+  `d00430958d482adcb375e7a3e56069f09dd1e26f439a55c6924612aceb73af6b` for that
+  build). `scripts/headless-vscode-vsix-smoke.ps1` passes **21 assertions**:
+  VSIX manifest/identity and content checks (extension files plus
+  LICENSE/NOTICE/README/CHANGELOG; test files excluded), isolated VS Code
+  1.151.1 CLI install into an isolated extensions/user-data directory,
+  `code --list-extensions` shows `mano-studio.mano-unity-mcp@0.1.0`, and
+  uninstall removes it from the listing and isolated registry. The CLI leaves
+  the on-disk extension folder behind after offline uninstall pending normal
+  VS Code cleanup. No Marketplace publish or live extension-host activation
+  was run. Evidence:
+  `docs/evidence/phase-9/vscode-vsix-smoke.json`.
+- Still pending for Phase 9: live VS Code extension-host activation,
   interactive player input/control, clean-machine installer/uninstall/rollback
   exercise, and the release gate.
  
