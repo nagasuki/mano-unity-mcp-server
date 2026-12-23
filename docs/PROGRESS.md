@@ -25,9 +25,9 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 1 — Rust foundations | PASS | Native `manou` MCP stdio + CLI; 70/70 Rust tests; fmt/clippy/release pass |
 | 2 — Parity server | IN_PROGRESS | Contract port complete: differential 349/349, focused 36/36; GUI-mode old-plugin smoke pending authorization |
 | 3 — Batch bridge | PASS (batch scope) | Plugin managed worker: manifest/nonce/PID/start/project/Unity identity; 10 cold launches; GUI regression/null-device test pending |
-| 4 — Supervisor | PASS (CLI scope) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; compiler-error/reload error paths and MCP-tool mapping pending |
+| 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and seven additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene preview); compile-error/reload recovery verified; full action-error matrix still partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
-| 6 — Preview | pending | — |
+| 6 — Preview | IN_PROGRESS | `mano_preview_scene` verified via MCP: native offscreen camera PNG at 720p/1080p/1440p/4K/ultrawide, camera state restored and scene hash unchanged; UI/TMP/UI Toolkit, runtime/interactive preview and caching/growth tests pending |
 | 7 — Advanced parity | pending | — |
 | 8 — Execution parity | pending | — |
 | 9 — Workbench | pending | — |
@@ -554,11 +554,12 @@ scenes/prefabs. A managed Unity batch worker process is used under the hood
   reproduced (no ProBuilder package in this fixture); variant-of-variant
   override matrices were not exhausted.
 - Matrix promotion was applied to the 115 upstream tools with native batch-gpu
-  evidence in the coverage report, plus six additive Mano tools promoted to
-  `implemented_unverified` after implementation/exposure. The remaining 233
-  upstream tools and 2 special route entries stay `implemented_unverified`; 5
-  reserved later-phase Mano tools stay `unverified` (see the additive Mano
-  tools section).
+  evidence in the coverage report, plus additive Mano tools recorded after
+  implementation/exposure: six stay `implemented_unverified` and
+  `mano_preview_scene` is verified in Phase 6. The remaining 233 upstream tools
+  and 2 special route entries stay `implemented_unverified`; 4 reserved
+  later-phase Mano tools stay `unverified` (see the additive Mano tools and
+  Phase 6 sections).
 
 ### Phase 5 latest work (this goal round)
 
@@ -580,10 +581,12 @@ scenes/prefabs. A managed Unity batch worker process is used under the hood
 - Capability matrix after promotion:
   - `verified: 115` (all in `batch-gpu`, Unity 6000.6.0f1 / plugin 2.42.0),
   - `blocked: 1` (`unity_selection_focus_scene_view`, GUI SceneView required),
-  - `implemented_unverified: 241`, `unverified: 5`, total `362`.
-  - `docs/CAPABILITY_MATRIX.md` regenerated. The six implemented additive Mano
-    tools are recorded as `implemented_unverified` (partial action coverage)
-    and evidenced by the MCP stdio smoke.
+  - after promoting `mano_preview_scene` in Phase 6: `verified: 116`,
+    `implemented_unverified: 241`, `unverified: 4`, `blocked: 1`, total `362`.
+  - `docs/CAPABILITY_MATRIX.md` regenerated. The six management additive Mano
+    tools remain `implemented_unverified` (partial action coverage) and are
+    evidenced by the MCP stdio smoke; `mano_preview_scene` is verified with
+    `docs/evidence/phase-6/scene-preview-smoke.json`.
 - The GUI-only route now returns structured `mode_required` data
   (`requiredMode: gui`, reason, safe alternative), and the CLI maps structured
   `mode_required`/`gui_required`/`package_required`/`version_required` tool
@@ -641,13 +644,13 @@ scenes/prefabs. A managed Unity batch worker process is used under the hood
 - The additive Mano management tools were subsequently exposed in MCP
   `tools/list`; see the next section. `_meta.project` handles tool execution and
   test jobs headlessly, and MCP clients can also call `mano_project`,
-  `mano_worker`, `mano_resources`, `mano_daemon`, `mano_capabilities` and
-  `mano_compile` directly.
+  `mano_worker`, `mano_resources`, `mano_daemon`, `mano_capabilities`,
+  `mano_compile` and `mano_preview_scene` directly.
 
 ### Additive Mano management tools exposed through MCP
 
-- MCP `tools/list` now returns **86 tools**: the pinned 80 upstream tools remain
-  byte-for-byte unchanged, followed by six additive Mano tools present in
+- MCP `tools/list` now returns **87 tools**: the pinned 80 upstream tools remain
+  byte-for-byte unchanged, followed by seven additive Mano tools present in
   `manifests/mano-tools.json`:
   - `mano_project`: catalog `add`, `list`, `remove`, `refresh`.
   - `mano_worker`: `start`, `stop`, `status`, `restart`, `switch`; `drain` returns
@@ -658,26 +661,61 @@ scenes/prefabs. A managed Unity batch worker process is used under the hood
   - `mano_capabilities`: embedded matrix summary, blocked entries, tool counts.
   - `mano_compile`: waits for compile and returns diagnostics; `baseline`
     comparison is rejected as not implemented rather than silently ignored.
-- The five later-phase reserved tools (`mano_preview_ui`, `mano_preview_scene`,
+  - `mano_preview_scene` (Phase 6 first slice): native offscreen camera preview
+    returned as an MCP image block plus provenance metadata; `approximateOverlay`
+    is explicitly rejected.
+- The four later-phase reserved tools (`mano_preview_ui`,
   `mano_preview_runtime`, `mano_doctor`, `mano_benchmark`) remain unexposed until
   implemented. The contract-only updater and tools-list tests explicitly allow
-  only these six additive names.
-- MCP stdio smoke (real `manou mcp serve`, 2026-12-23) verified all six additive
-  tools over the same session that did scene/prefab edits and an EditMode test:
-  `tools/list` = 80 upstream + 6 Mano; `mano_project list/refresh`,
-  `mano_worker status`, `mano_resources` (process tree/RSS), `mano_daemon status`,
-  `mano_capabilities` (verified 115/blocked 1) and `mano_compile` (compiled) all
-  succeeded. **16 calls, 21 assertions, EditMode job succeeded (1 passed, 0
-  failed)**. Evidence: `docs/evidence/headless/mcp-project-routing-smoke.json`.
-- Rust workspace checks after adding the tools: fmt, Clippy `-D warnings`,
-  **77/77 tests** (new `mano_capabilities` stdio integration test) and release
-  build (1m53s) pass. Evidence:
-  `docs/evidence/headless/rust-checks-mano-tools.json`.
+  only these seven additive names.
+- MCP stdio smoke (real `manou mcp serve`, 2026-12-23) verified all seven additive
+  tools over the same session that did scene/prefab edits, native previews at
+  five sizes and an EditMode test: `tools/list` = 80 upstream + 7 Mano;
+  `mano_project list/refresh`, `mano_worker status`, `mano_resources` (process
+  tree/RSS), `mano_daemon status`, `mano_capabilities`, `mano_compile` and
+  `mano_preview_scene` all succeeded. **24 calls, 45 assertions, EditMode job
+  succeeded (1 passed, 0 failed)**. Evidence:
+  `docs/evidence/headless/mcp-project-routing-smoke.json` and
+  `docs/evidence/phase-6/scene-preview-smoke.json`.
+- Rust workspace checks after adding the tools and preview: fmt, Clippy
+  `-D warnings`, **77/77 tests** and release build (1m51s) pass. Evidence:
+  `docs/evidence/headless/rust-checks-mano-tools.json` (77 tests) and
+  `docs/evidence/phase-6/rust-checks-preview.json`.
 - Node-vs-Rust differential oracle re-run with the additive tool filter:
   **349/349 tools, 36/36 focused cases, 3/3 checks pass**
   (`docs/evidence/phase-2/differential-report.json`). The differential's
   `tools-list` check compares only the 80 pinned upstream tools and separately
-  requires exactly the six implemented Mano names.
+  requires exactly the seven implemented Mano names.
+
+## Phase 6 — Native previews (in progress)
+
+State: **IN_PROGRESS**. First verified slice is scene camera preview through
+MCP stdio:
+
+- `mano_preview_scene` (project, optional camera, size, approximateOverlay):
+  acquires a project worker lease, invokes the native offscreen
+  `Camera.Render` → `RenderTexture` path (`graphics/game-capture`), returns a
+  real PNG image content block plus metadata marked
+  `manoPreview.kind = "scene-camera-capture"` and
+  `runtimeFrame = false` (not a runtime frame and not an approximate overlay).
+- Verified at **1280x720 (720p), 1920x1080, 2560x1440, 3840x2160 (4k) and
+  3440x1440 (ultrawide)**: PNG signature and IHDR dimensions decoded for each;
+  exactly one image block; camera serialized state equal before/after; saved
+  scene asset SHA-256 unchanged; `approximateOverlay:true` rejected.
+- Evidence: `docs/evidence/phase-6/scene-preview-smoke.json`; MCP smoke steps in
+  `docs/evidence/headless/mcp-project-routing-smoke.json`. Capability matrix:
+  `mano_preview_scene` moved to `verified` (`batch-gpu`).
+- Environment: Unity 6000.6.0f1 batch-gpu managed worker, plugin 2.42.0,
+  protocol 3, isolated supervisor instance, no interactive Editor window.
+- Still required for Phase 6: UI/TMP + UI Toolkit isolated previews at explicit
+  viewport sizes, runtime actual-frame capture/interactive player path, visual
+  pixel color assertions for the wrapper (upstream GraphicsCapture baseline
+  already covers expected-color and render-state checks), caching/cleanup,
+  repeated-capture growth checks (50 warmed captures), no-GPU structured errors,
+  batch-cpu and URP/HDRP verification matrices.
+- New additive tool and preview smoke increased MCP tools/list to 87; the MCP
+  stdio integration test for additive tools expects 7 implemented Mano tools.
+
 
 ### Phase 5 checkpoint (headless scope PASS)
 - Relevant earlier commits: server `739b145` (batch smoke), `093d1cb` (matrix

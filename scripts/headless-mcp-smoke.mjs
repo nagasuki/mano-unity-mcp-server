@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // Headless MCP stdio smoke: drive a managed Unity batch worker without an
 // interactive Editor by sending JSON-RPC `_meta.project` requests to
-// `manou mcp serve`. Verifies scene editing, prefab editing and an EditMode test
-// through the real MCP stdio frontend.
+// `manou mcp serve`. Verifies scene editing, prefab editing, native scene
+// previews, additive Mano tools and an EditMode test through the real MCP
+// stdio frontend.
 //
 // Usage: node scripts/headless-mcp-smoke.mjs --exe <manou.exe> --project <fixture> --report <json>
 
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve, basename } from "node:path";
 import { createInterface } from "node:readline";
 
@@ -191,7 +193,10 @@ try {
     const isError = response.isError === true;
     steps.push({ tool: name, isError, resultBytes: text.length, preview: text.slice(0, 240) });
     if (isError) throw new Error(`${name} returned an MCP tool error: ${text}`);
-    return { text, parsed };
+    const images = (response.content ?? [])
+      .filter((block) => block.type === "image")
+      .map((block) => ({ mimeType: block.mimeType, data: block.data }));
+    return { text, parsed, images };
   };
 
   const toolList = await request("tools/list", {});
@@ -199,10 +204,10 @@ try {
   const upstreamExposed = [...exposed].filter((name) => name.startsWith("unity_"));
   const manoExposed = [...exposed].filter((name) => name.startsWith("mano_"));
   assert(
-    upstreamExposed.length === 80 && manoExposed.length === 6 && exposed.size === 86,
-    `MCP tools/list exposes 80 pinned upstream tools + 6 additive Mano tools (got ${upstreamExposed.length}+${manoExposed.length})`,
+    upstreamExposed.length === 80 && manoExposed.length === 7 && exposed.size === 87,
+    `MCP tools/list exposes 80 pinned upstream tools + 7 additive Mano tools (got ${upstreamExposed.length}+${manoExposed.length})`,
   );
-  for (const name of ["mano_project", "mano_worker", "mano_resources", "mano_daemon", "mano_capabilities", "mano_compile"]) {
+  for (const name of ["mano_project", "mano_worker", "mano_resources", "mano_daemon", "mano_capabilities", "mano_compile", "mano_preview_scene"]) {
     assert(exposed.has(name), `MCP tools/list includes ${name}`);
   }
   const callUnity = async (name, args, timeoutMs = 300000) =>
@@ -222,6 +227,54 @@ try {
   assert(hierarchy.text.includes("McpHeadlessInstance"), "MCP headless prefab instantiate created McpHeadlessInstance");
   assert(existsSync(generatedPrefab), "MCP headless prefab asset exists on disk");
   await callUnity("unity_scene_save", { path: "Assets/ManoMcpHeadlessScene.unity", overwrite: true });
+
+  // Native scene preview tool: actual PNG frames at multiple viewport sizes.
+  const camBefore = await callUnity("unity_component_get_properties", {
+    gameObjectPath: "Main Camera",
+    componentType: "Camera",
+  });
+  const sceneHashBefore = createHash("sha256").update(readFileSync(generatedScene)).digest("hex");
+  const previews = [];
+  for (const [label, expectedWidth, expectedHeight] of [
+    ["720p", 1280, 720],
+    ["1920x1080", 1920, 1080],
+    ["2560x1440", 2560, 1440],
+    ["4k", 3840, 2160],
+    ["ultrawide", 3440, 1440],
+  ]) {
+    const capture = await callTool("mano_preview_scene", { project: projectName, size: label });
+    assert(capture.images.length === 1, `mano_preview_scene(${label}) returned one image block`);
+    const image = capture.images[0];
+    assert(image.mimeType === "image/png", `mano_preview_scene(${label}) image MIME is image/png`);
+    const raw = image.data.replace(/^data:image\/png;base64,/, "");
+    const png = Buffer.from(raw, "base64");
+    const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    const width = png.readUInt32BE(16);
+    const height = png.readUInt32BE(20);
+    assert(
+      png.length > 24 && png.subarray(0, 8).equals(signature) && width === expectedWidth && height === expectedHeight,
+      `mano_preview_scene(${label}) PNG signature and IHDR match ${expectedWidth}x${expectedHeight} (got ${width}x${height})`,
+    );
+    assert(
+      capture.text.includes("manoPreview") && capture.text.includes("scene-camera-capture") && capture.text.includes('"runtimeFrame":false'),
+      `mano_preview_scene(${label}) labels provenance and non-runtime capture`,
+    );
+    previews.push({ requested: label, width, height, imageBytes: png.length });
+  }
+  const camAfter = await callUnity("unity_component_get_properties", {
+    gameObjectPath: "Main Camera",
+    componentType: "Camera",
+  });
+  assert(camBefore.text === camAfter.text, "scene previews restored Camera state");
+  const sceneHashAfter = createHash("sha256").update(readFileSync(generatedScene)).digest("hex");
+  assert(sceneHashBefore === sceneHashAfter, "scene previews left the saved scene asset unchanged");
+  let approximateRejected = false;
+  try {
+    await callTool("mano_preview_scene", { project: projectName, size: "720p", approximateOverlay: true });
+  } catch {
+    approximateRejected = true;
+  }
+  assert(approximateRejected, "approximateOverlay preview is rejected rather than silently faked");
 
   // Run an EditMode test through the same MCP stdio session and _meta.project.
   const run = await callUnity("unity_testing_run_tests", { mode: "EditMode", filter: "McpHeadlessTest" });
@@ -276,6 +329,7 @@ try {
     environment: { os: "Windows 11 x64", unity: "6000.6.0f1", workerMode: "batch-gpu", runtime: "manou.exe release", supervisor: "isolated headlessmcp daemon" },
     steps,
     assertions,
+    scenePreviews: previews,
     testJob: { jobId, status, summary: findKey(job, "summary") ?? null, tests: findKey(job, "tests") ?? null },
   };
   console.log(`Headless MCP smoke passed: ${assertions.length} assertions, test job ${jobId} ${status}`);

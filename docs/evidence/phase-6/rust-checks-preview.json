@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "component": "rust-checks-phase6-scene-preview",
+  "commands": [
+    "cargo fmt --all -- --check",
+    "cargo clippy --workspace --all-targets --all-features -- -D warnings",
+    "cargo test --workspace --all-features",
+    "cargo build --workspace --release"
+  ],
+  "result": "PASS",
+  "testsPassed": 77,
+  "testsFailed": 0,
+  "releaseBuildElapsed": "1m 51s",
+  "toolchain": "1.95.0-x86_64-pc-windows-gnu",
+  "toolsListCount": 87,
+  "upstreamTools": 80,
+  "additiveManoTools": 7,
+  "notes": "After adding the native scene preview MCP tool. Rust unit/stdio integration tests pass; the MCP tool list is pinned to 80 upstream + 7 additive Mano tools. The actual PNG captures are verified separately in scene-preview-smoke.json."
+}

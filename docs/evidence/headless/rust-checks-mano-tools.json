@@ -26,5 +26,5 @@
   "toolsListCount": 86,
   "upstreamTools": 80,
   "additiveManoTools": 6,
-  "notes": "MCP tools/list now returns the unchanged 80 pinned upstream tools plus mano_project, mano_worker, mano_resources, mano_daemon, mano_capabilities and mano_compile. Integration coverage asserts the tool list and mano_capabilities dispatch."
+  "notes": "At the additive management-tools step (before the Phase-6 scene preview tool): MCP tools/list returned the unchanged 80 pinned upstream tools plus mano_project, mano_worker, mano_resources, mano_daemon, mano_capabilities and mano_compile. Integration coverage asserts the tool list and mano_capabilities dispatch. Current state after Phase-6 preview is in docs/evidence/phase-6/rust-checks-preview.json."
 }

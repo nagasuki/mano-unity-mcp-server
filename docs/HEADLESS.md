@@ -37,15 +37,16 @@ manou MCP/CLI executor ──► per-user supervisor daemon (named pipe, token a
 | EditMode test pass (native EditMode test itself creates/edits a scene object, saves a prefab, instantiates it and checks its transform) | CLI/MCP tools through supervisor | `docs/evidence/headless/testrunner-smoke.json` |
 | Deliberate EditMode failure reported with assertion message | CLI through supervisor | same |
 | PlayMode `[UnityTest]` coroutine test pass | CLI through supervisor | same |
-| MCP stdio scene edit, prefab creation/instantiation and EditMode test pass using `_meta.project` | real `manou mcp serve` process | `docs/evidence/headless/mcp-project-routing-smoke.json` |
+| MCP stdio scene edit, prefab creation/instantiation, native scene previews at five sizes and EditMode test pass using `_meta.project` + additive tools | real `manou mcp serve` process | `docs/evidence/headless/mcp-project-routing-smoke.json`, `docs/evidence/phase-6/scene-preview-smoke.json` |
 | Normal CI batch (`-batchmode -nographics -quit`) remains excluded from the managed bridge | direct Unity run | Phase-3 evidence |
 
-The MCP stdio smoke exposed the pinned **80 upstream tools plus six additive
-Mano management tools** (`mano_project`, `mano_worker`, `mano_resources`,
-`mano_daemon`, `mano_capabilities`, `mano_compile`) and used `_meta.project`;
-tools outside the direct surface were called through `unity_advanced_tool`
-exactly as an MCP client would. The server auto-started the isolated supervisor
-daemon and managed worker. No GUI process or window was launched.
+The MCP stdio smoke exposed the pinned **80 upstream tools plus seven additive
+Mano tools** (`mano_project`, `mano_worker`, `mano_resources`, `mano_daemon`,
+`mano_capabilities`, `mano_compile`, `mano_preview_scene`) and used
+`_meta.project`; tools outside the direct surface were called through
+`unity_advanced_tool` exactly as an MCP client would. The server auto-started
+the isolated supervisor daemon and managed worker. No GUI process or window was
+launched.
 
 ## Register a project and use it
 
@@ -99,6 +100,32 @@ same `_meta.project`.
   route selects the verified worker lease automatically.
 - `unity_list_instances` and `unity_hub_*` remain normal local/host operations.
 
+### Native scene preview
+
+`mano_preview_scene` takes its own `project` argument and returns a real MCP
+image block (PNG) captured through the native offscreen camera/render-texture
+path:
+
+```json
+{
+  "name": "mano_preview_scene",
+  "arguments": { "project": "MyGame", "size": "1280x720", "camera": "" }
+}
+```
+
+- `size` accepts `WIDTHxHEIGHT`, `720p`, `1080p`, `1440p`, `4k` or `ultrawide`
+  (default `1280x720`; native limits apply).
+- `camera` is an optional scene object name; omit it or pass empty for
+  `Camera.main`.
+- The output is one PNG image block plus provenance metadata
+  (`manoPreview.kind: "scene-camera-capture"`, `runtimeFrame: false`,
+  `approximateOverlay: false`). It is an offscreen camera render, not a runtime
+  frame and not an approximation of overlays.
+- `approximateOverlay: true` is explicitly rejected in this build; UI/TMP/UI
+  Toolkit preview and runtime frame capture are later Phase-6 work.
+- Verified on a batch-gpu worker; batch-cpu has no graphics device and is not
+  verified for this tool.
+
 ## Limitations and explicit mode gaps
 
 - One upstream route is visual-only and cannot run headless:
@@ -106,15 +133,23 @@ same `_meta.project`.
   structured `mode_required` result with `requiredMode: "gui"`, a reason and a
   safe alternative. It is marked **blocked** in the capability matrix for full
   upstream GUI parity and is not needed for scene/prefab/test workflows.
-- The Phase-4 Mano management tools are exposed in MCP `tools/list`:
+- The additive Mano tools are exposed in MCP `tools/list`:
   `mano_project` (catalog add/list/remove/refresh), `mano_worker`
   (start/stop/status/restart/switch), `mano_resources` (worker/daemon process
   trees and memory), `mano_daemon` (status/start/stop), `mano_capabilities`
-  (embedded matrix summary/blocked entries) and `mano_compile` (compile wait +
-  diagnostics). Reserved `mano_preview_*`, `mano_doctor` and `mano_benchmark`
-  tools are not exposed yet because their native implementations are later-phase
-  work. Worker `drain` and daemon `reload` actions return explicit
-  not-implemented errors rather than being silently inert.
+  (embedded matrix summary/blocked entries), `mano_compile` (compile wait +
+  diagnostics) and `mano_preview_scene` (native offscreen camera PNG).
+  Reserved `mano_preview_ui`, `mano_preview_runtime`, `mano_doctor` and
+  `mano_benchmark` tools are not exposed yet because their native
+  implementations are later-phase work. Worker `drain`, daemon `reload` and
+  `mano_compile` baseline comparison return explicit not-implemented errors
+  rather than being silently inert.
+- Scene preview covers only native camera capture (`mano_preview_scene`):
+  verified at 720p, 1080p, 1440p, 4K and ultrawide in batch-gpu with PNG
+  signature/dimension decoding, camera state restoration and unchanged saved
+  scene bytes. UI/TMP and UI Toolkit previews, runtime interactive frames,
+  caching/cleanup, repeated-capture growth and batch-cpu/no-GPU behavior remain
+  Phase-6 work. `approximateOverlay:true` is rejected, never faked.
 - PlayMode coverage here is a coroutine smoke test; long-running interaction,
   input-driven runtime and player-build workflows remain Phase-8 work.
 - MCP resources are not yet project-routed through supervisor leases.

@@ -30,9 +30,9 @@
   ],
   "summary": {
     "total": 362,
-    "unverified": 5,
+    "unverified": 4,
     "implementedUnverified": 241,
-    "verified": 115,
+    "verified": 116,
     "blocked": 1
   },
   "entries": [
@@ -10248,14 +10248,33 @@
       "sourceRef": "docs/DECISIONS.md#new-mano-capabilities",
       "handlerSchemaFingerprint": "planned-schema:dc03069203bf612157411fd949e590f58c6f3e79e6e61bb20d6da421cafc666b",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "phase-gated",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "graphics-device (batch-gpu verified; batch-cpu/no-GPU untested)",
+      "requirements": "Verified through MCP stdio mano_preview_scene against a real Unity 6000.6.0f1 batch-gpu worker at 720p/1080p/1440p/4K/ultrawide; PNG signature/dimensions decoded, provenance metadata checked, camera state and scene hash unchanged, approximateOverlay rejected. UI/TMP, runtime preview, cache/growth and color assertions remain follow-up work.",
       "expectedContract": "Implemented and verified in its declared phase",
       "contractTestId": null,
-      "nativeTestId": null,
-      "status": "unverified",
-      "evidence": []
+      "nativeTestId": "native:phase6:mcp-scene-preview-smoke:mano_preview_scene",
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/phase-6/scene-preview-smoke.json",
+        "docs/evidence/headless/mcp-project-routing-smoke.json",
+        "crates/mano-mcp/src/server.rs"
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "packageRequirement": "manou native server + UPM com.manostudio.unity-mcp@2.42.0 + bridge protocol 3 (batch-gpu worker)",
+      "knownLimitations": [
+        "Only native Camera.Render scene capture at listed sizes is verified. UI/TMP/UI Toolkit previews, runtime frame capture, caching/cleanup, batch-cpu and URP/HDRP matrices are later Phase-6 work.",
+        "approximateOverlay=true is rejected rather than approximated."
+      ],
+      "verifiedEnvironment": {
+        "os": "Windows 11 x64",
+        "protocolVersion": 3,
+        "pluginVersion": "2.42.0",
+        "unity": "6000.6.0f1",
+        "mode": "batch-gpu"
+      }
     },
     {
       "id": "mano_preview_runtime",
@@ -10315,7 +10334,7 @@
   "contractEvidence": {
     "report": "docs/evidence/phase-2/differential-report.json",
     "reportStatus": "pass",
-    "generatedAt": "2026-12-23T11:32:07.534Z",
+    "generatedAt": "2026-12-23T11:46:41.979Z",
     "differentialCounts": {
       "declaredTools": 349,
       "toolsTested": 349,

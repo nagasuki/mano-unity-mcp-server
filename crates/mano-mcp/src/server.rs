@@ -87,7 +87,169 @@ fn project_routing_applies(tool: &str) -> bool {
         && !tool.starts_with("unity_hub_")
 }
 
+fn tool_response_into_mcp(response: ToolResponse) -> CallToolResponse {
+    let result = if response.is_error {
+        CallToolResult::error(response.content)
+    } else {
+        CallToolResult::success(response.content)
+    };
+    result.into()
+}
+
+fn parse_preview_size(value: Option<&str>) -> Result<(u16, u16), ManoError> {
+    let text = value.unwrap_or("1280x720").trim().to_ascii_lowercase();
+    let parsed = match text.as_str() {
+        "720p" => Some((1280u32, 720u32)),
+        "1080p" => Some((1920, 1080)),
+        "1440p" => Some((2560, 1440)),
+        "2160p" | "4k" => Some((3840, 2160)),
+        "ultrawide" => Some((3440, 1440)),
+        _ => {
+            let parts: Vec<&str> = text
+                .split(['x', '×'])
+                .map(str::trim)
+                .filter(|part| !part.is_empty())
+                .collect();
+            if parts.len() == 2 {
+                parts[0]
+                    .parse::<u32>()
+                    .ok()
+                    .zip(parts[1].parse::<u32>().ok())
+            } else {
+                None
+            }
+        }
+    }
+    .ok_or_else(|| {
+        ManoError::InvalidInput(format!(
+            "invalid preview size '{text}'; use WIDTHxHEIGHT (for example 1280x720), 720p, 1080p, 1440p, 4k or ultrawide"
+        ))
+    })?;
+    let (width, height) = parsed;
+    if width == 0
+        || height == 0
+        || width > 8192
+        || height > 8192
+        || u64::from(width) * u64::from(height) > 33_554_432
+    {
+        return Err(ManoError::InvalidInput(format!(
+            "preview size {width}x{height} is outside the native capture limit (1..8192 per axis, at most 33554432 pixels)"
+        )));
+    }
+    Ok((width as u16, height as u16))
+}
+
+fn annotate_scene_preview(
+    response: &mut ToolResponse,
+    project: &str,
+    requested: &str,
+    camera: &str,
+) {
+    let info = json!({
+        "kind": "scene-camera-capture",
+        "source": "native Unity Camera.Render to RenderTexture",
+        "runtimeFrame": false,
+        "approximateOverlay": false,
+        "project": project,
+        "camera": if camera.is_empty() { "Camera.main" } else { camera },
+        "requestedSize": requested,
+        "emitsPngImageBlock": true,
+    });
+    for block in response.content.iter_mut().rev() {
+        if let ContentBlock::Text(text) = block
+            && let Ok(mut parsed) = serde_json::from_str::<Value>(&text.text)
+            && let Some(object) = parsed.as_object_mut()
+        {
+            object.insert("manoPreview".into(), info);
+            if let Ok(serialized) = serde_json::to_string(&parsed) {
+                text.text = serialized;
+            }
+            return;
+        }
+    }
+    if let Ok(serialized) = serde_json::to_string(&json!({ "manoPreview": info })) {
+        response.content.push(ContentBlock::text(serialized));
+    }
+}
+
 impl ManoMcpServer {
+    async fn call_mano_preview_scene(
+        &self,
+        arguments: Option<Map<String, Value>>,
+        context: &RequestContext<RoleServer>,
+    ) -> Result<CallToolResponse, McpError> {
+        let args = arguments.unwrap_or_default();
+        let Some(project) = args
+            .get("project")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+        else {
+            return Ok(tool_response_into_mcp(ToolResponse::error_text(
+                "mano_preview_scene requires project: a registered project name.",
+            )));
+        };
+        if args
+            .get("approximateOverlay")
+            .and_then(Value::as_bool)
+            .unwrap_or(false)
+        {
+            return Ok(tool_response_into_mcp(ToolResponse::error_text(
+                "approximateOverlay previews are not implemented; use the native scene camera capture (omit approximateOverlay) for a real offscreen frame.",
+            )));
+        }
+        let requested_size = args
+            .get("size")
+            .and_then(Value::as_str)
+            .unwrap_or("1280x720")
+            .trim();
+        let (width, height) = match parse_preview_size(Some(requested_size)) {
+            Ok(size) => size,
+            Err(error) => {
+                return Ok(tool_response_into_mcp(ToolResponse::error_text(
+                    error.to_string(),
+                )));
+            }
+        };
+        let camera = args
+            .get("camera")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .trim()
+            .to_string();
+        let mut capture_args = Map::new();
+        capture_args.insert("width".into(), Value::from(width));
+        capture_args.insert("height".into(), Value::from(height));
+        if !camera.is_empty() {
+            capture_args.insert("cameraName".into(), Value::String(camera.clone()));
+        }
+        let mut meta = merge_meta(None, &context.meta).unwrap_or_default();
+        meta.remove("project");
+        meta.remove("port");
+        let mut response = match self
+            .call_project_pinned(
+                "unity_graphics_game_capture",
+                Some(capture_args),
+                meta,
+                project,
+                context,
+            )
+            .await
+        {
+            Ok(response) => response,
+            Err(error) => ToolResponse::error_text(error.to_string()),
+        };
+        if !response.is_error {
+            annotate_scene_preview(
+                &mut response,
+                project,
+                &format!("{width}x{height}"),
+                &camera,
+            );
+        }
+        Ok(tool_response_into_mcp(response))
+    }
+
     async fn call_project_pinned(
         &self,
         name: &str,
@@ -185,16 +347,16 @@ impl ServerHandler for ManoMcpServer {
         request: CallToolRequestParams,
         context: RequestContext<RoleServer>,
     ) -> Result<CallToolResponse, McpError> {
+        if request.name == "mano_preview_scene" {
+            return self
+                .call_mano_preview_scene(request.arguments, &context)
+                .await;
+        }
         if request.name.starts_with("mano_") {
             let value = crate::mano_tools::call(&request.name, request.arguments).await;
             let (response, _) = crate::response::ToolOutput::Value(value)
                 .into_response(self.runtime.config.pretty_json);
-            let result = if response.is_error {
-                CallToolResult::error(response.content)
-            } else {
-                CallToolResult::success(response.content)
-            };
-            return Ok(result.into());
+            return Ok(tool_response_into_mcp(response));
         }
         let meta = merge_meta(request.meta.as_ref(), &context.meta);
         let project = meta

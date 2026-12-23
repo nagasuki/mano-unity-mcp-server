@@ -238,8 +238,8 @@ async fn initialize_and_list_tools_match_pinned_surface() {
     let list = tools["result"]["tools"].as_array().expect("tools");
     assert_eq!(
         list.len(),
-        86,
-        "pinned 80 upstream tools plus 6 implemented additive Mano tools"
+        87,
+        "pinned 80 upstream tools plus 7 implemented additive Mano tools"
     );
     let names: Vec<&str> = list
         .iter()
@@ -267,6 +267,7 @@ async fn initialize_and_list_tools_match_pinned_surface() {
         "mano_daemon",
         "mano_capabilities",
         "mano_compile",
+        "mano_preview_scene",
     ] {
         assert!(
             names.contains(&tool_name),
@@ -312,7 +313,7 @@ async fn mano_capabilities_tool_reports_embedded_matrix_honestly() {
     assert_eq!(payload["project"], "demo-project");
     assert_eq!(payload["toolCounts"]["upstreamDeclared"], 349);
     assert_eq!(payload["toolCounts"]["upstreamExposedDirectly"], 80);
-    assert_eq!(payload["toolCounts"]["manoImplemented"], 6);
+    assert_eq!(payload["toolCounts"]["manoImplemented"], 7);
     assert!(payload["matrixSummary"]["verified"].as_u64().unwrap() >= 115);
     assert!(payload["matrixSummary"]["blocked"].as_u64().unwrap() >= 1);
 }
@@ -453,7 +454,7 @@ async fn connection_refused_returns_unavailable_and_recovers() {
     assert!(pong["error"].as_str().unwrap().contains("bridge"));
     // The process must still answer after an unavailable endpoint.
     let tools = mcp.list_tools().await;
-    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 86);
+    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 87);
 
     // Point the same server at a live bridge with explicit routing.
     drop(mcp);
@@ -632,7 +633,7 @@ async fn cancelled_request_is_dropped_and_server_stays_healthy() {
     );
     // The stdio session remains healthy.
     let tools = mcp.list_tools().await;
-    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 86);
+    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 87);
 }
 
 #[tokio::test]

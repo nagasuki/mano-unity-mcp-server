@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "phase": 6,
+  "component": "native-scene-preview-smoke",
+  "status": "partial-pass",
+  "frontend": "MCP stdio via mano_preview_scene",
+  "environment": {
+    "pluginProtocol": 3,
+    "pluginVersion": "2.42.0",
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu"
+  },
+  "previews": [
+    {
+      "requested": "720p",
+      "width": 1280,
+      "height": 720,
+      "imageBytes": 160569
+    },
+    {
+      "requested": "1920x1080",
+      "width": 1920,
+      "height": 1080,
+      "imageBytes": 281445
+    },
+    {
+      "requested": "2560x1440",
+      "width": 2560,
+      "height": 1440,
+      "imageBytes": 416229
+    },
+    {
+      "requested": "4k",
+      "width": 3840,
+      "height": 2160,
+      "imageBytes": 708650
+    },
+    {
+      "requested": "ultrawide",
+      "width": 3440,
+      "height": 1440,
+      "imageBytes": 563116
+    }
+  ],
+  "verified": {
+    "tool": "mano_preview_scene",
+    "pngSignatureDecoded": true,
+    "pngIhdrDimensionsMatch": true,
+    "pngMime": "image/png",
+    "sizes": [
+      "1280x720",
+      "1920x1080",
+      "2560x1440",
+      "3840x2160",
+      "3440x1440"
+    ],
+    "cameraSerializedStateRestored": true,
+    "savedSceneHashUnchanged": true,
+    "approximateOverlayRejected": true,
+    "provenanceMetadata": {
+      "runtimeFrame": false,
+      "kind": "scene-camera-capture",
+      "approximateOverlay": false
+    }
+  },
+  "assertions": [
+    "MCP tools/list includes mano_preview_scene",
+    "mano_preview_scene(720p) returned one image block",
+    "mano_preview_scene(720p) image MIME is image/png",
+    "mano_preview_scene(720p) PNG signature and IHDR match 1280x720 (got 1280x720)",
+    "mano_preview_scene(720p) labels provenance and non-runtime capture",
+    "mano_preview_scene(1920x1080) returned one image block",
+    "mano_preview_scene(1920x1080) image MIME is image/png",
+    "mano_preview_scene(1920x1080) PNG signature and IHDR match 1920x1080 (got 1920x1080)",
+    "mano_preview_scene(1920x1080) labels provenance and non-runtime capture",
+    "mano_preview_scene(2560x1440) returned one image block",
+    "mano_preview_scene(2560x1440) image MIME is image/png",
+    "mano_preview_scene(2560x1440) PNG signature and IHDR match 2560x1440 (got 2560x1440)",
+    "mano_preview_scene(2560x1440) labels provenance and non-runtime capture",
+    "mano_preview_scene(4k) returned one image block",
+    "mano_preview_scene(4k) image MIME is image/png",
+    "mano_preview_scene(4k) PNG signature and IHDR match 3840x2160 (got 3840x2160)",
+    "mano_preview_scene(4k) labels provenance and non-runtime capture",
+    "mano_preview_scene(ultrawide) returned one image block",
+    "mano_preview_scene(ultrawide) image MIME is image/png",
+    "mano_preview_scene(ultrawide) PNG signature and IHDR match 3440x1440 (got 3440x1440)",
+    "mano_preview_scene(ultrawide) labels provenance and non-runtime capture",
+    "scene previews restored Camera state",
+    "scene previews left the saved scene asset unchanged",
+    "approximateOverlay preview is rejected rather than silently faked"
+  ],
+  "notYetVerified": [
+    "Expected-pixel color assertions for the Mano preview wrapper (upstream GraphicsCapture baseline covers color and render-state checks separately).",
+    "UI/TMP and UI Toolkit preview, runtime frame capture/interactive player, preview cache/cleanup and 50 warmed capture growth checks.",
+    "batch-cpu/no-GPU structured failure behavior.",
+    "URP/HDRP mode matrix."
+  ],
+  "note": "Native offscreen Unity Camera.Render to RenderTexture, returned as MCP image content blocks. Full log/machine details are in the linked headless MCP smoke evidence."
+}

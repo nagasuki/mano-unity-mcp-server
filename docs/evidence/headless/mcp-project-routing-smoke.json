@@ -11,15 +11,47 @@
     "supervisor": "isolated headlessmcp daemon"
   },
   "summary": {
-    "exposedUpstreamTools": 80,
-    "exposedManoTools": 6,
     "testJobStatus": "succeeded",
-    "testsPassed": 1,
-    "exposedTools": 86,
+    "steps": 24,
+    "exposedUpstreamTools": 80,
+    "assertions": 45,
     "testsFailed": 0,
-    "steps": 16,
-    "assertions": 21
+    "exposedManoTools": 7,
+    "exposedTools": 87,
+    "testsPassed": 1
   },
+  "scenePreviews": [
+    {
+      "requested": "720p",
+      "width": 1280,
+      "height": 720,
+      "imageBytes": 160569
+    },
+    {
+      "requested": "1920x1080",
+      "width": 1920,
+      "height": 1080,
+      "imageBytes": 281445
+    },
+    {
+      "requested": "2560x1440",
+      "width": 2560,
+      "height": 1440,
+      "imageBytes": 416229
+    },
+    {
+      "requested": "4k",
+      "width": 3840,
+      "height": 2160,
+      "imageBytes": 708650
+    },
+    {
+      "requested": "ultrawide",
+      "width": 3440,
+      "height": 1440,
+      "imageBytes": 563116
+    }
+  ],
   "steps": [
     {
       "tool": "unity_scene_new",
@@ -57,6 +89,46 @@
       "resultBytes": 114
     },
     {
+      "tool": "unity_component_get_properties",
+      "isError": false,
+      "resultBytes": 3957
+    },
+    {
+      "tool": "mano_preview_scene",
+      "isError": false,
+      "resultBytes": 349
+    },
+    {
+      "tool": "mano_preview_scene",
+      "isError": false,
+      "resultBytes": 351
+    },
+    {
+      "tool": "mano_preview_scene",
+      "isError": false,
+      "resultBytes": 351
+    },
+    {
+      "tool": "mano_preview_scene",
+      "isError": false,
+      "resultBytes": 351
+    },
+    {
+      "tool": "mano_preview_scene",
+      "isError": false,
+      "resultBytes": 351
+    },
+    {
+      "tool": "unity_component_get_properties",
+      "isError": false,
+      "resultBytes": 3957
+    },
+    {
+      "tool": "mano_preview_scene",
+      "isError": true,
+      "resultBytes": 138
+    },
+    {
       "tool": "unity_advanced_tool",
       "isError": false,
       "resultBytes": 517
@@ -74,22 +146,22 @@
     {
       "tool": "mano_worker",
       "isError": false,
-      "resultBytes": 5665
+      "resultBytes": 5905
     },
     {
       "tool": "mano_resources",
       "isError": false,
-      "resultBytes": 5664
+      "resultBytes": 5906
     },
     {
       "tool": "mano_daemon",
       "isError": false,
-      "resultBytes": 6001
+      "resultBytes": 6242
     },
     {
       "tool": "mano_capabilities",
       "isError": false,
-      "resultBytes": 2623
+      "resultBytes": 2622
     },
     {
       "tool": "mano_compile",
@@ -104,16 +176,40 @@
   ],
   "assertions": [
     "MCP initialize identifies mano-unity",
-    "MCP tools/list exposes 80 pinned upstream tools + 6 additive Mano tools (got 80+6)",
+    "MCP tools/list exposes 80 pinned upstream tools + 7 additive Mano tools (got 80+7)",
     "MCP tools/list includes mano_project",
     "MCP tools/list includes mano_worker",
     "MCP tools/list includes mano_resources",
     "MCP tools/list includes mano_daemon",
     "MCP tools/list includes mano_capabilities",
     "MCP tools/list includes mano_compile",
+    "MCP tools/list includes mano_preview_scene",
     "MCP headless scene edit created McpHeadlessCube",
     "MCP headless prefab instantiate created McpHeadlessInstance",
     "MCP headless prefab asset exists on disk",
+    "mano_preview_scene(720p) returned one image block",
+    "mano_preview_scene(720p) image MIME is image/png",
+    "mano_preview_scene(720p) PNG signature and IHDR match 1280x720 (got 1280x720)",
+    "mano_preview_scene(720p) labels provenance and non-runtime capture",
+    "mano_preview_scene(1920x1080) returned one image block",
+    "mano_preview_scene(1920x1080) image MIME is image/png",
+    "mano_preview_scene(1920x1080) PNG signature and IHDR match 1920x1080 (got 1920x1080)",
+    "mano_preview_scene(1920x1080) labels provenance and non-runtime capture",
+    "mano_preview_scene(2560x1440) returned one image block",
+    "mano_preview_scene(2560x1440) image MIME is image/png",
+    "mano_preview_scene(2560x1440) PNG signature and IHDR match 2560x1440 (got 2560x1440)",
+    "mano_preview_scene(2560x1440) labels provenance and non-runtime capture",
+    "mano_preview_scene(4k) returned one image block",
+    "mano_preview_scene(4k) image MIME is image/png",
+    "mano_preview_scene(4k) PNG signature and IHDR match 3840x2160 (got 3840x2160)",
+    "mano_preview_scene(4k) labels provenance and non-runtime capture",
+    "mano_preview_scene(ultrawide) returned one image block",
+    "mano_preview_scene(ultrawide) image MIME is image/png",
+    "mano_preview_scene(ultrawide) PNG signature and IHDR match 3440x1440 (got 3440x1440)",
+    "mano_preview_scene(ultrawide) labels provenance and non-runtime capture",
+    "scene previews restored Camera state",
+    "scene previews left the saved scene asset unchanged",
+    "approximateOverlay preview is rejected rather than silently faked",
     "MCP headless EditMode test status succeeded (got succeeded)",
     "MCP headless EditMode test passed with zero failures",
     "generated test source exists",
@@ -126,23 +222,23 @@
     "mano_project refresh returns the project record"
   ],
   "testJob": {
-    "jobId": "fd60776d6f6d",
+    "jobId": "db4a1510d458",
     "status": "succeeded",
     "summary": {
       "total": 1,
       "passed": 1,
       "failed": 0,
       "skipped": 0,
-      "duration": 0.07
+      "duration": 0.06
     },
     "tests": [
       {
         "name": "PassesThroughMcpProjectRoute",
         "fullName": "McpHeadlessTest.PassesThroughMcpProjectRoute",
         "status": "Passed",
-        "duration": 0.025
+        "duration": 0.017
       }
     ]
   },
-  "note": "A real `manou mcp serve` process exposed 80 pinned upstream tools plus 6 additive Mano tools. Project-pinned MCP calls auto-started an isolated supervisor daemon and managed Unity batch-gpu worker; scene/prefab edits and an EditMode test succeeded. Additive tools (mano_project/worker/resources/daemon/capabilities/compile) were called over the same session. No interactive Unity Editor window was launched. No absolute paths or tokens are included."
+  "note": "Real `manou mcp serve` (87 tools: 80 upstream + 7 additive Mano), MCP `_meta.project` routing, additive Mano tools, native scene preview at five sizes, an EditMode test job, and no interactive Unity Editor window. No absolute paths or tokens are included."
 }

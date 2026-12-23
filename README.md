@@ -20,8 +20,8 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
 - **`manou`** — one native Windows executable (Rust) that serves MCP over stdio and
   provides a JSON-friendly CLI. It does **not** spawn Node.js or require npm at runtime.
 - **Native tool executor** — the upstream 349 tool contracts (347 operations + 2
-  gateways), 80 individually exposed upstream MCP tools plus 6 additive Mano
-  management tools (86 total), 338 upstream plugin routes and the advanced-tool
+  gateways), 80 individually exposed upstream MCP tools plus 7 additive Mano
+  tools (87 total), 338 upstream plugin routes and the advanced-tool
   discovery/dispatch rules are embedded from deterministic manifests.
   Differential contract checks currently match the pinned Node server for **349/349
   tools and 36/36 focused cases**; see `docs/evidence/phase-2/differential-report.json`.
@@ -44,11 +44,12 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
 |---|---|---|
 | 0 — Fork/baseline/license | PASS | Pinned clones, manifests, NOTICE, Node + native baseline suites |
 | 1 — Rust foundations/protocol | PASS | Workspace, rmcp stdio, CLI, mock bridge, budgets, cancellation |
-| 2 — Full native parity server | contract pass; GUI smoke pending | 349/349 tools + 36/36 focused cases match pinned Node oracle; native parity is tracked per tool in the capability matrix (115 authoring tools native-verified in Phase 5, remaining tools unverified) |
+| 2 — Full native parity server | contract pass; GUI smoke pending | 349/349 tools + 36/36 focused cases match pinned Node oracle; native parity is tracked per tool in the capability matrix (115 authoring tools in Phase 5 + scene preview in Phase 6 native-verified, remaining tools unverified) |
 | 3 — Batch Unity worker | PASS (batch scope) | Manifest+nonce authenticated `batch-gpu` worker; 10 cold launches, 401/403 checks, scene create/save/reopen; GUI regression/null-device test pending |
-| 4 — Shared supervisor | PASS (CLI scope) | Named-pipe daemon, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; compiler-error/reload error paths and MCP-tool mapping pending |
+| 4 — Shared supervisor | PASS (CLI + additive MCP tools) | Named-pipe daemon, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and seven additive `mano_*` tools exposed through MCP; full action-error matrix partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 blocked** (GUI-only visual SceneView focus, returns structured `mode_required` + safe alternative); headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
-| 6–10 | pending | See `docs/PROGRESS.md` |
+| 6 — Native preview | IN_PROGRESS | `mano_preview_scene` verified via MCP at five sizes (PNG signature/dimensions, camera state restored, scene hash unchanged); UI/TMP, runtime/interactive preview, caching/cleanup and growth tests pending |
+| 7–10 | pending | See `docs/PROGRESS.md` |
 
 ## Build (developer)
 
@@ -141,10 +142,11 @@ manou credits
 - **Headless MCP routing:** call tools with MCP `_meta.project: "<registered project>"` to
   acquire a shared-supervisor lease, auto-start a managed Unity batch worker if
   needed, and run scene/prefab/test operations without opening the Unity Editor
-  GUI. See [docs/HEADLESS.md](docs/HEADLESS.md). MCP also exposes six additive
-  management tools: `mano_project`, `mano_worker`, `mano_resources`,
-  `mano_daemon`, `mano_capabilities` and `mano_compile` (86 tools total including
-  the 80 pinned upstream tools); preview/doctor/benchmark tools remain later-phase work.
+  GUI. See [docs/HEADLESS.md](docs/HEADLESS.md). MCP also exposes seven additive
+  tools: `mano_project`, `mano_worker`, `mano_resources`, `mano_daemon`,
+  `mano_capabilities`, `mano_compile` and native offscreen
+  `mano_preview_scene` (87 tools total including the 80 pinned upstream tools);
+  UI/runtime preview, doctor and benchmark tools remain later-phase work.
 - Worker lifecycle: default max **one** managed worker, default policy `warm`,
   idle timeout 120 s. `--mode batch-gpu|batch-cpu`; `--policy cold|warm|persistent`.
   `worker stop` refuses active leases and dirty scenes unless explicitly saved or
