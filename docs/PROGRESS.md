@@ -455,7 +455,7 @@ authoring smoke are complete; the full authoring-route gate is not.
 - GUI-mode authoring paths remain unverified.
 
 ### Phase 5 checkpoint (partial)
-- Server: pending commit `feat(authoring-parity): add UPM identity migration and native authoring smoke`.
+- Server: `da70ee0e5e10019f8b2c9f64f701fff66d8c7602` — `feat(authoring-parity): add UPM identity migration and native authoring smoke`; follow-up compiler-error evidence at `665a96459eec5b4c0b89bdffd8fbc78a56611efe`.
 - Plugin: `54633fd026a3929ff9407d3fb099199699192c9c`.
 - Next step: finish all authoring-route native verification, then Phase 6 native
   previews. Do not claim Phase-5 PASS or full upstream parity yet.
