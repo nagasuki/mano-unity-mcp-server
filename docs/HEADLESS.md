@@ -40,6 +40,7 @@ manou MCP/CLI executor ──► per-user supervisor daemon (named pipe, token a
 | MCP stdio scene edit, prefab creation/instantiation, native scene previews at five sizes and EditMode test pass using `_meta.project` + additive tools | real `manou mcp serve` process | `docs/evidence/headless/mcp-project-routing-smoke.json`, `docs/evidence/phase-6/scene-preview-smoke.json` |
 | MCP stdio uGUI prefab preview at 320x180 and 1280x720 with decoded swatch/legacy Text pixels and unchanged prefab/scene hashes | MCP `mano_preview_ui` on batch-gpu worker | `docs/evidence/phase-6/ui-prefab-preview-smoke.json` |
 | MCP `resources/list` + `resources/read` routed by `_meta.project` to a managed batch worker, no GUI editor | real `manou mcp serve` stdio process | `docs/evidence/headless/mcp-resource-routing-smoke.json` |
+| MCP stdio UI Toolkit prefab preview via `PanelSettings.targetTexture`, blue background and yellow Label pixels at two sizes | MCP `mano_preview_ui` auto-detect + deferred route on batch-gpu worker | `docs/evidence/phase-6/ui-toolkit-prefab-preview.json` |
 | Normal CI batch (`-batchmode -nographics -quit`) remains excluded from the managed bridge | direct Unity run | Phase-3 evidence |
 
 The MCP stdio smoke exposed the pinned **80 upstream tools plus eight additive
@@ -155,10 +156,10 @@ path:
   `requiredMode: "batch-gpu"` and a safeAlternative, with no image and no hang.
   Use batch-gpu for captures; the worker itself remains responsive in batch-cpu.
 
-### Native uGUI prefab preview
+### Native UI preview
 
-`mano_preview_ui` renders a uGUI prefab copy in a temporary isolated additive
-scene and returns one PNG image block per requested viewport size:
+`mano_preview_ui` renders uGUI prefab/scene content or an isolated UI Toolkit
+prefab UIDocument and returns one PNG image block per requested viewport size:
 
 ```json
 {
@@ -171,10 +172,18 @@ scene and returns one PNG image block per requested viewport size:
 }
 ```
 
-- Supported input: exactly one of a uGUI **prefab** asset path or a **scene**
-  asset path. A scene that is already open is refused with structured
+- Supported input: exactly one of a **prefab** asset path or a **scene** asset
+  path. A scene that is already open is refused with structured
   `scene_already_open` (the preview opens its own additive copy); non-default
-  `state` variants are rejected.
+  `state` variants are rejected. Prefab previews require a named active scene:
+
+  an untitled/unsaved active scene returns structured `active_scene_unsaved`
+  (save the scene or open a saved scene first).
+- Renderer detection is automatic: content with a uGUI Canvas/Graphic uses the
+  native uGUI path; a prefab whose only UI is UI Toolkit `UIDocument` content
+  triggers the deferred UI Toolkit path. UI Toolkit input is verified for
+  prefabs (UXML + native PanelSettings); scene UI Toolkit input and runtime
+  panel interaction are not verified yet.
 - `sizes` accepts 1..8 entries using `WIDTHxHEIGHT`, `720p`, `1080p`, `1440p`,
   `4k` or `ultrawide`, up to 67,108,864 requested pixels total per call.
 - Each returned image has metadata `manoPreview.kind: "ui-prefab-capture"` or
@@ -191,10 +200,16 @@ scene and returns one PNG image block per requested viewport size:
   input. If TMP Essential Resources are absent, the smoke imports the official
   TMP Essential Resources unitypackage through native
   `AssetDatabase.ImportPackage`; TMP is an optional dependency and no TMP
-  features are claimed when resources are unavailable. UI Toolkit is not
-  implemented yet.
-- Custom TMP fonts/fallback/sprite/rich-text states, presenter state variants,
-  preview caching/cleanup and runtime interactive preview remain Phase-6 work.
+  features are claimed when resources are unavailable.
+- UI Toolkit prefab preview uses an isolated PanelSettings copy whose
+  `targetTexture` points at a RenderTexture; the editor is driven for 10 update
+  frames before reading RGBA pixels. The smoke verifies blue background and
+  yellow Label pixels at 320x180 and 640x360, `ui-toolkit-prefab-capture`
+  metadata and unchanged prefab/UXML/PanelSettings hashes. UI Toolkit **scene**
+  input and runtime panel interaction are unverified; custom TMP configurations
+  and non-default presenter states also remain Phase-6 work.
+- Preview caching/cleanup beyond per-call destruction and runtime interactive
+  preview remain Phase-6 work.
 
 ## Limitations and explicit mode gaps
 
@@ -209,12 +224,12 @@ scene and returns one PNG image block per requested viewport size:
   trees and memory), `mano_daemon` (status/start/stop), `mano_capabilities`
   (embedded matrix summary/blocked entries), `mano_compile` (compile wait +
   diagnostics), `mano_preview_scene` (native offscreen camera PNG) and
-  `mano_preview_ui` (isolated uGUI prefab PNG per requested viewport size).
-  Reserved `mano_preview_runtime`, `mano_doctor` and `mano_benchmark` tools are
-  not exposed yet because their native implementations are later-phase work.
-  Worker `drain`, daemon `reload`, `mano_compile` baseline comparison, UI scene
-  input and non-default UI states return explicit not-implemented errors rather
-  than being silently inert.
+  `mano_preview_ui` (isolated uGUI prefab/scene and UI Toolkit prefab PNG per
+  requested viewport size). Reserved `mano_preview_runtime`, `mano_doctor` and
+  `mano_benchmark` tools are not exposed yet because their native
+  implementations are later-phase work. Worker `drain`, daemon `reload`,
+  `mano_compile` baseline comparison and non-default UI states return explicit
+  not-implemented errors rather than being silently inert.
 - Scene preview covers only native camera capture (`mano_preview_scene`):
   verified at 720p, 1080p, 1440p, 4K and ultrawide in batch-gpu with PNG
   signature/dimension decoding, pixel-color assertion, camera state restoration,
@@ -224,9 +239,11 @@ scene and returns one PNG image block per requested viewport size:
   (`mano_preview_ui`): verified at 320x180 and 1280x720 with decoded
   swatch/background/legacy Text pixels, per-size metadata, scene-already-open
   rejection and unchanged source hashes. TMP label rendering with imported TMP
-  Essential Resources is verified; custom TMP configurations, non-default state
-  variants, UI Toolkit and runtime interactive frames/caching remain Phase-6
-  work. `approximateOverlay:true` is rejected, never faked.
+  Essential Resources and UI Toolkit prefab rendering via native
+  `PanelSettings.targetTexture` are verified; UI Toolkit scene input, custom TMP
+  configurations, non-default state variants and runtime interactive
+  frames/caching remain Phase-6 work. `approximateOverlay:true` is rejected,
+  never faked.
 - PlayMode coverage here is a coroutine smoke test; long-running interaction,
   input-driven runtime and player-build workflows remain Phase-8 work.
 - The worker runs on the configured Unity installation. No other editor

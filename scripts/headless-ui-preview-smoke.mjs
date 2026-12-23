@@ -25,6 +25,7 @@ const instance = arg("--instance", "headlessui");
 const reportPath = resolve(arg("--report", join(process.cwd(), "..", ".work", "headless-ui-preview-smoke.json")));
 const generatedPrefab = join(projectPath, "Assets", "ManoUiPreviewFixture.prefab");
 const generatedScene = join(projectPath, "Assets", "ManoUiPreviewScene.unity");
+const generatedBaseScene = join(projectPath, "Assets", "ManoUiPreviewBase.unity");
 const env = {
   ...process.env,
   MANO_SUPERVISOR_DIR: stateDir,
@@ -155,14 +156,49 @@ function whiteTextPixelCount(png, x0 = 340, y0 = 310, x1 = 940, y1 = 410) {
   }
   return count;
 }
+function yellowPixelCount(png) {
+  let count = 0;
+  for (let y = 0; y < png.height; y += 2) {
+    for (let x = 0; x < png.width; x += 2) {
+      const pixel = png.pixel(x, y);
+      if (pixel[0] > 200 && pixel[1] > 200 && pixel[2] < 60) count++;
+    }
+  }
+  return count;
+}
 
 try {
   spawnSync(exe, ["daemon", "stop", "--discard-unsaved", "--json"], { env, encoding: "utf8" });
   removePath(stateDir);
   mkdirSync(stateDir, { recursive: true });
-  for (const path of [generatedPrefab, `${generatedPrefab}.meta`, generatedScene, `${generatedScene}.meta`]) {
+  for (const path of [
+    generatedPrefab,
+    `${generatedPrefab}.meta`,
+    generatedScene,
+    `${generatedScene}.meta`,
+    generatedBaseScene,
+    `${generatedBaseScene}.meta`,
+  ]) {
     removePath(path);
   }
+  // UI Toolkit fixture inputs are plain UXML text written before the worker
+  // starts so Unity imports them natively; no Unity YAML is authored by hand.
+  const uitkDir = join(projectPath, "Assets", "ManoUitkPreview");
+  const uitkUxmlPath = join(uitkDir, "ManoUitkPreview.uxml");
+  const uitkPrefabPath = join(uitkDir, "ManoUitkFixture.prefab");
+  const uitkPanelSettingsPath = join(uitkDir, "ManoUitkPanelSettings.asset");
+  removePath(uitkDir);
+  mkdirSync(uitkDir, { recursive: true });
+  writeFileSync(
+    uitkUxmlPath,
+    `<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="root" style="flex-grow: 1; background-color: rgb(0, 0, 255);">
+        <ui:Label name="label" text="UITK" style="font-size: 64px; color: rgb(255, 255, 0); -unity-text-align: middle-center;" />
+    </ui:VisualElement>
+</ui:UXML>
+`,
+    "utf8",
+  );
   runCli(["project", "add", "--path", projectPath, "--json"]);
 
   child = spawn(exe, ["mcp", "serve"], { env, stdio: ["pipe", "pipe", "pipe"] });
@@ -463,6 +499,92 @@ return new { success = true, type = tmp.GetType().FullName, font = tmp.font != n
   assert(sha256(generatedScene) === sceneHashBefore, "scene file bytes unchanged after scene preview");
   assert(sha256(generatedPrefab) === prefabHashBefore, "prefab file bytes unchanged after scene preview");
 
+  // The scene input test left an untitled in-memory scene active. Unity refuses
+  // to create an additive scene from an untitled/unsaved active scene; the
+  // preview must report that structured reason rather than a generic failure.
+  let untitledSceneRejected = false;
+  try {
+    await callTool("mano_preview_ui", {
+      project: projectName,
+      prefab: "Assets/ManoUiPreviewFixture.prefab",
+      sizes: ["320x180"],
+    });
+  } catch (error) {
+    untitledSceneRejected = String(error?.message ?? error).includes("active_scene_unsaved");
+  }
+  assert(untitledSceneRejected, "prefab preview with an untitled active scene returns structured active_scene_unsaved");
+  // Save this scratch scene before creating the UI Toolkit fixture.
+  await callUnity("unity_scene_save", { path: "Assets/ManoUiPreviewBase.unity", overwrite: true });
+
+  // UI Toolkit fixture and deferred native PanelSettings.targetTexture capture.
+  const uitkSetupCode = `
+var uxml = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.VisualTreeAsset>("Assets/ManoUitkPreview/ManoUitkPreview.uxml");
+if (uxml == null) return new { success = false, error = "UXML asset not imported" };
+var psPath = "Assets/ManoUitkPreview/ManoUitkPanelSettings.asset";
+var ps = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.PanelSettings>(psPath);
+if (ps == null)
+{
+    ps = ScriptableObject.CreateInstance<UnityEngine.UIElements.PanelSettings>();
+    AssetDatabase.CreateAsset(ps, psPath);
+}
+var go = new GameObject("ManoUitkRoot");
+var doc = go.AddComponent<UnityEngine.UIElements.UIDocument>();
+doc.panelSettings = ps;
+doc.visualTreeAsset = uxml;
+string prefabPath = "Assets/ManoUitkPreview/ManoUitkFixture.prefab";
+PrefabUtility.SaveAsPrefabAsset(go, prefabPath);
+UnityEngine.Object.DestroyImmediate(go);
+AssetDatabase.SaveAssets();
+return new { success = true, uxml = uxml.name, panelSettings = ps.name, prefab = prefabPath };
+`;
+  const uitkSetup = await callUnity("unity_execute_code", { code: uitkSetupCode }, 120000);
+  assert(
+    uitkSetup.text.includes('"success":true') && existsSync(uitkPrefabPath) && existsSync(uitkPanelSettingsPath),
+    "UI Toolkit fixture assets were created through native editor code",
+  );
+  const uitkHashesBefore = {
+    prefab: sha256(uitkPrefabPath),
+    uxml: sha256(uitkUxmlPath),
+    panelSettings: sha256(uitkPanelSettingsPath),
+  };
+  const uitkPreview = await callTool(
+    "mano_preview_ui",
+    { project: projectName, prefab: "Assets/ManoUitkPreview/ManoUitkFixture.prefab", sizes: ["320x180", "640x360"] },
+    300000,
+  );
+  assert(uitkPreview.images.length === 2, "UI Toolkit preview returned two image blocks for two sizes");
+  const uitkMetadataBlocks = [];
+  for (const block of uitkPreview.texts) {
+    try {
+      const parsedBlock = JSON.parse(block);
+      if (parsedBlock && parsedBlock.manoPreview) uitkMetadataBlocks.push(parsedBlock.manoPreview);
+    } catch {
+      // ignore context summaries
+    }
+  }
+  assert(
+    uitkMetadataBlocks.length === 2 &&
+      uitkMetadataBlocks.every(
+        (info) => info.kind === "ui-toolkit-prefab-capture" && info.renderer === "ui-toolkit" && info.approximate === false && info.runtimeFrame === false,
+      ),
+    "UI Toolkit preview metadata identifies deferred native targetTexture capture",
+  );
+  const uitkDecoded = uitkPreview.images.map((image) => {
+    assert(image.mimeType === "image/png", "UI Toolkit preview image MIME is image/png");
+    return decodePng(Buffer.from(image.data.replace(/^data:image\/png;base64,/, ""), "base64"));
+  });
+  const uitkSmall = uitkDecoded.find((png) => png.width === 320 && png.height === 180);
+  const uitkLarge = uitkDecoded.find((png) => png.width === 640 && png.height === 360);
+  assert(Boolean(uitkSmall) && Boolean(uitkLarge), "UI Toolkit preview PNG dimensions match the two requested viewports");
+  const uitkCorner = uitkLarge.pixel(2, 2);
+  const uitkYellowPixels = yellowPixelCount(uitkLarge);
+  const uitkSmallYellowPixels = yellowPixelCount(uitkSmall);
+  assert(uitkCorner[0] <= 2 && uitkCorner[1] <= 2 && uitkCorner[2] >= 253, `UI Toolkit root background is blue (got ${uitkCorner.join(",")})`);
+  assert(uitkYellowPixels > 20 && uitkSmallYellowPixels > 20, "UI Toolkit Label text rendered yellow pixels at both sizes");
+  assert(sha256(uitkPrefabPath) === uitkHashesBefore.prefab, "UI Toolkit prefab bytes unchanged by preview");
+  assert(sha256(uitkUxmlPath) === uitkHashesBefore.uxml, "UXML asset bytes unchanged by preview");
+  assert(sha256(uitkPanelSettingsPath) === uitkHashesBefore.panelSettings, "PanelSettings asset bytes unchanged by preview");
+
   report = {
     schemaVersion: 1,
     phase: 6,
@@ -507,11 +629,24 @@ return new { success = true, type = tmp.GetType().FullName, font = tmp.font != n
       metadataBlocks: sceneMetadataBlocks,
       note: "scene input opened as an isolated additive copy; previous active scene restored after capture",
     },
+    uiToolkit: {
+      prefab: "Assets/ManoUitkPreview/ManoUitkFixture.prefab",
+      renderer: "ui-toolkit",
+      viewports: uitkDecoded.map((png) => [png.width, png.height]),
+      backgroundPixel: uitkCorner,
+      yellowLabelPixels: { "640x360": uitkYellowPixels, "320x180": uitkSmallYellowPixels },
+      metadataBlocks: uitkMetadataBlocks,
+      sourcePreservation: {
+        prefab: uitkHashesBefore.prefab,
+        uxml: uitkHashesBefore.uxml,
+        panelSettings: uitkHashesBefore.panelSettings,
+      },
+    },
     sourcePreservation: { prefabSha256Before: prefabHashBefore, prefabSha256After: sha256(generatedPrefab), sceneSha256Before: sceneHashBefore, sceneSha256After: sha256(generatedScene) },
     limitations: [
       "Geometry/script side effects: opening a scene/prefab in edit mode can run editor callbacks; no source files are saved or rewritten but arbitrary script side effects are not sandboxed.",
       "Non-default presenter state variants are rejected.",
-      "UI Toolkit (UIDocument) previews are not verified.",
+      "UI Toolkit preview is verified for a prefab UIDocument with UXML + panel settings; scene UI Toolkit input, runtime-panel interaction and advanced UI Toolkit content remain follow-up work.",
       "TMP coverage uses the imported TMP Essential Resources and LiberationSans SDF in this fixture; custom fonts, fallbacks, sprite assets and rich-text states are not covered.",
       "batch-cpu capture requires the graphics guard path (no preview).",
       "No per-call caching; preview objects and render textures are destroyed in finally.",

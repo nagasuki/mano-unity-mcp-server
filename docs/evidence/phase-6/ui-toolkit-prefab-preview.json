@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "phase": 6,
+  "component": "native-ui-toolkit-prefab-preview-smoke",
+  "status": "pass",
+  "frontend": "MCP stdio mano_preview_ui -> UGUI detection -> deferred preview/uitk retry",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu",
+    "pluginVersion": "2.42.0",
+    "protocolVersion": 3
+  },
+  "fixture": {
+    "renderer": "ui-toolkit",
+    "prefab": "Assets/ManoUitkPreview/ManoUitkFixture.prefab",
+    "panelSettings": "runtime copy with targetTexture",
+    "uxml": "UXML with inline styles"
+  },
+  "viewports": [
+    [
+      320,
+      180
+    ],
+    [
+      640,
+      360
+    ]
+  ],
+  "pixels": {
+    "backgroundPixel": [
+      0,
+      0,
+      255
+    ],
+    "yellowLabelPixels": {
+      "640x360": 426,
+      "320x180": 426
+    }
+  },
+  "metadataBlocks": [
+    {
+      "kind": "ui-toolkit-prefab-capture",
+      "source": "native UI Toolkit PanelSettings.targetTexture (isolated copy)",
+      "renderer": "ui-toolkit",
+      "runtimeFrame": false,
+      "approximate": false,
+      "convertedOverlayCanvases": 0,
+      "approximationReason": "",
+      "project": "phase5-upm-fixture",
+      "requestedSize": "320x180",
+      "state": "default",
+      "emitsPngImageBlock": true,
+      "prefab": "Assets/ManoUitkPreview/ManoUitkFixture.prefab"
+    },
+    {
+      "kind": "ui-toolkit-prefab-capture",
+      "source": "native UI Toolkit PanelSettings.targetTexture (isolated copy)",
+      "renderer": "ui-toolkit",
+      "runtimeFrame": false,
+      "approximate": false,
+      "convertedOverlayCanvases": 0,
+      "approximationReason": "",
+      "project": "phase5-upm-fixture",
+      "requestedSize": "640x360",
+      "state": "default",
+      "emitsPngImageBlock": true,
+      "prefab": "Assets/ManoUitkPreview/ManoUitkFixture.prefab"
+    }
+  ],
+  "sourcePreservation": {
+    "prefab": "253b305273f8822c187081f63c6542b88859dae1f7c18d53854975a87816f154",
+    "uxml": "6dbe1002bc6f661131ade1cee0ea2726f96ebd99cc7c585070f05db4468ffb23",
+    "panelSettings": "6dbd27c57b52552e3b825a23da081aec5f3d3c1e30568494bcb666a95f33f4a8"
+  },
+  "assertions": [
+    "UI Toolkit fixture assets were created through native editor code",
+    "UI Toolkit preview returned two image blocks for two sizes",
+    "UI Toolkit preview metadata identifies deferred native targetTexture capture",
+    "UI Toolkit preview image MIME is image/png",
+    "UI Toolkit preview image MIME is image/png",
+    "UI Toolkit preview PNG dimensions match the two requested viewports",
+    "UI Toolkit root background is blue (got 0,0,255)",
+    "UI Toolkit Label text rendered yellow pixels at both sizes",
+    "UI Toolkit prefab bytes unchanged by preview",
+    "UXML asset bytes unchanged by preview",
+    "PanelSettings asset bytes unchanged by preview"
+  ],
+  "note": "PanelSettings.targetTexture renders the native runtime panel into an isolated RenderTexture; the UGUI route detects UIDocument-only content, closes its copy, and the server retries through the deferred UI Toolkit route. Source prefab, UXML and PanelSettings hashes unchanged. Scene UI Toolkit input remains unverified."
+}

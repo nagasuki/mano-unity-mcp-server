@@ -10,10 +10,10 @@
   "result": "PASS",
   "testsPassed": 77,
   "testsFailed": 0,
-  "releaseBuildElapsed": "1m 52s",
+  "releaseBuildElapsed": "1m 46s",
   "toolchain": "1.95.0-x86_64-pc-windows-gnu",
   "toolsListCount": 88,
   "upstreamTools": 80,
   "additiveManoTools": 8,
-  "notes": "After adding the synthetic mano_preview_ui bridge tool, scene input, and approximate-labeling metadata. MCP integration tests assert 88 tools and eight additive Mano tools. UI preview evidence (35 assertions) was captured with the resulting release binary."
+  "notes": "After adding the deferred UI Toolkit preview route, synthetic toolkit bridge tool, UGUI detection/retry, and the active_scene_unsaved guard. MCP integration still asserts 88 tools and eight additive Mano tools; UI preview evidence (51 assertions) was captured with the resulting release binary."
 }

@@ -20,9 +20,11 @@ use crate::state::AgentStateStore;
 /// Runtime tool calls. Their user-facing schemas live in `mano-tools.json` and
 /// are exposed by the MCP server; this is only the internal dispatch spec.
 fn synthetic_tool_spec(name: &str) -> Option<ToolSpec> {
-    if name != "mano_preview_ui" {
-        return None;
-    }
+    let route = match name {
+        "mano_preview_ui" => "preview/ui",
+        "mano_preview_ui_toolkit" => "preview/uitk",
+        _ => return None,
+    };
     serde_json::from_value(json!({
         "name": name,
         "tier": "mano",
@@ -30,12 +32,12 @@ fn synthetic_tool_spec(name: &str) -> Option<ToolSpec> {
         "source": "mano",
         "description": "Internal bridge-backed Mano native preview tool",
         "inputSchema": { "type": "object" },
-        "route": "preview/ui",
+        "route": route,
         "routeSource": "mano",
         "readOnlyPolicy": false,
         "gateway": "direct",
         "exposedDirectly": true,
-        "handlerDirectRoutes": [ "preview/ui" ]
+        "handlerDirectRoutes": [ route ]
     }))
     .ok()
 }

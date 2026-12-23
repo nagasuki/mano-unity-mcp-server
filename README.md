@@ -21,7 +21,7 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
   provides a JSON-friendly CLI. It does **not** spawn Node.js or require npm at runtime.
 - **Native tool executor** — the upstream 349 tool contracts (347 operations + 2
   gateways), 80 individually exposed upstream MCP tools plus 8 additive Mano
-  tools (88 total), 341 plugin routes (338 upstream + 3 additive Mano routes) and the advanced-tool
+  tools (88 total), 342 plugin routes (338 upstream + 4 additive Mano routes) and the advanced-tool
   discovery/dispatch rules are embedded from deterministic manifests.
   Differential contract checks currently match the pinned Node server for **349/349
   tools and 36/36 focused cases**; see `docs/evidence/phase-2/differential-report.json`.
@@ -48,7 +48,7 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
 | 3 — Batch Unity worker | PASS (batch scope) | Manifest+nonce authenticated `batch-gpu` worker; 10 cold launches, 401/403 checks, scene create/save/reopen; `batch-cpu` worker and graphics-null capture guard verified in Phase 6; GUI regression pending |
 | 4 — Shared supervisor | PASS (CLI + additive MCP tools) | Named-pipe daemon, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and eight additive `mano_*` tools exposed through MCP; full action-error matrix partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 blocked** (GUI-only visual SceneView focus, returns structured `mode_required` + safe alternative); headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
-| 6 — Native preview | IN_PROGRESS | `mano_preview_scene` verified at five sizes with decoded pixels, color/RSS bounds and batch-cpu `gpu_required`; `mano_preview_ui` verified for isolated uGUI prefab **and scene input** (2 viewports, decoded magenta swatch, legacy Text and TMP LiberationSans SDF pixels, already-open rejection, approximate labels, unchanged source hashes); UI Toolkit, runtime preview and caching pending |
+| 6 — Native preview | IN_PROGRESS | `mano_preview_scene` verified at five sizes with decoded pixels, color/RSS bounds and batch-cpu `gpu_required`; `mano_preview_ui` verified for isolated uGUI prefab **and scene input**, TMP LiberationSans SDF and **UI Toolkit prefab UIDocument** (UXML + PanelSettings.targetTexture), with approximate labels, guards and unchanged source hashes; UI Toolkit scene, runtime preview and caching pending |
 | 7–10 | pending | See `docs/PROGRESS.md` |
 
 ## Build (developer)
@@ -145,8 +145,8 @@ manou credits
   GUI. See [docs/HEADLESS.md](docs/HEADLESS.md). MCP also exposes eight additive
   tools: `mano_project`, `mano_worker`, `mano_resources`, `mano_daemon`,
   `mano_capabilities`, `mano_compile`, native offscreen `mano_preview_scene`
-  and isolated uGUI prefab `mano_preview_ui` (88 tools total including the 80
-  pinned upstream tools). MCP `resources/list`/`resources/read` also accept
+  and isolated uGUI/TMP/UI Toolkit `mano_preview_ui` (88 tools total including
+  the 80 pinned upstream tools). MCP `resources/list`/`resources/read` also accept
   `_meta.project` for headless project-context access. Runtime preview, doctor
   and benchmark tools remain later-phase work.
 - Worker lifecycle: default max **one** managed worker, default policy `warm`,

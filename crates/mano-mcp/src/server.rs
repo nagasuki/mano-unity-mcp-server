@@ -154,6 +154,13 @@ fn find_nested_key<'a>(value: &'a Value, key: &str) -> Option<&'a Value> {
     }
 }
 
+fn response_contains_text(response: &ToolResponse, needle: &str) -> bool {
+    response.content.iter().any(|block| match block {
+        ContentBlock::Text(text) => text.text.contains(needle),
+        _ => false,
+    })
+}
+
 fn response_converted_overlay_count(response: &ToolResponse) -> Option<u64> {
     for block in &response.content {
         if let ContentBlock::Text(text) = block
@@ -382,15 +389,21 @@ impl ManoMcpServer {
         meta.remove("project");
         meta.remove("port");
         let mut combined_content = Vec::new();
+        let mut renderer = "ugui";
         for (label, width, height) in sizes {
             let mut route_args = Map::new();
             route_args.insert(source_kind.into(), Value::String(source_path.clone()));
             route_args.insert("width".into(), Value::from(width));
             route_args.insert("height".into(), Value::from(height));
+            let tool_name = if renderer == "ui-toolkit" {
+                "mano_preview_ui_toolkit"
+            } else {
+                "mano_preview_ui"
+            };
             let mut response = match self
                 .call_project_pinned(
-                    "mano_preview_ui",
-                    Some(route_args),
+                    tool_name,
+                    Some(route_args.clone()),
                     meta.clone(),
                     project,
                     context,
@@ -404,6 +417,32 @@ impl ManoMcpServer {
                     )));
                 }
             };
+            if renderer == "ugui"
+                && response.is_error
+                && response_contains_text(&response, "ui_toolkit_required")
+            {
+                // The uGUI route detected UIDocument content and closed its
+                // isolated copy; retry through the deferred native UI Toolkit
+                // PanelSettings.targetTexture route.
+                renderer = "ui-toolkit";
+                response = match self
+                    .call_project_pinned(
+                        "mano_preview_ui_toolkit",
+                        Some(route_args),
+                        meta.clone(),
+                        project,
+                        context,
+                    )
+                    .await
+                {
+                    Ok(response) => response,
+                    Err(error) => {
+                        return Ok(tool_response_into_mcp(ToolResponse::error_text(
+                            error.to_string(),
+                        )));
+                    }
+                };
+            }
             if response.is_error {
                 return Ok(tool_response_into_mcp(response));
             }
@@ -418,9 +457,26 @@ impl ManoMcpServer {
                     "Overlay conversion status could not be read from the native preview result; the snapshot is treated as approximate."
                 }
             };
+            let capture_kind = if renderer == "ui-toolkit" {
+                if source_kind == "scene" {
+                    "ui-toolkit-scene-capture"
+                } else {
+                    "ui-toolkit-prefab-capture"
+                }
+            } else if source_kind == "scene" {
+                "ui-scene-capture"
+            } else {
+                "ui-prefab-capture"
+            };
+            let preview_source = if renderer == "ui-toolkit" {
+                "native UI Toolkit PanelSettings.targetTexture (isolated copy)"
+            } else {
+                "native uGUI isolated additive scene / ScreenSpaceCamera RenderTexture"
+            };
             let mut preview_info = json!({
-                "kind": if source_kind == "scene" { "ui-scene-capture" } else { "ui-prefab-capture" },
-                "source": "native uGUI isolated additive scene / ScreenSpaceCamera RenderTexture",
+                "kind": capture_kind,
+                "source": preview_source,
+                "renderer": renderer,
                 "runtimeFrame": false,
                 "approximate": approximate,
                 "convertedOverlayCanvases": overlay_count,
