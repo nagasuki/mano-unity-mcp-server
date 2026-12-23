@@ -154,6 +154,9 @@ function assert(condition, label) {
   assertions.push({ label, passed: Boolean(condition) });
   if (!condition) throw new Error(`assertion failed: ${label}`);
 }
+function sleep(ms) {
+  return new Promise((resolveSleep) => setTimeout(resolveSleep, ms));
+}
 
 const tickerSource = `using UnityEngine;
 
@@ -415,6 +418,71 @@ return new { success = true, camera = cameraObject.name, ticker = tickerType.Ful
   const stateAfterCliInteractive = await callUnity("unity_editor_state", {});
   assert(findKey(stateAfterCliInteractive.parsed, "isPlaying") === false, "CLI interactive rejection did not start Play Mode");
 
+  // Pre-existing Play Mode must be left running: the tool captures without an
+  // exit transition and reports preExistingPlayMode=true.
+  await callToolRaw("unity_play_mode", { action: "play" }, 120000);
+  const waitForPlaying = async (expected, timeoutMs = 90000) => {
+    const started = Date.now();
+    let last = "no state yet";
+    while (Date.now() - started < timeoutMs) {
+      try {
+        const state = await callUnity("unity_editor_state", {}, 60000);
+        const playing = findKey(state.parsed, "isPlaying");
+        const compiling = findKey(state.parsed, "isCompiling");
+        last = `isPlaying=${playing}, isCompiling=${compiling}`;
+        if (playing === expected && compiling !== true) return state.parsed;
+      } catch (error) {
+        last = String(error?.message ?? error);
+      }
+      await sleep(300);
+    }
+    throw new Error(`timed out waiting for isPlaying=${expected}: ${last}`);
+  };
+  await waitForPlaying(true);
+  const preexisting = await callTool("mano_preview_runtime", { project: projectName, size: "320x180", settleMs: 500 }, 900000);
+  assert(preexisting.images.length === 1, "pre-existing Play Mode runtime preview returned one PNG");
+  let preexistingMetadata = null;
+  for (const text of preexisting.texts) {
+    try {
+      const parsed = JSON.parse(text);
+      if (parsed && parsed.manoPreview && parsed.manoPreview.kind === "runtime-camera-capture") preexistingMetadata = parsed.manoPreview;
+    } catch {
+      // ignore non-JSON context
+    }
+  }
+  assert(
+    preexistingMetadata &&
+      preexistingMetadata.preExistingPlayMode === true &&
+      preexistingMetadata.enteredPlayMode === false &&
+      preexistingMetadata.stoppedPlayModeByTool === false &&
+      preexistingMetadata.stateRestored === true,
+    "pre-existing Play Mode is preserved and labeled by the runtime preview tool",
+  );
+  const preexistingPng = decodePng(Buffer.from(preexisting.images[0].data, "base64"));
+  const preexistingCorner = preexistingPng.pixel(2, 2);
+  assert(
+    preexistingCorner[0] > 200 && preexistingCorner[1] < 60 && preexistingCorner[2] > 200,
+    `pre-existing Play Mode capture still sees the runtime-changed magenta background (got ${preexistingCorner.join(",")})`,
+  );
+  const stateWhileStillPlaying = await waitForPlaying(true, 10000);
+  assert(stateWhileStillPlaying, "worker remains in Play Mode after pre-existing runtime preview");
+  await callToolRaw("unity_play_mode", { action: "stop" }, 120000);
+  await waitForPlaying(false);
+  const stateAfterManualStop = await callUnity("unity_editor_state", {});
+  assert(findKey(stateAfterManualStop.parsed, "isPlaying") === false, "manual Play Mode stop after pre-existing capture completed");
+
+  // A failed runtime camera capture must still stop Play Mode that the tool
+  // entered and must not return image data for the failed capture.
+  const captureFailure = await callToolRaw(
+    "mano_preview_runtime",
+    { project: projectName, size: "320x180", camera: "NoSuchCameraForSmoke", settleMs: 0 },
+    900000,
+  );
+  assert(captureFailure.isError === true && captureFailure.images.length === 0, "missing-camera runtime capture is a structured error without image data");
+  assert(captureFailure.text.includes("runtime_capture_failed") || captureFailure.text.includes("Camera capture during Play Mode failed"), "missing-camera runtime error explains the capture failure");
+  const stateAfterCaptureFailure = await waitForPlaying(false);
+  assert(stateAfterCaptureFailure, "Play Mode is restored to stopped after a failed runtime capture");
+
   const sourcePreservation = {
     scene: "Assets/ManoRuntimePreviewScene.unity",
     sha256Before: sceneHashBefore,
@@ -455,6 +523,18 @@ return new { success = true, camera = cameraObject.name, ticker = tickerType.Ful
       code: "mode_required",
       text: interactive.text,
       playModeStarted: false,
+    },
+    preExistingPlayMode: {
+      metadata: preexistingMetadata,
+      size: [preexistingPng.width, preexistingPng.height],
+      cornerPixel: preexistingCorner,
+      note: "tool captured while Play Mode was already active and left Play Mode running; the smoke then stopped it manually",
+    },
+    captureFailureCleanup: {
+      isError: captureFailure.isError,
+      imageCount: captureFailure.images.length,
+      resultText: captureFailure.text,
+      stateAfterIsPlaying: false,
     },
     cliRuntime: {
       command: "manou preview runtime --project <project> --size 320x180 --settle-ms 1500 --out <dir> --json",

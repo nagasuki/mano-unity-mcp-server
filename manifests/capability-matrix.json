@@ -10305,24 +10305,25 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "batch-gpu",
-      "requirements": "Exposed via MCP `mano_preview_runtime` (non-interactive capture action only). Enters Play Mode on the managed worker, waits for the runtime Start() ticker to change Camera.main background from black to magenta, captures an offscreen Camera.Render frame at 320x180, verifies the runtime pixels, stops Play Mode, and returns metadata marking runtimeFrame:true, composedGameView:false and stateRestored:true. Interactive=true returns structured mode_required with requiredMode interactive_player and does not enter Play Mode. Scene bytes unchanged; worker editor state isPlaying=false after capture. Interactive player/input driving, composed Game View/engine-presented frames, runtime controls and pre-existing Play Mode sessions remain pending. CLI `manou preview runtime` shares the same non-interactive capture and metadata; `--interactive` exits 4 without entering Play Mode.",
+      "requirements": "Exposed via MCP `mano_preview_runtime` (non-interactive capture action). Enters Play Mode on the managed worker, waits for runtime Start() state, captures an offscreen Camera.Render frame at 320x180, verifies runtime-changed pixels, and restores the prior play state. Verified: edit black->runtime magenta, metadata runtimeFrame:true/composedGameView:false, pre-existing Play Mode preserved and labeled, missing-camera error still stops tool-entered Play Mode, scene bytes unchanged, interactive=true structured mode_required/interactive_player without play transition, and batch-cpu top-level gpu_required with playModeRestored:true (CLI exit 4). CLI `manou preview runtime` shares this behavior and is covered by 34-assertion smoke assertions. Interactive player/input driving, composed Game View frames, input driving and URP/HDRP runtime matrices remain pending; ScreenCapture in batch mode produced no file.",
       "expectedContract": "Implemented and verified in its declared phase",
       "contractTestId": "mcp:tools-list:additive-mano",
       "nativeTestId": null,
       "status": "implemented_unverified",
       "evidence": [
         "docs/evidence/phase-6/runtime-preview-smoke.json",
+        "docs/evidence/phase-6/runtime-nogpu-guard.json",
+        "docs/evidence/phase-6/screencapture-batch-probe.json",
+        "docs/evidence/headless/mcp-project-routing-smoke.json",
         "scripts/headless-runtime-preview-smoke.mjs",
         "crates/mano-mcp/src/server.rs",
         "manifests/mano-tools.json"
       ],
       "knownLimitations": [
-        "Runtime capture is an offscreen Camera.Render while in Play Mode, not a composed Game View or engine-presented frame and not an interactive player capture.",
-        "Interactive player/control and scripted input driving are not implemented; interactive=true returns structured mode_required.",
-        "Only the default/capture action is implemented; other actions are rejected.",
-        "Pre-existing Play Mode preservation logic is implemented but not yet verified in native evidence.",
-        "No-GPU runtime capture behavior and URP/HDRP runtime matrices are unverified.",
-        "Interactive runtime CLI returns an explicit exit-4 handoff; no input-driven player/CLI controls are implemented."
+        "Runtime capture is an offscreen Camera.Render while in Play Mode, not a composed Game View or engine-presented frame and not an interactive player capture; a batch ScreenCapture probe produced no file.",
+        "Interactive player/control and scripted input driving are not implemented; interactive=true or --interactive returns an explicit mode handoff.",
+        "Composed Game View/actual player frames require an explicit GUI/player path and remain unverified.",
+        "URP/HDRP runtime matrices and runtime control scenarios remain unverified."
       ],
       "cliRuntimePreview": true
     },

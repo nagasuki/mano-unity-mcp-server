@@ -552,10 +552,24 @@ try {
     genericGpuError?.includes("gpu_required"),
     `unity_graphics_game_capture returns structured gpu_required on batch-cpu (got ${genericGpuError?.slice(0, 500)})`,
   );
+  let runtimeGpuError = null;
+  try {
+    await callTool("mano_preview_runtime", { project: projectName, size: "320x180", settleMs: 0 });
+  } catch (error) {
+    runtimeGpuError = String(error?.message ?? error);
+  }
+  assert(
+    runtimeGpuError?.includes("gpu_required") && runtimeGpuError.includes("batch-gpu") && runtimeGpuError.includes("playModeRestored"),
+    `mano_preview_runtime returns structured gpu_required with restored Play Mode state on batch-cpu (got ${runtimeGpuError?.slice(0, 500)})`,
+  );
+  const noGpuState = await callUnity("unity_editor_state", {});
+  assert(findKey(noGpuState.parsed, "isPlaying") === false, "batch-cpu runtime preview leaves editor state isPlaying=false");
   const noGpuEvidence = {
     mode: "batch-cpu",
     previewGpuError: previewGpuError?.slice(0, 1000) ?? null,
     genericCaptureGpuError: genericGpuError?.slice(0, 1000) ?? null,
+    runtimeGpuError: runtimeGpuError?.slice(0, 1000) ?? null,
+    stateAfterRuntimeGpu: { isPlaying: false },
   };
 
   report = {

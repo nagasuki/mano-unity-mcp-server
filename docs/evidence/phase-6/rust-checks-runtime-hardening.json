@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "component": "rust-checks-runtime-hardening",
+  "commands": [
+    "cargo fmt --all -- --check",
+    "cargo clippy --workspace --all-targets --all-features -- -D warnings",
+    "cargo test --workspace --all-features",
+    "cargo build --workspace --release"
+  ],
+  "result": "PASS",
+  "testsPassed": 77,
+  "testsFailed": 0,
+  "releaseBuildElapsed": "1m 36s",
+  "toolchain": "1.95.0-x86_64-pc-windows-gnu",
+  "notes": "After runtime-tool hardening: structured top-level gpu_required/playModeRestored responses for MCP and CLI, preservation of pre-existing Play Mode, missing-camera failure cleanup, and updated 63-assertion main MCP smoke / 34-assertion runtime preview smoke expectation coverage. The release binary was used for the batch-cpu GPU-guard and main-smoke evidence runs."
+}

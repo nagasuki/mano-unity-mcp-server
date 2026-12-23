@@ -672,8 +672,9 @@ scenes/prefabs. A managed Unity batch worker process is used under the hood
   - no GUI editor or prior `unity_select_instance` was needed; the temporary
     context file was removed afterward.
 - Evidence: `docs/evidence/headless/mcp-resource-routing-smoke.json` and
-  `docs/evidence/headless/mcp-project-routing-smoke.json` (now 40 recorded steps
-  / 60 assertions). Rust checks: 77/77 tests, release 1m48s:
+  `docs/evidence/headless/mcp-project-routing-smoke.json` (current main smoke
+  run: 42 recorded steps / 63 assertions). Rust checks at that checkpoint:
+  77/77 tests, release 1m48s:
   `docs/evidence/headless/rust-checks-mcp-resources.json`.
 
 ### Additive Mano tools exposed through MCP
@@ -712,8 +713,11 @@ scenes/prefabs. A managed Unity batch worker process is used under the hood
   test: `mano_project list/refresh`, `mano_worker status/switch`,
   `mano_resources` (process tree/RSS), `mano_daemon status`,
   `mano_capabilities`, `mano_compile` and `mano_preview_scene` all succeeded.
-  **40 recorded steps, 60 assertions, EditMode job succeeded (1 passed,
-  0 failed)**. The ninth tool is covered by the runtime preview smoke below.
+  The latest run also calls the ninth tool on batch-cpu and verifies structured
+  `gpu_required`/`playModeRestored:true` with `isPlaying:false` afterward:
+  **42 recorded steps, 63 assertions, EditMode job succeeded (1 passed,
+  0 failed)**. The ninth tool's positive runtime capture and lifecycle coverage
+  is in the runtime preview smoke below.
   Evidence: `docs/evidence/headless/mcp-project-routing-smoke.json` and
   `docs/evidence/phase-6/scene-preview-smoke.json`.
 - Dedicated UI preview smoke: **61 assertions**, including approximate
@@ -766,8 +770,8 @@ MCP stdio:
   `code:"gpu_required", requiredMode:"batch-gpu"` with a safe alternative and no
   image. Plugin guards all offscreen capture entry points. Evidence:
   `docs/evidence/phase-6/no-gpu-capture.json`.
-- MCP smoke total after the no-GPU phase: **40 recorded steps / 60 assertions**
-  after the UI tool and MCP resource routing tests were added.
+- MCP smoke total after the no-GPU phase: **42 recorded steps / 63 assertions**
+  after the UI tool, runtime GPU guard and MCP resource routing tests were added.
 
 ### Native UI preview (`mano_preview_ui`, uGUI + TMP + UI Toolkit prefab/scene)
 
@@ -866,7 +870,7 @@ MCP stdio:
   and never enters Play Mode. Non-capture actions return structured
   `invalid_input`.
 - Verified via real MCP stdio and CLI with a generated runtime script
-  (`scripts/headless-runtime-preview-smoke.mjs`, **26 assertions**): an edit-time
+  (`scripts/headless-runtime-preview-smoke.mjs`, **34 assertions**): an edit-time
   preview of a solid-black camera produced `[0,0,0]`; the running `Start()`
   ticker changed `Camera.main` background to magenta; the 320x180 runtime image
   decoded `[255,0,255]` with 14,400 sampled magenta pixels; metadata asserted
@@ -879,14 +883,36 @@ MCP stdio:
   `runtimeFrame:true`/`composedGameView:false`/`enteredPlayMode:true`/
   `stoppedPlayModeByTool:true`/`stateRestored:true`, and worker state returning
   to `isPlaying:false`; `manou preview runtime --interactive --json` exits 4
-  with an interactive-player error and does not start Play Mode (8 of the 26
+  with an interactive-player error and does not start Play Mode (8 of the 34
   assertions are CLI runtime checks).
-- Evidence: `docs/evidence/phase-6/runtime-preview-smoke.json` (26 assertions)
-  and `docs/evidence/phase-6/rust-checks-runtime-preview.json` (fmt/Clippy,
-  **77/77 tests**, release 1m52s). Matrix:
+- Lifecycle hardening verified by the same smoke: calling the tool while Play
+  Mode was already running captured a magenta frame and left Play Mode running
+  (`preExistingPlayMode:true`, `enteredPlayMode:false`,
+  `stoppedPlayModeByTool:false`, `stateRestored:true`); a missing-camera capture
+  returned structured `runtime_capture_failed` without an image and the tool
+  still stopped the Play Mode it had entered.
+- Batch-cpu guard verified on both frontends: with a `-nographics` worker,
+  `mano_preview_runtime` and `manou preview runtime` entered Play Mode, capture
+  returned structured top-level `gpu_required`/`requiredMode:"batch-gpu"` with
+  `playModeRequested:true` and `playModeRestored:true`, and
+  `unity_editor_state` reported `isPlaying:false`. The CLI exited 4. Evidence:
+  `docs/evidence/phase-6/runtime-nogpu-guard.json`; the main MCP smoke also
+  asserts the MCP form (`docs/evidence/headless/mcp-project-routing-smoke.json`).
+- Composed-frame probe: upstream `unity_screenshot_game` (ScreenCapture) in the
+  batch-gpu Play Mode worker returned its scheduling message but wrote no file
+  after 3 seconds. Composed Game View/engine-presented frame capture is not
+  claimed; the runtime tool remains an offscreen camera render. Evidence:
+  `docs/evidence/phase-6/screencapture-batch-probe.json`.
+- Evidence: `docs/evidence/phase-6/runtime-preview-smoke.json` (34 assertions),
+  `docs/evidence/phase-6/runtime-nogpu-guard.json`,
+  `docs/evidence/phase-6/screencapture-batch-probe.json`,
+  `docs/evidence/headless/mcp-project-routing-smoke.json` (42 steps / 63
+  assertions) and `docs/evidence/phase-6/rust-checks-runtime-hardening.json`
+  (fmt/Clippy, **77/77 tests**, release 1m36s; earlier runtime evidence:
+  `rust-checks-runtime-preview.json`). Matrix:
   `mano_preview_runtime` = `implemented_unverified` because the interactive
-  player, composed Game View/engine-presented frames, input driving, pre-existing
-  Play Mode preservation and GPU/URP/HDRP runtime matrices are not verified.
+  player, composed Game View/engine-presented frames, input driving and
+  URP/HDRP runtime matrices are not verified.
 - Still required for Phase 6: non-default presenter states, composed/actual
   Game View or player frame capture, interactive player path, preview
   caching/cleanup, and URP/HDRP verification matrices.
@@ -961,7 +987,7 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
     worker returned `isPlaying:false`; `--interactive --json` exited 4 without
     starting Play Mode.
 - Evidence: `docs/evidence/phase-9/cli-preview-smoke.json`,
-  `docs/evidence/phase-6/runtime-preview-smoke.json` (26 assertions, 8 CLI runtime
+  `docs/evidence/phase-6/runtime-preview-smoke.json` (34 assertions, 8 CLI runtime
   checks), `docs/evidence/phase-9/rust-checks-cli-runtime-preview.json`
   (fmt/Clippy, 77/77 tests, release 1m37s) and
   `docs/evidence/phase-9/rust-checks-cli-preview.json` (fmt/Clippy, 77/77 tests,

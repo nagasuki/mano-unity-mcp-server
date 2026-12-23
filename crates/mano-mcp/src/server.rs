@@ -454,6 +454,7 @@ impl ManoMcpServer {
         }
 
         let mut capture_response: Option<ToolResponse> = None;
+        let mut gpu_guard_response: Option<ToolResponse> = None;
         if failure.is_none() {
             if settle_ms > 0 {
                 tokio::time::sleep(Duration::from_millis(settle_ms)).await;
@@ -490,16 +491,22 @@ impl ManoMcpServer {
                 .iter()
                 .any(|block| matches!(block, ContentBlock::Image(_)));
             if response.is_error {
-                failure = Some((
-                    "runtime_capture_failed",
-                    format!(
-                        "Camera capture during Play Mode failed: {}",
-                        response_text(&response)
-                    ),
-                    Some(
-                        "Ensure the scene has an enabled camera and a graphics device (batch-gpu), then retry. Play Mode state will be restored if this tool entered it.",
-                    ),
-                ));
+                if response_contains_text(&response, "gpu_required") {
+                    // Preserve the structured graphics guard instead of
+                    // flattening it into a generic runtime failure.
+                    gpu_guard_response = Some(response);
+                } else {
+                    failure = Some((
+                        "runtime_capture_failed",
+                        format!(
+                            "Camera capture during Play Mode failed: {}",
+                            response_text(&response)
+                        ),
+                        Some(
+                            "Ensure the scene has an enabled camera and a graphics device (batch-gpu), then retry. Play Mode state will be restored if this tool entered it.",
+                        ),
+                    ));
+                }
             } else if !has_image {
                 failure = Some((
                     "runtime_capture_failed",
@@ -542,6 +549,33 @@ impl ManoMcpServer {
                 message,
                 safe_alternative,
             )));
+        }
+        if let Some(error_response) = gpu_guard_response {
+            let payload = response_json_value(&error_response);
+            let safe_alternative = payload
+                .as_ref()
+                .and_then(|value| find_nested_key(value, "safeAlternative"))
+                .and_then(Value::as_str)
+                .unwrap_or("Switch the project worker to batch-gpu, then retry the preview.")
+                .to_string();
+            let required_mode = payload
+                .as_ref()
+                .and_then(|value| find_nested_key(value, "requiredMode"))
+                .and_then(Value::as_str)
+                .unwrap_or("batch-gpu")
+                .to_string();
+            return Ok(tool_response_into_mcp(error_value_response(json!({
+                "success": false,
+                "code": "gpu_required",
+                "requiredMode": required_mode,
+                "error": "Native offscreen runtime capture requires a graphics device; this managed worker is running without one (batch-cpu/-nographics).",
+                "safeAlternative": safe_alternative,
+                "playModeRequested": play_requested,
+                "playModeRestored": if play_requested { stopped_play_mode } else { true },
+                "project": project,
+                "requestedSize": format!("{width}x{height}"),
+                "details": payload.unwrap_or(Value::Null),
+            }))));
         }
         let Some(mut response) = capture_response else {
             return Ok(tool_response_into_mcp(runtime_error_response(

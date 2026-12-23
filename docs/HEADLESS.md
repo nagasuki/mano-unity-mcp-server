@@ -178,10 +178,14 @@ path:
   and 50 warmed 320x180 captures whose worker RSS grew by 50,667,520 bytes
   (below the 96 MiB threshold).
 - Batch-cpu (`-nographics`) is verified as a structured failure path: after a
-  worker mode switch to batch-cpu, both `mano_preview_scene` and raw
-  `unity_graphics_game_capture` return `code: "gpu_required"`,
-  `requiredMode: "batch-gpu"` and a safeAlternative, with no image and no hang.
-  Use batch-gpu for captures; the worker itself remains responsive in batch-cpu.
+  worker mode switch to batch-cpu, `mano_preview_scene`, raw
+  `unity_graphics_game_capture` and both MCP/CLI runtime previews return
+  top-level `code: "gpu_required"`, `requiredMode: "batch-gpu"` and a
+  safeAlternative, with no image and no hang. Runtime preview additionally
+  reports `playModeRequested:true`/`playModeRestored:true`, leaves
+  `isPlaying:false`, and the CLI exits 4. Use batch-gpu for captures; the worker
+  itself remains responsive in batch-cpu. Evidence:
+  `docs/evidence/phase-6/runtime-nogpu-guard.json`.
 
 ### Native UI preview
 
@@ -250,12 +254,21 @@ Mode and verifies `isPlaying:false` before returning the image. It labels the
 frame `runtimeFrame:true` and `composedGameView:false`; this is a camera render
 during Play Mode, not a composed Game View or interactive player frame.
 `interactive:true` returns structured `mode_required`/`interactive_player`
-without entering Play Mode. The 26-assertion smoke uses a generated runtime
+without entering Play Mode. The 34-assertion smoke uses a generated runtime
 `Start()` ticker to change the camera from edit-time black to Play Mode magenta
 and verifies the captured pixels, metadata, stopped worker state and unchanged
 scene bytes for both MCP and `manou preview runtime`; it also verifies the CLI
-`--interactive` exit-4 handoff. Evidence:
+`--interactive` exit-4 handoff. It additionally verifies (a) pre-existing Play
+Mode is left running and labeled `preExistingPlayMode:true`, and (b) a
+missing-camera capture error still stops Play Mode that the tool entered.
+Batch-cpu returns structured `gpu_required` with `playModeRestored:true`
+(`docs/evidence/phase-6/runtime-nogpu-guard.json`). Evidence:
 `docs/evidence/phase-6/runtime-preview-smoke.json`.
+- Composed-frame probe: ScreenCapture via upstream `unity_screenshot_game`
+  returned its scheduling message in the batch Play Mode worker but produced no
+  file after 3 seconds. Composed Game View/engine-presented frame capture is not
+  claimed; actual player frames require an explicit GUI/player path. Evidence:
+  `docs/evidence/phase-6/screencapture-batch-probe.json`.
 
 ## Limitations and explicit mode gaps
 

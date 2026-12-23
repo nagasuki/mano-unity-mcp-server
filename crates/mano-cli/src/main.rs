@@ -1422,6 +1422,7 @@ async fn run_preview_runtime(args: PreviewRuntimeArgs) -> Result<i32, ManoError>
         }
     }
     let mut capture_response: Option<ToolResponse> = None;
+    let mut gpu_guard_response: Option<ToolResponse> = None;
     if failure.is_none() {
         if settle_ms > 0 {
             tokio::time::sleep(Duration::from_millis(settle_ms)).await;
@@ -1446,15 +1447,19 @@ async fn run_preview_runtime(args: PreviewRuntimeArgs) -> Result<i32, ManoError>
                     .await;
         }
         if response.is_error {
-            let content = serde_json::to_value(&response.content).ok();
-            failure = Some((
-                "runtime_capture_failed".into(),
-                format!(
-                    "Camera capture during Play Mode failed: {}",
-                    preview_response_text(&response)
-                ),
-                tool_error_exit_code(response.is_error, content.as_ref()),
-            ));
+            if preview_response_contains(&response, "gpu_required") {
+                gpu_guard_response = Some(response);
+            } else {
+                let content = serde_json::to_value(&response.content).ok();
+                failure = Some((
+                    "runtime_capture_failed".into(),
+                    format!(
+                        "Camera capture during Play Mode failed: {}",
+                        preview_response_text(&response)
+                    ),
+                    tool_error_exit_code(response.is_error, content.as_ref()),
+                ));
+            }
         } else if preview_response_images(&response).is_empty() {
             failure = Some((
                 "runtime_capture_failed".into(),
@@ -1498,6 +1503,47 @@ async fn run_preview_runtime(args: PreviewRuntimeArgs) -> Result<i32, ManoError>
             );
         } else {
             eprintln!("manou: {message}");
+        }
+        return Ok(exit);
+    }
+    if let Some(response) = gpu_guard_response {
+        let payload = preview_response_json(&response);
+        let safe_alternative = payload
+            .as_ref()
+            .and_then(|value| preview_find_key(value, "safeAlternative"))
+            .and_then(Value::as_str)
+            .unwrap_or("Switch the project worker to batch-gpu, then retry the preview.")
+            .to_string();
+        let required_mode = payload
+            .as_ref()
+            .and_then(|value| preview_find_key(value, "requiredMode"))
+            .and_then(Value::as_str)
+            .unwrap_or("batch-gpu")
+            .to_string();
+        let exit = ExitCode::ModeOrPackageRequired.as_i32();
+        if args.json {
+            println!(
+                "{}",
+                serde_json::to_string(&json!({
+                    "success": false,
+                    "isError": true,
+                    "code": "gpu_required",
+                    "requiredMode": required_mode,
+                    "error": "Native offscreen runtime capture requires a graphics device; this managed worker is running without one (batch-cpu/-nographics).",
+                    "safeAlternative": safe_alternative,
+                    "playModeRequested": play_requested,
+                    "playModeRestored": if play_requested { stopped_play_mode } else { true },
+                    "project": args.project,
+                    "requestedSize": format!("{width}x{height}"),
+                    "exitCode": exit,
+                    "details": payload.unwrap_or(Value::Null),
+                }))
+                .map_err(|error| ManoError::Protocol(error.to_string()))?
+            );
+        } else {
+            eprintln!(
+                "manou: native offscreen runtime capture requires a graphics device; use a batch-gpu worker"
+            );
         }
         return Ok(exit);
     }

@@ -167,6 +167,18 @@ tests or benchmarks. Statuses are explicit.
   Play Mode transition occurs for that rejection. Input-driving controls and
   actual player frames remain future Phase-6/Phase-8 work.
 
+## D-014 — Composed Game View frames require an explicit GUI/player path
+- Status: gap confirmed by native probe (2026-12-23).
+- In the headless batch-gpu worker, upstream `unity_screenshot_game`
+  (`ScreenCapture.CaptureScreenshot`) scheduled a screenshot but produced no
+  file after 3 seconds. The batch Editor has no Game View window to compose.
+- `mano_preview_runtime` therefore remains an offscreen `Camera.Render` capture
+  labeled `runtimeFrame:true` and `composedGameView:false`. It must never claim
+  to be a composed Game View or engine-presented frame.
+- Actual frames and interactive input/players remain an explicit GUI/player
+  path (future Phase-8 work). Requests for interactive mode return a structured
+  `mode_required`/`interactive_player` handoff instead of starting a GUI.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

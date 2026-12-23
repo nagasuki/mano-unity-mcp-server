@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "phase": 6,
+  "component": "runtime-nogpu-guard",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "workerMode": "batch-cpu",
+    "workerFlag": "-nographics",
+    "pluginVersion": "2.42.0",
+    "frontend": "manou preview runtime CLI"
+  },
+  "setup": [
+    "Started an isolated managed batch-cpu worker for the fixture project.",
+    "Opened Assets/ManoRuntimePreviewScene.unity (camera plus runtime Start() ticker).",
+    "Ran manou preview runtime --project phase5-upm-fixture --size 320x180 --settle-ms 500 --out <temporary-out-dir> --json."
+  ],
+  "result": {
+    "exitCode": 4,
+    "success": false,
+    "isError": true,
+    "code": "gpu_required",
+    "requiredMode": "batch-gpu",
+    "playModeRequested": true,
+    "playModeRestored": true,
+    "requestedSize": "320x180",
+    "error": "Native offscreen runtime capture requires a graphics device; this managed worker is running without one (batch-cpu/-nographics).",
+    "safeAlternative": "Switch the project worker to batch-gpu (mano_worker action switch with mode batch-gpu, or manou worker switch --mode batch-gpu), then retry the preview.",
+    "underlyingCaptureError": "Native offscreen capture (graphics/game-capture) requires a graphics device; this managed worker is running without one (batch-cpu/-nographics)."
+  },
+  "stateAfter": {
+    "isPlaying": false,
+    "isPaused": false,
+    "isCompiling": false,
+    "activeScene": "ManoRuntimePreviewScene"
+  },
+  "note": "The runtime action still entered Play Mode on the CPU worker, but the graphics guard returned gpu_required for the capture; the tool restored Play Mode to stopped before returning the structured error. No image was produced."
+}

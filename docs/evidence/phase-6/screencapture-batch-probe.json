@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "phase": 6,
+  "component": "screencapture-batch-probe",
+  "status": "gap-observed",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "workerMode": "batch-gpu",
+    "editorBatchMode": true,
+    "guiWindow": false
+  },
+  "steps": [
+    "Opened Assets/ManoRuntimePreviewScene.unity (camera runtime ticker) on an isolated managed worker.",
+    "Entered Play Mode via unity_play_mode and waited 3 seconds.",
+    "Called upstream unity_screenshot_game with an absolute temporary PNG path outside Assets and superSize=1.",
+    "Waited 3 seconds and checked the filesystem.",
+    "Stopped Play Mode and the worker."
+  ],
+  "observations": {
+    "playModeEntered": true,
+    "unityScreenshotGameResult": "success",
+    "message": "Screenshot will be saved on next frame render",
+    "filePresentAfterThreeSeconds": false,
+    "playModeStopped": true
+  },
+  "conclusion": "ScreenCapture.CaptureScreenshot produced no file in the headless batch-gpu Editor. Composed Game View/engine-presented frame capture is therefore not claimed by mano_preview_runtime; its verified runtime path remains an offscreen Camera.Render frame in Play Mode. Actual player frames or interactive composition require an explicit GUI/player path and remain pending.",
+  "scope": "No interactive Unity Editor window was launched. The probe did not modify Assets; the scheduled screenshot path was a temporary file outside the project."
+}

@@ -43,9 +43,17 @@
     "worker is not playing after CLI runtime preview",
     "CLI interactive runtime request exits 4 (got 4)",
     "CLI interactive runtime rejection mentions interactive player control",
-    "CLI interactive rejection did not start Play Mode"
+    "CLI interactive rejection did not start Play Mode",
+    "pre-existing Play Mode runtime preview returned one PNG",
+    "pre-existing Play Mode is preserved and labeled by the runtime preview tool",
+    "pre-existing Play Mode capture still sees the runtime-changed magenta background (got 255,0,255)",
+    "worker remains in Play Mode after pre-existing runtime preview",
+    "manual Play Mode stop after pre-existing capture completed",
+    "missing-camera runtime capture is a structured error without image data",
+    "missing-camera runtime error explains the capture failure",
+    "Play Mode is restored to stopped after a failed runtime capture"
   ],
-  "assertionsPassed": 26,
+  "assertionsPassed": 34,
   "baseline": {
     "size": [
       320,
@@ -103,6 +111,42 @@
     "text": "{\"success\":false,\"code\":\"mode_required\",\"requiredMode\":\"interactive_player\",\"error\":\"Interactive player/input-driven runtime preview is not implemented in this build. Only managed non-interactive Play Mode capture is available.\",\"safeAlternative\":\"Omit interactive (or pass false) for managed Play Mode camera capture. Use an explicit Unity player/editor session for interactive input control; no GUI was launched by this tool.\"}",
     "playModeStarted": false
   },
+  "preExistingPlayMode": {
+    "metadata": {
+      "kind": "runtime-camera-capture",
+      "source": "native Unity Camera.Render to RenderTexture while in Play Mode via managed worker",
+      "runtimeFrame": true,
+      "playMode": true,
+      "captureMethod": "Camera.Render offscreen",
+      "composedGameView": false,
+      "interactive": false,
+      "project": "phase5-upm-fixture",
+      "camera": "Camera.main",
+      "requestedSize": "320x180",
+      "preExistingPlayMode": true,
+      "enteredPlayMode": false,
+      "stoppedPlayModeByTool": false,
+      "stateRestored": true,
+      "settleMs": 500,
+      "emitsPngImageBlock": true
+    },
+    "size": [
+      320,
+      180
+    ],
+    "cornerPixel": [
+      255,
+      0,
+      255
+    ],
+    "note": "tool captured while Play Mode was already active and left Play Mode running; the smoke then stopped it manually"
+  },
+  "captureFailureCleanup": {
+    "isError": true,
+    "imageCount": 0,
+    "resultText": "{\"success\":false,\"code\":\"runtime_capture_failed\",\"error\":\"Camera capture during Play Mode failed: {\\\"success\\\":false,\\\"data\\\":{\\\"error\\\":\\\"No Camera found at 'NoSuchCameraForSmoke'. Check the active object's name or hierarchy path.\\\",\\\"code\\\":\\\"camera_not_found\\\"},\\\"error\\\":\\\"Game capture returned no image data\\\"}\",\"safeAlternative\":\"Ensure the scene has an enabled camera and a graphics device (batch-gpu), then retry. Play Mode state will be restored if this tool entered it.\"}",
+    "stateAfterIsPlaying": false
+  },
   "cliRuntime": {
     "command": "manou preview runtime --project <project> --size 320x180 --settle-ms 1500 --out <dir> --json",
     "success": true,
@@ -144,8 +188,8 @@
   },
   "sourcePreservation": {
     "scene": "Assets/ManoRuntimePreviewScene.unity",
-    "sha256Before": "5623654a733f3b3cd5e6564132b45e2d0dc04489c8b41f9f4ab3e24d50385c9d",
-    "sha256After": "5623654a733f3b3cd5e6564132b45e2d0dc04489c8b41f9f4ab3e24d50385c9d"
+    "sha256Before": "abeceaf9de6277b53c265a35ebd42f205308edfe69d7a204a9803e9a26ef06cf",
+    "sha256After": "abeceaf9de6277b53c265a35ebd42f205308edfe69d7a204a9803e9a26ef06cf"
   },
   "steps": [
     {
@@ -200,6 +244,60 @@
       "tool": "unity_editor_state",
       "isError": false,
       "resultBytes": 547,
+      "images": 0
+    },
+    {
+      "tool": "unity_editor_state",
+      "isError": false,
+      "resultBytes": 547,
+      "images": 0
+    },
+    {
+      "tool": "unity_play_mode",
+      "isError": false,
+      "resultBytes": 207,
+      "images": 0
+    },
+    {
+      "tool": "unity_editor_state",
+      "isError": false,
+      "resultBytes": 546,
+      "images": 0
+    },
+    {
+      "tool": "mano_preview_runtime",
+      "isError": false,
+      "resultBytes": 590,
+      "images": 1
+    },
+    {
+      "tool": "unity_editor_state",
+      "isError": false,
+      "resultBytes": 546,
+      "images": 0
+    },
+    {
+      "tool": "unity_play_mode",
+      "isError": false,
+      "resultBytes": 56,
+      "images": 0
+    },
+    {
+      "tool": "unity_editor_state",
+      "isError": false,
+      "resultBytes": 547,
+      "images": 0
+    },
+    {
+      "tool": "unity_editor_state",
+      "isError": false,
+      "resultBytes": 547,
+      "images": 0
+    },
+    {
+      "tool": "mano_preview_runtime",
+      "isError": true,
+      "resultBytes": 481,
       "images": 0
     },
     {
