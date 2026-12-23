@@ -43,6 +43,7 @@ manou MCP/CLI executor ──► per-user supervisor daemon (named pipe, token a
 | MCP stdio UI Toolkit prefab+scene preview via `PanelSettings.targetTexture`, blue background and yellow Label pixels at two sizes | MCP `mano_preview_ui` auto-detect + deferred route on batch-gpu worker | `docs/evidence/phase-6/ui-toolkit-preview.json` |
 | MCP stdio runtime preview: edit-time black frame, Play Mode Start() changes camera to magenta, runtime capture at 320x180, Play Mode stopped and scene hash unchanged | MCP `mano_preview_runtime` on batch-gpu worker | `docs/evidence/phase-6/runtime-preview-smoke.json` |
 | Native StandaloneWindows64 Release build through `unity_build`: 0 errors, player exe + Data produced (191 files, ~100 MB); empty scene list returns an error and writes no executable | `manou call unity_build --project ...` on batch-gpu worker | `docs/evidence/phase-8/windows-build-smoke.json` |
+| Built player launched and captured its own composed frame (magenta camera + blue uGUI overlay) via ScreenCapture; required explicit windowed D3D11 run, batchmode wrote black | fixture player harness (`scripts/headless-player-frame-smoke.mjs`; brief player window, no Editor GUI) | `docs/evidence/phase-6/player-frame-smoke.json` |
 | Normal CI batch (`-batchmode -nographics -quit`) remains excluded from the managed bridge | direct Unity run | Phase-3 evidence |
 
 The MCP stdio smoke exposed the pinned **80 upstream tools plus nine additive
@@ -282,9 +283,15 @@ Batch-cpu returns structured `gpu_required` with `playModeRestored:true`
 `docs/evidence/phase-6/runtime-preview-smoke.json`.
 - Composed-frame probe: ScreenCapture via upstream `unity_screenshot_game`
   returned its scheduling message in the batch Play Mode worker but produced no
-  file after 3 seconds. Composed Game View/engine-presented frame capture is not
-  claimed; actual player frames require an explicit GUI/player path. Evidence:
-  `docs/evidence/phase-6/screencapture-batch-probe.json`.
+  file after 3 seconds. A separate built player did capture its own composed
+  frame: with `-batchmode -force-d3d11` it wrote black pixels, while the explicit
+  windowed player with `-force-d3d11` wrote a 320x1080 frame with magenta camera
+  background and blue runtime-created uGUI overlay. That harness briefly opens a
+  standalone player window (never the Unity Editor GUI) and auto-quits.
+  `mano_preview_runtime` still reports an offscreen camera render and does not
+  claim composed frames; productizing player-frame capture/interactivity is
+  pending. Evidence: `docs/evidence/phase-6/screencapture-batch-probe.json` and
+  `docs/evidence/phase-6/player-frame-smoke.json`.
 
 ## Limitations and explicit mode gaps
 
@@ -329,9 +336,12 @@ Batch-cpu returns structured `gpu_required` with `playModeRestored:true`
   and `stateRestored:true`. `interactive:true` returns structured
   `mode_required`/`interactive_player` without entering Play Mode. This is not
   a composed Game View or engine-presented frame and is not an interactive
-  player; input-driven runtime control and actual player frames remain pending.
+  player; input-driven runtime control remains pending. Actual composed player
+  frames are demonstrated separately by the explicit windowed player harness,
+  not by this MCP capture path.
 - PlayMode coverage here is a coroutine smoke test plus the fake-script runtime
-  capture above; long-running interaction, input-driven runtime and player-build
-  workflows remain Phase-8 work.
+  capture above; a built player launch and composed-frame test harness are now
+  verified (Phase 8), while long-running interaction, input-driven runtime and
+  productized player workflows remain Phase-8 work.
 - The worker runs on the configured Unity installation. No other editor
   instance or project is modified or killed.

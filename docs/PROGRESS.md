@@ -27,9 +27,9 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 3 — Batch bridge | PASS (batch scope) | Plugin managed worker: manifest/nonce/PID/start/project/Unity identity; 10 cold `batch-gpu` launches; Phase-6 addendum verified a `batch-cpu` (`-nographics`) worker and the graphics-null capture guard; GUI regression pending |
 | 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and nine additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene/ui previews and runtime capture); compile-error/reload recovery verified; full action-error matrix still partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
-| 6 — Preview | IN_PROGRESS | `mano_preview_scene` verified via MCP at five sizes with pixel-warm-capture checks and batch-cpu `gpu_required`; `mano_preview_ui` verified for uGUI prefab+scene, TMP LiberationSans SDF and **UI Toolkit prefab+scene UIDocument**; `mano_preview_runtime` verified entering Play Mode, capturing a runtime-changed 320x180 camera frame and restoring `isPlaying:false`; interactive player/input driving, UI Toolkit runtime-panel interaction, composed Game View frames, caching and URP/HDRP matrices pending |
+| 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` (uGUI/TMP/UI Toolkit prefab+scene) and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; a standalone windowed D3D11 player harness produced a **real composed player frame** (magenta camera + blue uGUI overlay); interactive/input driving, productized player-frame tool/CLI, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
 | 7 — Advanced parity | pending | — |
-| 8 — Execution parity | IN_PROGRESS | `unity_build` native StandaloneWindows64 Release build verified (0 errors, 191 artifact files, ~100 MB); empty-scenes error path verified; launched player frames, other targets/variants, async package ops and multiplayer pending |
+| 8 — Execution parity | IN_PROGRESS | `unity_build` StandaloneWindows64 Release verified (0 errors, 191 artifacts, ~100 MB) and a built player was launched/captured via an explicit windowed D3D11 harness; empty-scenes error path verified; tool productization, other targets/variants, PlayMode step/pause, async package ops and multiplayer pending |
 | 9 — Workbench | IN_PROGRESS | CLI preview commands (`manou preview scene`, `manou preview ui`, `manou preview runtime`) save native PNGs via the shared worker; runtime interactive is a mode handoff; VS Code companion and project picker/inspector remain pending |
 | 10 — Release gate | pending | — |
 
@@ -900,9 +900,16 @@ MCP stdio:
   asserts the MCP form (`docs/evidence/headless/mcp-project-routing-smoke.json`).
 - Composed-frame probe: upstream `unity_screenshot_game` (ScreenCapture) in the
   batch-gpu Play Mode worker returned its scheduling message but wrote no file
-  after 3 seconds. Composed Game View/engine-presented frame capture is not
-  claimed; the runtime tool remains an offscreen camera render. Evidence:
-  `docs/evidence/phase-6/screencapture-batch-probe.json`.
+  after 3 seconds. A standalone player built for the fixture captured its own
+  screenshot successfully: with `-batchmode -force-d3d11` it wrote only black
+  pixels, but a short-lived **explicit windowed player** with `-force-d3d11`
+  produced a real composed 320x1080 frame (magenta camera background, blue
+  runtime-created uGUI overlay; 64,800 sampled magenta and 21,600 sampled blue
+  pixels). The player auto-quit; no Unity Editor GUI was opened. Evidence:
+  `docs/evidence/phase-6/screencapture-batch-probe.json` and
+  `docs/evidence/phase-6/player-frame-smoke.json`. This is a test harness with a
+  compiled-in runtime capture script, not yet a general `mano_preview_runtime`
+  mode or CLI command.
 - Evidence: `docs/evidence/phase-6/runtime-preview-smoke.json` (34 assertions),
   `docs/evidence/phase-6/runtime-nogpu-guard.json`,
   `docs/evidence/phase-6/screencapture-batch-probe.json`,
@@ -910,12 +917,21 @@ MCP stdio:
   assertions) and `docs/evidence/phase-6/rust-checks-runtime-hardening.json`
   (fmt/Clippy, **77/77 tests**, release 1m36s; earlier runtime evidence:
   `rust-checks-runtime-preview.json`). Matrix:
-  `mano_preview_runtime` = `implemented_unverified` because the interactive
-  player, composed Game View/engine-presented frames, input driving and
-  URP/HDRP runtime matrices are not verified.
-- Still required for Phase 6: non-default presenter states, composed/actual
-  Game View or player frame capture, interactive player path, preview
-  caching/cleanup, and URP/HDRP verification matrices.
+  `mano_preview_runtime` = `implemented_unverified` because composed player
+  frames are only verified through the standalone harness and are not yet
+  exposed by the tool/CLI; interactive player/input driving and URP/HDRP runtime
+  matrices are also not verified.
+- Player frame harness (`scripts/headless-player-frame-smoke.mjs`, **10
+  assertions**): create the fixture scene/runtime capture script, build a
+  StandaloneWindows64 Release player, launch it (batchmode + explicit windowed
+  D3D11 attempts), decode the player's own ScreenCapture PNG and verify the
+  composed camera+uGUI pixels. Evidence:
+  `docs/evidence/phase-6/player-frame-smoke.json`. This also verifies a real
+  player launch for Phase 8, with the caveat that the composed frame required
+  the explicit windowed D3D11 run.
+- Still required for Phase 6: non-default presenter states, productized
+  player-frame/interactive path, preview caching/cleanup, and URP/HDRP
+  verification matrices.
 - Discovered and fixed while adding the color probe: a dirty scene before an
   EditMode run makes Unity Test Framework call
   `SaveCurrentModifiedScenesIfUserWantsTo`, which blocks the batch worker on a
@@ -956,7 +972,7 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
 - Release build PASS: `cargo build --workspace --release` in 1m 53s on 1.95.0-x86_64-pc-windows-gnu.
 - Next phase: Phase 5 — native authoring parity and package identity migration.
 
-## Phase 8 — Execution parity (in progress: native Windows build verified)
+## Phase 8 — Execution parity (in progress: native Windows build and player launch verified)
 
 - Native `unity_build` verified through the Rust CLI + shared supervisor on a
   Unity 6000.6.0f1 batch-gpu worker for the fixture project:
@@ -977,8 +993,16 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   StandaloneWindows64 batch-gpu path (`verified` 117, `implemented_unverified`
   242, `unverified` 2, `blocked` 1); other targets, development builds and
   alternate managed-code variants are recorded as unverified.
-- Still pending for Phase 8: launching/inspecting the built player and actual
-  player frames, other targets and managed-code variants, Play Mode
+- A real built player was launched by the player-frame harness
+  (`scripts/headless-player-frame-smoke.mjs`, **10 assertions**): the player
+  build succeeded, the process exited on its own, and its runtime script
+  captured a composed 320x1080 frame (magenta camera + blue uGUI overlay). The
+  batchmode launch with forced D3D11 wrote a black capture; the usable composed
+  frame required the explicit windowed player with `-force-d3d11`. Evidence:
+  `docs/evidence/phase-6/player-frame-smoke.json`. This is test-harness evidence,
+  not yet a product runtime-player command.
+- Still pending for Phase 8: productized player runtime/capture tooling and
+  interactive input, other targets and managed-code variants, Play Mode
   pause/step/long-running jobs, async package add/remove/failure, multiplayer
   fixtures (MPPM/ParrelSync), build abort/oversize failure paths and build-cache
   behavior.

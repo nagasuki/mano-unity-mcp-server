@@ -167,17 +167,26 @@ tests or benchmarks. Statuses are explicit.
   Play Mode transition occurs for that rejection. Input-driving controls and
   actual player frames remain future Phase-6/Phase-8 work.
 
-## D-014 — Composed Game View frames require an explicit GUI/player path
-- Status: gap confirmed by native probe (2026-12-23).
-- In the headless batch-gpu worker, upstream `unity_screenshot_game`
+## D-014 — Composed frames require an explicit windowed player (D3D11); the batch Editor cannot compose
+- Status: refined by a standalone player probe (2026-12-23).
+- In the headless batch-gpu Editor worker, upstream `unity_screenshot_game`
   (`ScreenCapture.CaptureScreenshot`) scheduled a screenshot but produced no
   file after 3 seconds. The batch Editor has no Game View window to compose.
+- A built fixture player confirmed the separate explicit-player path:
+  `-batchmode -force-d3d11` wrote a PNG containing only black pixels, while the
+  short-lived **windowed** player with `-force-d3d11` wrote a real composed
+  320x1080 frame (magenta camera background plus blue runtime-created uGUI
+  overlay) and auto-quit. No Unity Editor GUI was opened. The harness is
+  `scripts/headless-player-frame-smoke.mjs`; evidence is
+  `docs/evidence/phase-6/player-frame-smoke.json`.
 - `mano_preview_runtime` therefore remains an offscreen `Camera.Render` capture
-  labeled `runtimeFrame:true` and `composedGameView:false`. It must never claim
-  to be a composed Game View or engine-presented frame.
-- Actual frames and interactive input/players remain an explicit GUI/player
-  path (future Phase-8 work). Requests for interactive mode return a structured
-  `mode_required`/`interactive_player` handoff instead of starting a GUI.
+  labeled `runtimeFrame:true` and `composedGameView:false` unless a future
+  productized player mode is implemented and labeled separately. It must never
+  claim to be a composed player frame from its current capture path.
+- Actual player frames and interactive input remain an explicit windowed player
+  path and are not yet exposed as a general Mano tool/CLI command. Requests for
+  interactive mode still return a structured
+  `mode_required`/`interactive_player` handoff instead of opening a window.
 
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local

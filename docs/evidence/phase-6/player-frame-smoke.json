@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "phase": 6,
+  "component": "standalone-player-frame-smoke",
+  "status": "partial-pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "playerTarget": "StandaloneWindows64",
+    "playerMode": "windowed",
+    "playerBuild": {
+      "result": "Succeeded",
+      "totalErrors": 0,
+      "totalWarnings": 2,
+      "totalSizeBytes": 100414682,
+      "managedCodeVariant": "Release"
+    },
+    "frontend": "manou CLI + explicit standalone Windows player"
+  },
+  "assertions": [
+    "runtime capture script attached to the player fixture scene",
+    "player capture scene was saved",
+    "player frame fixture build succeeded",
+    "player frame fixture executable exists",
+    "player frame fixture build reported zero errors",
+    "standalone player wrote a usable composed-frame PNG (explicit windowed player with D3D11)",
+    "player frame corner is magenta from the runtime camera setup (got 255,0,255)",
+    "player frame center is blue from the runtime-created overlay canvas (got 0,0,255)",
+    "player frame contains both background and overlay pixels",
+    "selected player run exited on its own before the watchdog"
+  ],
+  "assertionsPassed": 10,
+  "batchmodeAttempt": {
+    "fileExists": true,
+    "usableComposedFrame": false,
+    "exitCode": 0,
+    "timedOut": false,
+    "args": [
+      "-force-d3d11",
+      "-batchmode",
+      "-screen-width",
+      "320",
+      "-screen-height",
+      "180",
+      "-screen-fullscreen",
+      "0",
+      "-manoCapturePath",
+      "<capture>",
+      "-logFile",
+      "<player-log>"
+    ]
+  },
+  "windowedAttempt": {
+    "attempted": true,
+    "fileExists": true,
+    "usableComposedFrame": true,
+    "exitCode": 0,
+    "timedOut": false,
+    "args": [
+      "-force-d3d11",
+      "-screen-width",
+      "320",
+      "-screen-height",
+      "180",
+      "-screen-fullscreen",
+      "0",
+      "-manoCapturePath",
+      "<capture>",
+      "-logFile",
+      "<player-log>"
+    ]
+  },
+  "selectedMode": "windowed",
+  "frame": {
+    "size": [
+      320,
+      1080
+    ],
+    "corner": [
+      255,
+      0,
+      255
+    ],
+    "center": [
+      0,
+      0,
+      255
+    ],
+    "magentaPixels": 64800,
+    "bluePixels": 21600,
+    "note": "ScreenCapture from the running standalone player; magenta camera background plus runtime-created blue uGUI overlay proves composed player-frame capture.",
+    "capturePathRelative": ".work/headless-player-frame-state/player-frame.png"
+  },
+  "playerLaunchNote": "The player was launched windowed with -force-d3d11 (a small explicit player window that auto-quits after capture). The batchmode launch could not produce a usable composed frame. No Unity Editor window was opened.",
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "isError": false,
+      "resultBytes": 87
+    },
+    {
+      "tool": "unity_execute_code",
+      "isError": false,
+      "resultBytes": 144
+    },
+    {
+      "tool": "unity_scene_save",
+      "isError": false,
+      "resultBytes": 159
+    },
+    {
+      "tool": "unity_build",
+      "isError": false,
+      "resultBytes": 371
+    }
+  ],
+  "knownLimitations": [
+    "This is a test harness with a runtime capture script compiled into the player scene, not yet a general Mano tool/CLI command for arbitrary player builds.",
+    "Only StandaloneWindows64/Unity 6000.6.0f1 was exercised; macOS/Linux and other player resolutions are unverified.",
+    "The windowed launch briefly opens an explicit player window; the batchmode player with forced D3D11 produced a file but only black pixels in this environment. This is distinct from the interactive Unity Editor, which was never opened."
+  ]
+}
