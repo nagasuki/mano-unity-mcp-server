@@ -379,11 +379,18 @@ File: `docs/evidence/phase-4/supervisor-integration.json`.
   count below.
 - All supervisor integration commands are enumerated in the Phase 4 evidence
   JSON.
+- Compiler-error startup/recovery evidence: `docs/evidence/phase-4/compile-error-recovery.json`
+  (recorded after the first Phase-4 evidence pass).
 
 ### Known limitations
-- Compiler-error startup and genuine mid-compile domain-reload error behavior
-  were not executed with a broken C# fixture; only the success compile state and
-  post-crash restart are verified.
+- Compiler-error startup **was verified after this phase's first evidence run**
+  (see `docs/evidence/phase-4/compile-error-recovery.json`): injecting a broken
+  `Assets/BrokenProbe.cs` made `manou compile` return `phase=startup_failed`,
+  `compileFinished=true`, `domainReady=false`, four extracted Unity CS errors,
+  structured diagnostic log path and exit code 1. Removing the file then produced
+  `phase=compiled`, zero errors and exit code 0. A compiler error injected while a
+  worker is already READY and a genuine mid-reload timeout remain separate
+  unverified cases.
 - No adoption of already-running workers after a daemon crash; daemon startup
   currently starts from an empty worker table.
 - Lease expiry is implemented but not time-tested.

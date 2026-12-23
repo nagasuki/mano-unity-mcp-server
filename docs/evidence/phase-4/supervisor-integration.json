@@ -124,13 +124,16 @@
     "manou daemon stop --json"
   ],
   "notExecuted": [
-    "Compiler-error startup case and durable diagnostics across a real domain reload: compile.wait success path is verified; error path is implemented but not exercised with a broken C# project.",
-    "Mid-compile reload recovery through the supervisor: only normal compile.wait and post-crash restart are verified.",
+    "Compiler-error startup was verified separately after this run; see compile-error-recovery.json. Durable diagnostics across a worker that is already READY and a genuine mid-reload timeout remain unverified.",
+    "Mid-compile reload recovery through the supervisor: only normal compile.wait, compiler-error startup/recovery and post-crash restart are verified.",
     "Lease TTL expiry and stale-client cleanup: implemented; not explicitly timed in this run.",
     "Adoption of pre-existing workers after a daemon crash/restart: not implemented (workers are started/owned by the current daemon).",
     "Unity Test Runner background jobs are not yet inspected inside the plugin safe-exit handler; supervisor leases do not cover plugin-managed jobs.",
     "Mapping MCP tools (mano_* names) onto the supervisor: CLI only in this phase.",
     "Actual Unity GUI regression and graphics-null-device test."
   ],
-  "note": "No forced kill is used by the daemon for shutdown. The only forced kills in this test were explicit test cleanup of owned disposable workers for the crash-recovery and Phase-3 smoke cases."
+  "note": "No forced kill is used by the daemon for shutdown. The only forced kills in this test were explicit test cleanup of owned disposable workers for the crash-recovery and Phase-3 smoke cases.",
+  "supplements": [
+    "compile-error-recovery.json (startup with compiler errors, then recovery after fixing the file)"
+  ]
 }

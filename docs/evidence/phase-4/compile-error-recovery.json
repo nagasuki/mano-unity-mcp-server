@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "phase": 4,
+  "component": "compiler-error-startup-and-recovery",
+  "environment": {
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu",
+    "fixture": ".work/phase5-upm-fixture",
+    "upmPackage": "com.manostudio.unity-mcp@2.42.0",
+    "supervisorState": ".work/phase5-compile-state",
+    "instance": "p5compile"
+  },
+  "injectedFile": "Assets/BrokenProbe.cs (removed after failure test; disposable fixture)",
+  "startupWithCompilerErrors": {
+    "command": "manou compile --project phase5-upm-fixture --wait-ms 180000 --json",
+    "success": false,
+    "phase": "startup_failed",
+    "compileFinished": true,
+    "domainReady": false,
+    "compileErrors": [
+      "Assets\\BrokenProbe.cs(3,5): error CS1519: Invalid token 'this' in class, record, struct, or interface member declaration",
+      "Assets\\BrokenProbe.cs(3,23): error CS1002: ; expected",
+      "Assets\\BrokenProbe.cs(4,1): error CS1519: Invalid token '}' in class, record, struct, or interface member declaration",
+      "Assets\\BrokenProbe.cs(3,24): error CS1040: Preprocessor directives must appear as the first non-whitespace character on a line"
+    ],
+    "structuredDiagnostics": {
+      "logPathPresent": true,
+      "capturedAtUtcPresent": true
+    },
+    "errorSummary": "managed worker exited before becoming ready (exit code 1) with extracted Unity compiler errors",
+    "cliExitCode": 1
+  },
+  "recoveryAfterFix": {
+    "action": "Removed the injected BrokenProbe.cs from the disposable fixture",
+    "command": "manou compile --project phase5-upm-fixture --wait-ms 180000 --json",
+    "success": true,
+    "phase": "compiled",
+    "compileFinished": true,
+    "domainReady": true,
+    "isCompiling": false,
+    "compileErrors": [],
+    "cliExitCode": 0,
+    "workerPid": 50172,
+    "daemonStop": {
+      "workerExitCode": 0,
+      "shutdown": true
+    }
+  },
+  "notes": [
+    "This validates startup with real Unity compiler errors and the following clean start after fixing the source file.",
+    "It does not exercise a compiler error injected while a worker is already READY and mid-reload; that remains a separate phase-4 gap.",
+    "Only owned disposable processes and a disposable fixture were used. The bad file was removed."
+  ]
+}
