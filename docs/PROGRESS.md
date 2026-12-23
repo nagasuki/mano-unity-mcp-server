@@ -30,7 +30,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
 | 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs, physics/particles, audio/globals, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material and sprite-atlas workflows verified (18+16+18+18+13+13+17+17+26+16 assertions); 73 advanced tools promoted (`verified` 193); terrain details/holes/grid, lighting/optional-package/debugger families remain pending |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); empty-scenes error path verified; other targets/variants, interactive input, PlayMode step/pause, async package ops, multiplayer and test pagination/cancellation pending |
-| 9 — Workbench | IN_PROGRESS | CLI preview commands and `manou player capture` save native frames; `manou test list/run/job` exposes test-runner workflows; runtime interactive is a mode handoff; VS Code companion and project picker/inspector remain pending |
+| 9 — Workbench | IN_PROGRESS | CLI preview/player/test commands and release packaging are implemented (server+UPM zips, paired manifest, hashes, Node-free extracted CLI validated); VS Code companion, installer/clean-machine rollback and project picker/inspector/console remain pending |
 | 10 — Release gate | pending | — |
 
 ## Phase 0 — Fork, baseline, license and inventory
@@ -1307,9 +1307,28 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   id/latest. Evidence: `docs/evidence/phase-8/test-cli-smoke.json`. The matrix
   promotes `unity_testing_list_tests`, `unity_testing_run_tests` and
   `unity_testing_get_job` to verified for the exercised native flows.
+- Release packaging added:
+  `scripts/package-release.ps1` builds the native CLI and packages
+  `mano-unity-mcp-server-0.1.0-win64.zip` and
+  `com.manostudio.unity-mcp-2.42.0.zip` with `RELEASE-MANIFEST.json` and
+  `SHA256SUMS`; it records server/plugin commits, clean-worktree flags, upstream
+  baselines and explicitly marks the result as `releaseStage=development-package`,
+  `releaseEligible=false`. `scripts/package-release-smoke.ps1` passed **56
+  assertions** on Windows 11 x64: manifest/artifact/SHA256SUMS consistency,
+  archive entry contents and exclusions, plugin package identity, extracted
+  route check (`342 routes`), and extracted server runs with Node absent from
+  `PATH` — `manou 0.1.0`, `doctor --json` native runtime/capabilities, all 349
+  embedded tools, clean project catalog and AnkleBreaker credits. Artifacts at
+  packaging time were 17,410,980 bytes (server zip, sha256
+  `759776594b2cc0dc0a6f24bcc0f7a2beefce478388b688908cddcf9f569eb53c`) and
+  14,643,932 bytes (plugin zip, sha256
+  `a5ddee0bd2ccbb6acd47839718e0fae02c3a9ea5d19d34388843a30e2ea96344`).
+  Packaging script commit `e60bb1c`; evidence
+  `docs/evidence/phase-9/packaging-smoke.json`;
+  usage/install/uninstall/rollback notes in `docs/PACKAGING.md`.
 - Still pending for Phase 9: VS Code companion, hierarchy/inspector/console
-  workbench surfaces, interactive player input/control, and packaging/release
-  gates.
+  workbench surfaces, interactive player input/control, clean-machine
+  installer/uninstall/rollback exercise, and the release gate.
  
 
 ### Phase 4 checkpoint — server

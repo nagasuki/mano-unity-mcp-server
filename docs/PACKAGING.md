@@ -59,3 +59,10 @@ contents, server/plugin commit pairing, extracted plugin route registry and
 runs the extracted CLI with Node absent from `PATH` for version, doctor, tool
 registry, clean project catalog and credits checks. Evidence is recorded under
 `docs/evidence/phase-9/` with hashes and no absolute paths.
+
+Validated on Windows 11 x64: **56 assertions** passed, including clean
+server/plugin worktrees, manifest/hash/SHA256SUMS checks, archive contents,
+extracted plugin route check (`342 routes`) and extracted CLI runs with Node
+absent from `PATH` (version, doctor, 349-tool registry, clean project catalog,
+credits). Evidence: `docs/evidence/phase-9/packaging-smoke.json`. The recorded
+artifact hashes are development-package hashes, not a stable release claim.
