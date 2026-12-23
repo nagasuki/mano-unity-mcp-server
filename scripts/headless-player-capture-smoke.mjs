@@ -5,9 +5,10 @@
 //
 // Usage: node scripts/headless-player-capture-smoke.mjs --exe <manou.exe> --project <fixture> --report <json>
 
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve, basename } from "node:path";
+import { createInterface } from "node:readline";
 import { inflateSync } from "node:zlib";
 
 const argv = process.argv.slice(2);
@@ -128,6 +129,7 @@ function decodePng(buffer) {
 
 let report = null;
 let failure = null;
+let mcpChild = null;
 const assertions = [];
 const steps = [];
 function assert(condition, label) {
@@ -248,6 +250,116 @@ return new { success = true, camera = cameraObject.name };
   const blue = png.colorCount((p) => p[0] < 60 && p[1] < 60 && p[2] > 200);
   assert(magenta > 1000 && blue > 1000, "captured frame contains both camera and overlay pixels");
 
+  // The same helper-built player must be capturable through MCP using the
+  // playerExe mode of mano_preview_runtime (no worker lease needed).
+  mcpChild = spawn(exe, ["mcp", "serve"], { env, stdio: ["pipe", "pipe", "pipe"] });
+  let mcpStderr = "";
+  mcpChild.stderr.on("data", (chunk) => {
+    mcpStderr = `${mcpStderr}${chunk.toString()}`.slice(-8000);
+  });
+  const mcpReader = createInterface({ input: mcpChild.stdout });
+  const mcpPending = new Map();
+  let mcpNextId = 1;
+  mcpReader.on("line", (line) => {
+    let message;
+    try {
+      message = JSON.parse(line);
+    } catch {
+      return;
+    }
+    if (message.id === undefined || !mcpPending.has(message.id)) return;
+    const entry = mcpPending.get(message.id);
+    mcpPending.delete(message.id);
+    clearTimeout(entry.timer);
+    if (message.error) entry.reject(new Error(`MCP error ${JSON.stringify(message.error)}`));
+    else entry.resolve(message.result);
+  });
+  mcpChild.on("exit", (code) => {
+    for (const [, entry] of mcpPending) {
+      clearTimeout(entry.timer);
+      entry.reject(new Error(`MCP process exited (${code}); stderr tail: ${mcpStderr.slice(-1000)}`));
+    }
+    mcpPending.clear();
+  });
+  const mcpRequest = (method, params, timeoutMs = 300000) => {
+    const id = mcpNextId++;
+    const payload = { jsonrpc: "2.0", id, method, params };
+    return new Promise((resolveRequest, rejectRequest) => {
+      const timer = setTimeout(() => {
+        mcpPending.delete(id);
+        rejectRequest(new Error(`timed out waiting for MCP ${method}`));
+      }, timeoutMs);
+      mcpPending.set(id, { resolve: resolveRequest, reject: rejectRequest, timer });
+      mcpChild.stdin.write(`${JSON.stringify(payload)}\n`);
+    });
+  };
+  const mcpInit = await mcpRequest("initialize", {
+    protocolVersion: "2024-11-05",
+    capabilities: {},
+    clientInfo: { name: "mano-player-capture-smoke", version: "0.1.0" },
+  });
+  assert(mcpInit?.serverInfo?.name === "mano-unity", "MCP initialize identifies mano-unity for player capture");
+  mcpChild.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" })}\n`);
+  const mcpCall = await mcpRequest(
+    "tools/call",
+    {
+      name: "mano_preview_runtime",
+      arguments: {
+        project: projectName,
+        playerExe: buildExe,
+        size: "320x180",
+        playerFrames: 2,
+        playerTimeoutMs: 60000,
+      },
+    },
+    300000,
+  );
+  assert(mcpCall.isError !== true, "MCP mano_preview_runtime player mode returned a non-error result");
+  const mcpBlocks = mcpCall.content ?? [];
+  const mcpImage = mcpBlocks.find((block) => block.type === "image");
+  const mcpText = mcpBlocks
+    .filter((block) => block.type === "text")
+    .map((block) => block.text ?? "")
+    .join("\n");
+  let mcpPayload = null;
+  try {
+    mcpPayload = JSON.parse(mcpText);
+  } catch {
+    // assertion below reports the failure
+  }
+  const mcpMetadata = mcpPayload?.manoPreview;
+  assert(Boolean(mcpImage) && mcpImage.mimeType === "image/png", "MCP player capture returned an image/png block");
+  assert(
+    mcpMetadata &&
+      mcpMetadata.kind === "player-frame-capture" &&
+      mcpMetadata.composedGameView === true &&
+      mcpMetadata.runtimeFrame === true &&
+      mcpMetadata.playerFrame === true &&
+      mcpMetadata.interactive === false &&
+      mcpMetadata.helper === "mano-runtime-capture" &&
+      mcpMetadata.project === projectName &&
+      mcpMetadata.requestedSize === "320x180" &&
+      mcpMetadata.capturedSize === `${png.width}x${png.height}` &&
+      mcpMetadata.playerExitCode === 0,
+    "MCP player capture metadata distinguishes the composed player frame and helper",
+  );
+  const mcpPng = decodePng(Buffer.from(mcpImage.data, "base64"));
+  const mcpCorner = mcpPng.pixel(2, 2);
+  const mcpCenter = mcpPng.pixel(Math.floor(mcpPng.width / 2), Math.floor(mcpPng.height / 2));
+  assert(
+    mcpPng.width === png.width &&
+      mcpPng.height === png.height &&
+      mcpCorner[0] > 200 &&
+      mcpCorner[1] < 60 &&
+      mcpCorner[2] > 200 &&
+      mcpCenter[0] < 60 &&
+      mcpCenter[1] < 60 &&
+      mcpCenter[2] > 200,
+    "MCP player capture image contains the same magenta camera and blue overlay pixels",
+  );
+  mcpChild.kill();
+  mcpChild = null;
+
   report = {
     schemaVersion: 1,
     phase: 6,
@@ -277,13 +389,21 @@ return new { success = true, camera = cameraObject.name };
       pixels: { corner, center, magentaSampledPixels: magenta, blueSampledPixels: blue },
       note: "The scene contains an editor-authored magenta camera and blue uGUI overlay; the runtime helper added by the Mano Unity package captured the composed frame and quit the player.",
     },
+    mcpPlayerCapture: {
+      tool: "mano_preview_runtime",
+      arguments: { project: projectName, playerExe: "<capture-player-exe>", size: "320x180", playerFrames: 2, playerTimeoutMs: 60000 },
+      image: { width: mcpPng.width, height: mcpPng.height },
+      pixels: { corner: mcpCorner, center: mcpCenter },
+      metadata: mcpMetadata,
+      note: "The playerExe mode launches the explicit player host-side and does not require a project worker lease; project is retained for metadata.",
+    },
     steps,
     playerLaunchNote:
       "The player is launched explicitly in windowed D3D11 mode; a short-lived player window appears and auto-exits. No Unity Editor window is opened.",
     knownLimitations: [
       "Only StandaloneWindows64 on Windows 11 with Unity 6000.6.0f1 and forced D3D11 is verified.",
       "The player must be rebuilt after the Mano Unity package runtime helper is added; older players without the helper time out and are stopped by the CLI.",
-      "This is a host-side player capture command, not an MCP tool or interactive input driver.",
+      "Player capture is exposed through the CLI and the MCP `mano_preview_runtime` playerExe mode; interactive input driving is still not implemented.",
     ],
   };
   writeFileSync(reportPath, JSON.stringify(report, null, 2));
@@ -307,6 +427,13 @@ return new { success = true, camera = cameraObject.name };
   }
   console.error(String(error?.stack ?? error));
 } finally {
+  if (mcpChild) {
+    try {
+      mcpChild.kill();
+    } catch {
+      // ignore
+    }
+  }
   spawnSync(exe, ["daemon", "stop", "--discard-unsaved", "--json"], { env, encoding: "utf8", timeout: 120000 });
 }
 if (failure) process.exitCode = 1;

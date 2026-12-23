@@ -10324,7 +10324,7 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "batch-gpu",
-      "requirements": "Exposed via MCP `mano_preview_runtime` (non-interactive capture action). Enters Play Mode on the managed worker, waits for runtime Start() state, captures an offscreen Camera.Render frame at 320x180, verifies runtime-changed pixels, and restores the prior play state. Verified: edit black->runtime magenta, metadata runtimeFrame:true/composedGameView:false, pre-existing Play Mode preserved and labeled, missing-camera error still stops tool-entered Play Mode, scene bytes unchanged, interactive=true structured mode_required/interactive_player without play transition, and batch-cpu top-level gpu_required with playModeRestored:true (CLI exit 4). CLI `manou preview runtime` shares this behavior and is covered by 34-assertion smoke assertions. Interactive player/input driving, composed Game View frames, input driving and URP/HDRP runtime matrices remain pending; ScreenCapture in batch mode produced no file. A standalone windowed D3D11 player harness captured a real composed player frame (magenta camera + blue uGUI overlay) after a batchmode D3D11 player wrote only black pixels; this player-frame capability is not yet exposed through mano_preview_runtime/CLI. The player-frame path is productized separately in the Unity package runtime helper (Mano.UnityMcp.Runtime) plus CLI `manou player capture`, verified with a built windowed D3D11 player (magenta camera + blue uGUI overlay, 12 assertions); the MCP preview tool still captures editor Play Mode camera frames.",
+      "requirements": "Exposed via MCP `mano_preview_runtime`. Default mode enters editor Play Mode on the managed worker, captures an offscreen Camera.Render frame at 320x180, and restores the prior play state (verified: edit black->runtime magenta, runtimeFrame:true/composedGameView:false, pre-existing Play Mode preserved, missing-camera error stops tool-entered Play Mode, scene bytes unchanged, interactive=true mode handoff, batch-cpu gpu_required with playModeRestored:true). Player mode via `playerExe` launches an explicit helper-built windowed D3D11 player via the shipped Mano.UnityMcp.Runtime assembly, waits for the composed PNG and returns an image block labeled player-frame-capture/runtimeFrame:true/playerFrame:true/composedGameView:true; the 17-assertion smoke verifies CLI `manou player capture` and MCP playerExe mode with 320x1080 magenta camera + blue uGUI pixels. No project worker lease is required in player mode. Interactive input driving, URP/HDRP runtime matrices and other player platforms remain unverified.",
       "expectedContract": "Implemented and verified in its declared phase",
       "contractTestId": "mcp:tools-list:additive-mano",
       "nativeTestId": null,
@@ -10343,10 +10343,10 @@
         "manifests/mano-tools.json"
       ],
       "knownLimitations": [
-        "Runtime capture is an offscreen Camera.Render while in Play Mode, not a composed Game View or engine-presented frame and not an interactive player capture.",
-        "Interactive player/control and scripted input driving are not implemented; interactive=true or --interactive returns an explicit mode handoff.",
-        "Composed player-frame capture is available through the shipped Unity runtime helper + `manou player capture` (explicit windowed D3D11 player; batchmode wrote black pixels; the batch Editor ScreenCapture probe produced no file), but is not exposed as an MCP preview mode and has no interactive input.",
-        "URP/HDRP runtime matrices and runtime control scenarios remain unverified."
+        "The default editor path is an offscreen Camera.Render in Play Mode, not a composed frame; composed frames require the explicit helper-built windowed D3D11 player mode.",
+        "Player builds must be rebuilt with the Mano.UnityMcp.Runtime helper; batchmode player capture wrote black pixels and batch Editor ScreenCapture produced no file.",
+        "Interactive player control and input driving are not implemented; interactive=true returns an explicit mode handoff.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, StandaloneWindows64 and forced D3D11 are verified; other platforms/graphics APIs and URP/HDRP runtime matrices are unverified."
       ],
       "cliRuntimePreview": true
     },

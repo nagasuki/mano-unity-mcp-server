@@ -211,7 +211,7 @@
     {
       "name": "mano_preview_runtime",
       "phase": 6,
-      "purpose": "Enter Play Mode on a managed project worker, capture an offscreen camera frame while playing, and restore the prior play state. Only the non-interactive capture action is implemented; interactive player control/input driving and composed Game View frames are not implemented.",
+      "purpose": "Enter Play Mode on a managed project worker and capture an offscreen camera frame while playing, or launch an explicit helper-built windowed player via playerExe and capture a composed player frame. Only non-interactive capture is implemented; interactive input driving is not implemented.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -220,7 +220,7 @@
           },
           "interactive": {
             "type": "boolean",
-            "description": "Interactive player mode is not implemented; omit or pass false."
+            "description": "Interactive player/input mode is not implemented; omit or pass false."
           },
           "action": {
             "type": "string",
@@ -232,13 +232,29 @@
           },
           "camera": {
             "type": "string",
-            "description": "Camera scene object name/path; omitted = Camera.main."
+            "description": "Camera scene object name/path; omitted = Camera.main (editor Play Mode capture only)."
           },
           "settleMs": {
             "type": "integer",
             "minimum": 0,
             "maximum": 10000,
-            "description": "Milliseconds to wait after Play Mode starts before capture (default 1000)."
+            "description": "Milliseconds to wait after Play Mode starts before capture (default 1000; editor Play Mode capture only)."
+          },
+          "playerExe": {
+            "type": "string",
+            "description": "Built standalone player containing the Mano runtime capture helper. When supplied, launches an explicit windowed D3D11 player instead of the editor Play Mode path; a project is optional in this mode and no MCP worker lease is needed."
+          },
+          "playerFrames": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 600,
+            "description": "Frames to wait in the player before the runtime helper captures (default 2; playerExe mode)."
+          },
+          "playerTimeoutMs": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600000,
+            "description": "Maximum wait for player exit/capture (default 60000; playerExe mode)."
           }
         }
       }

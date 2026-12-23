@@ -1,5 +1,9 @@
+use std::path::{Path, PathBuf};
+use std::process::Stdio;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+use base64::Engine as _;
 
 use mano_contracts::ManoError;
 use mano_registry::{first_sentence, strip_schema_descriptions};
@@ -264,6 +268,160 @@ fn annotate_scene_preview(
     );
 }
 
+fn player_tail_chars(text: &str, limit: usize) -> String {
+    let count = text.chars().count();
+    if count <= limit {
+        return text.to_string();
+    }
+    text.chars().skip(count - limit).collect()
+}
+
+fn png_dimensions(bytes: &[u8]) -> Option<(u32, u32)> {
+    if bytes.len() < 24 || !bytes.starts_with(&[0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a]) {
+        return None;
+    }
+    let width = u32::from_be_bytes(bytes[16..20].try_into().ok()?);
+    let height = u32::from_be_bytes(bytes[20..24].try_into().ok()?);
+    if width == 0 || height == 0 {
+        return None;
+    }
+    Some((width, height))
+}
+
+struct PlayerFrameCapture {
+    base64: String,
+    width: u32,
+    height: u32,
+    bytes: usize,
+    exit_code: Option<i32>,
+}
+
+async fn capture_player_frame(
+    player_exe: &Path,
+    width: u16,
+    height: u16,
+    frames: u32,
+    timeout_ms: u64,
+) -> Result<PlayerFrameCapture, (&'static str, String, Option<&'static str>)> {
+    if !player_exe.is_file() {
+        return Err((
+            "invalid_input",
+            format!("playerExe does not exist: {}", player_exe.display()),
+            None,
+        ));
+    }
+    let stamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|duration| duration.as_millis())
+        .unwrap_or(0);
+    let temp = std::env::temp_dir();
+    let capture_path = temp.join(format!(
+        "mano-mcp-player-{stamp}-{}.png",
+        std::process::id()
+    ));
+    let log_path = temp.join(format!(
+        "mano-mcp-player-{stamp}-{}.log",
+        std::process::id()
+    ));
+    let _ = std::fs::remove_file(&capture_path);
+    let _ = std::fs::remove_file(&log_path);
+
+    let mut command = tokio::process::Command::new(player_exe);
+    command
+        .arg("-force-d3d11")
+        .arg("-screen-fullscreen")
+        .arg("0")
+        .arg("-screen-width")
+        .arg(width.to_string())
+        .arg("-screen-height")
+        .arg(height.to_string())
+        .arg("-manoCapturePath")
+        .arg(&capture_path)
+        .arg("-manoCaptureFrames")
+        .arg(frames.to_string())
+        .arg("-logFile")
+        .arg(&log_path)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .kill_on_drop(true);
+    let mut child = command.spawn().map_err(|error| {
+        (
+            "player_capture_failed",
+            format!("could not launch player {}: {error}", player_exe.display()),
+            Some("Check the playerExe path and that the player was built with the Mano Unity package runtime helper."),
+        )
+    })?;
+
+    let wait = tokio::time::timeout(Duration::from_millis(timeout_ms), child.wait()).await;
+    let (status, timed_out) = match wait {
+        Ok(Ok(status)) => (Some(status), false),
+        Ok(Err(error)) => {
+            return Err((
+                "player_capture_failed",
+                format!(
+                    "waiting for player {} failed: {error}",
+                    player_exe.display()
+                ),
+                None,
+            ));
+        }
+        Err(_) => {
+            let _ = child.kill().await;
+            let _ = child.wait().await;
+            (None, true)
+        }
+    };
+    let log_text = std::fs::read_to_string(&log_path)
+        .map(|text| player_tail_chars(&text, 800))
+        .unwrap_or_default();
+    if timed_out {
+        return Err((
+            "player_capture_timeout",
+            format!(
+                "player did not exit within {timeout_ms} ms and was stopped. Is it built with the Mano Unity package runtime helper (Mano.UnityMcp.Runtime)? Log tail: {log_text}"
+            ),
+            Some(
+                "Rebuild the player with the Mano Unity package runtime helper and retry; an explicit windowed D3D11 player is required.",
+            ),
+        ));
+    }
+    if !capture_path.is_file() {
+        return Err((
+            "player_capture_failed",
+            format!(
+                "player exited but wrote no capture. Is it built with the Mano Unity package runtime helper? Log tail: {log_text}"
+            ),
+            Some(
+                "Rebuild the player with the Mano Unity package runtime helper and retry; the helper waits for -manoCapturePath to be supplied by this tool.",
+            ),
+        ));
+    }
+    let bytes = std::fs::read(&capture_path).map_err(|error| {
+        (
+            "player_capture_failed",
+            format!("could not read player capture: {error}"),
+            None,
+        )
+    })?;
+    let Some((png_width, png_height)) = png_dimensions(&bytes) else {
+        return Err((
+            "player_capture_failed",
+            "player capture is not a valid PNG".into(),
+            Some("Rebuild the player with the Mano Unity package runtime helper and retry."),
+        ));
+    };
+    let _ = std::fs::remove_file(&log_path);
+    let _ = std::fs::remove_file(&capture_path);
+    Ok(PlayerFrameCapture {
+        base64: base64::engine::general_purpose::STANDARD.encode(&bytes),
+        width: png_width,
+        height: png_height,
+        bytes: bytes.len(),
+        exit_code: status.and_then(|status| status.code()),
+    })
+}
+
 impl ManoMcpServer {
     async fn runtime_preview_call(
         &self,
@@ -328,16 +486,6 @@ impl ManoMcpServer {
         context: &RequestContext<RoleServer>,
     ) -> Result<CallToolResponse, McpError> {
         let args = arguments.unwrap_or_default();
-        let Some(project) = args
-            .get("project")
-            .and_then(Value::as_str)
-            .map(str::trim)
-            .filter(|value| !value.is_empty())
-        else {
-            return Ok(tool_response_into_mcp(ToolResponse::error_text(
-                "mano_preview_runtime requires project: a registered project name.",
-            )));
-        };
         if args
             .get("interactive")
             .and_then(Value::as_bool)
@@ -347,8 +495,8 @@ impl ManoMcpServer {
                 "success": false,
                 "code": "mode_required",
                 "requiredMode": "interactive_player",
-                "error": "Interactive player/input-driven runtime preview is not implemented in this build. Only managed non-interactive Play Mode capture is available.",
-                "safeAlternative": "Omit interactive (or pass false) for managed Play Mode camera capture. Use an explicit Unity player/editor session for interactive input control; no GUI was launched by this tool.",
+                "error": "Interactive player/input-driven runtime preview is not implemented in this build. Only managed non-interactive Play Mode capture and helper-built player frame capture are available.",
+                "safeAlternative": "Omit interactive (or pass false) and use mano_preview_runtime with playerExe for a composed player frame, or omit playerExe for managed Play Mode camera capture. Use an explicit Unity player/editor session for interactive input control; no GUI was launched by this tool.",
             }))));
         }
         let action = args
@@ -380,6 +528,102 @@ impl ManoMcpServer {
                     None,
                 )));
             }
+        };
+        let player_exe = args
+            .get("playerExe")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+            .map(str::to_owned);
+        if let Some(player_exe) = player_exe {
+            let frames = args
+                .get("playerFrames")
+                .and_then(Value::as_u64)
+                .unwrap_or(2);
+            if frames > 600 {
+                return Ok(tool_response_into_mcp(runtime_error_response(
+                    "invalid_input",
+                    "playerFrames must be between 0 and 600.",
+                    None,
+                )));
+            }
+            let timeout_ms = args
+                .get("playerTimeoutMs")
+                .and_then(Value::as_u64)
+                .unwrap_or(60_000);
+            if timeout_ms == 0 || timeout_ms > 600_000 {
+                return Ok(tool_response_into_mcp(runtime_error_response(
+                    "invalid_input",
+                    "playerTimeoutMs must be between 1 and 600000.",
+                    None,
+                )));
+            }
+            let player_path = PathBuf::from(&player_exe);
+            let project = args
+                .get("project")
+                .and_then(Value::as_str)
+                .map(str::trim)
+                .filter(|value| !value.is_empty())
+                .map(str::to_owned);
+            match capture_player_frame(&player_path, width, height, frames as u32, timeout_ms).await
+            {
+                Ok(captured) => {
+                    let player_name = player_path
+                        .file_name()
+                        .and_then(|name| name.to_str())
+                        .unwrap_or("player");
+                    let metadata = json!({
+                        "success": true,
+                        "data": {
+                            "success": true,
+                            "player": player_name,
+                            "width": captured.width,
+                            "height": captured.height,
+                            "bytes": captured.bytes,
+                            "playerExitCode": captured.exit_code,
+                            "helper": "mano-runtime-capture",
+                        },
+                        "manoPreview": {
+                            "kind": "player-frame-capture",
+                            "source": "ScreenCapture from an explicit windowed D3D11 standalone player via the Mano runtime helper",
+                            "runtimeFrame": true,
+                            "playerFrame": true,
+                            "composedGameView": true,
+                            "interactive": false,
+                            "project": project,
+                            "player": player_name,
+                            "requestedSize": format!("{width}x{height}"),
+                            "capturedSize": format!("{}x{}", captured.width, captured.height),
+                            "playerFrames": frames,
+                            "playerTimeoutMs": timeout_ms,
+                            "playerExitCode": captured.exit_code,
+                            "helper": "mano-runtime-capture",
+                            "emitsPngImageBlock": true,
+                        }
+                    });
+                    return Ok(tool_response_into_mcp(ToolResponse::blocks(vec![
+                        ContentBlock::image(captured.base64, "image/png"),
+                        ContentBlock::text(metadata.to_string()),
+                    ])));
+                }
+                Err((code, message, safe_alternative)) => {
+                    return Ok(tool_response_into_mcp(runtime_error_response(
+                        code,
+                        message,
+                        safe_alternative,
+                    )));
+                }
+            }
+        }
+        let Some(project) = args
+            .get("project")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+        else {
+            return Ok(tool_response_into_mcp(ToolResponse::error_text(
+                "mano_preview_runtime requires project for editor Play Mode capture, or playerExe for helper-built player capture.",
+            )));
         };
         let settle_ms = args
             .get("settleMs")

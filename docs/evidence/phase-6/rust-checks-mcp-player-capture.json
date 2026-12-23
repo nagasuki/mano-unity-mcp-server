@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "component": "rust-checks-mcp-player-capture",
+  "commands": [
+    "cargo fmt --all -- --check",
+    "cargo clippy --workspace --all-targets --all-features -- -D warnings",
+    "cargo test --workspace --all-features",
+    "cargo build --workspace --release"
+  ],
+  "result": "PASS",
+  "testsPassed": 77,
+  "testsFailed": 0,
+  "releaseBuildElapsed": "2m 02s",
+  "toolchain": "1.95.0-x86_64-pc-windows-gnu",
+  "notes": "After adding the mano_preview_runtime playerExe mode (host-side helper player launch, timeout/kill, PNG header validation, image block + player-frame-capture metadata), updating the additive tool schema, and extending the shipped-helper smoke to call both CLI and MCP paths (17 assertions)."
+}

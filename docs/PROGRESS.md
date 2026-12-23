@@ -27,9 +27,9 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 3 — Batch bridge | PASS (batch scope) | Plugin managed worker: manifest/nonce/PID/start/project/Unity identity; 10 cold `batch-gpu` launches; Phase-6 addendum verified a `batch-cpu` (`-nographics`) worker and the graphics-null capture guard; GUI regression pending |
 | 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and nine additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene/ui previews and runtime capture); compile-error/reload recovery verified; full action-error matrix still partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
-| 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, MCP player-frame mode, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
+| 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
 | 7 — Advanced parity | pending | — |
-| 8 — Execution parity | IN_PROGRESS | `unity_build` StandaloneWindows64 Release verified (0 errors, 191 artifacts, ~100 MB); built player launched and composed frame captured via the shipped runtime helper + `manou player capture`; empty-scenes error path verified; other targets/variants, interactive input, PlayMode step/pause, async package ops and multiplayer pending |
+| 8 — Execution parity | IN_PROGRESS | `unity_build` StandaloneWindows64 Release verified (0 errors, 191 artifacts, ~100 MB); built player launched and composed frame captured via the shipped runtime helper through both `manou player capture` and MCP `mano_preview_runtime` + `playerExe`; empty-scenes error path verified; other targets/variants, interactive input, PlayMode step/pause, async package ops and multiplayer pending |
 | 9 — Workbench | IN_PROGRESS | CLI preview commands (`manou preview scene`, `manou preview ui`, `manou preview runtime`) save native PNGs via the shared worker, and `manou player capture` saves a composed player frame via the shipped runtime helper; runtime interactive is a mode handoff; VS Code companion and project picker/inspector remain pending |
 | 10 — Release gate | pending | — |
 
@@ -911,20 +911,23 @@ MCP stdio:
   productized: the Unity package ships `Runtime/ManoPlayerCapture.cs`
   (`Mano.UnityMcp.Runtime`) and `manou player capture` launches a helper-built
   player, waits for the composed PNG, checks the player exit and prints JSON.
-  The MCP `mano_preview_runtime` tool itself still uses editor Play Mode camera
-  capture, not a player.
+  The MCP `mano_preview_runtime` tool also exposes this path via `playerExe`
+  (windowed D3D11 helper-built player); without `playerExe` it uses editor Play
+  Mode camera capture. 
 - Evidence: `docs/evidence/phase-6/runtime-preview-smoke.json` (34 assertions),
   `docs/evidence/phase-6/runtime-nogpu-guard.json`,
   `docs/evidence/phase-6/screencapture-batch-probe.json`,
   `docs/evidence/headless/mcp-project-routing-smoke.json` (42 steps / 63
-  assertions), `docs/evidence/phase-8/player-capture-helper-smoke.json` (12
-  assertions) and `docs/evidence/phase-6/rust-checks-runtime-hardening.json`
-  (fmt/Clippy, **77/77 tests**, release 1m36s; earlier runtime evidence:
+  assertions), `docs/evidence/phase-8/player-capture-helper-smoke.json` (17
+  assertions), `docs/evidence/phase-6/rust-checks-mcp-player-capture.json`
+  (fmt/Clippy, **77/77 tests**, release 2m02s) and
+  `docs/evidence/phase-6/rust-checks-runtime-hardening.json` (fmt/Clippy,
+  **77/77 tests**, release 1m36s; earlier runtime evidence:
   `rust-checks-runtime-preview.json`). Matrix:
-  `mano_preview_runtime` = `implemented_unverified` because the MCP tool does
-  not expose the verified player-frame path, and interactive player/input
-  driving and URP/HDRP runtime matrices remain unverified. The shipped helper
-  and `manou player capture` provide composed player frames separately.
+  `mano_preview_runtime` = `implemented_unverified` because interactive
+  player/input driving and URP/HDRP runtime matrices remain unverified; the
+  shipped helper plus CLI/MCP playerExe modes provide composed player frames and
+  the MCP tool labels that path `composedGameView:true`.
 - Player frame harness (`scripts/headless-player-frame-smoke.mjs`, **10
   assertions**): create the fixture scene/runtime capture script, build a
   StandaloneWindows64 Release player, launch it (batchmode + explicit windowed
@@ -1006,16 +1009,20 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   `docs/evidence/phase-6/player-frame-smoke.json`. This is test-harness evidence,
   not yet a product runtime-player command.
 - Productized player capture verified (`scripts/headless-player-capture-smoke.mjs`,
-  **12 assertions**): the Unity package runtime helper assembly
+  **17 assertions**): the Unity package runtime helper assembly
   `Mano.UnityMcp.Runtime` is compiled into the player; the Editor-authored scene
   (magenta camera + blue uGUI overlay) is captured through
   `manou player capture --width 320 --height 180 --frames 2 --json`; the
   returned PNG (320x1080 in this environment) has corner `[255,0,255]`, center
   `[0,0,255]`, 64,800 magenta and 21,600 blue sampled pixels; the helper wrote
-  its log, exited 0, and the player auto-quit. Evidence:
-  `docs/evidence/phase-8/player-capture-helper-smoke.json`. The helper is
-  dormant unless the capture args are passed; players built before adding it
-  must be rebuilt.
+  its log, exited 0, and the player auto-quit. The same smoke then calls MCP
+  `mano_preview_runtime` with `playerExe` and verifies the returned image block,
+  `kind:"player-frame-capture"`, `playerFrame:true`, `composedGameView:true`,
+  `interactive:false`, `helper:"mano-runtime-capture"`, exit 0, and the same
+  magenta/blue pixels; `project` is retained for metadata but no worker lease is
+  required. Evidence: `docs/evidence/phase-8/player-capture-helper-smoke.json`.
+  The helper is dormant unless the capture args are passed; players built before
+  adding it must be rebuilt.
 - Still pending for Phase 8: interactive player input/control, other targets and
   managed-code variants, Play Mode pause/step/long-running jobs, async package
   add/remove/failure, multiplayer fixtures (MPPM/ParrelSync), build
@@ -1066,7 +1073,9 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   D3D11 mode, waits for the composed PNG and the player exit, validates the PNG
   header, and reports image/launch metadata. It does not require a supervisor
   worker; windows that fail to exit are stopped and the error includes the log
-  tail. Verified (12 assertions) with a built Windows player; evidence:
+  tail. MCP `mano_preview_runtime` with `playerExe` reuses the same helper player
+  contract and labels the image `composedGameView:true`. Verified (17 assertions,
+  CLI and MCP) with a built Windows player; evidence:
   `docs/evidence/phase-8/player-capture-helper-smoke.json`; Rust checks:
   `docs/evidence/phase-9/rust-checks-player-capture.json` (fmt/Clippy, 77/77
   tests, release 1m42s). `manou doctor --json` now reports

@@ -181,17 +181,20 @@ tests or benchmarks. Statuses are explicit.
   `docs/evidence/phase-6/player-frame-smoke.json`.
 - This is now productized for capture, not interaction: the Unity package ships
   `Runtime/ManoPlayerCapture.cs` (assembly `Mano.UnityMcp.Runtime`), activated
-  by `-manoCapturePath`/`-manoCaptureFrames`, and `manou player capture` launches
-  a helper-built player in windowed D3D11 mode, waits for the composed PNG and
-  verifies exit. Evidence: `docs/evidence/phase-8/player-capture-helper-smoke.json`
-  (12 assertions, 320x1080, magenta corner, blue uGUI center). Player builds
-  made before the helper was added must be rebuilt.
-- `mano_preview_runtime` therefore remains an offscreen `Camera.Render` capture
-  labeled `runtimeFrame:true` and `composedGameView:false`; it must never claim
-  to be a composed player frame from that capture path. Requests for interactive
-  mode still return a structured `mode_required`/`interactive_player` handoff
-  instead of opening a window. Interactive input/long-running player control
-  remains pending.
+  by `-manoCapturePath`/`-manoCaptureFrames`; `manou player capture` and MCP
+  `mano_preview_runtime` with `playerExe` launch a helper-built player in
+  windowed D3D11 mode, wait for the composed PNG and verify exit. The MCP player
+  path returns an image block labeled `kind:"player-frame-capture"`,
+  `composedGameView:true`, `playerFrame:true`; the default editor Play Mode path
+  remains `composedGameView:false`. Evidence:
+  `docs/evidence/phase-8/player-capture-helper-smoke.json` (17 assertions,
+  320x1080, magenta corner, blue uGUI center). Player builds made before the
+  helper was added must be rebuilt.
+- `mano_preview_runtime` must never claim a composed player frame from its
+  editor `Camera.Render` path; only the explicit `playerExe` path is labeled
+  composed. Requests for interactive mode still return a structured
+  `mode_required`/`interactive_player` handoff instead of opening a window.
+  Interactive input/long-running player control remains pending.
 
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local

@@ -22,9 +22,14 @@
     "CLI image dimensions match the actual PNG",
     "captured player frame corner is magenta (got 255,0,255)",
     "captured player frame center is blue from the scene uGUI overlay (got 0,0,255)",
-    "captured frame contains both camera and overlay pixels"
+    "captured frame contains both camera and overlay pixels",
+    "MCP initialize identifies mano-unity for player capture",
+    "MCP mano_preview_runtime player mode returned a non-error result",
+    "MCP player capture returned an image/png block",
+    "MCP player capture metadata distinguishes the composed player frame and helper",
+    "MCP player capture image contains the same magenta camera and blue overlay pixels"
   ],
-  "assertionsPassed": 12,
+  "assertionsPassed": 17,
   "build": {
     "result": "Succeeded",
     "totalErrors": 0,
@@ -67,6 +72,50 @@
     },
     "note": "The scene contains an editor-authored magenta camera and blue uGUI overlay; the runtime helper added by the Mano Unity package captured the composed frame and quit the player."
   },
+  "mcpPlayerCapture": {
+    "tool": "mano_preview_runtime",
+    "arguments": {
+      "project": "phase5-upm-fixture",
+      "playerExe": "<capture-player-exe>",
+      "size": "320x180",
+      "playerFrames": 2,
+      "playerTimeoutMs": 60000
+    },
+    "image": {
+      "width": 320,
+      "height": 1080
+    },
+    "pixels": {
+      "corner": [
+        255,
+        0,
+        255
+      ],
+      "center": [
+        0,
+        0,
+        255
+      ]
+    },
+    "metadata": {
+      "kind": "player-frame-capture",
+      "source": "ScreenCapture from an explicit windowed D3D11 standalone player via the Mano runtime helper",
+      "runtimeFrame": true,
+      "playerFrame": true,
+      "composedGameView": true,
+      "interactive": false,
+      "project": "phase5-upm-fixture",
+      "player": "ManoHelperCapture.exe",
+      "requestedSize": "320x180",
+      "capturedSize": "320x1080",
+      "playerFrames": 2,
+      "playerTimeoutMs": 60000,
+      "playerExitCode": 0,
+      "helper": "mano-runtime-capture",
+      "emitsPngImageBlock": true
+    },
+    "note": "The playerExe mode launches the explicit player host-side and does not require a project worker lease; project is retained for metadata."
+  },
   "steps": [
     {
       "tool": "unity_scene_new",
@@ -86,13 +135,13 @@
     {
       "tool": "unity_build",
       "isError": false,
-      "resultBytes": 368
+      "resultBytes": 367
     }
   ],
   "playerLaunchNote": "The player is launched explicitly in windowed D3D11 mode; a short-lived player window appears and auto-exits. No Unity Editor window is opened.",
   "knownLimitations": [
     "Only StandaloneWindows64 on Windows 11 with Unity 6000.6.0f1 and forced D3D11 is verified.",
     "The player must be rebuilt after the Mano Unity package runtime helper is added; older players without the helper time out and are stopped by the CLI.",
-    "This is a host-side player capture command, not an MCP tool or interactive input driver."
+    "Player capture is exposed through the CLI and the MCP `mano_preview_runtime` playerExe mode; interactive input driving is still not implemented."
   ]
 }

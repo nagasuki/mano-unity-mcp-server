@@ -42,7 +42,7 @@ manou MCP/CLI executor ──► per-user supervisor daemon (named pipe, token a
 | MCP `resources/list` + `resources/read` routed by `_meta.project` to a managed batch worker, no GUI editor | real `manou mcp serve` stdio process | `docs/evidence/headless/mcp-resource-routing-smoke.json` |
 | MCP stdio UI Toolkit prefab+scene preview via `PanelSettings.targetTexture`, blue background and yellow Label pixels at two sizes | MCP `mano_preview_ui` auto-detect + deferred route on batch-gpu worker | `docs/evidence/phase-6/ui-toolkit-preview.json` |
 | MCP stdio runtime preview: edit-time black frame, Play Mode Start() changes camera to magenta, runtime capture at 320x180, Play Mode stopped and scene hash unchanged | MCP `mano_preview_runtime` on batch-gpu worker | `docs/evidence/phase-6/runtime-preview-smoke.json` |
-| Composed player frame: built player with shipped Mano runtime helper, explicit windowed D3D11 launch, magenta camera + blue uGUI overlay, clean exit | `manou player capture` + Unity package `Mano.UnityMcp.Runtime` helper | `docs/evidence/phase-8/player-capture-helper-smoke.json` |
+| Composed player frame: built player with shipped Mano runtime helper, explicit windowed D3D11 launch, magenta camera + blue uGUI overlay, clean exit, via CLI and MCP playerExe mode | `manou player capture` and MCP `mano_preview_runtime` + Unity package `Mano.UnityMcp.Runtime` helper | `docs/evidence/phase-8/player-capture-helper-smoke.json` |
 | Native StandaloneWindows64 Release build through `unity_build`: 0 errors, player exe + Data produced (191 files, ~100 MB); empty scene list returns an error and writes no executable | `manou call unity_build --project ...` on batch-gpu worker | `docs/evidence/phase-8/windows-build-smoke.json` |
 | Built player launched and captured its own composed frame (magenta camera + blue uGUI overlay) via ScreenCapture; required explicit windowed D3D11 run, batchmode wrote black | fixture player harness (`scripts/headless-player-frame-smoke.mjs`; brief player window, no Editor GUI) | `docs/evidence/phase-6/player-frame-smoke.json` |
 | Normal CI batch (`-batchmode -nographics -quit`) remains excluded from the managed bridge | direct Unity run | Phase-3 evidence |
@@ -282,6 +282,20 @@ missing-camera capture error still stops Play Mode that the tool entered.
 Batch-cpu returns structured `gpu_required` with `playModeRestored:true`
 (`docs/evidence/phase-6/runtime-nogpu-guard.json`). Evidence:
 `docs/evidence/phase-6/runtime-preview-smoke.json`.
+- The same tool has an explicit **player mode** selected by `playerExe` (plus
+  optional `playerFrames`/`playerTimeoutMs`). The MCP server launches the
+  helper-built player host-side in windowed D3D11 mode, waits for its PNG and
+  exit, and returns an image block with `manoPreview.kind:"player-frame-capture"`,
+  `runtimeFrame:true`, `playerFrame:true`, `composedGameView:true`,
+  `interactive:false`, `project`, `player`, `requestedSize`, `capturedSize`,
+  `playerFrames`, `playerTimeoutMs`, `playerExitCode` and `helper`. A project is
+  optional in this mode and no project worker lease is used. The player must be
+  rebuilt with the Mano Unity package runtime helper; verify with
+  `mano_preview_runtime` + `playerExe` and 320x180 requested size (captured size
+  can differ if the window/driver changes resolution). This path is distinct from
+  the offscreen editor camera mode and must not mix metadata. Evidence: the same
+  shipped-helper smoke includes an MCP playerExe call with 320x1080 magenta/blue
+  pixels (`docs/evidence/phase-8/player-capture-helper-smoke.json`).
 - Composed-frame probe: ScreenCapture via upstream `unity_screenshot_game`
   returned its scheduling message in the batch Play Mode worker but produced no
   file after 3 seconds. A built player confirmed the separate explicit-player
@@ -292,10 +306,12 @@ Batch-cpu returns structured `gpu_required` with `playModeRestored:true`
   ships a runtime capture helper (`Runtime/ManoPlayerCapture.cs`, assembly
   `Mano.UnityMcp.Runtime`), and `manou player capture` launches a helper-built
   player, waits for the captured PNG, and verifies the player exit. Verified with
-  a scene authored in the Editor and a built player: **12 assertions**, image
-  320x1080, corner `[255,0,255]`, center `[0,0,255]`. `mano_preview_runtime`
-  itself still returns an offscreen camera render and does not claim composed
-  frames. Evidence: `docs/evidence/phase-6/screencapture-batch-probe.json`,
+  a scene authored in the Editor and a built player: **17 assertions** across
+  the CLI and MCP player modes, image 320x1080, corner `[255,0,255]`, center
+  `[0,0,255]`. `mano_preview_runtime` without `playerExe` still returns an
+  offscreen camera render and does not claim composed frames; with `playerExe`
+  it returns the composed player frame and labels it `composedGameView:true`.
+  Evidence: `docs/evidence/phase-6/screencapture-batch-probe.json`,
   `docs/evidence/phase-6/player-frame-smoke.json`, and
   `docs/evidence/phase-8/player-capture-helper-smoke.json`.
 
@@ -319,9 +335,16 @@ manou player capture --exe Build/MyGame.exe --out ./captures --width 1280 --heig
   project lease. Reset/hidden/stale capture files are removed by the helper and
   the CLI. A player without the helper (or an incompatible build) times out and
   is stopped by the CLI; the error includes the player log tail.
+- The same helper-built player can be captured through MCP
+  `mano_preview_runtime` with `playerExe` (optionally `playerFrames` and
+  `playerTimeoutMs`); it returns a PNG image block and
+  `composedGameView:true`/`playerFrame:true` metadata. The MCP smoke in
+  `scripts/headless-player-capture-smoke.mjs` verifies both the CLI and MCP
+  paths (17 assertions total).
 - Verified on Windows 11 x64, Unity 6000.6.0f1, StandaloneWindows64 Release:
-  12 assertions, 320x1080 image, magenta camera corner and blue uGUI overlay
-  center, exit code 0, no lingering player window. Evidence:
+  17 assertions across CLI and MCP player capture, 320x1080 image, magenta
+  camera corner and blue uGUI overlay center, exit code 0, no lingering player
+  window. Evidence:
   `docs/evidence/phase-8/player-capture-helper-smoke.json`. Only D3D11/windowed
   mode is verified; batchmode player capture produced black pixels.
 
