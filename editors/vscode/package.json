@@ -1,0 +1,64 @@
+{
+  "name": "mano-unity-mcp",
+  "displayName": "Mano Unity MCP",
+  "description": "Lightweight workbench for the native Mano Unity MCP CLI: project picker, scene hierarchy, object inspector, console, previews and doctor.",
+  "version": "0.1.0",
+  "publisher": "mano-studio",
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "manoUnityMCP.selectProject",
+        "title": "Mano: Select Project"
+      },
+      {
+        "command": "manoUnityMCP.showHierarchy",
+        "title": "Mano: Show Hierarchy"
+      },
+      {
+        "command": "manoUnityMCP.inspectObject",
+        "title": "Mano: Inspect Object"
+      },
+      {
+        "command": "manoUnityMCP.showConsole",
+        "title": "Mano: Show Console"
+      },
+      {
+        "command": "manoUnityMCP.previewScene",
+        "title": "Mano: Preview Scene"
+      },
+      {
+        "command": "manoUnityMCP.doctor",
+        "title": "Mano: Doctor"
+      }
+    ],
+    "configuration": {
+      "title": "Mano Unity MCP",
+      "properties": {
+        "manoUnityMCP.executablePath": {
+          "type": "string",
+          "default": "manou",
+          "description": "Path to the native manou executable."
+        },
+        "manoUnityMCP.previewSize": {
+          "type": "string",
+          "default": "1280x720",
+          "description": "Scene preview size as WIDTHxHEIGHT."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node test/run-tests.js"
+  }
+}

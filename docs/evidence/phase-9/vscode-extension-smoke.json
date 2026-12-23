@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "phase": 9,
+  "component": "vscode-extension-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "win32",
+    "node": "v26.13.0",
+    "extensionVersion": "0.1.0",
+    "vscodeEngine": "^1.85.0",
+    "host": "mocked VS Code API + fake CLI (no live VS Code host)"
+  },
+  "assertions": [
+    "extension exports activate/deactivate",
+    "activate returns a small API object",
+    "all contributed commands are registered",
+    "status bar starts with Select Project",
+    "project picker stores the selected project in workspace state",
+    "status bar shows the selected project",
+    "project picker calls manou project list --json",
+    "hierarchy command prints scene data",
+    "hierarchy command routes unity_scene_hierarchy through manou call",
+    "workbench output channel is shown",
+    "inspector command prints GameObject details",
+    "inspector command passes the prompted object path",
+    "console command prints Unity console messages",
+    "console command requests recent messages",
+    "scene preview command calls manou preview scene with size and output directory",
+    "scene preview opens the saved PNG when the user chooses Open",
+    "scene preview reports the saved preview",
+    "doctor command prints native runtime diagnostics",
+    "doctor command calls manou doctor --json",
+    "project picker can add and select a new project",
+    "add-project flow calls manou project add with the path",
+    "fake catalog contains the added project",
+    "command failures surface through showErrorMessage without rejecting"
+  ],
+  "assertionsPassed": 23,
+  "files": [
+    "editors/vscode/package.json",
+    "editors/vscode/extension.js",
+    "editors/vscode/lib/cli.js",
+    "editors/vscode/test/run-tests.js"
+  ],
+  "commands": [
+    "manoUnityMCP.selectProject",
+    "manoUnityMCP.showHierarchy",
+    "manoUnityMCP.inspectObject",
+    "manoUnityMCP.showConsole",
+    "manoUnityMCP.previewScene",
+    "manoUnityMCP.doctor"
+  ],
+  "knownLimitations": [
+    "Commands were exercised with a mocked VS Code API and a deterministic fake CLI; a live VS Code host, real extension activation, VSIX packaging and installation were not run.",
+    "Hierarchy/inspector/console requests use a fake tool payload in this test; native Unity worker execution for those three commands is covered by other Mano smokes, not this extension test.",
+    "The extension requires the native manou executable on PATH or via manoUnityMCP.executablePath; this validation did not perform a clean-machine installation."
+  ]
+}

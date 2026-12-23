@@ -1,0 +1,35 @@
+Mano Unity MCP Server
+=====================
+
+Mano Unity MCP is a derivative of AnkleBreaker Unity MCP.
+
+Powered by AnkleBreaker MCP
+
+Upstream projects
+-----------------
+Server:   https://github.com/AnkleBreaker-Studio/unity-mcp-server
+          Pinned baseline: v2.36.0, commit a669788cd367de7f0b7bfd657a66807a9156628a
+Plugin:   https://github.com/AnkleBreaker-Studio/unity-mcp-plugin
+          Pinned baseline: v2.41.5, commit 44f072f8f27042ce4f1d6642d8db7e5b11762247
+
+Upstream license
+----------------
+AnkleBreaker Open License v1.0. The complete upstream LICENSE is preserved
+unchanged in this repository. Copyright (c) 2024-2026 AnkleBreaker Consulting
+& AnkleBreaker Studio. All rights reserved.
+
+This derivative does not relicense the upstream work. The upstream license,
+copyright notices and attribution requirements continue to apply. In particular:
+- "Powered by AnkleBreaker MCP" (or "Made with AnkleBreaker MCP") must remain
+  visible in documentation/credits, with the upstream logo shown where
+  technically feasible.
+- Resale and commercial distribution restrictions in the upstream license apply.
+- The Rust rewrite is not a license circumvention.
+
+Mano modifications
+------------------
+Mano-specific code and documentation added to this derivative are identified in
+docs/DECISIONS.md and docs/PROGRESS.md. The original upstream history is
+preserved, with remotes pointing at the original repositories.
+
+Upstream logo: icon.png (preserved unmodified from the upstream server repository)

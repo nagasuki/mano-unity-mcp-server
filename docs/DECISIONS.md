@@ -248,6 +248,26 @@ tests or benchmarks. Statuses are explicit.
 - Evidence: `docs/evidence/phase-10/bench-smoke.json`,
   `docs/evidence/phase-10/rust-checks-bench.json`, `docs/BENCHMARK.md`.
 
+## D-017 — VS Code companion stays a thin CLI workbench
+- Status: source extension implemented and harness-tested (2026-12-24); VSIX
+  packaging and a live VS Code host install are still pending.
+- `editors/vscode/` is plain JavaScript with no npm runtime dependencies and
+  contributes six commands: Select Project, Show Hierarchy, Inspect Object,
+  Show Console, Preview Scene and Doctor. It uses a status bar item and the
+  **Mano Unity MCP** output channel, not a webview.
+- The extension calls the native `manou` executable via `execFile` (argv, no
+  shell), configured by `manoUnityMCP.executablePath`. Project selection is
+  stored in `workspaceState` (never as a global port/project); previews go under
+  the extension's global storage directory and open only when the user chooses
+  Open.
+- Its Node test drives activation and all commands with a mocked VS Code API
+  and deterministic fake CLI: 23 assertions cover command registration,
+  pick/add project, tool routing/args, output formatting, preview opening,
+  doctor and error handling. A live VS Code host, VSIX packaging/installation
+  and an actual worker-backed extension command run remain unverified.
+- Evidence: `docs/evidence/phase-9/vscode-extension-smoke.json`,
+  `editors/vscode/test/run-tests.js`, `editors/vscode/README.md`.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

@@ -30,7 +30,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
 | 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs, physics/particles, audio/globals, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material and sprite-atlas workflows verified (18+16+18+18+13+13+17+17+26+16 assertions); 73 advanced tools promoted (`verified` 193); terrain details/holes/grid, lighting/optional-package/debugger families remain pending |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); empty-scenes error path verified; other targets/variants, interactive input, PlayMode step/pause, async package ops, multiplayer and test pagination/cancellation pending |
-| 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build commands and release packaging are implemented (server+UPM zips, paired manifest, hashes, Node-free extracted CLI validated; `manou build` 14-assertion Windows release smoke); VS Code companion, installer/clean-machine rollback and project picker/inspector/console remain pending |
+| 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build/bench commands, release packaging and optional VS Code companion source (project picker/hierarchy/inspector/console/preview/doctor; 23 mocked-host assertions) are implemented; live VS Code host/VSIX install, installer/clean-machine rollback remain pending |
 | 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness (mock legacy + 5 ms-poll queue, optional warm batch-gpu worker reads); 41-assertion smoke with actual P50/P95/P99/variance/RSS; Node/GUI/batch-cpu/private-memory/1080p-capture/50-capture matrices and full release gate pending |
 
 ## Phase 0 — Fork, baseline, license and inventory
@@ -1348,9 +1348,20 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
     `cliBuild:true`.
   - Decisions: D-015. Remaining build targets/options, failures/aborts and
     build-cache behavior remain pending for Phase 8.
-- Still pending for Phase 9: VS Code companion, hierarchy/inspector/console
-  workbench surfaces, interactive player input/control, clean-machine
-  installer/uninstall/rollback exercise, and the release gate.
+- Added the optional VS Code companion source under `editors/vscode/`
+  (plain JavaScript, no webviews): Select Project (QuickPick plus `project
+  add` flow), Show Hierarchy, Inspect Object, Show Console, Preview Scene and
+  Doctor. It calls `manou` with `execFile` argv (no shell), stores the chosen
+  project in workspace state, and opens a preview PNG only on an explicit
+  **Open** action. Its Node harness (mocked VS Code API + deterministic fake
+  CLI) passes **23 assertions**: command registration, status bar, project
+  pick/add, tool args/routing, pretty output, preview opening, doctor and
+  error handling. Evidence: `docs/evidence/phase-9/vscode-extension-smoke.json`;
+  decision D-017. A live VS Code host, VSIX packaging/install and worker-backed
+  extension command execution remain unverified.
+- Still pending for Phase 9: VSIX packaging/live VS Code host validation,
+  interactive player input/control, clean-machine installer/uninstall/rollback
+  exercise, and the release gate.
  
 
 ### Phase 4 checkpoint — server
