@@ -1,6 +1,21 @@
+# Node oracle / developer tooling
 node_modules/
-.env
+oracle/node/node_modules/
 *.log
+.env
 *.mcpb
 .DS_Store
 Thumbs.db
+
+# Rust build output
+/target/
+**/*.rs.bk
+
+# Local disposable validation fixtures and generated oracle caches
+/.work/
+/.oracle-cache/
+/oracle/cache/
+
+# Local benchmark / profiler artifacts
+/bench-results/
+/target-criterion/

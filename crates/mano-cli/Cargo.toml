@@ -1,0 +1,29 @@
+[package]
+name = "mano-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "manou native CLI and single executable for Mano Unity MCP"
+
+[[bin]]
+name = "manou"
+path = "src/main.rs"
+
+[dependencies]
+clap.workspace = true
+mano-contracts.workspace = true
+mano-mcp.workspace = true
+mano-observability.workspace = true
+mano-registry.workspace = true
+mano-supervisor.workspace = true
+mano-transport.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+
+[dev-dependencies]
+mano-mock-bridge = { path = "../../tests/mock-bridge" }
+serde_json.workspace = true
+tokio.workspace = true

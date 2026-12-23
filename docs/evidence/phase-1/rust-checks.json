@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "phase": 1,
+  "component": "native-rust-server-cli",
+  "environment": {
+    "os": "Windows 11 (x64)",
+    "rust": "1.95.0 (59807616e 2026-04-14)",
+    "cargo": "1.95.0",
+    "hostToolchain": "1.95.0-x86_64-pc-windows-gnu",
+    "node": "v26.13.0 (oracle/test tooling only; not required by the native executable)",
+    "linkerNote": "MSVC Build Tools/link.exe absent on this host. GNU host toolchain + WinLibs MinGW-w64 16.2.0/binutils 2.47 (winget BrechtSanders.WinLibs.POSIX.UCRT) used via scripts/rust-env.ps1."
+  },
+  "commands": [
+    {
+      "command": ". ./scripts/rust-env.ps1; cargo fmt --all -- --check",
+      "exitCode": 0,
+      "result": "pass"
+    },
+    {
+      "command": ". ./scripts/rust-env.ps1; cargo clippy --workspace --all-targets --all-features -- -D warnings",
+      "exitCode": 0,
+      "result": "pass"
+    },
+    {
+      "command": ". ./scripts/rust-env.ps1; cargo test --workspace --all-features",
+      "exitCode": 0,
+      "result": "pass",
+      "tests": {
+        "total": 70,
+        "passed": 70,
+        "failed": 0,
+        "ignored": 0,
+        "breakdown": {
+          "mano-cli unit": 1,
+          "mano-cli stdio integration": 14,
+          "mano-contracts unit": 4,
+          "mano-mcp unit": 20,
+          "mano-mock-bridge unit": 1,
+          "mano-observability unit": 1,
+          "mano-registry unit": 10,
+          "mano-supervisor unit": 3,
+          "mano-transport unit": 16
+        }
+      }
+    },
+    {
+      "command": ". ./scripts/rust-env.ps1; cargo build --workspace --release",
+      "exitCode": 0,
+      "result": "pass",
+      "durationMs": 374000,
+      "artifact": "target/release/manou.exe",
+      "artifactBytes": 8161760
+    },
+    {
+      "command": "./scripts/test-no-node.ps1",
+      "exitCode": 0,
+      "result": "pass",
+      "detail": "Released manou.exe listed all 349 declared tools with Node/npm absent from PATH and only Windows system directories plus bundled MinGW runtime DLLs visible."
+    }
+  ],
+  "protocolAndSafetyCoverage": {
+    "mcpStdioFriends": {
+      "initialize": true,
+      "toolsList80": true,
+      "resourceListAndRead": true,
+      "stdoutJsonOnly": true
+    },
+    "transport": {
+      "queueProtocol2SubmitOnceScopedPolling": true,
+      "legacyFallback": true,
+      "cancellation": true,
+      "pollDeadlineOutcomeUnknownNoReplay": true,
+      "connectionRefusedStructuredError": true,
+      "httpResponseByteLimit": true,
+      "mcpResponseHardLimit": true,
+      "concurrentCalls": true
+    },
+    "stateAndDiscovery": {
+      "singleInstanceRegistryAutoSelect": true,
+      "projectContextInjectionOnceAndResourceRead": true,
+      "explicitPortRouting": true,
+      "agentStateBoundsAndEvictionUnitTests": true
+    }
+  },
+  "issues": [
+    "No real Unity Editor bridge was contacted by the Rust server yet in Phase 1; native Unity routes require Phase 3/5 fixtures.",
+    "Project-pinned CLI calls fail closed until the shared supervisor worker lifecycle is implemented in Phase 4.",
+    "The release binary is built with the GNU ABI on this host; an MSVC build remains unverified.",
+    "Only warmed implicit results are available so far; no benchmark suite was run (see docs/BENCHMARK.md)."
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "phase": 0,
+  "snapshot": "immutable git archive of upstream plugin v2.41.5",
+  "editor": "6000.6.0f1",
+  "os": "Windows 11",
+  "suites": [
+    {
+      "suite": "Health",
+      "exitCode": 0,
+      "passed": true,
+      "error": "",
+      "report": ".work/unity-baseline-extra-a/Health/Library/UnityMcpQueueHealthValidation.json"
+    },
+    {
+      "suite": "Undo",
+      "exitCode": 0,
+      "passed": true,
+      "error": "",
+      "report": ".work/unity-baseline-extra-a/Undo/Library/UnityMcpUndoValidation.json"
+    },
+    {
+      "suite": "Serialization",
+      "exitCode": 0,
+      "passed": true,
+      "error": "",
+      "report": ".work/unity-baseline-extra-a/Serialization/Library/UnityMcpSerializationValidation.json"
+    },
+    {
+      "suite": "RequestInput",
+      "exitCode": 0,
+      "passed": true,
+      "error": "",
+      "report": ".work/unity-baseline-extra-a/RequestInput/Library/UnityMcpRequestInputValidation.json"
+    },
+    {
+      "suite": "QueueAdmission",
+      "exitCode": 0,
+      "passed": true,
+      "error": "",
+      "report": ".work/unity-baseline-extra-a/QueueAdmission/Library/UnityMcpQueueAdmissionValidation.json"
+    },
+    {
+      "suite": "HttpDiagnostics",
+      "exitCode": 0,
+      "passed": true,
+      "error": "",
+      "report": ".work/unity-baseline-extra-a/HttpDiagnostics/Library/UnityMcpHttpDiagnosticsValidation.json"
+    },
+    {
+      "suite": "ResultRetention",
+      "exitCode": 0,
+      "passed": true,
+      "error": "",
+      "report": ".work/unity-baseline-extra-b/ResultRetention/Library/UnityMcpResultRetentionValidation.json"
+    },
+    {
+      "suite": "SessionRetention",
+      "exitCode": 0,
+      "passed": true,
+      "error": "",
+      "report": ".work/unity-baseline-extra-b/SessionRetention/Library/UnityMcpSessionRetentionValidation.json"
+    },
+    {
+      "suite": "RequestBody",
+      "exitCode": 0,
+      "passed": true,
+      "error": "",
+      "report": ".work/unity-baseline-extra-b/RequestBody/Library/UnityMcpRequestBodyValidation.json"
+    },
+    {
+      "suite": "RequestShutdown",
+      "exitCode": 0,
+      "passed": true,
+      "error": "",
+      "report": ".work/unity-baseline-extra-b/RequestShutdown/Library/UnityMcpRequestShutdownValidation.json"
+    },
+    {
+      "suite": "TestPagination",
+      "exitCode": 0,
+      "passed": true,
+      "error": "",
+      "report": ".work/unity-baseline-extra-b/TestPagination/Library/UnityMcpTestPaginationValidation.json"
+    },
+    {
+      "suite": "Dashboard",
+      "exitCode": 0,
+      "passed": true,
+      "error": "",
+      "report": ".work/unity-baseline-extra-b/Dashboard/Library/UnityMcpDashboardValidation.json"
+    },
+    {
+      "suite": "Packages",
+      "exitCode": 0,
+      "passed": true,
+      "error": "",
+      "report": ".work/unity-baseline-extra-b/Packages/Library/UnityMcpPackageManagerValidation.json"
+    },
+    {
+      "suite": "Testing",
+      "exitCode": 0,
+      "passed": true,
+      "error": "",
+      "report": ".work/unity-baseline-extra-b/Testing/Library/UnityMcpTestRunnerValidation.json"
+    }
+  ],
+  "allPassed": true,
+  "note": "Each suite ran in its own disposable Unity project. Logs/fixtures are intentionally ignored workspace data; this file is the sanitized summary."
+}

@@ -1,0 +1,21 @@
+//! Native MCP adapter and Native Unity tool executor.
+//!
+//! No JavaScript or Node process is started by this crate. Tool contracts come
+//! from the generated, checked-in manifests embedded by `mano-registry`.
+
+mod agent_flow;
+mod catalog;
+mod editing;
+mod executor;
+mod response;
+mod server;
+mod state;
+
+pub use executor::Runtime;
+pub use response::{
+    ResponseLimits, ToolOutput, ToolResponse, check_resource_response_bytes, format_result,
+    image_result_blocks, is_error_text, is_unknown_route_result, limit_tool_response,
+    looks_like_error_object, shape_console_log_result,
+};
+pub use server::{ManoMcpServer, run_stdio};
+pub use state::{AgentLease, AgentStateStore};

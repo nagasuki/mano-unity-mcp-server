@@ -1,0 +1,52 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/mano-contracts",
+    "crates/mano-registry",
+    "crates/mano-transport",
+    "crates/mano-supervisor",
+    "crates/mano-observability",
+    "crates/mano-mcp",
+    "crates/mano-cli",
+    "tests/mock-bridge",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "SEE LICENSE IN LICENSE"
+repository = "https://github.com/AnkleBreaker-Studio/unity-mcp-server"
+authors = ["Mano Studio contributors", "AnkleBreaker Studio (upstream)"]
+description = "Mano Unity MCP native supervisor, CLI and MCP server"
+
+[workspace.dependencies]
+base64 = "0.22.1"
+clap = { version = "4.6.10", features = ["derive", "env"] }
+futures-util = "0.3.34"
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "stream", "gzip", "deflate", "brotli", "query"] }
+rmcp = { version = "3.17.0", default-features = false, features = ["base64", "server", "transport-io"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = { version = "1.0", features = ["preserve_order"] }
+sha2 = "0.11.3"
+sysinfo = "0.40.5"
+thiserror = "2.0.23"
+time = { version = "0.3.55", features = ["parsing", "formatting"] }
+tokio = { version = "1.55.0", features = ["full"] }
+tokio-util = { version = "0.7.20", features = ["rt"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter", "fmt", "json"] }
+uuid = { version = "1.18", features = ["v4", "serde"] }
+
+mano-contracts = { path = "crates/mano-contracts" }
+mano-registry = { path = "crates/mano-registry" }
+mano-transport = { path = "crates/mano-transport" }
+mano-supervisor = { path = "crates/mano-supervisor" }
+mano-observability = { path = "crates/mano-observability" }
+mano-mcp = { path = "crates/mano-mcp" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "debuginfo"

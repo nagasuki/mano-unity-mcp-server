@@ -1,0 +1,19 @@
+//! Local-only transport used by the native MCP server.
+//!
+//! The pinned upstream HTTP bridge remains the on-wire compatibility layer. This
+//! crate ports its queue negotiation, retry-safety rules, response limits,
+//! instance discovery and Unity Hub invocation without a Node runtime.
+
+pub mod bridge;
+pub mod config;
+pub mod discovery;
+pub mod hub;
+
+pub use bridge::{BridgeClient, BridgeError};
+pub use config::Config;
+pub use discovery::{
+    DiscoverySnapshot, ProbeOutcome, ProbeStatus, bridge_identity, discover, discover_instances,
+    find_busy_registry_entries, is_registry_entry_stale, probe_default_port, probe_instance,
+    read_registry_file, same_project,
+};
+pub use hub::HubClient;

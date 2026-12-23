@@ -25,8 +25,9 @@ const argValue = (name, fallback) => {
   const i = args.indexOf(name);
   return i >= 0 && args[i + 1] ? args[i + 1] : fallback;
 };
-const PLUGIN = resolve(argValue("--plugin", join(ROOT, "..", "mano-unity-mcp-plugin")));
-const OUT = resolve(argValue("--out", join(ROOT, "manifests")));
+const REPO_ROOT = join(ROOT, "..", "..");
+const PLUGIN = resolve(argValue("--plugin", join(REPO_ROOT, "..", "mano-unity-mcp-plugin")));
+const OUT = resolve(argValue("--out", join(REPO_ROOT, "manifests")));
 
 const BASELINE = {
   generatedAt: "2026-12-23T00:00:00Z",

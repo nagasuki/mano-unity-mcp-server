@@ -1,0 +1,15 @@
+[package]
+name = "mano-registry"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Generated upstream tool/route registry, aliases and gateway rules for Mano Unity MCP"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

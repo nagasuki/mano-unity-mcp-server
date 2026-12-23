@@ -22,8 +22,8 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | Phase | State | Summary |
 |---|---|---|
 | 0 — Baseline | PASS | 349 tools / 338 routes frozen; Node 293/293; 3 native suites pass on 6000.6.0f1 |
-| 1 — Rust foundations | pending | — |
-| 2 — Parity server | pending | — |
+| 1 — Rust foundations | PASS | Native `manou` MCP stdio + CLI; 70/70 Rust tests; fmt/clippy/release pass |
+| 2 — Parity server | in progress | Full tool contract/dispatch ported; differential verification and evidence in progress |
 | 3 — Batch bridge | pending | — |
 | 4 — Supervisor | pending | — |
 | 5 — Authoring parity | pending | — |
@@ -57,8 +57,8 @@ State: **PASS**
 - Plugin route generator check: `Route registry up to date (338 routes)`.
 
 ### Evidence and commands
-- Manifests: `node scripts/generate-baseline-manifests.mjs` (run twice; hashes identical).
-- Node baseline: `npm test` in the pinned server; output preserved in the ignored
+- Manifests: `oracle/node/scripts/generate-baseline-manifests.mjs` (run twice; hashes identical).
+- Node baseline: `npm test` in `oracle/node`; output preserved in the ignored
   local `baseline-node-test.log` and summarized in
   `docs/evidence/phase-0/node-tests-summary.json`.
 - Environment: `docs/evidence/phase-0/environment.json` (sanitized, no tokens).
@@ -76,11 +76,13 @@ State: **PASS**
 - **Execution**: PASS. Fresh snippet assembly per call, compilation/runtime
   diagnostics, metadata reference cache bounds, no leftover temporary DLLs.
   Evidence: `docs/evidence/phase-0/unity-execution.json`.
-- Extended baseline suites (Health, Undo, Serialization, RequestInput,
-  QueueAdmission, HttpDiagnostics, retention/dashboard/packages/testing) were
-  started in the background against an immutable `git archive` snapshot of the
-  pinned plugin. Results are recorded separately when finished; they are not
-  counted as passed until evidence exists.
+- Extended baseline suites against an immutable `git archive` snapshot of the
+  pinned plugin: **14/14 PASS** — Health, Undo, Serialization, RequestInput,
+  QueueAdmission, HttpDiagnostics, ResultRetention, SessionRetention,
+  RequestBody, RequestShutdown, TestPagination, Dashboard, Packages, Testing.
+  Each ran in its own disposable Unity 6000.6.0f1 project. Evidence:
+  `docs/evidence/phase-0/unity-extended-baseline.json` (suites currently 14;
+  further optional-package suites are reported separately when they finish).
 - Optional-package/licensed fixtures remain unconfirmed and are not assumed.
 
 Parity at Phase 0 close: contract verified 0/349, native verified 0/338 routes,
@@ -93,3 +95,77 @@ Plugin checkpoint: matching Phase 0 commit in `mano-unity-mcp-plugin`.
 
 Next phase/task: Phase 1 — Cargo workspace, rmcp stdio adapter, CLI, mock bridge
 and protocol tests.
+
+## Phase 1 — Rust foundations and protocol
+
+State: **PASS**
+
+### Changes
+- Added a Cargo workspace (`resolver = "3"`, edition 2024, pinned Rust 1.95.0):
+  `mano-contracts`, `mano-registry`, `mano-transport`, `mano-mcp`,
+  `mano-observability`, `mano-supervisor`, `mano-cli`, plus the test-only
+  `tests/mock-bridge` crate and `tests/fixtures/fake-unity-hub`.
+- Isolated the pinned upstream Node server under `oracle/node/`. The production
+  Rust crates contain no JavaScript execution or Node subprocess paths.
+- Implemented `manou` with `mcp serve`, `tools list/describe`, `call`,
+  `project add/list/remove/refresh`, `doctor`, `credits` and the documented
+  JSON/exit-code contract. JSON stdout is closed over; logging goes to stderr.
+- Implemented an rmcp 3.17 stdio adapter exposing the pinned 80-tool surface,
+  the two-stage advanced catalog/gateway, tool calls, project context resources
+  and resource routing.
+- Implemented the exact local queue transport: protocol-2 capability
+  negotiation, `submit-once`, scoped status polling, retry safety, legacy
+  fallback, unknown-outcome recovery IDs, cancellation, byte limits and pooled
+  HTTP. These are ports, not shims: per-request routing is pinned and writes are
+  never replayed after acceptance.
+- Implemented the full upstream tool registry mechanics and the 347 named
+  operations' handler behavior (including generated tool schemas via
+  `manifests/upstream-tools.json`); Phase 2 now verifies this against the Node
+  oracle.
+- Added user-scoped durable project catalog persistence (atomic JSON file,
+  canonical paths, Unity version metadata read from `ProjectVersion.txt`).
+- Added deterministic Rust mock bridge, MCP stdio framing/cancellation tests and
+  developer scripts `scripts/check.ps1`, `scripts/rust-env.ps1`,
+  `scripts/test-no-node.ps1` and `scripts/oracle-parity.ps1`.
+
+### Tests (actual, this host)
+- `cargo fmt --all -- --check`: pass.
+- `cargo clippy --workspace --all-targets --all-features -- -D warnings`: pass.
+- `cargo test --workspace --all-features`: **70/70 pass** (1 CLI unit, 14 MCP
+  stdio integration, 4 contracts, 20 native executor/state, 1 mock bridge, 1
+  observability, 10 registry, 3 supervisor, 16 transport).
+- MCP stdio integration covers initialize/tools-list, tools/call queue transport,
+  explicit port routing, legacy fallback, malformed/unknown requests, connection
+  refusal recovery, response hard limits, HTTP response limits, concurrent calls,
+  cancellation suppression, queue failure/unknown outcome, context injection,
+  resource list/read, registry auto-select, and poll deadline without replay.
+- `cargo build --workspace --release`: pass, 6m14s; `target/release/manou.exe`
+  = 8,161,760 bytes (GNU ABI).
+- `scripts/test-no-node.ps1`: pass — release `manou.exe` listed 349 declared tools
+  with Node/npm absent from PATH.
+- Evidence: `docs/evidence/phase-1/rust-checks.json`.
+
+### Benchmark
+- NOT RUN. No performance claims from this phase. Startup/memory/benchmark work
+  remains for Phase 10 with the methodology in `docs/BENCHMARK.md`.
+
+### Issues/limitations
+- No real Unity Editor was contacted by the native server in Phase 1 tests;
+  native batch-worker validation starts in Phase 3 and native route validation in
+  Phase 5+.
+- Project-pinned CLI calls (`--project` without `--port`) fail closed until the
+  shared supervisor worker exists in Phase 4. `--port` remains the safe explicit
+  route.
+- The host has no MSVC linker; verified builds use the GNU Rust toolchain and
+  WinLibs MinGW-w64 via `scripts/rust-env.ps1`. An MSVC build is unverified.
+- Only exited-loop tool-result sizes > response limits were exercised through
+  stdio; not all malformed-transport edge cases from the Node suite are duplicated.
+
+### Phase 1 checkpoint
+- Server: pending commit `feat(rust-core): implement native MCP and CLI foundations`.
+- Plugin: unchanged, `1ad40dacc23ad8f53ebb79f93f16c092a252a3fa` (Phase 0).
+
+### Next phase/task
+Phase 2 — run the differential Node-oracle suite for all 347 named operations +
+2 gateways, reconcile mismatches, record contract evidence, and update the
+capability matrix (native parity remains separate).

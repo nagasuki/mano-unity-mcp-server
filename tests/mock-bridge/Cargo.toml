@@ -1,0 +1,16 @@
+[package]
+name = "mano-mock-bridge"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Protocol-faithful mock of the Unity Editor HTTP/queue bridge for native tests"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+reqwest.workspace = true
