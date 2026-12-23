@@ -25,9 +25,9 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 1 — Rust foundations | PASS | Native `manou` MCP stdio + CLI; 70/70 Rust tests; fmt/clippy/release pass |
 | 2 — Parity server | IN_PROGRESS | Contract port complete: differential 349/349, focused 36/36; GUI-mode old-plugin smoke pending authorization |
 | 3 — Batch bridge | PASS (batch scope) | Plugin managed worker: manifest/nonce/PID/start/project/Unity identity; 10 cold `batch-gpu` launches; Phase-6 addendum verified a `batch-cpu` (`-nographics`) worker and the graphics-null capture guard; GUI regression pending |
-| 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and seven additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene preview); compile-error/reload recovery verified; full action-error matrix still partial |
+| 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and eight additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene preview/ui prefab preview); compile-error/reload recovery verified; full action-error matrix still partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
-| 6 — Preview | IN_PROGRESS | `mano_preview_scene` verified via MCP: PNG at 720p/1080p/1440p/4K/ultrawide with decoded pixels, camera state restored, scene hash unchanged, 50 warmed captures RSS-bounded; `batch-cpu` capture returns structured `gpu_required`; UI/TMP/UI Toolkit, runtime/interactive preview and caching tests pending |
+| 6 — Preview | IN_PROGRESS | `mano_preview_scene` verified via MCP: PNG at 720p/1080p/1440p/4K/ultrawide with decoded pixels, camera state restored, scene hash unchanged, 50 warmed captures RSS-bounded; `batch-cpu` capture returns structured `gpu_required`; `mano_preview_ui` uGUI prefab slice verified (2 viewports, magenta swatch + legacy Text pixels, unchanged prefab/scene hashes); UI scene/TMP/UITK, runtime/interactive preview and caching tests pending |
 | 7 — Advanced parity | pending | — |
 | 8 — Execution parity | pending | — |
 | 9 — Workbench | pending | — |
@@ -565,7 +565,7 @@ scenes/prefabs. A managed Unity batch worker process is used under the hood
   evidence in the coverage report, plus additive Mano tools recorded after
   implementation/exposure: six stay `implemented_unverified` and
   `mano_preview_scene` is verified in Phase 6. The remaining 233 upstream tools
-  and 2 special route entries stay `implemented_unverified`; 4 reserved
+  and 2 special route entries stay `implemented_unverified`; 3 reserved
   later-phase Mano tools stay `unverified` (see the additive Mano tools and
   Phase 6 sections).
 
@@ -589,12 +589,12 @@ scenes/prefabs. A managed Unity batch worker process is used under the hood
 - Capability matrix after promotion:
   - `verified: 115` (all in `batch-gpu`, Unity 6000.6.0f1 / plugin 2.42.0),
   - `blocked: 1` (`unity_selection_focus_scene_view`, GUI SceneView required),
-  - after promoting `mano_preview_scene` in Phase 6: `verified: 116`,
-    `implemented_unverified: 241`, `unverified: 4`, `blocked: 1`, total `362`.
+  - after Phase-6 preview and UI-prefab verification: `verified: 116`,
+    `implemented_unverified: 242`, `unverified: 3`, `blocked: 1`, total `362`.
   - `docs/CAPABILITY_MATRIX.md` regenerated. The six management additive Mano
-    tools remain `implemented_unverified` (partial action coverage) and are
-    evidenced by the MCP stdio smoke; `mano_preview_scene` is verified with
-    `docs/evidence/phase-6/scene-preview-smoke.json`.
+    tools and `mano_preview_ui` remain `implemented_unverified` (partial action
+    coverage) and are evidenced by the MCP stdio smokes; `mano_preview_scene`
+    is verified with `docs/evidence/phase-6/scene-preview-smoke.json`.
 - The GUI-only route now returns structured `mode_required` data
   (`requiredMode: gui`, reason, safe alternative), and the CLI maps structured
   `mode_required`/`gui_required`/`package_required`/`version_required` tool
@@ -649,16 +649,16 @@ scenes/prefabs. A managed Unity batch worker process is used under the hood
 - Rust workspace after this change: fmt, Clippy `-D warnings`, **76/76 tests**
   and release build (`cargo build --workspace --release`, 1m33s) pass.
   Evidence: `docs/evidence/headless/rust-checks-mcp-routing.json`.
-- The additive Mano management tools were subsequently exposed in MCP
-  `tools/list`; see the next section. `_meta.project` handles tool execution and
-  test jobs headlessly, and MCP clients can also call `mano_project`,
-  `mano_worker`, `mano_resources`, `mano_daemon`, `mano_capabilities`,
-  `mano_compile` and `mano_preview_scene` directly.
+- The additive Mano tools were subsequently exposed in MCP `tools/list`; see the
+  next section. `_meta.project` handles tool execution and test jobs headlessly,
+  and MCP clients can also call `mano_project`, `mano_worker`, `mano_resources`,
+  `mano_daemon`, `mano_capabilities`, `mano_compile`, `mano_preview_scene` and
+  `mano_preview_ui` directly.
 
-### Additive Mano management tools exposed through MCP
+### Additive Mano tools exposed through MCP
 
-- MCP `tools/list` now returns **87 tools**: the pinned 80 upstream tools remain
-  byte-for-byte unchanged, followed by seven additive Mano tools present in
+- MCP `tools/list` now returns **88 tools**: the pinned 80 upstream tools remain
+  byte-for-byte unchanged, followed by eight additive Mano tools present in
   `manifests/mano-tools.json`:
   - `mano_project`: catalog `add`, `list`, `remove`, `refresh`.
   - `mano_worker`: `start`, `stop`, `status`, `restart`, `switch`; `drain` returns
@@ -669,31 +669,36 @@ scenes/prefabs. A managed Unity batch worker process is used under the hood
   - `mano_capabilities`: embedded matrix summary, blocked entries, tool counts.
   - `mano_compile`: waits for compile and returns diagnostics; `baseline`
     comparison is rejected as not implemented rather than silently ignored.
-  - `mano_preview_scene` (Phase 6 first slice): native offscreen camera preview
-    returned as an MCP image block plus provenance metadata; `approximateOverlay`
-    is explicitly rejected.
-- The four later-phase reserved tools (`mano_preview_ui`,
-  `mano_preview_runtime`, `mano_doctor`, `mano_benchmark`) remain unexposed until
-  implemented. The contract-only updater and tools-list tests explicitly allow
-  only these seven additive names.
-- MCP stdio smoke (real `manou mcp serve`, 2026-12-23) verified all seven additive
+  - `mano_preview_scene`: native offscreen camera preview returned as an MCP
+    image block plus provenance metadata; `approximateOverlay` is explicitly
+    rejected.
+  - `mano_preview_ui` (Phase 6): native uGUI prefab preview; for each requested
+    size returns an MCP PNG image block + `ui-prefab-capture` metadata. Scene
+    input, non-default state variants and UI Toolkit are not implemented and are
+    rejected or documented as pending.
+- The three later-phase reserved tools (`mano_preview_runtime`, `mano_doctor`,
+  `mano_benchmark`) remain unexposed until implemented. The contract-only
+  updater and tools-list tests explicitly allow only these eight additive names.
+- MCP stdio smoke (real `manou mcp serve`, 2026-12-23) verified all eight additive
   tools over the same session that did scene/prefab edits, native previews at
-  five sizes and an EditMode test: `tools/list` = 80 upstream + 7 Mano;
-  `mano_project list/refresh`, `mano_worker status`, `mano_resources` (process
-  tree/RSS), `mano_daemon status`, `mano_capabilities`, `mano_compile` and
-  `mano_preview_scene` all succeeded. **24 calls, 45 assertions, EditMode job
-  succeeded (1 passed, 0 failed)**. Evidence:
+  five sizes, 50 warmed captures, color assertions, batch-cpu no-GPU guard and
+  an EditMode test: `tools/list` = 80 upstream + 8 Mano; `mano_project
+  list/refresh`, `mano_worker status/switch`, `mano_resources` (process tree/RSS),
+  `mano_daemon status`, `mano_capabilities`, `mano_compile` and
+  `mano_preview_scene` all succeeded. **40 recorded steps, 58 assertions,
+  EditMode job succeeded (1 passed, 0 failed)**. Evidence:
   `docs/evidence/headless/mcp-project-routing-smoke.json` and
   `docs/evidence/phase-6/scene-preview-smoke.json`.
-- Rust workspace checks after adding the tools and preview: fmt, Clippy
-  `-D warnings`, **77/77 tests** and release build (1m51s) pass. Evidence:
-  `docs/evidence/headless/rust-checks-mano-tools.json` (77 tests) and
-  `docs/evidence/phase-6/rust-checks-preview.json`.
+- Dedicated UI preview smoke: **21 assertions / 2 image blocks**. Evidence:
+  `docs/evidence/phase-6/ui-prefab-preview-smoke.json`.
+- Rust workspace checks after adding the tools/previews: fmt, Clippy
+  `-D warnings`, **77/77 tests** and release build (1m29s) pass. Evidence:
+  `docs/evidence/phase-6/rust-checks-ui-preview.json`.
 - Node-vs-Rust differential oracle re-run with the additive tool filter:
   **349/349 tools, 36/36 focused cases, 3/3 checks pass**
   (`docs/evidence/phase-2/differential-report.json`). The differential's
   `tools-list` check compares only the 80 pinned upstream tools and separately
-  requires exactly the seven implemented Mano names.
+  requires exactly the eight implemented Mano names.
 
 ## Phase 6 — Native previews (in progress)
 
@@ -731,10 +736,44 @@ MCP stdio:
   `code:"gpu_required", requiredMode:"batch-gpu"` with a safe alternative and no
   image. Plugin guards all offscreen capture entry points. Evidence:
   `docs/evidence/phase-6/no-gpu-capture.json`.
-- MCP smoke total after the no-GPU phase: **40 recorded steps / 57 assertions**.
-- Still required for Phase 6: UI/TMP + UI Toolkit isolated previews at explicit
-  viewport sizes, runtime actual-frame capture/interactive player path,
-  caching/cleanup, and URP/HDRP verification matrices.
+- MCP smoke total after the no-GPU phase: **40 recorded steps / 58 assertions**
+  after the UI tool was added to the 88-tool surface.
+
+### Native uGUI prefab preview (`mano_preview_ui`, first slice)
+
+- Additive bridge route `preview/ui` (plugin `MCPPreviewCommands`, **341 total
+  plugin routes** = 338 upstream + 3 Mano additive) and MCP tool
+  `mano_preview_ui`. The tool accepts `project`, `prefab`, `sizes` (1..8 size
+  strings, total <= 67,108,864 pixels) and default `state`; it acquires project
+  leases and returns one PNG image block + metadata per requested size.
+- Native isolation: the plugin creates a temporary additive scene, makes it
+  active only for the capture, instantiates the prefab copy there, converts
+  active ScreenSpaceOverlay canvases on that copy to ScreenSpaceCamera with a
+  private preview camera, forces canvas/layout (+ optional TMP mesh rebuild by
+  reflection), renders to a real RenderTexture, destroys the preview objects,
+  restores RenderTexture.active/previous active scene and closes the scene
+  without saving. Source prefab and scene are never saved or rewritten.
+- Verified via real MCP stdio (`scripts/headless-ui-preview-smoke.mjs`,
+  **21 assertions**):
+  - `sizes:["320x180","1280x720"]` returned exactly **2 PNG image blocks** with
+    decoded IHDR 320x180 and 1280x720; each has `manoPreview.kind =
+    "ui-prefab-capture"`, `runtimeFrame:false`, prefab path and requestedSize.
+  - 1280x720: corner pixel black `[0,0,0]`; 640x360 centered magenta Image
+    interior `[255,0,255]`; centered legacy `UI Text` produced **220 sampled
+    white pixels** in the label region.
+  - 320x180: the same centered swatch covers the viewport; corner decoded
+    `[255,0,255]`, proving viewport-dependent rendering.
+  - saved current scene still contains `PreviewCanvas` and no preview-only
+    objects; prefab and scene SHA-256 values are unchanged; missing prefab
+    returns structured `asset_not_found`; non-default state and scene input
+    are rejected as not implemented (not silently ignored).
+- Evidence: `docs/evidence/phase-6/ui-prefab-preview-smoke.json`. Matrix:
+  `mano_preview_ui` = `implemented_unverified` (prefab path tested, TMP/UITK,
+  scene input and state variants not yet verified).
+- Still required for Phase 6: scene UI input, non-default presenter states,
+  TMP and UI Toolkit isolated previews, runtime actual-frame
+  capture/interactive player path, preview caching/cleanup, and URP/HDRP
+  verification matrices.
 - Discovered and fixed while adding the color probe: a dirty scene before an
   EditMode run makes Unity Test Framework call
   `SaveCurrentModifiedScenesIfUserWantsTo`, which blocks the batch worker on a
@@ -744,8 +783,9 @@ MCP stdio:
   `isError=true` / `code=scene_dirty` in 60 s timeout; after `unity_scene_save`
   the same test job succeeded 1 passed / 0 failed. Evidence:
   `docs/evidence/headless/test-runner-dirty-scene-guard.json`.
-- New additive tool and preview smoke increased MCP tools/list to 87; the MCP
-  stdio integration test for additive tools expects 7 implemented Mano tools.
+- Additive preview work increased MCP tools/list to **88**; the MCP stdio
+  integration test for additive tools expects 8 implemented Mano tools, and
+  the differential tools-list check allows exactly those eight additive names.
 
 
 ### Phase 5 checkpoint (headless scope PASS)

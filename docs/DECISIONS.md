@@ -75,11 +75,11 @@ tests or benchmarks. Statuses are explicit.
 - Additive Mano tools may appear in MCP `tools/list` only when implemented and
   backed by real tests. Seven are exposed now: `mano_project`, `mano_worker`,
   `mano_resources`, `mano_daemon`, `mano_capabilities`, `mano_compile` and
-  `mano_preview_scene` (Phase 6 first slice). Unimplemented reserved names
-  (`mano_preview_ui`, `mano_preview_runtime`, `mano_doctor`, `mano_benchmark`)
-  stay hidden. The upstream 80-tool list remains byte-for-byte unchanged after
-  filtering out `mano_*` tools, and the differential check enforces exactly
-  those seven additive names.
+  `mano_preview_scene` (Phase 6 first slice) and `mano_preview_ui` (Phase 6
+  uGUI prefab slice). Unimplemented reserved names (`mano_preview_runtime`,
+  `mano_doctor`, `mano_benchmark`) stay hidden. The upstream 80-tool list
+  remains byte-for-byte unchanged after filtering out `mano_*` tools, and the
+  differential check enforces exactly those eight additive names.
 
 ## D-008 — Mano tool result contract
 - Status: accepted design

@@ -281,10 +281,10 @@ try {
   const upstreamExposed = [...exposed].filter((name) => name.startsWith("unity_"));
   const manoExposed = [...exposed].filter((name) => name.startsWith("mano_"));
   assert(
-    upstreamExposed.length === 80 && manoExposed.length === 7 && exposed.size === 87,
-    `MCP tools/list exposes 80 pinned upstream tools + 7 additive Mano tools (got ${upstreamExposed.length}+${manoExposed.length})`,
+    upstreamExposed.length === 80 && manoExposed.length === 8 && exposed.size === 88,
+    `MCP tools/list exposes 80 pinned upstream tools + 8 additive Mano tools (got ${upstreamExposed.length}+${manoExposed.length})`,
   );
-  for (const name of ["mano_project", "mano_worker", "mano_resources", "mano_daemon", "mano_capabilities", "mano_compile", "mano_preview_scene"]) {
+  for (const name of ["mano_project", "mano_worker", "mano_resources", "mano_daemon", "mano_capabilities", "mano_compile", "mano_preview_scene", "mano_preview_ui"]) {
     assert(exposed.has(name), `MCP tools/list includes ${name}`);
   }
   const callUnity = async (name, args, timeoutMs = 300000) =>

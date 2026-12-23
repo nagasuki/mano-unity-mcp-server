@@ -81,6 +81,14 @@ pub(crate) async fn dispatch_editor_tool(
                 runtime.config.pretty_json,
             ));
         }
+        "mano_preview_ui" => {
+            let value = call(runtime, ctx, "preview/ui", Value::Object(args.clone())).await;
+            return Ok(image_result_blocks(
+                &value,
+                "UI preview returned no image data",
+                runtime.config.pretty_json,
+            ));
+        }
         "unity_graphics_game_capture" => {
             let value = call(
                 runtime,

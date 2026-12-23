@@ -30,8 +30,8 @@
   ],
   "summary": {
     "total": 362,
-    "unverified": 4,
-    "implementedUnverified": 241,
+    "unverified": 3,
+    "implementedUnverified": 242,
     "verified": 116,
     "blocked": 1
   },
@@ -10232,12 +10232,24 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "phase-gated",
       "expectedContract": "Implemented and verified in its declared phase",
-      "contractTestId": null,
       "nativeTestId": null,
-      "status": "unverified",
-      "evidence": []
+      "status": "implemented_unverified",
+      "requirements": "Exposed via MCP `mano_preview_ui`. uGUI prefab input verified in isolated batch-gpu captures at 320x180 and 1280x720: 2 PNG blocks, decoded magenta swatch/white legacy Text pixels, provenance metadata, unchanged prefab/scene hashes; state variants, scene input, TMP verification and UI Toolkit remain pending.",
+      "knownLimitations": [
+        "Only uGUI prefab input is implemented; scene input and non-default state variants are rejected.",
+        "TMP rebuild is attempted by reflection only when TMPro types exist; TMP and UI Toolkit fixture verification pending.",
+        "Runtime interactive preview and caching/cleanup pending.",
+        "No-GPU capture path is guarded (batch-cpu returns gpu_required)."
+      ],
+      "evidence": [
+        "docs/evidence/phase-6/ui-prefab-preview-smoke.json",
+        "docs/evidence/headless/mcp-project-routing-smoke.json",
+        "scripts/headless-ui-preview-smoke.mjs",
+        "Editor/MCPPreviewCommands.cs",
+        "crates/mano-mcp/src/server.rs"
+      ],
+      "contractTestId": "mcp:tools-list:additive-mano"
     },
     {
       "id": "mano_preview_scene",
@@ -10336,7 +10348,7 @@
   "contractEvidence": {
     "report": "docs/evidence/phase-2/differential-report.json",
     "reportStatus": "pass",
-    "generatedAt": "2026-12-23T11:46:41.979Z",
+    "generatedAt": "2026-12-23T12:43:08.660Z",
     "differentialCounts": {
       "declaredTools": 349,
       "toolsTested": 349,

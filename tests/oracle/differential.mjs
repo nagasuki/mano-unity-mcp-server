@@ -554,6 +554,7 @@ async function main() {
       "mano_capabilities",
       "mano_compile",
       "mano_preview_scene",
+      "mano_preview_ui",
     ];
     const rustMano = rustTools.filter((tool) => tool.name.startsWith("mano_"));
     const missingMano = expectedMano.filter(

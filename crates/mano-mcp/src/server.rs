@@ -139,22 +139,7 @@ fn parse_preview_size(value: Option<&str>) -> Result<(u16, u16), ManoError> {
     Ok((width as u16, height as u16))
 }
 
-fn annotate_scene_preview(
-    response: &mut ToolResponse,
-    project: &str,
-    requested: &str,
-    camera: &str,
-) {
-    let info = json!({
-        "kind": "scene-camera-capture",
-        "source": "native Unity Camera.Render to RenderTexture",
-        "runtimeFrame": false,
-        "approximateOverlay": false,
-        "project": project,
-        "camera": if camera.is_empty() { "Camera.main" } else { camera },
-        "requestedSize": requested,
-        "emitsPngImageBlock": true,
-    });
+fn annotate_preview_metadata(response: &mut ToolResponse, info: Value) {
     for block in response.content.iter_mut().rev() {
         if let ContentBlock::Text(text) = block
             && let Ok(mut parsed) = serde_json::from_str::<Value>(&text.text)
@@ -170,6 +155,27 @@ fn annotate_scene_preview(
     if let Ok(serialized) = serde_json::to_string(&json!({ "manoPreview": info })) {
         response.content.push(ContentBlock::text(serialized));
     }
+}
+
+fn annotate_scene_preview(
+    response: &mut ToolResponse,
+    project: &str,
+    requested: &str,
+    camera: &str,
+) {
+    annotate_preview_metadata(
+        response,
+        json!({
+            "kind": "scene-camera-capture",
+            "source": "native Unity Camera.Render to RenderTexture",
+            "runtimeFrame": false,
+            "approximateOverlay": false,
+            "project": project,
+            "camera": if camera.is_empty() { "Camera.main" } else { camera },
+            "requestedSize": requested,
+            "emitsPngImageBlock": true,
+        }),
+    );
 }
 
 impl ManoMcpServer {
@@ -248,6 +254,145 @@ impl ManoMcpServer {
             );
         }
         Ok(tool_response_into_mcp(response))
+    }
+
+    async fn call_mano_preview_ui(
+        &self,
+        arguments: Option<Map<String, Value>>,
+        context: &RequestContext<RoleServer>,
+    ) -> Result<CallToolResponse, McpError> {
+        let args = arguments.unwrap_or_default();
+        let Some(project) = args
+            .get("project")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+        else {
+            return Ok(tool_response_into_mcp(ToolResponse::error_text(
+                "mano_preview_ui requires project: a registered project name.",
+            )));
+        };
+        let prefab = args
+            .get("prefab")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+            .map(str::to_owned);
+        let scene = args
+            .get("scene")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+            .map(str::to_owned);
+        if scene.is_some() {
+            return Ok(tool_response_into_mcp(ToolResponse::error_text(
+                "mano_preview_ui scene preview is not implemented yet; pass a uGUI prefab asset path instead.",
+            )));
+        }
+        let Some(prefab) = prefab else {
+            return Ok(tool_response_into_mcp(ToolResponse::error_text(
+                "mano_preview_ui requires prefab: a uGUI prefab asset path.",
+            )));
+        };
+        let state = args
+            .get("state")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .unwrap_or("");
+        if !state.is_empty() && state != "default" {
+            return Ok(tool_response_into_mcp(ToolResponse::error_text(
+                "mano_preview_ui state variants are not implemented yet; omit state or pass \"default\".",
+            )));
+        }
+        let sizes_value = args.get("sizes");
+        let requested_labels: Vec<String> = match sizes_value {
+            None | Some(Value::Null) => vec!["1280x720".to_string()],
+            Some(Value::Array(items)) if !items.is_empty() && items.len() <= 8 => items
+                .iter()
+                .map(|item| {
+                    item.as_str()
+                        .map(|value| value.trim().to_string())
+                        .unwrap_or_default()
+                })
+                .collect(),
+            Some(Value::Array(_)) => {
+                return Ok(tool_response_into_mcp(ToolResponse::error_text(
+                    "mano_preview_ui sizes must contain between 1 and 8 entries.",
+                )));
+            }
+            Some(_) => {
+                return Ok(tool_response_into_mcp(ToolResponse::error_text(
+                    "mano_preview_ui sizes must be an array of size strings.",
+                )));
+            }
+        };
+        let mut sizes = Vec::with_capacity(requested_labels.len());
+        let mut total_pixels = 0u64;
+        for label in requested_labels {
+            let (width, height) = match parse_preview_size(Some(&label)) {
+                Ok(size) => size,
+                Err(error) => {
+                    return Ok(tool_response_into_mcp(ToolResponse::error_text(
+                        error.to_string(),
+                    )));
+                }
+            };
+            total_pixels += u64::from(width) * u64::from(height);
+            sizes.push((label, width, height));
+        }
+        if total_pixels > 67_108_864 {
+            return Ok(tool_response_into_mcp(ToolResponse::error_text(
+                "mano_preview_ui total requested pixels exceed 67,108,864; request fewer or smaller sizes.",
+            )));
+        }
+        let mut meta = merge_meta(None, &context.meta).unwrap_or_default();
+        meta.remove("project");
+        meta.remove("port");
+        let mut combined_content = Vec::new();
+        for (label, width, height) in sizes {
+            let mut route_args = Map::new();
+            route_args.insert("prefab".into(), Value::String(prefab.clone()));
+            route_args.insert("width".into(), Value::from(width));
+            route_args.insert("height".into(), Value::from(height));
+            let mut response = match self
+                .call_project_pinned(
+                    "mano_preview_ui",
+                    Some(route_args),
+                    meta.clone(),
+                    project,
+                    context,
+                )
+                .await
+            {
+                Ok(response) => response,
+                Err(error) => {
+                    return Ok(tool_response_into_mcp(ToolResponse::error_text(
+                        error.to_string(),
+                    )));
+                }
+            };
+            if response.is_error {
+                return Ok(tool_response_into_mcp(response));
+            }
+            annotate_preview_metadata(
+                &mut response,
+                json!({
+                    "kind": "ui-prefab-capture",
+                    "source": "native uGUI isolated additive scene / ScreenSpaceCamera RenderTexture",
+                    "runtimeFrame": false,
+                    "approximateOverlay": false,
+                    "project": project,
+                    "prefab": prefab,
+                    "requestedSize": label,
+                    "state": if state.is_empty() { "default" } else { state },
+                    "emitsPngImageBlock": true,
+                }),
+            );
+            combined_content.extend(response.content);
+        }
+        Ok(tool_response_into_mcp(ToolResponse::blocks(
+            combined_content,
+        )))
     }
 
     async fn call_project_pinned(
@@ -351,6 +496,9 @@ impl ServerHandler for ManoMcpServer {
             return self
                 .call_mano_preview_scene(request.arguments, &context)
                 .await;
+        }
+        if request.name == "mano_preview_ui" {
+            return self.call_mano_preview_ui(request.arguments, &context).await;
         }
         if request.name.starts_with("mano_") {
             let value = crate::mano_tools::call(&request.name, request.arguments).await;

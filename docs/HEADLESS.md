@@ -38,12 +38,13 @@ manou MCP/CLI executor ──► per-user supervisor daemon (named pipe, token a
 | Deliberate EditMode failure reported with assertion message | CLI through supervisor | same |
 | PlayMode `[UnityTest]` coroutine test pass | CLI through supervisor | same |
 | MCP stdio scene edit, prefab creation/instantiation, native scene previews at five sizes and EditMode test pass using `_meta.project` + additive tools | real `manou mcp serve` process | `docs/evidence/headless/mcp-project-routing-smoke.json`, `docs/evidence/phase-6/scene-preview-smoke.json` |
+| MCP stdio uGUI prefab preview at 320x180 and 1280x720 with decoded swatch/legacy Text pixels and unchanged prefab/scene hashes | MCP `mano_preview_ui` on batch-gpu worker | `docs/evidence/phase-6/ui-prefab-preview-smoke.json` |
 | Normal CI batch (`-batchmode -nographics -quit`) remains excluded from the managed bridge | direct Unity run | Phase-3 evidence |
 
-The MCP stdio smoke exposed the pinned **80 upstream tools plus seven additive
+The MCP stdio smoke exposed the pinned **80 upstream tools plus eight additive
 Mano tools** (`mano_project`, `mano_worker`, `mano_resources`, `mano_daemon`,
-`mano_capabilities`, `mano_compile`, `mano_preview_scene`) and used
-`_meta.project`; tools outside the direct surface were called through
+`mano_capabilities`, `mano_compile`, `mano_preview_scene`, `mano_preview_ui`) and
+used `_meta.project`; tools outside the direct surface were called through
 `unity_advanced_tool` exactly as an MCP client would. The server auto-started
 the isolated supervisor daemon and managed worker. No GUI process or window was
 launched.
@@ -130,8 +131,7 @@ path:
   (`manoPreview.kind: "scene-camera-capture"`, `runtimeFrame: false`,
   `approximateOverlay: false`). It is an offscreen camera render, not a runtime
   frame and not an approximation of overlays.
-- `approximateOverlay: true` is explicitly rejected in this build; UI/TMP/UI
-  Toolkit preview and runtime frame capture are later Phase-6 work.
+- `approximateOverlay: true` is explicitly rejected in this build.
 - Verified on a batch-gpu worker at 720p/1080p/1440p/4K/ultrawide with PNG
   signature/dimension decoding, a solid-green pixel assertion (corner and center
   decoded to RGB [0,255,0]), restored camera state, unchanged saved-scene bytes,
@@ -142,6 +142,37 @@ path:
   `unity_graphics_game_capture` return `code: "gpu_required"`,
   `requiredMode: "batch-gpu"` and a safeAlternative, with no image and no hang.
   Use batch-gpu for captures; the worker itself remains responsive in batch-cpu.
+
+### Native uGUI prefab preview
+
+`mano_preview_ui` renders a uGUI prefab copy in a temporary isolated additive
+scene and returns one PNG image block per requested viewport size:
+
+```json
+{
+  "name": "mano_preview_ui",
+  "arguments": {
+    "project": "MyGame",
+    "prefab": "Assets/UI/MyPanel.prefab",
+    "sizes": ["320x180", "1280x720"]
+  }
+}
+```
+
+- Supported input in this slice: uGUI **prefab** asset path. `scene` input is
+  not implemented (returns an explicit error), and non-default `state` variants
+  are rejected.
+- `sizes` accepts 1..8 entries using `WIDTHxHEIGHT`, `720p`, `1080p`, `1440p`,
+  `4k` or `ultrawide`, up to 67,108,864 requested pixels total per call.
+- Each returned image has metadata `manoPreview.kind: "ui-prefab-capture"`,
+  `runtimeFrame:false`, `prefab`, `requestedSize` and `state:"default"`.
+- The prefab copy is isolated: ScreenSpaceOverlay canvases on the copy are
+  rendered as ScreenSpaceCamera through a preview camera/RenderTexture; the
+  source prefab and current scene bytes are not modified. Legacy Text pixels
+  were verified at 1280x720; TMP text is only attempted when TMPro types are
+  present and has not been fixture-verified. UI Toolkit is not implemented yet.
+- TMP-specific fixtures, scene UI input, presenter state variants, preview
+  caching/cleanup and runtime interactive preview remain Phase-6 work.
 
 ## Limitations and explicit mode gaps
 
@@ -155,19 +186,24 @@ path:
   (start/stop/status/restart/switch), `mano_resources` (worker/daemon process
   trees and memory), `mano_daemon` (status/start/stop), `mano_capabilities`
   (embedded matrix summary/blocked entries), `mano_compile` (compile wait +
-  diagnostics) and `mano_preview_scene` (native offscreen camera PNG).
-  Reserved `mano_preview_ui`, `mano_preview_runtime`, `mano_doctor` and
-  `mano_benchmark` tools are not exposed yet because their native
-  implementations are later-phase work. Worker `drain`, daemon `reload` and
-  `mano_compile` baseline comparison return explicit not-implemented errors
-  rather than being silently inert.
+  diagnostics), `mano_preview_scene` (native offscreen camera PNG) and
+  `mano_preview_ui` (isolated uGUI prefab PNG per requested viewport size).
+  Reserved `mano_preview_runtime`, `mano_doctor` and `mano_benchmark` tools are
+  not exposed yet because their native implementations are later-phase work.
+  Worker `drain`, daemon `reload`, `mano_compile` baseline comparison, UI scene
+  input and non-default UI states return explicit not-implemented errors rather
+  than being silently inert.
 - Scene preview covers only native camera capture (`mano_preview_scene`):
   verified at 720p, 1080p, 1440p, 4K and ultrawide in batch-gpu with PNG
   signature/dimension decoding, pixel-color assertion, camera state restoration,
   unchanged saved scene bytes and 50 warmed captures with bounded RSS growth;
-  batch-cpu returns structured `gpu_required`. UI/TMP and UI Toolkit previews,
-  runtime interactive frames and caching/cleanup remain Phase-6 work.
-  `approximateOverlay:true` is rejected, never faked.
+  batch-cpu returns structured `gpu_required`.
+- UI preview first slice covers only uGUI **prefab** input (`mano_preview_ui`):
+  verified at 320x180 and 1280x720 with decoded swatch/background/legacy Text
+  pixels, per-size metadata and unchanged prefab/scene hashes. Scene UI input,
+  non-default state variants, TMP-specific fixtures, UI Toolkit and runtime
+  interactive frames/caching remain Phase-6 work. `approximateOverlay:true` is
+  rejected, never faked.
 - PlayMode coverage here is a coroutine smoke test; long-running interaction,
   input-driven runtime and player-build workflows remain Phase-8 work.
 - MCP resources are not yet project-routed through supervisor leases.

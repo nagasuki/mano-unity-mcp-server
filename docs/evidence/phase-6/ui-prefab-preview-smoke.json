@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "phase": 6,
+  "component": "native-ui-prefab-preview-smoke",
+  "status": "partial-pass",
+  "frontend": "MCP stdio via mano_preview_ui",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu",
+    "pluginVersion": "2.42.0",
+    "protocolVersion": 3
+  },
+  "assertions": [
+    "MCP initialize identifies mano-unity",
+    "MCP tools/list exposes 80 upstream tools plus 8 additive Mano tools",
+    "mano_preview_ui is exposed in tools/list",
+    "UI prefab and saved scene exist on disk",
+    "mano_preview_ui returned two image blocks for two sizes",
+    "mano_preview_ui metadata appears once per requested size",
+    "UI preview metadata identifies prefab capture and non-runtime frames",
+    "UI preview metadata records both requested sizes",
+    "UI preview image MIME is image/png",
+    "UI preview image MIME is image/png",
+    "UI preview PNG dimensions match the two requested viewports",
+    "1280x720 corner is black clear color (got 0,0,0)",
+    "1280x720 swatch interior is magenta (got 255,0,255)",
+    "320x180 corner is magenta because the swatch covers the smaller viewport (got 255,0,255)",
+    "legacy UI Text rendered white pixels inside the label region (found 220)",
+    "current scene remains present and no preview-only objects leak into it",
+    "UI prefab asset bytes unchanged by previews",
+    "saved scene asset bytes unchanged by previews",
+    "non-default UI state is rejected rather than silently ignored",
+    "scene UI preview is rejected rather than faked",
+    "missing UI prefab returns structured asset_not_found"
+  ],
+  "previews": [
+    {
+      "requested": "320x180",
+      "width": 320,
+      "height": 180,
+      "cornerPixel": [
+        255,
+        0,
+        255
+      ],
+      "note": "swatch (640x360, centered) covers the smaller viewport"
+    },
+    {
+      "requested": "1280x720",
+      "width": 1280,
+      "height": 720,
+      "cornerPixel": [
+        0,
+        0,
+        0
+      ],
+      "swatchInteriorPixel": [
+        255,
+        0,
+        255
+      ],
+      "whiteTextPixelsInLabelRegion": 220,
+      "note": "centered 640x360 magenta Image with a centered legacy Text label"
+    }
+  ],
+  "metadataBlocks": [
+    {
+      "kind": "ui-prefab-capture",
+      "source": "native uGUI isolated additive scene / ScreenSpaceCamera RenderTexture",
+      "runtimeFrame": false,
+      "approximateOverlay": false,
+      "project": "phase5-upm-fixture",
+      "prefab": "Assets/ManoUiPreviewFixture.prefab",
+      "requestedSize": "320x180",
+      "state": "default",
+      "emitsPngImageBlock": true
+    },
+    {
+      "kind": "ui-prefab-capture",
+      "source": "native uGUI isolated additive scene / ScreenSpaceCamera RenderTexture",
+      "runtimeFrame": false,
+      "approximateOverlay": false,
+      "project": "phase5-upm-fixture",
+      "prefab": "Assets/ManoUiPreviewFixture.prefab",
+      "requestedSize": "1280x720",
+      "state": "default",
+      "emitsPngImageBlock": true
+    }
+  ],
+  "sourcePreservation": {
+    "prefabSha256Before": "9abd8bc24896af54db9dbc416d0291360a4fcf9d434f2f57ab5334fb11ea7c12",
+    "prefabSha256After": "9abd8bc24896af54db9dbc416d0291360a4fcf9d434f2f57ab5334fb11ea7c12",
+    "sceneSha256Before": "8d57f58b1865fe0761996f96d5fc002684cf0c11eea7e5b467a6eaa02bf35c1b",
+    "sceneSha256After": "8d57f58b1865fe0761996f96d5fc002684cf0c11eea7e5b467a6eaa02bf35c1b"
+  },
+  "toolsList": {
+    "total": 88,
+    "additiveMano": 8,
+    "upstream": 80
+  },
+  "knownLimitations": [
+    "Only uGUI prefab input is implemented; scene input and state variants are rejected.",
+    "UI Toolkit (UIDocument) previews are not verified.",
+    "TMP text rebuild is attempted by reflection when TMPro types exist, but TMP coverage was not verified in this smoke.",
+    "batch-cpu capture requires the graphics guard path (no preview).",
+    "No per-call caching; preview objects and render textures are destroyed in finally."
+  ],
+  "note": "Real MCP stdio against an isolated project worker; temporary additive capture scene, uGUI ScreenSpaceOverlay canvases converted on the copy to ScreenSpaceCamera, legacy Text forced and rendered; source prefab/scene hashes unchanged. No absolute paths or tokens are included."
+}

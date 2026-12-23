@@ -11,14 +11,14 @@
     "supervisor": "isolated headlessmcp daemon"
   },
   "summary": {
-    "exposedTools": 87,
-    "testJobStatus": "succeeded",
-    "exposedManoTools": 7,
-    "exposedUpstreamTools": 80,
-    "assertions": 57,
-    "steps": 40,
     "testsFailed": 0,
-    "testsPassed": 1
+    "steps": 40,
+    "exposedUpstreamTools": 80,
+    "assertions": 58,
+    "testsPassed": 1,
+    "exposedManoTools": 8,
+    "testJobStatus": "succeeded",
+    "exposedTools": 88
   },
   "scenePreviews": [
     {
@@ -73,9 +73,9 @@
   },
   "warmedCaptures": 50,
   "workerRssDeltaBytes": {
-    "before": 4304838656,
-    "after": 4360708096,
-    "deltaBytes": 55869440
+    "before": 4288339968,
+    "after": 4335575040,
+    "deltaBytes": 47235072
   },
   "noGpuEvidence": {
     "mode": "batch-cpu",
@@ -201,12 +201,12 @@
     {
       "tool": "mano_resources",
       "isError": false,
-      "resultBytes": 5926
+      "resultBytes": 5925
     },
     {
       "tool": "mano_resources",
       "isError": false,
-      "resultBytes": 6179
+      "resultBytes": 6181
     },
     {
       "tool": "mano_preview_scene",
@@ -236,12 +236,12 @@
     {
       "tool": "mano_resources",
       "isError": false,
-      "resultBytes": 6180
+      "resultBytes": 6181
     },
     {
       "tool": "mano_daemon",
       "isError": false,
-      "resultBytes": 6516
+      "resultBytes": 6517
     },
     {
       "tool": "mano_capabilities",
@@ -266,12 +266,12 @@
     {
       "tool": "mano_worker",
       "isError": false,
-      "resultBytes": 4502
+      "resultBytes": 4503
     },
     {
       "tool": "mano_worker",
       "isError": false,
-      "resultBytes": 4501
+      "resultBytes": 4503
     },
     {
       "tool": "mano_preview_scene",
@@ -286,7 +286,7 @@
   ],
   "assertions": [
     "MCP initialize identifies mano-unity",
-    "MCP tools/list exposes 80 pinned upstream tools + 7 additive Mano tools (got 80+7)",
+    "MCP tools/list exposes 80 pinned upstream tools + 8 additive Mano tools (got 80+8)",
     "MCP tools/list includes mano_project",
     "MCP tools/list includes mano_worker",
     "MCP tools/list includes mano_resources",
@@ -294,6 +294,7 @@
     "MCP tools/list includes mano_capabilities",
     "MCP tools/list includes mano_compile",
     "MCP tools/list includes mano_preview_scene",
+    "MCP tools/list includes mano_preview_ui",
     "MCP headless scene edit created McpHeadlessCube",
     "MCP headless prefab instantiate created McpHeadlessInstance",
     "MCP headless prefab asset exists on disk",
@@ -326,7 +327,7 @@
     "color preview setup left the saved scene asset unchanged",
     "dirty-scene test run is refused early with scene_dirty (got {\"success\":true,\"data\":{\"success\":false,\"code\":\"scene_dirty\",\"error\":\"Cannot start Unity Test Runner in batch mode while scenes have unsaved changes: the Test Framework's save task would block on a dialog that cannot be answered headlessly. Save or discard the dirty scene(s) before running tests.\",\"requiredMode\":\"saved_or_empty_scene\",\"dirtyScenes\":[{\"name\":\"ManoMcpHeadlessScene\",\"path\":\"Assets/ManoMcpHeadlessScene.unity\",\"untitled\":false}],\"safeAlternative\":\"Call unity_scene_save for each named dirty scene (or save an untitled scene to an Assets path), then re-run the test job. Use unity_scen)",
     "50 warmed native captures each returned one image block",
-    "warmed captures keep worker RSS growth bounded (4304838656 -> 4360708096, delta 55869440)",
+    "warmed captures keep worker RSS growth bounded (4288339968 -> 4335575040, delta 47235072)",
     "approximateOverlay preview is rejected rather than silently faked",
     "MCP headless EditMode test status succeeded (got succeeded)",
     "MCP headless EditMode test passed with zero failures",
@@ -344,23 +345,23 @@
     "unity_graphics_game_capture returns structured gpu_required on batch-cpu (got unity_graphics_game_capture returned an MCP tool error: {\"success\":false,\"data\":{\"success\":false,\"error\":\"Native offscreen capture (graphics/game-capture) requires a graphics device; this managed worker is running without one (batch-cpu/-nographics).\",\"code\":\"gpu_required\",\"requiredMode\":\"batch-gpu\",\"safeAlternative\":\"Switch the project worker to batch-gpu (mano_worker action switch with mode batch-gpu, or manou worker switch --mode batch-gpu), then retry the preview.\"},\"error\":\"Game capture ret)"
   ],
   "testJob": {
-    "jobId": "83d2575e8c8a",
+    "jobId": "364e82769226",
     "status": "succeeded",
     "summary": {
       "total": 1,
       "passed": 1,
       "failed": 0,
       "skipped": 0,
-      "duration": 0.06
+      "duration": 0.04
     },
     "tests": [
       {
         "name": "PassesThroughMcpProjectRoute",
         "fullName": "McpHeadlessTest.PassesThroughMcpProjectRoute",
         "status": "Passed",
-        "duration": 0.018
+        "duration": 0.012
       }
     ]
   },
-  "note": "Real `manou mcp serve` (87 tools: 80 upstream + 7 additive Mano), MCP `_meta.project` routing, additive Mano tools, native scene previews at five sizes with decoded pixel-color checks, 50 warmed captures with bounded RSS delta, dirty-scene test guard, an EditMode test job, and a later switch to a batch-cpu worker where both the Mano preview and raw graphics capture return structured gpu_required. No interactive Unity Editor window and no absolute paths or tokens are included."
+  "note": "Real `manou mcp serve` (88 tools: 80 upstream + 8 additive Mano), MCP `_meta.project` routing, additive Mano tools, native scene previews at five sizes with decoded pixel-color checks, 50 warmed captures with bounded RSS delta, dirty-scene test guard, an EditMode test job, and a later switch to a batch-cpu worker where both the Mano preview and raw graphics capture return structured gpu_required. No interactive Unity Editor window and no absolute paths or tokens are included."
 }

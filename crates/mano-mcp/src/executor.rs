@@ -15,6 +15,31 @@ use crate::editing::dispatch_editor_tool;
 use crate::response::{ResponseLimits, ToolOutput, ToolResponse, limit_tool_response};
 use crate::state::AgentStateStore;
 
+/// Bridge-only additive Mano tools that are not part of the pinned upstream
+/// registry but still go through the same agent/queue/port routing as normal
+/// Runtime tool calls. Their user-facing schemas live in `mano-tools.json` and
+/// are exposed by the MCP server; this is only the internal dispatch spec.
+fn synthetic_tool_spec(name: &str) -> Option<ToolSpec> {
+    if name != "mano_preview_ui" {
+        return None;
+    }
+    serde_json::from_value(json!({
+        "name": name,
+        "tier": "mano",
+        "operation": false,
+        "source": "mano",
+        "description": "Internal bridge-backed Mano native preview tool",
+        "inputSchema": { "type": "object" },
+        "route": "preview/ui",
+        "routeSource": "mano",
+        "readOnlyPolicy": false,
+        "gateway": "direct",
+        "exposedDirectly": true,
+        "handlerDirectRoutes": [ "preview/ui" ]
+    }))
+    .ok()
+}
+
 pub struct Runtime {
     pub(crate) config: Arc<Config>,
     pub(crate) bridge: Arc<BridgeClient>,
@@ -163,11 +188,12 @@ impl Runtime {
         meta: Option<Map<String, Value>>,
         cancel: Option<&CancellationToken>,
     ) -> Result<ToolResponse, ManoError> {
-        let Some(spec) = self
-            .registry
-            .tool(name)
-            .filter(|spec| spec.exposed_directly)
-        else {
+        let synthetic_spec = synthetic_tool_spec(name);
+        let Some(spec) = synthetic_spec.as_ref().or_else(|| {
+            self.registry
+                .tool(name)
+                .filter(|spec| spec.exposed_directly)
+        }) else {
             return Ok(ToolResponse::error_text(format!("Unknown tool: {name}")));
         };
         let meta = meta.unwrap_or_default();

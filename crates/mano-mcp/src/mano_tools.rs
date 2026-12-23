@@ -21,6 +21,7 @@ pub const IMPLEMENTED: &[&str] = &[
     "mano_daemon",
     "mano_capabilities",
     "mano_compile",
+    "mano_preview_ui",
     "mano_preview_scene",
 ];
 
