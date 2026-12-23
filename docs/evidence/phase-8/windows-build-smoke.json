@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "phase": 8,
+  "component": "native-windows-build-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu",
+    "pluginVersion": "2.42.0",
+    "protocolVersion": 3,
+    "frontend": "manou CLI through the shared supervisor",
+    "toolchain": "Rust 1.95.0-x86_64-pc-windows-gnu"
+  },
+  "fixture": {
+    "project": "phase5-upm-fixture",
+    "scene": "Assets/ManoMcpHeadlessScene.unity",
+    "scenePrerequisiteNote": "The fixture scene is created by the main headless MCP smoke (or another authoring smoke) before this build test."
+  },
+  "build": {
+    "target": "StandaloneWindows64",
+    "result": "Succeeded",
+    "success": true,
+    "totalErrors": 0,
+    "totalWarnings": 1,
+    "totalTimeSeconds": 3.5331808999999996,
+    "totalSizeBytes": 100485670,
+    "developmentBuild": false,
+    "managedCodeVariant": "Release",
+    "outputRelativePath": ".work/build/ManoBuildSmoke/ManoBuildSmoke.exe",
+    "executablePresent": true,
+    "dataFolderPresent": true,
+    "artifactFileCount": 191,
+    "artifactBytesOnDisk": 100485670.0,
+    "note": "The 100 MB release player artifact set is written outside Assets under .work/build and is disposable."
+  },
+  "noScenesError": {
+    "isError": true,
+    "exitCode": 1,
+    "message": "No scenes to build. Add scenes to Build Settings or provide them.",
+    "errorExecutableCreated": false
+  },
+  "assertions": [
+    "build fixture scene exists: Assets/ManoMcpHeadlessScene.unity",
+    "unity_build returned a non-error MCP result",
+    "unity_build reported Succeeded",
+    "unity_build reported zero errors",
+    "unity_build reported StandaloneWindows64",
+    "unity_build reported managedCodeVariant Release",
+    "built Windows executable exists",
+    "built player Data folder exists",
+    "built artifact set is materially larger than the executable",
+    "unity_build reported a non-zero totalSize",
+    "unity_build with no scenes reports an error",
+    "registry error explains the empty scene list requirement",
+    "failed build did not create an executable"
+  ],
+  "assertionsPassed": 13,
+  "steps": [
+    {
+      "tool": "unity_build",
+      "label": "successful Windows build",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 314,
+      "preview": "{\"success\":true,\"data\":{\"success\":true,\"result\":\"Succeeded\",\"totalErrors\":0,\"totalWarnings\":1,\"totalTime\":3.5331808999999996,\"outputPath\":\"<output-dir>/ManoBuildSmoke/ManoBuildSmoke.exe\",\"totalSize\":100485670,\"platform\":\"StandaloneWindows64\",\"developmentBuild\":false,\"managedCodeVariant\":\"Release\"}}"
+    },
+    {
+      "tool": "unity_build",
+      "label": "no-scenes error path",
+      "exitCode": 1,
+      "isError": true,
+      "resultBytes": 101,
+      "preview": "{\"success\":true,\"data\":{\"error\":\"No scenes to build. Add scenes to Build Settings or provide them.\"}}"
+    }
+  ],
+  "knownLimitations": [
+    "Only StandaloneWindows64 Release builds are verified; other targets, development builds, alternate managed-code variants and failure/abort during an in-progress build remain unverified.",
+    "The built player was verified as files on disk, not launched interactively; a real player runtime/actual-frame capture remains pending.",
+    "The build tool is synchronous; long builds require UNITY_BRIDGE_TIMEOUT (this smoke sets 900000 ms)."
+  ]
+}

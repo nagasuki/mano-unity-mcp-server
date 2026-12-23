@@ -29,7 +29,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene` verified via MCP at five sizes with pixel-warm-capture checks and batch-cpu `gpu_required`; `mano_preview_ui` verified for uGUI prefab+scene, TMP LiberationSans SDF and **UI Toolkit prefab+scene UIDocument**; `mano_preview_runtime` verified entering Play Mode, capturing a runtime-changed 320x180 camera frame and restoring `isPlaying:false`; interactive player/input driving, UI Toolkit runtime-panel interaction, composed Game View frames, caching and URP/HDRP matrices pending |
 | 7 — Advanced parity | pending | — |
-| 8 — Execution parity | pending | — |
+| 8 — Execution parity | IN_PROGRESS | `unity_build` native StandaloneWindows64 Release build verified (0 errors, 191 artifact files, ~100 MB); empty-scenes error path verified; launched player frames, other targets/variants, async package ops and multiplayer pending |
 | 9 — Workbench | IN_PROGRESS | CLI preview commands (`manou preview scene`, `manou preview ui`, `manou preview runtime`) save native PNGs via the shared worker; runtime interactive is a mode handoff; VS Code companion and project picker/inspector remain pending |
 | 10 — Release gate | pending | — |
 
@@ -955,6 +955,33 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
 - Plugin: `c853d07575ef308352cd1e1e80a3e6df4f638d13`.
 - Release build PASS: `cargo build --workspace --release` in 1m 53s on 1.95.0-x86_64-pc-windows-gnu.
 - Next phase: Phase 5 — native authoring parity and package identity migration.
+
+## Phase 8 — Execution parity (in progress: native Windows build verified)
+
+- Native `unity_build` verified through the Rust CLI + shared supervisor on a
+  Unity 6000.6.0f1 batch-gpu worker for the fixture project:
+  - target `StandaloneWindows64`, output outside Assets under `.work/build`,
+    `managedCodeVariant:"Release"`, `developmentBuild:false`;
+  - result `Succeeded`, 0 errors, 1 warning, output size 100,485,670 bytes
+    (191 artifact files on disk), executable + `_Data` folder present;
+  - the build was warmed/incremental at 3.5 s in the recorded smoke; a cold
+    probe took 58.3 s. Builds are synchronous, so the smoke sets
+    `UNITY_BRIDGE_TIMEOUT=900000`;
+  - calling `unity_build` with no scenes returned the registry error
+    "No scenes to build. Add scenes to Build Settings or provide them." and
+    created no executable.
+- Smoke: `scripts/headless-build-smoke.ps1` — **13 assertions passed**.
+  Evidence: `docs/evidence/phase-8/windows-build-smoke.json`. The fixture scene
+  is produced by the main headless MCP smoke before this build test.
+- Capability matrix: `unity_build` is now **verified** for the exercised
+  StandaloneWindows64 batch-gpu path (`verified` 117, `implemented_unverified`
+  242, `unverified` 2, `blocked` 1); other targets, development builds and
+  alternate managed-code variants are recorded as unverified.
+- Still pending for Phase 8: launching/inspecting the built player and actual
+  player frames, other targets and managed-code variants, Play Mode
+  pause/step/long-running jobs, async package add/remove/failure, multiplayer
+  fixtures (MPPM/ParrelSync), build abort/oversize failure paths and build-cache
+  behavior.
 
 ## Phase 9 — Workbench (in progress: CLI scene/ui/runtime previews)
 

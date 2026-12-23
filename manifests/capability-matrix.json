@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 243,
-    "verified": 116,
+    "implementedUnverified": 242,
+    "verified": 117,
     "blocked": 1
   },
   "entries": [
@@ -1429,16 +1429,35 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:c9241eb9541f689fad80f7f6eeb20863a6715ca571df2f28e4cd8d3d2e39ec06;handler:buildProject",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "unknown (build itself is capture-independent; only batch-gpu worker verified)",
+      "requirements": "Verified natively through the Rust CLI and shared supervisor against Unity 6000.6.0f1 batch-gpu: `unity_build` StandaloneWindows64 Release completed 0 errors and produced a 100 MB player artifact set (191 files) outside Assets; an empty scene list returned the registry error and created no executable. Build in the fixture was incremental/warmed (3.5 s; a cold probe took 58.3 s).",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_build",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
+      "nativeTestId": "native:phase8:windows-build-smoke:unity_build",
+      "status": "verified",
       "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_build]"
-      ]
+        "docs/evidence/phase-2/differential-report.json#tools[name=unity_build]",
+        "docs/evidence/phase-8/windows-build-smoke.json",
+        "scripts/headless-build-smoke.ps1"
+      ],
+      "knownLimitations": [
+        "Only StandaloneWindows64 Release/ManagedCodeVariant Release verified; other targets, development builds, other managed-code variants and failure/abort during an in-progress build remain unverified.",
+        "Built player files were verified on disk but not launched interactively; actual player runtime frames and input remain pending.",
+        "unity_build is synchronous; long/cold builds require UNITY_BRIDGE_TIMEOUT (the smoke uses 900000 ms)."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified",
+      "verifiedEnvironment": {
+        "os": "Windows 11 x64",
+        "unity": "6000.6.0f1",
+        "workerMode": "batch-gpu",
+        "pluginVersion": "2.42.0",
+        "protocolVersion": 3,
+        "runtime": "manou.exe (Rust 1.95.0 release)",
+        "scenePrerequisite": "fixture scene from main headless MCP smoke"
+      }
     },
     {
       "id": "unity_console_log",

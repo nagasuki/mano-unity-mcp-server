@@ -42,6 +42,7 @@ manou MCP/CLI executor ──► per-user supervisor daemon (named pipe, token a
 | MCP `resources/list` + `resources/read` routed by `_meta.project` to a managed batch worker, no GUI editor | real `manou mcp serve` stdio process | `docs/evidence/headless/mcp-resource-routing-smoke.json` |
 | MCP stdio UI Toolkit prefab+scene preview via `PanelSettings.targetTexture`, blue background and yellow Label pixels at two sizes | MCP `mano_preview_ui` auto-detect + deferred route on batch-gpu worker | `docs/evidence/phase-6/ui-toolkit-preview.json` |
 | MCP stdio runtime preview: edit-time black frame, Play Mode Start() changes camera to magenta, runtime capture at 320x180, Play Mode stopped and scene hash unchanged | MCP `mano_preview_runtime` on batch-gpu worker | `docs/evidence/phase-6/runtime-preview-smoke.json` |
+| Native StandaloneWindows64 Release build through `unity_build`: 0 errors, player exe + Data produced (191 files, ~100 MB); empty scene list returns an error and writes no executable | `manou call unity_build --project ...` on batch-gpu worker | `docs/evidence/phase-8/windows-build-smoke.json` |
 | Normal CI batch (`-batchmode -nographics -quit`) remains excluded from the managed bridge | direct Unity run | Phase-3 evidence |
 
 The MCP stdio smoke exposed the pinned **80 upstream tools plus nine additive
@@ -101,6 +102,21 @@ manou preview runtime --project MyGame --size 1280x720 --settle-ms 1000 --json
   the MCP tool. `--interactive` is an explicit mode handoff: it exits 4 with a
   structured `mode_or_package_required` error and does not enter Play Mode; no
   interactive player/input driving is implemented.
+
+### Native Windows build
+
+```powershell
+$env:UNITY_BRIDGE_TIMEOUT = '900000'
+manou call unity_build --project MyGame --args-file build.json --json
+```
+
+`build.json` supplies `target`, `outputPath` and optionally `scenes`. The tool
+is synchronous and cold builds can take a minute or more, so raise
+`UNITY_BRIDGE_TIMEOUT`. Verified for StandaloneWindows64 Release: player
+executable and `_Data` folder were produced on disk with 0 errors; the fixture's
+empty-scene call returned an error and created no executable. The built player
+was not launched. Evidence:
+`docs/evidence/phase-8/windows-build-smoke.json`.
 
 **Save scenes before tests in batch mode.** Unity Test Framework's scene-save
 task calls a modal save dialog when any open scene is dirty; in a headless worker
