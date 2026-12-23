@@ -65,6 +65,34 @@ impl Runtime {
         Self::new(Config::from_env(), registry)
     }
 
+    /// Build a runtime view that shares agent state, registry and Hub client but
+    /// pins all bridge traffic to one supervisor-acquired managed worker
+    /// endpoint and its short-lived launch token. Used by MCP project routing so
+    /// stdio clients can work without an interactive Unity Editor.
+    pub(crate) fn with_worker_endpoint(
+        &self,
+        port: u16,
+        token: String,
+    ) -> Result<Arc<Self>, ManoError> {
+        let mut config = (*self.config).clone();
+        config.editor_bridge_port = port;
+        config.worker_token = Some(token);
+        let config = Arc::new(config);
+        let bridge = Arc::new(
+            BridgeClient::new(Arc::clone(&config))
+                .map_err(|error| ManoError::Transport(error.message))?,
+        );
+        Ok(Arc::new(Self {
+            config,
+            bridge,
+            hub: Arc::clone(&self.hub),
+            registry: Arc::clone(&self.registry),
+            agents: Arc::clone(&self.agents),
+            process_agent_id: self.process_agent_id.clone(),
+            started_at: self.started_at,
+        }))
+    }
+
     pub fn config(&self) -> &Config {
         &self.config
     }

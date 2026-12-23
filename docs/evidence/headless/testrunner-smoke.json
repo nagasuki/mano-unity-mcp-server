@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "component": "headless-testrunner-smoke",
+  "status": "pass",
+  "environment": {
+    "supervisor": "isolated headlesstests daemon",
+    "protocolVersion": 3,
+    "runtime": "manou.exe (Rust release)",
+    "testsAssemblyFramework": "com.unity.test-framework 1.8.0",
+    "unity": "6000.6.0f1",
+    "upmPackage": "com.manostudio.unity-mcp@2.42.0",
+    "os": "Windows 11 x64",
+    "guiLaunched": false,
+    "workerMode": "batch-gpu (Unity.exe -batchmode, no interactive Editor window)"
+  },
+  "summary": {
+    "assertions": 8,
+    "playModePass": 1,
+    "editModePass": 1,
+    "editModeFailureReported": 1,
+    "testRuns": 3
+  },
+  "testRuns": [
+    {
+      "mode": "EditMode",
+      "filter": "HeadlessAuthoringTests",
+      "jobId": "98b72900c1da",
+      "status": "succeeded",
+      "summary": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "duration": 0.21
+      },
+      "tests": [
+        {
+          "name": "EditMode_SceneAndPrefabAuthoringWorks",
+          "fullName": "HeadlessAuthoringTests.EditMode_SceneAndPrefabAuthoringWorks",
+          "status": "Passed",
+          "message": ""
+        }
+      ]
+    },
+    {
+      "mode": "EditMode",
+      "filter": "HeadlessFailureTests",
+      "jobId": "9e74e73cb54c",
+      "status": "failed",
+      "summary": {
+        "total": 1,
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "duration": 0.01
+      },
+      "tests": [
+        {
+          "name": "IntentionalFailureForRunnerReporting",
+          "fullName": "HeadlessFailureTests.IntentionalFailureForRunnerReporting",
+          "status": "Failed",
+          "message": "intentional failure for runner reporting"
+        }
+      ]
+    },
+    {
+      "mode": "PlayMode",
+      "filter": "HeadlessPlayModeTests",
+      "jobId": "329aa4ee6368",
+      "status": "succeeded",
+      "summary": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "duration": 0.01
+      },
+      "tests": [
+        {
+          "name": "PlayMode_RunsFramesWithoutGui",
+          "fullName": "HeadlessPlayModeTests.PlayMode_RunsFramesWithoutGui",
+          "status": "Passed",
+          "message": ""
+        }
+      ]
+    }
+  ],
+  "assertions": [
+    "EditMode test is discoverable",
+    "PlayMode test is discoverable",
+    "EditMode test passed",
+    "EditMode test result is present and Passed",
+    "deliberate EditMode failure is reported as failed",
+    "failed EditMode test includes its assertion message",
+    "PlayMode test passed",
+    "PlayMode test result is present and Passed"
+  ],
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "label": "unity_scene_new",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_scene_save",
+      "label": "unity_scene_save",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 118
+    },
+    {
+      "tool": "unity_testing_list_tests",
+      "label": "unity_testing_list_tests",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 262
+    },
+    {
+      "tool": "unity_testing_list_tests",
+      "label": "unity_testing_list_tests",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 245
+    },
+    {
+      "tool": "unity_testing_run_tests",
+      "label": "test run start (EditMode/HeadlessAuthoringTests)",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 517
+    },
+    {
+      "tool": "unity_testing_run_tests",
+      "label": "test run start (EditMode/HeadlessFailureTests)",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 705
+    },
+    {
+      "tool": "unity_testing_run_tests",
+      "label": "test run start (PlayMode/HeadlessPlayModeTests)",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 518
+    },
+    {
+      "tool": "unity_scene_info",
+      "label": "unity_scene_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 287
+    }
+  ],
+  "fixture": {
+    "testsFolder": "Assets/ManoHeadlessTests (created by the smoke script; disposable)",
+    "project": ".work/phase5-upm-fixture",
+    "prefabEditedInTest": "Assets/ManoHeadlessTests/HeadlessSmokePrefab.prefab (created and deleted by the passed test)"
+  },
+  "notExecuted": [
+    "Long-running PlayMode interaction/input and build-player tests are Phase-8 work.",
+    "Test result pagination/retention and job cancellation paths are not part of this first headless test-runner check."
+  ],
+  "note": "EditMode pass, deliberate EditMode failure reporting, and PlayMode coroutine test all ran via MCP tools through the Rust CLI + shared supervisor against a headless Unity batch worker. No interactive Unity Editor window was opened. No absolute paths or tokens are included."
+}

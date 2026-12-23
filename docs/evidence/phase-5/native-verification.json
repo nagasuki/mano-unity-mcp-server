@@ -3,7 +3,7 @@
   "phase": 5,
   "status": "partial",
   "component": "native-authoring-verification",
-  "generatedAt": "2026-12-23T10:12:29.797Z",
+  "generatedAt": "2026-12-23T10:41:45.768Z",
   "generatedBy": "scripts/build-native-authoring-report.mjs",
   "environment": {
     "os": "Windows 11 x64",
@@ -45,7 +45,7 @@
   },
   "caveats": [
     "Coverage means the tool was invoked and returned a native route result in the listed smoke; see each smoke for assertions and guard coverage.",
-    "unity_selection_focus_scene_view requires a GUI SceneView and returned a structured mode_required batch response; it is not verified in GUI mode and is marked blocked in the capability matrix.",
+    "unity_selection_focus_scene_view is a visual-only SceneView route; headless batch returns structured mode_required with a safe alternative. It is not verified in GUI mode and is marked blocked for full upstream GUI parity; headless scene/prefab/test workflows do not depend on it.",
     "Deeper error/persistence/undo matrices per route and package-present optional features remain future work; verified entries are limited to their listed batch-gpu evidence.",
     "Matrix promotion is limited to the 115 verified tools in batch-gpu; the GUI-mode selection-focus operation is explicitly blocked and all other upstream tools remain unchanged."
   ],
@@ -2173,10 +2173,10 @@
         "docs/evidence/phase-5/authoring-details-smoke.json#steps[tool=unity_selection_focus_scene_view]"
       ],
       "blockedPhase": 5,
-      "blockedReason": "Requires an active Unity SceneView. The batch-gpu worker returned 'No active Scene View found'; no GUI launch authorization is available in this session, so GUI-mode behavior is not verified.",
-      "requirements": "Blocked pending GUI-mode verification. The route is an upstream operation that manipulates SceneView camera state; it cannot be claimed as batch parity.",
+      "blockedReason": "Headless visual-route gap: Scene View camera framing requires an active GUI SceneView. The batch worker returns a structured mode_required result with a safe alternative; this visual-only route is not verified in GUI mode and is not required for headless scene/prefab editing or EditMode/PlayMode test runs.",
+      "requirements": "Blocked for full upstream GUI parity. The headless product treats this visual-only route as mode_required and provides a safe alternative; GUI-mode verification is not authorized and is not required by the user's headless workflow.",
       "limitations": [
-        "GUI mode required; interactive Unity Editor authorization and a GUI-native test are missing."
+        "GUI-only visual route; not verified in an interactive Unity Editor. Headless scene/prefab/test workflows do not depend on it."
       ]
     },
     {

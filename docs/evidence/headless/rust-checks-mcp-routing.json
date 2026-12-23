@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "component": "rust-checks-mcp-project-routing",
+  "commands": [
+    "cargo fmt --all -- --check",
+    "cargo clippy --workspace --all-targets --all-features -- -D warnings",
+    "cargo test --workspace --all-features",
+    "cargo build --workspace --release"
+  ],
+  "result": "PASS",
+  "testsPassed": 76,
+  "testsFailed": 0,
+  "releaseBuildElapsed": "1m 33s",
+  "toolchain": "1.95.0-x86_64-pc-windows-gnu",
+  "notes": "Includes the MCP server's `_meta.project` supervisor routing added after the phase-5 matrix work. The MCP stdio smoke used the resulting release binary."
+}

@@ -79,6 +79,24 @@ tests or benchmarks. Statuses are explicit.
   worker/session IDs, structured error codes and artifact paths when relevant.
   A write accepted before a lost response is never blindly replayed.
 
+## D-009 — Headless operation is the product baseline; GUI-only routes are explicit handoffs
+- Status: accepted (user clarification, 2026-12-23)
+- The user's product goal is to use the MCP without opening an interactive
+  Unity Editor window while still editing scenes/prefabs and running test cases.
+- Mano runs a managed Unity batch worker (`Unity.exe -batchmode`; no GUI
+  window) behind the shared supervisor. Scene, prefab, asset and test operations
+  go through native Unity APIs on that worker.
+- A Unity process is still required for native scene/prefab/test work. Editing
+  Unity assets without any Unity process is rejected because raw YAML/FileID/GUID
+  serialization is forbidden by the master prompt.
+- `unity_selection_focus_scene_view` is visual-only and needs an interactive
+  SceneView. In batch it returns structured `mode_required` with
+  `requiredMode: "gui"`, a reason and a safe alternative. It stays `blocked` for
+  full upstream GUI parity, but is not part of the required headless workflow.
+- Verified in Phase 5 headless scope: 115 authoring tools with native evidence,
+  scene/prefab edits via MCP stdio and CLI, EditMode pass/failure reporting and
+  a PlayMode coroutine test, all without a GUI Editor.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

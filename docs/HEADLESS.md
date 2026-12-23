@@ -1,0 +1,116 @@
+# Headless operation — no interactive Unity Editor
+
+Goal: use Mano Unity MCP to edit scenes/prefabs and run test cases without
+opening the Unity Editor GUI.
+
+## What actually runs
+
+```text
+MCP stdio client / manou CLI
+        │  (tools + optional _meta.project for MCP stdio)
+        ▼
+manou MCP/CLI executor ──► per-user supervisor daemon (named pipe, token auth)
+                                │  per-project lease
+                                ▼
+                  managed Unity batch worker
+                  (Unity.exe -batchmode, no Editor window)
+                                │  authenticated localhost queue
+                                ▼
+                  native Unity Editor APIs
+```
+
+- **No interactive Unity Editor window is opened or required.** The supervisor
+  starts a Unity process with `-batchmode` (plus `-nographics` only for
+  `batch-cpu`). The worker uses native Unity APIs through the same C# bridge.
+- A Unity process is still required for native scene/prefab/test operations.
+  This is intentional: the project forbids raw Unity YAML/FileID/GUID mutation
+  outside native `AssetDatabase`, `PrefabUtility`, `EditorSceneManager` and the
+  Test Runner APIs.
+- Project-pinned tool calls acquire a supervisor lease, acquire a managed
+  worker if needed, route the call to that worker, and release the lease.
+
+## Verified headless workflows
+
+| Workflow | Frontend | Evidence |
+|---|---|---|
+| 115/116 authoring tools (scene, GameObject, prefab/variants, component, asset, script, asmdef, ScriptableObject, search, settings, undo, animation, UI) | Rust CLI + supervisor + Unity 6000.6.0f1 batch-gpu worker | `docs/evidence/phase-5/` and the capability matrix |
+| EditMode test pass (native EditMode test itself creates/edits a scene object, saves a prefab, instantiates it and checks its transform) | CLI/MCP tools through supervisor | `docs/evidence/headless/testrunner-smoke.json` |
+| Deliberate EditMode failure reported with assertion message | CLI through supervisor | same |
+| PlayMode `[UnityTest]` coroutine test pass | CLI through supervisor | same |
+| MCP stdio scene edit, prefab creation/instantiation and EditMode test pass using `_meta.project` | real `manou mcp serve` process | `docs/evidence/headless/mcp-project-routing-smoke.json` |
+| Normal CI batch (`-batchmode -nographics -quit`) remains excluded from the managed bridge | direct Unity run | Phase-3 evidence |
+
+The MCP stdio smoke exposed the pinned **80-tool surface** and used
+`_meta.project`; tools not directly exposed were called through
+`unity_advanced_tool` exactly as an MCP client would. The server auto-started
+the isolated supervisor daemon and managed worker. No GUI process or window was
+launched.
+
+## Register a project and use it
+
+Register the project once (project catalog is user-scoped and durable):
+
+```powershell
+manou project add --path D:/Projects/MyGame --json
+```
+
+### CLI
+
+```powershell
+manou worker start --project MyGame --mode batch-gpu --policy warm --json
+manou call unity_scene_new --project MyGame --args '{"discardUnsavedChanges":true}' --json
+manou call unity_asset_create_prefab --project MyGame --args '{"gameObjectPath":"Cube","savePath":"Assets/Cube.prefab"}' --json
+manou compile --project MyGame --json
+
+# EditMode / PlayMode test cases
+manou call unity_testing_run_tests --project MyGame --args '{"mode":"EditMode","filter":"MyTests"}' --json
+manou call unity_testing_get_job --project MyGame --args '{"jobId":"<jobId>","waitTimeout":60,"includeDetails":true}' --json
+```
+
+`manou call --project` acquires a lease, starts the worker if it is not
+running, and routes the call to that project. It never guesses a port.
+
+### MCP stdio (`manou mcp serve` + `_meta.project`)
+
+Send the project name in the MCP request's `_meta`:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "tools/call",
+  "params": {
+    "name": "unity_gameobject_create",
+    "arguments": { "name": "Cube", "primitiveType": "Cube" },
+    "_meta": { "project": "MyGame", "agentId": "my-agent" }
+  }
+}
+```
+
+For tools outside the pinned 80-tool direct surface (including
+`unity_testing_run_tests` and `unity_testing_get_job`), call
+`unity_advanced_tool` with `{ "tool": "<name>", "params": { ... } }` and the
+same `_meta.project`.
+
+- `_meta.project` cannot be combined with `_meta.port` or a top-level `port`
+  argument; use one routing mode.
+- `unity_select_instance` is not used for project-routed calls; the project
+  route selects the verified worker lease automatically.
+- `unity_list_instances` and `unity_hub_*` remain normal local/host operations.
+
+## Limitations and explicit mode gaps
+
+- One upstream route is visual-only and cannot run headless:
+  `unity_selection_focus_scene_view` (SceneView camera framing) returns a
+  structured `mode_required` result with `requiredMode: "gui"`, a reason and a
+  safe alternative. It is marked **blocked** in the capability matrix for full
+  upstream GUI parity and is not needed for scene/prefab/test workflows.
+- `mano_*` management tools (`mano_project`, `mano_worker`, `mano_resources`,
+  `mano_compile`, etc.) are reserved but not yet exposed in MCP `tools/list`;
+  project registration and supervisor commands are currently available through
+  the `manou` CLI. MCP `_meta.project` routing itself is implemented and tested.
+- PlayMode coverage here is a coroutine smoke test; long-running interaction,
+  input-driven runtime and player-build workflows remain Phase-8 work.
+- MCP resources are not yet project-routed through supervisor leases.
+- The worker runs on the configured Unity installation. No other editor
+  instance or project is modified or killed.

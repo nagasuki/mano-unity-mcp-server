@@ -9,6 +9,11 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
 > Implementation status is tracked honestly in [`docs/PROGRESS.md`](docs/PROGRESS.md)
 > and [`manifests/capability-matrix.json`](manifests/capability-matrix.json).
 > Mock/contract tests are not counted as native Unity verification.
+>
+> **Headless goal:** no interactive Unity Editor window is required for scene or
+> prefab editing, or for EditMode/PlayMode test cases. A managed Unity batch
+> worker provides native Unity APIs under the hood. See
+> [`docs/HEADLESS.md`](docs/HEADLESS.md).
 
 ## What this repository contains
 
@@ -41,7 +46,7 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
 | 2 — Full native parity server | contract pass; GUI smoke pending | 349/349 tools + 36/36 focused cases match pinned Node oracle; native parity is tracked per tool in the capability matrix (115 authoring tools native-verified in Phase 5, remaining tools unverified) |
 | 3 — Batch Unity worker | PASS (batch scope) | Manifest+nonce authenticated `batch-gpu` worker; 10 cold launches, 401/403 checks, scene create/save/reopen; GUI regression/null-device test pending |
 | 4 — Shared supervisor | PASS (CLI scope) | Named-pipe daemon, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; compiler-error/reload error paths and MCP-tool mapping pending |
-| 5 — Authoring parity | BLOCKED (GUI authorization) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 blocked** (GUI-only SceneView focus); prefab variants/nested overrides, animation, UI, inactive/duplicate-name persistence and Undo pass; interactive GUI verification not authorized |
+| 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 blocked** (GUI-only visual SceneView focus, returns structured `mode_required` + safe alternative); headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
 | 6–10 | pending | See `docs/PROGRESS.md` |
 
 ## Build (developer)
@@ -132,6 +137,12 @@ manou credits
   explicit stateless route. `--project` acquires a lease from the shared supervisor
   daemon (auto-started hidden on first use) and calls only the verified project worker;
   no port guessing.
+- **Headless MCP routing:** call tools with MCP `_meta.project: "<registered project>"` to
+  acquire a shared-supervisor lease, auto-start a managed Unity batch worker if
+  needed, and run scene/prefab/test operations without opening the Unity Editor
+  GUI. See [docs/HEADLESS.md](docs/HEADLESS.md). Project registration is currently
+  via `manou project add`; dedicated `mano_project`/`mano_worker` MCP tools are
+  still pending.
 - Worker lifecycle: default max **one** managed worker, default policy `warm`,
   idle timeout 120 s. `--mode batch-gpu|batch-cpu`; `--policy cold|warm|persistent`.
   `worker stop` refuses active leases and dirty scenes unless explicitly saved or

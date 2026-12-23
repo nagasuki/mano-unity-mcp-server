@@ -12,6 +12,7 @@ futures-util.workspace = true
 mano-contracts.workspace = true
 mano-observability.workspace = true
 mano-registry.workspace = true
+mano-supervisor.workspace = true
 mano-transport.workspace = true
 rmcp.workspace = true
 serde.workspace = true

@@ -26,7 +26,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 2 — Parity server | IN_PROGRESS | Contract port complete: differential 349/349, focused 36/36; GUI-mode old-plugin smoke pending authorization |
 | 3 — Batch bridge | PASS (batch scope) | Plugin managed worker: manifest/nonce/PID/start/project/Unity identity; 10 cold launches; GUI regression/null-device test pending |
 | 4 — Supervisor | PASS (CLI scope) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; compiler-error/reload error paths and MCP-tool mapping pending |
-| 5 — Authoring parity | BLOCKED (GUI authorization) | 116/116 authoring tools exercised; matrix now **115 verified** (batch-gpu) + **1 blocked** (GUI-only SceneView focus); prefab/nested overrides, animation, UI and edge cases pass; interactive GUI verification not authorized |
+| 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
 | 6 — Preview | pending | — |
 | 7 — Advanced parity | pending | — |
 | 8 — Execution parity | pending | — |
@@ -406,15 +406,21 @@ File: `docs/evidence/phase-4/supervisor-integration.json`.
 - Next phase/task: Phase 5 — native authoring parity and package identity
   migration, then previews/advanced/execution/workbench/release phases.
 
-## Phase 5 — Native authoring parity (blocked on GUI authorization)
+## Phase 5 — Native authoring parity (headless scope PASS)
 
-State: **BLOCKED** — all 116 authoring tools have been exercised against a real
-Unity 6000.6.0f1 batch-gpu worker and the capability matrix now records 115
-native-verified tools, but the GUI-only `unity_selection_focus_scene_view`
-operation cannot be verified without launching an interactive Unity Editor.
-GUI launch is explicitly not authorized in this session. Phase 6+ work is not
-claimed as gate progression; only independent tooling/evidence work was done
-after this blocker was identified.
+State: **PASS (headless scope)** — all 116 authoring tools have been exercised
+against a real Unity 6000.6.0f1 batch-gpu worker and the capability matrix now
+records 115 native-verified tools. The only no-headless operation,
+`unity_selection_focus_scene_view`, is a visual-only SceneView camera control:
+in batch it returns structured `mode_required` with `requiredMode: gui`, a
+reason and a safe alternative, and is marked blocked for full upstream GUI
+parity. It does not affect scene/prefab editing or EditMode/PlayMode tests.
+
+**User clarification (2026-12-23):** the product goal is to use the MCP without
+opening the interactive Unity Editor, while still running test cases and editing
+scenes/prefabs. A managed Unity batch worker process is used under the hood
+(`Unity.exe -batchmode`, no GUI window); raw serialization is not used. See
+`docs/HEADLESS.md` and `docs/DECISIONS.md` D-009.
 
 ### Completed
 - Plugin commit `54633fd026a3929ff9407d3fb099199699192c9c`
@@ -457,7 +463,7 @@ after this blocker was identified.
   delete and overwrite/folder guards; all eight asmdef routes; Undo
   history/last/clear. Evidence: `docs/evidence/phase-5/authoring-details-smoke.json`.
 - Rerun after the guards: details suite **99 tool calls, 60 unique tools,
-  4 explicit assertions, 0 failed steps**. Additional guard checks cover invalid
+  6 explicit assertions, 0 failed steps**. Additional guard checks cover invalid
   includePlatforms+excludePlatforms, second `.asmdef` in a folder, `.asmref` in
   the same folder as its `.asmdef`, and successful `.asmref` creation in a
   separate folder.
@@ -529,25 +535,23 @@ after this blocker was identified.
     (legacy `parentPrefabPath` still works); the prefab smoke adds a child under
     `Body` and removes it at `Body/AddedCube`.
 
-### Not executed / gate still open
-- Full verification of every assigned scene/GameObject/component/prefab/asset/
-  script/asmdef/ScriptableObject/search/taglayer/settings/selection/undo/history
-  and UI/animation authoring route, including error, guard and persistence
-  matrices (nested prefab/variant overrides, inactive objects, duplicate names,
-  failed changes, undo per route, user-confirmation guards).
+### Remaining caveats (headless scope)
+- Per-route error/guard/persistence matrices beyond the phase-5 smokes are not
+  exhaustive; all 116 tools were exercised but edge cases are not enumerated
+  per tool.
 - Scripted rollback run against the pinned old package.
-- **GUI-mode blocker:** `unity_selection_focus_scene_view` requires an active
-  SceneView. The batch worker now returns a structured `mode_required` result
-  with `requiredMode: "gui"`, a reason and a safe alternative instead of only
-  "No active Scene View found". The route is matrix status **blocked** pending
-  GUI-mode verification; no GUI launch authorization is available.
+- **GUI-only route (outside headless scope):** `unity_selection_focus_scene_view`
+  requires an active SceneView. The batch worker now returns a structured
+  `mode_required` result with `requiredMode: "gui"`, a reason and a safe
+  alternative. The route is matrix status **blocked** for full upstream GUI
+  parity; it is not needed for headless scene/prefab editing or test runs, and
+  no interactive GUI has been launched or required.
 - Error/guard matrices and deeper persistence cases per route are not
   exhausted route-by-route; animation/UI package-present variants, TMP/UI
   Toolkit previews and Sprite assignment were not tested.
 - ProBuilder's shared-runtime-mesh force-guard on GameObject delete was not
   reproduced (no ProBuilder package in this fixture); variant-of-variant
   override matrices were not exhausted.
-- Scripted rollback against the pinned old package was not run.
 - Matrix promotion was applied only to the 115 tools with native batch-gpu
   evidence in the coverage report. The remaining 233 upstream tools and 2
   special route entries stay `implemented_unverified`; 11 Mano-specific tools
@@ -585,14 +589,65 @@ after this blocker was identified.
   (two new CLI exit-code mapping tests) and `cargo build --workspace --release`
   all pass. Evidence: `docs/evidence/phase-5/rust-checks-round2.json`.
 
-### Phase 5 checkpoint (partial, blocked)
-- Server: latest Phase-5 code/evidence is in the current commits; the prior
-  checkpoint was `739b145`; this round adds edge-case evidence, matrix promotion
-  tooling and structured mode handling.
-- Plugin: `db6469c` before this round's structured `mode_required` change.
-- Next input required: authorize launching Unity GUI so the blocked
-  `unity_selection_focus_scene_view` behavior can be verified in its valid
-  mode. Do not claim Phase-5 PASS or full upstream parity yet.
+### Headless test cases verified without an interactive Unity Editor
+
+- Added `scripts/headless-testrunner-smoke.ps1` and ran it against the
+  disposable fixture with a managed batch worker:
+  - **EditMode pass:** `HeadlessAuthoringTests.EditMode_SceneAndPrefabAuthoringWorks`
+    passed; that native test itself creates a cube, saves a prefab asset,
+    instantiates it, checks the serialized transform and deletes the asset.
+  - **EditMode failure reporting:** an intentional failing test was reported as
+    `failed` with the assertion message `intentional failure for runner
+    reporting`.
+  - **PlayMode pass:** `HeadlessPlayModeTests.PlayMode_RunsFramesWithoutGui`
+    passed a `[UnityTest]` coroutine test after two frames.
+  - All three runs used the `unity_testing_list_tests`,
+    `unity_testing_run_tests` and `unity_testing_get_job` MCP/CLI tools via the
+    shared supervisor; no interactive Unity Editor window was launched.
+- Evidence: `docs/evidence/headless/testrunner-smoke.json`.
+- Operator guide: `docs/HEADLESS.md`.
+
+### MCP stdio headless project routing (implemented and verified)
+- MCP stdio clients can pass `_meta.project` on `tools/call`. The native MCP
+  server now:
+  1. acquires a worker lease from the shared supervisor (`worker.acquire`),
+  2. builds a per-call runtime view pinned to that worker port with the worker
+     launch token (sharing agent state with the main runtime),
+  3. forwards the call with an explicit `port` meta pin,
+  4. releases the lease after the call (warning, not silence, if release fails).
+- `_meta.project` is rejected when combined with `_meta.port` or a top-level
+  `port` argument; it is rejected for `unity_select_instance`; discovery and
+  Hub tools keep their normal local behavior.
+- Verified with a real `manou mcp serve` process:
+  - MCP `initialize` identified `mano-unity` and `tools/list` exposed the pinned
+    **80-tool surface**;
+  - with `_meta.project=phase5-upm-fixture`, MCP calls created/edited a scene,
+    saved a prefab, instantiated it, and read the hierarchy;
+  - `unity_testing_run_tests` (via `unity_advanced_tool`, since it is outside
+    the direct 80) followed by `unity_testing_get_job` completed an EditMode
+    test job `0757fd0222f6` with 1 passed, 0 failed;
+  - the server auto-started an isolated daemon and managed batch-gpu worker; no
+    GUI was launched.
+- Evidence: `docs/evidence/headless/mcp-project-routing-smoke.json`; script:
+  `scripts/headless-mcp-smoke.mjs`; guide: `docs/HEADLESS.md`.
+- Rust workspace after this change: fmt, Clippy `-D warnings`, **76/76 tests**
+  and release build (`cargo build --workspace --release`, 1m33s) pass.
+  Evidence: `docs/evidence/headless/rust-checks-mcp-routing.json`.
+- Limit: `mano_*` supervisor management tools are still CLI-only; MCP
+  `_meta.project` handles tool execution and test jobs headlessly, but project
+  catalog/worker management still uses `manou project/worker/daemon/compile`.
+
+### Phase 5 checkpoint (headless scope PASS)
+- Relevant earlier commits: server `739b145` (batch smoke), `093d1cb` (matrix
+  promotion, edge cases, structured mode/CLI exit code); plugin `4e8ea2d`
+  (`mode_required` for selection focus); plugin matrix/identity commits
+  `db6469c`, `6480f16`, `04fb9bd`, `54633fd`.
+- Full upstream **GUI** parity still has the single blocked visual route; do not
+  claim full GUI parity. Headless scene/prefab/test workflows are verified.
+
+### Phase 5 checkpoint (historical partial)
+- The initial partial checkpoint was `da70ee0`/`54633fd`; superseded by the
+  evidence and matrix results above.
 
 ## Rust test count at Phase 4 close
 

@@ -23,7 +23,7 @@
   },
   "caveats": [
     "Coverage means the tool was invoked and returned a native route result in the listed smoke; see each smoke for assertions and guard coverage.",
-    "unity_selection_focus_scene_view requires a GUI SceneView and returned a structured mode_required batch response; it is not verified in GUI mode and is marked blocked in the capability matrix.",
+    "unity_selection_focus_scene_view is a visual-only SceneView route; headless batch returns structured mode_required with a safe alternative. It is not verified in GUI mode and is marked blocked for full upstream GUI parity; headless scene/prefab/test workflows do not depend on it.",
     "Deeper error/persistence/undo matrices per route and package-present optional features remain future work; verified entries are limited to their listed batch-gpu evidence."
   ],
   "tools": [

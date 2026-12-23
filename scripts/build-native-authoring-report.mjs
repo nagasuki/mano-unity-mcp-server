@@ -99,11 +99,11 @@ for (const tool of coverage.tools) {
       ],
       blockedPhase: 5,
       blockedReason:
-        "Requires an active Unity SceneView. The batch-gpu worker returned 'No active Scene View found'; no GUI launch authorization is available in this session, so GUI-mode behavior is not verified.",
+        "Headless visual-route gap: Scene View camera framing requires an active GUI SceneView. The batch worker returns a structured mode_required result with a safe alternative; this visual-only route is not verified in GUI mode and is not required for headless scene/prefab editing or EditMode/PlayMode test runs.",
       requirements:
-        "Blocked pending GUI-mode verification. The route is an upstream operation that manipulates SceneView camera state; it cannot be claimed as batch parity.",
+        "Blocked for full upstream GUI parity. The headless product treats this visual-only route as mode_required and provides a safe alternative; GUI-mode verification is not authorized and is not required by the user's headless workflow.",
       limitations: [
-        "GUI mode required; interactive Unity Editor authorization and a GUI-native test are missing.",
+        "GUI-only visual route; not verified in an interactive Unity Editor. Headless scene/prefab/test workflows do not depend on it.",
       ],
     });
   }

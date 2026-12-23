@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use mano_contracts::ManoError;
 use mano_registry::{first_sentence, strip_schema_descriptions};
+use mano_supervisor::ensure_daemon;
 use rmcp::model::{
     CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, Implementation,
     ListResourcesResult, ListToolsResult, PaginatedRequestParams, ReadResourceRequestParams,
@@ -10,12 +11,13 @@ use rmcp::model::{
 };
 use rmcp::service::{RequestContext, RoleServer};
 use rmcp::{ErrorData as McpError, ServerHandler, ServiceExt};
-use serde_json::{Map, Value};
+use serde_json::{Map, Value, json};
+use tracing::warn;
 
 use crate::executor::Runtime;
-use crate::response::check_resource_response_bytes;
+use crate::response::{ToolResponse, check_resource_response_bytes};
 
-const SERVER_INSTRUCTIONS: &str = "IMPORTANT: Always use the MCP tools provided by this server (unity_* / mano_*) to interact with Unity. NEVER call the Unity HTTP bridge directly (e.g. http://127.0.0.1:7890/api/...). The bridge is an internal communication layer between this MCP server and the Unity Editor plugin. Direct HTTP calls bypass the multi-agent queue, agent tracking, and safety mechanisms. Use the unity_* MCP tools for all Unity operations — they handle queuing, retries, and agent identity automatically. MULTI-INSTANCE: This MCP server supports multiple Unity Editor instances running simultaneously. On your first tool call, instances are auto-discovered. If multiple instances are found, you MUST ask the user which instance to work with and call unity_select_instance before proceeding. Use unity_list_instances to see all available instances at any time.";
+const SERVER_INSTRUCTIONS: &str = "IMPORTANT: Always use the MCP tools provided by this server (unity_* / mano_*) to interact with Unity. NEVER call the Unity HTTP bridge directly (e.g. http://127.0.0.1:7890/api/...). The bridge is an internal communication layer between this MCP server and the Unity Editor plugin. Direct HTTP calls bypass the multi-agent queue, agent tracking, and safety mechanisms. Use the unity_* MCP tools for all Unity operations — they handle queuing, retries, and agent identity automatically. MULTI-INSTANCE: This MCP server supports multiple Unity Editor instances running simultaneously. On your first tool call, instances are auto-discovered. If multiple instances are found, you MUST ask the user which instance to work with and call unity_select_instance before proceeding. Use unity_list_instances to see all available instances at any time. HEADLESS PROJECT ROUTING: For a project registered with `manou project add --path ...`, pass `_meta.project` with the project name to any Unity tool call. The server then acquires a lease from the shared user-scoped supervisor, starts a managed Unity batch worker headlessly if needed, routes the call to that worker, and releases the lease. This requires no interactive Unity Editor window. Do not combine `_meta.project` with `_meta.port` or a top-level `port` argument, and do not call unity_select_instance for project-routed calls. Without `_meta.project`, the original instance-selection behavior remains.";
 
 /// rmcp adapter around the native tool executor. All tool/route behavior lives
 /// in `Runtime`; this type only translates MCP request/response models and
@@ -77,6 +79,85 @@ fn merge_meta(
     }
 }
 
+fn project_routing_applies(tool: &str) -> bool {
+    tool != "unity_select_instance"
+        && tool != "unity_list_instances"
+        && !tool.starts_with("unity_hub_")
+}
+
+impl ManoMcpServer {
+    async fn call_project_pinned(
+        &self,
+        name: &str,
+        arguments: Option<Map<String, Value>>,
+        mut meta: Map<String, Value>,
+        project: &str,
+        context: &RequestContext<RoleServer>,
+    ) -> Result<ToolResponse, ManoError> {
+        let mut client = ensure_daemon().await?;
+        let acquired = client
+            .request_default("worker.acquire", json!({ "project": project }))
+            .await?;
+        let Some(lease_id) = acquired
+            .get("leaseId")
+            .and_then(Value::as_str)
+            .map(str::to_owned)
+        else {
+            return Err(ManoError::Protocol(
+                "supervisor worker.acquire returned no lease id".into(),
+            ));
+        };
+        let endpoint = acquired.get("endpoint").cloned().unwrap_or(Value::Null);
+        let port = endpoint
+            .get("port")
+            .and_then(Value::as_u64)
+            .and_then(|value| u16::try_from(value).ok());
+        let token = endpoint
+            .get("token")
+            .and_then(Value::as_str)
+            .map(str::to_owned);
+        let (Some(port), Some(token)) = (port, token) else {
+            if let Err(error) = client
+                .request_default("worker.release", json!({ "leaseId": lease_id }))
+                .await
+            {
+                warn!(error = %error, "failed to release invalid worker lease");
+            }
+            return Err(ManoError::Protocol(
+                "supervisor worker.acquire returned no usable endpoint".into(),
+            ));
+        };
+        let runtime = match self.runtime.with_worker_endpoint(port, token) {
+            Ok(runtime) => runtime,
+            Err(error) => {
+                if let Err(release_error) = client
+                    .request_default("worker.release", json!({ "leaseId": lease_id }))
+                    .await
+                {
+                    warn!(error = %release_error, "failed to release worker lease after runtime setup failure");
+                }
+                return Err(error);
+            }
+        };
+        meta.insert("port".into(), Value::from(port));
+        let response = runtime
+            .call_tool(
+                name,
+                arguments,
+                if meta.is_empty() { None } else { Some(meta) },
+                Some(&context.ct),
+            )
+            .await;
+        if let Err(error) = client
+            .request_default("worker.release", json!({ "leaseId": lease_id }))
+            .await
+        {
+            warn!(error = %error, "failed to release MCP project worker lease");
+        }
+        Ok(response)
+    }
+}
+
 impl ServerHandler for ManoMcpServer {
     fn get_info(&self) -> ServerConfig {
         ServerConfig::new(
@@ -103,10 +184,60 @@ impl ServerHandler for ManoMcpServer {
         context: RequestContext<RoleServer>,
     ) -> Result<CallToolResponse, McpError> {
         let meta = merge_meta(request.meta.as_ref(), &context.meta);
-        let response = self
-            .runtime
-            .call_tool(&request.name, request.arguments, meta, Some(&context.ct))
-            .await;
+        let project = meta
+            .as_ref()
+            .and_then(|map| map.get("project"))
+            .and_then(Value::as_str)
+            .map(str::to_owned);
+        let response = if let Some(project) = project {
+            if request.name == "unity_select_instance" {
+                ToolResponse::error_text(
+                    "MCP _meta.project uses automatic worker selection; do not call unity_select_instance for a project-routed request.",
+                )
+            } else if project.trim().is_empty() {
+                ToolResponse::error_text(
+                    "MCP _meta.project must be a non-empty registered project name.",
+                )
+            } else if !project_routing_applies(&request.name) {
+                self.runtime
+                    .call_tool(&request.name, request.arguments, meta, Some(&context.ct))
+                    .await
+            } else {
+                let mut project_meta = meta.unwrap_or_default();
+                project_meta.remove("project");
+                let args_port = request
+                    .arguments
+                    .as_ref()
+                    .and_then(|arguments| arguments.get("port"))
+                    .is_some_and(|value| !value.is_null());
+                let meta_port = project_meta
+                    .get("port")
+                    .is_some_and(|value| !value.is_null());
+                if args_port || meta_port {
+                    ToolResponse::error_text(
+                        "MCP _meta.project cannot be combined with an explicit port override; keep one pinned route.",
+                    )
+                } else {
+                    match self
+                        .call_project_pinned(
+                            &request.name,
+                            request.arguments,
+                            project_meta,
+                            &project,
+                            &context,
+                        )
+                        .await
+                    {
+                        Ok(response) => response,
+                        Err(error) => ToolResponse::error_text(error.to_string()),
+                    }
+                }
+            }
+        } else {
+            self.runtime
+                .call_tool(&request.name, request.arguments, meta, Some(&context.ct))
+                .await
+        };
         let result = if response.is_error {
             CallToolResult::error(response.content)
         } else {

@@ -793,6 +793,7 @@ dependencies = [
  "mano-contracts",
  "mano-observability",
  "mano-registry",
+ "mano-supervisor",
  "mano-transport",
  "rmcp",
  "serde",

@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "component": "headless-mcp-project-routing-smoke",
+  "status": "pass",
+  "transport": "MCP stdio JSON-RPC via tools/call `_meta.project`",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "workerMode": "batch-gpu",
+    "runtime": "manou.exe release",
+    "supervisor": "isolated headlessmcp daemon"
+  },
+  "summary": {
+    "assertions": 8,
+    "testsPassed": 1,
+    "testJobStatus": "succeeded",
+    "exposedTools": 80,
+    "testsFailed": 0,
+    "steps": 9
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "isError": false,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_scene_save",
+      "isError": false,
+      "resultBytes": 114
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "isError": false,
+      "resultBytes": 141
+    },
+    {
+      "tool": "unity_asset_create_prefab",
+      "isError": false,
+      "resultBytes": 116
+    },
+    {
+      "tool": "unity_asset_instantiate_prefab",
+      "isError": false,
+      "resultBytes": 145
+    },
+    {
+      "tool": "unity_scene_hierarchy",
+      "isError": false,
+      "resultBytes": 674
+    },
+    {
+      "tool": "unity_scene_save",
+      "isError": false,
+      "resultBytes": 114
+    },
+    {
+      "tool": "unity_advanced_tool",
+      "isError": false,
+      "resultBytes": 517
+    },
+    {
+      "tool": "unity_advanced_tool",
+      "isError": false,
+      "resultBytes": 689
+    }
+  ],
+  "assertions": [
+    "MCP initialize identifies mano-unity",
+    "MCP tools/list exposes the pinned 80-tool surface (got 80)",
+    "MCP headless scene edit created McpHeadlessCube",
+    "MCP headless prefab instantiate created McpHeadlessInstance",
+    "MCP headless prefab asset exists on disk",
+    "MCP headless EditMode test status succeeded (got succeeded)",
+    "MCP headless EditMode test passed with zero failures",
+    "generated test source exists"
+  ],
+  "testJob": {
+    "jobId": "0757fd0222f6",
+    "status": "succeeded",
+    "summary": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "duration": 0.07
+    },
+    "tests": [
+      {
+        "name": "PassesThroughMcpProjectRoute",
+        "fullName": "McpHeadlessTest.PassesThroughMcpProjectRoute",
+        "status": "Passed",
+        "duration": 0.019
+      }
+    ]
+  },
+  "note": "A real `manou mcp serve` process (80-tool surface) routed scene/prefab operations and an EditMode test through `_meta.project`; the server auto-started an isolated supervisor daemon and a managed Unity batch-gpu worker. No interactive Unity Editor window was launched. No absolute paths or tokens are included."
+}
