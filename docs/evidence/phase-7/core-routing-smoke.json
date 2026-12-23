@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "core-routing-utilities-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu worker, warm policy",
+    "protocolVersion": 3,
+    "pluginVersion": "2.42.0",
+    "frontend": "manou CLI generic call (native Rust routing)"
+  },
+  "assertions": [
+    "editor ping reports connected/ok",
+    "editor ping reports Unity, protocol and plugin versions",
+    "editor ping reports project identity and queue session",
+    "editor state reports idle edit mode",
+    "editor state reports Unity version and code-execution metadata",
+    "project info reports product, company and version",
+    "project info reports Unity, render pipeline and scripting backend",
+    "project info reports asset count and build scenes",
+    "queue info reports queue state and protocol",
+    "queue info reports session and result-cache fields",
+    "compilation errors reports a clean, non-compiling state",
+    "execute-code returns the evaluated result",
+    "console log includes the marker emitted by execute-code",
+    "console clear succeeds",
+    "console log no longer contains the marker after clear",
+    "advanced tool catalog reports a populated catalog and categories",
+    "advanced tool catalog categories are readable",
+    "project context reports enabled, file count and categories",
+    "agents list returns agent-state records",
+    "instance listing returns at least one bridge instance",
+    "undo fixture cube was created",
+    "scene hierarchy contains the fixture before undo",
+    "undo succeeds and reports a message",
+    "undo removes the fixture from the hierarchy",
+    "redo succeeds and reports a message",
+    "redo restores the fixture in the hierarchy"
+  ],
+  "assertionsPassed": 26,
+  "results": {
+    "ping": {
+      "connected": true,
+      "status": "ok",
+      "unityVersion": "6000.6.0f1",
+      "protocolVersion": 3,
+      "pluginVersion": "2.42.0"
+    },
+    "editorState": {
+      "isPlaying": false,
+      "isPaused": false,
+      "isCompiling": false,
+      "unityVersion": "6000.6.0f1"
+    },
+    "projectInfo": {
+      "productName": "Mano Authoring Fixture",
+      "companyName": "Mano Studio",
+      "version": "0.5.0",
+      "unityVersion": "6000.6.0f1",
+      "renderPipeline": "Built-in",
+      "scriptingBackend": "Mono2x",
+      "totalAssetCount": 127
+    },
+    "queueInfo": {
+      "totalQueued": 0,
+      "activeAgents": 0,
+      "protocolVersion": 3,
+      "completedCacheSize": 19
+    },
+    "compilation": {
+      "count": 0,
+      "isCompiling": false
+    },
+    "executeCode": {
+      "success": true,
+      "returnedMarker": true
+    },
+    "console": {
+      "markerSeenBeforeClear": true,
+      "markerSeenAfterClear": false
+    },
+    "advancedCatalog": {
+      "totalAdvancedTools": 296,
+      "categoryCount": 40,
+      "dynamicTools": 27
+    },
+    "projectContext": {
+      "enabled": true,
+      "fileCount": 0,
+      "categoryCount": 0
+    },
+    "agents": {
+      "count": 12,
+      "agentIds": [
+        "anonymous",
+        "agent-25604-2b575a",
+        "agent-35812-a02d2b",
+        "agent-16504-8de90e",
+        "agent-52748-5ef72c"
+      ]
+    },
+    "instances": {
+      "totalCount": 1,
+      "instances": [
+        {
+          "port": 7895,
+          "projectName": "Mano Authoring Fixture",
+          "unityVersion": "6000.6.0f1",
+          "isSelected": false
+        }
+      ]
+    },
+    "undoRedo": {
+      "undoMessage": "Undo performed: gameobject/create",
+      "redoMessage": "Redo performed",
+      "presentBefore": true,
+      "presentAfterUndo": false,
+      "presentAfterRedo": true
+    }
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_scene_save",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 124
+    },
+    {
+      "tool": "unity_editor_ping",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 436
+    },
+    {
+      "tool": "unity_editor_state",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 551
+    },
+    {
+      "tool": "unity_project_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 3091
+    },
+    {
+      "tool": "unity_queue_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 2198
+    },
+    {
+      "tool": "unity_get_compilation_errors",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 68
+    },
+    {
+      "tool": "unity_execute_code",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 85
+    },
+    {
+      "tool": "unity_console_log",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 554
+    },
+    {
+      "tool": "unity_console_clear",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 79
+    },
+    {
+      "tool": "unity_console_log",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 48
+    },
+    {
+      "tool": "unity_list_advanced_tools",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 663
+    },
+    {
+      "tool": "unity_get_project_context",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 81
+    },
+    {
+      "tool": "unity_agents_list",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 4780
+    },
+    {
+      "tool": "unity_list_instances",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 495
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 144
+    },
+    {
+      "tool": "unity_scene_hierarchy",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 503
+    },
+    {
+      "tool": "unity_undo",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 86
+    },
+    {
+      "tool": "unity_scene_hierarchy",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 387
+    },
+    {
+      "tool": "unity_redo",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 67
+    },
+    {
+      "tool": "unity_scene_hierarchy",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 503
+    },
+    {
+      "tool": "unity_gameobject_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 71
+    }
+  ],
+  "limitations": [
+    "This smoke exercises core read/utility methods and undo/redo on a disposable named scene with a warm batch-gpu worker. It does not verify GUI-only operations, screenshot/sceneview capture, instance selection/mutation, agent-log detail, or long-running Play Mode behavior.",
+    "Project/editor data was read from the existing fixture at the version above; only structure and specific marker/version values were asserted, not every field of large payloads.",
+    "Only Windows 11 x64, Unity 6000.6.0f1 was exercised."
+  ]
+}

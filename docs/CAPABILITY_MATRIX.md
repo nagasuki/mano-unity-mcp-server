@@ -6,11 +6,11 @@ Generated from `manifests/capability-matrix.json`. Do not hand-edit this summary
 
 | Surface | Entries | Status |
 |---|---:|---|
-| upstream-tool | 349 | implemented_unverified: 156, verified: 192, blocked: 1 |
+| upstream-tool | 349 | verified: 206, implemented_unverified: 142, blocked: 1 |
 | upstream-route | 2 | implemented_unverified: 2 |
-| mano-tool | 11 | implemented_unverified: 8, verified: 1, unverified: 2 |
+| mano-tool | 11 | verified: 9, unverified: 2 |
 
-Total: **362** entries — 2 unverified, 166 implemented-unverified, 193 verified, 1 blocked.
+Total: **362** entries — 2 unverified, 144 implemented-unverified, 215 verified, 1 blocked.
 
 ## Verification rules
 
@@ -22,10 +22,10 @@ Total: **362** entries — 2 unverified, 166 implemented-unverified, 193 verifie
 
 | Phase | Unverified | Implemented unverified | Verified | Blocked |
 |---|---:|---:|---:|---:|
-| 2-contract | 0 | 36 | 43 | 1 |
+| 2-contract | 0 | 22 | 57 | 1 |
 | 2-or-native | 0 | 120 | 149 | 0 |
 | route-special | 0 | 2 | 0 | 0 |
-| new-capability | 2 | 8 | 1 | 0 |
+| new-capability | 2 | 0 | 9 | 0 |
 
 A route or tool may move from `unverified` only with recorded test evidence. Mock-only tests do not verify native Unity parity.
 

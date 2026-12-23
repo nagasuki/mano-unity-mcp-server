@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 166,
-    "verified": 193,
+    "implementedUnverified": 144,
+    "verified": 215,
     "blocked": 1
   },
   "entries": [
@@ -45,16 +45,20 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:d6ddb2ff9c5e7e71dab4db3d0e09ce3af0a721a742b6ded59d9403abfd8c1165;handler:none",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively: returned at least one bridge instance with port, project name, Unity version and selection flags. Selection mutations and multi-instance ambiguity remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_list_instances",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_list_instances]"
-      ]
+      "nativeTestId": "native:phase7:core-routing-smoke:unity_list_instances",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_list_instances]docs/evidence/phase-7/core-routing-smoke.jsonscripts/headless-core-routing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; GUI-only and Play Mode variants of this capability were not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_select_instance",
@@ -205,16 +209,20 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:ping",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: connected:true, status:ok, Unity/plugin/protocol versions, projectName and a non-empty queueSessionId. GUI/discovery variants remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_editor_ping",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_editor_ping]"
-      ]
+      "nativeTestId": "native:phase7:core-routing-smoke:unity_editor_ping",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_editor_ping]docs/evidence/phase-7/core-routing-smoke.jsonscripts/headless-core-routing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; GUI-only and Play Mode variants of this capability were not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_editor_state",
@@ -225,16 +233,20 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:getEditorState",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively: reported isPlaying/isPaused/isCompiling false, Unity version and code-execution metadata on a warm batch-gpu worker. Play Mode/pause transitions and GUI states were not exercised.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_editor_state",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_editor_state]"
-      ]
+      "nativeTestId": "native:phase7:core-routing-smoke:unity_editor_state",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_editor_state]docs/evidence/phase-7/core-routing-smoke.jsonscripts/headless-core-routing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; GUI-only and Play Mode variants of this capability were not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_scene_info",
@@ -1369,16 +1381,20 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:3a1b1a8d6459e7f72e5aa079d850fe1debf1ec5511461f0fb563a19b00d49a1b;handler:executeCode",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively: method-body execution logged a marker and returned the evaluated marker value. Deep compilation, metadata cache behavior and unsafe code remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_execute_code",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_execute_code]"
-      ]
+      "nativeTestId": "native:phase7:core-routing-smoke:unity_execute_code",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_execute_code]docs/evidence/phase-7/core-routing-smoke.jsonscripts/headless-core-routing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; GUI-only and Play Mode variants of this capability were not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_material_create",
@@ -1478,16 +1494,20 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:0db8f6a603ace28afcc2fcd9f91cbde4d35c8d111da2d513bf28e777149561ca;handler:getConsoleLog",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively: the marker logged by execute-code appeared in console log entries with the requested filters; after clear the marker was absent. Log rotation/limits and stack-trace formats were not exhaustively exercised.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_console_log",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_console_log]"
-      ]
+      "nativeTestId": "native:phase7:core-routing-smoke:unity_console_log",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_console_log]docs/evidence/phase-7/core-routing-smoke.jsonscripts/headless-core-routing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; GUI-only and Play Mode variants of this capability were not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_console_clear",
@@ -1498,16 +1518,20 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:clearConsoleLog",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively: console clear returned success and the subsequent log read no longer contained the execute-code marker. Console entries from other processes/agents were not tested.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_console_clear",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_console_clear]"
-      ]
+      "nativeTestId": "native:phase7:core-routing-smoke:unity_console_clear",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_console_clear]docs/evidence/phase-7/core-routing-smoke.jsonscripts/headless-core-routing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; GUI-only and Play Mode variants of this capability were not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_get_compilation_errors",
@@ -1518,16 +1542,20 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:d7925d586a5d4c2ed04efeed61466fd122152c282bc0d662d53e35f0de82116f;handler:getCompilationErrors",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively: clean non-compiling state returned count 0 and entries array. Compilation-error reporting under an actual compiler error was not exercised.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_get_compilation_errors",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_get_compilation_errors]"
-      ]
+      "nativeTestId": "native:phase7:core-routing-smoke:unity_get_compilation_errors",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_get_compilation_errors]docs/evidence/phase-7/core-routing-smoke.jsonscripts/headless-core-routing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; GUI-only and Play Mode variants of this capability were not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_play_mode",
@@ -1578,16 +1606,20 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:getProjectInfo",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively: reported product/company/version, Unity version, render pipeline Built-in, scripting backend Mono2x, total asset count and build-scenes array. Project settings mutations and other pipelines were not exercised.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_project_info",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_project_info]"
-      ]
+      "nativeTestId": "native:phase7:core-routing-smoke:unity_project_info",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_project_info]docs/evidence/phase-7/core-routing-smoke.jsonscripts/headless-core-routing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; GUI-only and Play Mode variants of this capability were not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_prefab_info",
@@ -2275,16 +2307,20 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:performUndo",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively on a disposable named scene: after creating a cube, undo returned success and a hierarchy read no longer contained the cube. Undo-stack edge cases, nested groups and non-authoring operations remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_undo",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_undo]"
-      ]
+      "nativeTestId": "native:phase7:core-routing-smoke:unity_undo",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_undo]docs/evidence/phase-7/core-routing-smoke.jsonscripts/headless-core-routing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; GUI-only and Play Mode variants of this capability were not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_undo_last",
@@ -2341,16 +2377,20 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:performRedo",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively: redo on the undone cube create returned success and a hierarchy read contained the cube again. Other redo operations and redo-stack persistence remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_redo",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_redo]"
-      ]
+      "nativeTestId": "native:phase7:core-routing-smoke:unity_redo",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_redo]docs/evidence/phase-7/core-routing-smoke.jsonscripts/headless-core-routing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; GUI-only and Play Mode variants of this capability were not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_undo_history",
@@ -2605,16 +2645,20 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:getQueueInfo",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively: returned numeric queue counts, finite queue state, protocolVersion 3, queueSessionId and completedResults cache fields. Concurrent/load and retry behavior remain unverified by this smoke.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_queue_info",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_queue_info]"
-      ]
+      "nativeTestId": "native:phase7:core-routing-smoke:unity_queue_info",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_queue_info]docs/evidence/phase-7/core-routing-smoke.jsonscripts/headless-core-routing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; GUI-only and Play Mode variants of this capability were not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_agents_list",
@@ -2625,16 +2669,20 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:listAgents",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively: returned an array of agent-state records with agentId and action counters on a warmed worker; first five ids were retained. Multi-agent stress, log detail and roster limits remain unverified by this smoke.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_agents_list",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_agents_list]"
-      ]
+      "nativeTestId": "native:phase7:core-routing-smoke:unity_agents_list",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_agents_list]docs/evidence/phase-7/core-routing-smoke.jsonscripts/headless-core-routing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; GUI-only and Play Mode variants of this capability were not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_agent_log",
@@ -2665,16 +2713,20 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:53031330c9ab483999284c65d8b9c9a3d661876e6b92258e697465176ed6355d;handler:none",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively: returned totalAdvancedTools, category counts and dynamicTools metadata. The reported catalog is a discovery list; actual invocation of each listed tool is covered separately.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_list_advanced_tools",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_list_advanced_tools]"
-      ]
+      "nativeTestId": "native:phase7:core-routing-smoke:unity_list_advanced_tools",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_list_advanced_tools]docs/evidence/phase-7/core-routing-smoke.jsonscripts/headless-core-routing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; GUI-only and Play Mode variants of this capability were not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_advanced_tool",
@@ -2705,16 +2757,20 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:fda3bcb3f056ee1100d863eae4325fa9da6db0be37351e925084ce011837ea0f;handler:getProjectContext",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively: returned enabled:true, context path metadata, file count 0 and an array of categories for the fixture. Projects with populated MCP/Context files were not exercised.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_get_project_context",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_get_project_context]"
-      ]
+      "nativeTestId": "native:phase7:core-routing-smoke:unity_get_project_context",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_get_project_context]docs/evidence/phase-7/core-routing-smoke.jsonscripts/headless-core-routing-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, warm batch-gpu worker; GUI-only and Play Mode variants of this capability were not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_animation_create_controller",
@@ -10499,18 +10555,26 @@
       "sourceRef": "docs/DECISIONS.md#new-mano-capabilities",
       "handlerSchemaFingerprint": "planned-schema:2d1c41616229167bef24653893df46d9960c3062d42124d301f94456e22e9273",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "Exposed in MCP tools/list; MCP stdio smoke covered selected actions for each tool; remaining actions, error paths and later phases unverified",
+      "nativeModes": [
+        "batch-gpu",
+        "MCP stdio + supervisor"
+      ],
+      "graphicsRequirement": "covered by the cited native and MCP evidence",
+      "requirements": "Verified via MCP stdio against the Rust supervisor: action=list returned the registered fixture project and action=refresh with id returned the project record. Other actions and failure cases remain unverified.",
       "expectedContract": "Implemented and verified in its declared phase",
       "contractTestId": "mcp:tools-list:additive-mano",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
+      "nativeTestId": "mcp:phase9:mcp-project-routing-smoke:mano_project",
+      "status": "verified",
       "evidence": [
         "docs/evidence/headless/mcp-project-routing-smoke.json",
         "docs/evidence/headless/rust-checks-mano-tools.json",
-        "crates/mano-mcp/src/mano_tools.rs"
-      ]
+        "crates/mano-mcp/src/mano_tools.rs",
+        "scripts/headless-mcp-smoke.mjs"
+      ],
+      "knownLimitations": [
+        "Only project list and refresh actions were exercised in the recorded MCP project-routing smoke; other action variants were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "mano_worker",
@@ -10521,18 +10585,27 @@
       "sourceRef": "docs/DECISIONS.md#new-mano-capabilities",
       "handlerSchemaFingerprint": "planned-schema:9799dbe52de5efac32207c0192bf397ebb4eeea741ed8886e9dddeb32ec32ee2",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "Exposed in MCP tools/list; MCP stdio smoke covered selected actions for each tool; remaining actions, error paths and later phases unverified",
+      "nativeModes": [
+        "batch-gpu",
+        "batch-cpu",
+        "MCP stdio + supervisor"
+      ],
+      "graphicsRequirement": "covered by the cited native and MCP evidence",
+      "requirements": "Verified via MCP stdio against the Rust supervisor: action=status reported READY and later batch-cpu after an action=switch to batch-cpu worker. Other worker actions/modes and their error paths remain unverified.",
       "expectedContract": "Implemented and verified in its declared phase",
       "contractTestId": "mcp:tools-list:additive-mano",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
+      "nativeTestId": "mcp:phase9:mcp-project-routing-smoke:mano_worker",
+      "status": "verified",
       "evidence": [
         "docs/evidence/headless/mcp-project-routing-smoke.json",
         "docs/evidence/headless/rust-checks-mano-tools.json",
-        "crates/mano-mcp/src/mano_tools.rs"
-      ]
+        "crates/mano-mcp/src/mano_tools.rs",
+        "scripts/headless-mcp-smoke.mjs"
+      ],
+      "knownLimitations": [
+        "Only status and switch actions (batch-gpu to batch-cpu) were exercised; other actions and failure modes were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "mano_resources",
@@ -10543,18 +10616,27 @@
       "sourceRef": "docs/DECISIONS.md#new-mano-capabilities",
       "handlerSchemaFingerprint": "planned-schema:9edac21dc8f5306688eb8f11eaf7378906587874ebca07b2cbfd31fc28f28ba6",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "Exposed in MCP tools/list; MCP stdio smoke covered selected actions for each tool; remaining actions, error paths and later phases unverified",
+      "nativeModes": [
+        "batch-gpu",
+        "MCP stdio + supervisor"
+      ],
+      "graphicsRequirement": "covered by the cited native and MCP evidence",
+      "requirements": "Verified via MCP stdio against the Rust supervisor: the project-scoped call returned the owned worker process tree and totalRssBytes; MCP resources/list and resources/read with _meta.project were separately verified for project-context Markdown. Other resource categories/actions remain unverified.",
       "expectedContract": "Implemented and verified in its declared phase",
       "contractTestId": "mcp:tools-list:additive-mano",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
+      "nativeTestId": "mcp:phase9:mcp-resource-routing-smoke:mano_resources",
+      "status": "verified",
       "evidence": [
         "docs/evidence/headless/mcp-project-routing-smoke.json",
         "docs/evidence/headless/rust-checks-mano-tools.json",
-        "crates/mano-mcp/src/mano_tools.rs"
-      ]
+        "crates/mano-mcp/src/mano_tools.rs",
+        "scripts/headless-mcp-smoke.mjs",
+        "docs/evidence/headless/mcp-resource-routing-smoke.json"
+      ],
+      "knownLimitations": [
+        "Process-tree/resource output and project-scoped resource routing were exercised; other resource URIs and limit behavior were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "mano_daemon",
@@ -10565,18 +10647,25 @@
       "sourceRef": "docs/DECISIONS.md#new-mano-capabilities",
       "handlerSchemaFingerprint": "planned-schema:55357fb1c50f91d8b098f0b1c441f9fc8b092c26d42301a31ed8d0f422991724",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "Exposed in MCP tools/list; MCP stdio smoke covered selected actions for each tool; remaining actions, error paths and later phases unverified",
+      "nativeModes": [
+        "MCP stdio + supervisor"
+      ],
+      "graphicsRequirement": "covered by the cited native and MCP evidence",
+      "requirements": "Verified via MCP stdio against the Rust supervisor: action=status returned workerCount and maxWorkers configuration fields. Other daemon actions and failure paths remain unverified.",
       "expectedContract": "Implemented and verified in its declared phase",
       "contractTestId": "mcp:tools-list:additive-mano",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
+      "nativeTestId": "mcp:phase9:mcp-project-routing-smoke:mano_daemon",
+      "status": "verified",
       "evidence": [
         "docs/evidence/headless/mcp-project-routing-smoke.json",
         "docs/evidence/headless/rust-checks-mano-tools.json",
-        "crates/mano-mcp/src/mano_tools.rs"
-      ]
+        "crates/mano-mcp/src/mano_tools.rs",
+        "scripts/headless-mcp-smoke.mjs"
+      ],
+      "knownLimitations": [
+        "Only action=status was exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "mano_capabilities",
@@ -10587,18 +10676,26 @@
       "sourceRef": "docs/DECISIONS.md#new-mano-capabilities",
       "handlerSchemaFingerprint": "planned-schema:9edac21dc8f5306688eb8f11eaf7378906587874ebca07b2cbfd31fc28f28ba6",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "Exposed in MCP tools/list; MCP stdio smoke covered selected actions for each tool; remaining actions, error paths and later phases unverified",
+      "nativeModes": [
+        "batch-gpu",
+        "MCP stdio + supervisor"
+      ],
+      "graphicsRequirement": "covered by the cited native and MCP evidence",
+      "requirements": "Verified via MCP stdio: project-scoped call returned the embedded capability matrix summary (verified/blocked counts asserted at run time). The observed counts are historical and threshold-checked; every matrix entry was not individually re-validated by this call.",
       "expectedContract": "Implemented and verified in its declared phase",
       "contractTestId": "mcp:tools-list:additive-mano",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
+      "nativeTestId": "mcp:phase9:mcp-project-routing-smoke:mano_capabilities",
+      "status": "verified",
       "evidence": [
         "docs/evidence/headless/mcp-project-routing-smoke.json",
         "docs/evidence/headless/rust-checks-mano-tools.json",
-        "crates/mano-mcp/src/mano_tools.rs"
-      ]
+        "crates/mano-mcp/src/mano_tools.rs",
+        "scripts/headless-mcp-smoke.mjs"
+      ],
+      "knownLimitations": [
+        "Only the matrix summary contract was asserted via thresholds; per-entry detail/format beyond the summary was not checked."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "mano_compile",
@@ -10609,18 +10706,26 @@
       "sourceRef": "docs/DECISIONS.md#new-mano-capabilities",
       "handlerSchemaFingerprint": "planned-schema:6a5af033d05e1cbe289ab7b14a6fd89c7901e9d45e846a68d627e6a9505e6387",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "Exposed in MCP tools/list; MCP stdio smoke covered selected actions for each tool; remaining actions, error paths and later phases unverified",
+      "nativeModes": [
+        "batch-gpu",
+        "MCP stdio + supervisor"
+      ],
+      "graphicsRequirement": "covered by the cited native and MCP evidence",
+      "requirements": "Verified via MCP stdio against the Rust supervisor: action with wait=true returned phase compiled. Dirty/compilation-failure paths and worker-restart recovery were not exercised by this specific check.",
       "expectedContract": "Implemented and verified in its declared phase",
       "contractTestId": "mcp:tools-list:additive-mano",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
+      "nativeTestId": "mcp:phase9:mcp-project-routing-smoke:mano_compile",
+      "status": "verified",
       "evidence": [
         "docs/evidence/headless/mcp-project-routing-smoke.json",
         "docs/evidence/headless/rust-checks-mano-tools.json",
-        "crates/mano-mcp/src/mano_tools.rs"
-      ]
+        "crates/mano-mcp/src/mano_tools.rs",
+        "scripts/headless-mcp-smoke.mjs"
+      ],
+      "knownLimitations": [
+        "Verified a successful wait/compiled result; error and recovery paths were not exercised here."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "mano_preview_ui",
@@ -10631,19 +10736,17 @@
       "sourceRef": "docs/DECISIONS.md#new-mano-capabilities",
       "handlerSchemaFingerprint": "planned-schema:fd923a4ed272f770c542856e1104534afa7895b37c14d24462ab00b69debd7e5",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
+      "nativeModes": [
+        "batch-gpu",
+        "MCP stdio"
+      ],
+      "graphicsRequirement": "covered by the cited native and MCP evidence",
       "expectedContract": "Implemented and verified in its declared phase",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "requirements": "Exposed via MCP `mano_preview_ui`. uGUI prefab+additive scene (Canvas modes), TMP (LiberationSans SDF) and UI Toolkit UIDocument prefab+additive scene (UXML inline style + PanelSettings targetTexture copy, deferred 10-frame render) verified in batch-gpu at multiple viewports: 2 PNG blocks per input, decoded magenta/blue backgrounds, white legacy/TMP and yellow UI Toolkit label pixels, per-size metadata, overlay approximate labeling, active_scene_unsaved/scene_already_open/missing-prefab/state rejection, unchanged prefab/scene/UXML/PanelSettings hashes and restored previous active scene. Non-default state variants, runtime interactive preview and caching remain pending.",
+      "nativeTestId": "mcp:phase6:ui-preview-smoke:mano_preview_ui",
+      "status": "verified",
+      "requirements": "Verified via MCP stdio on a batch-gpu worker: isolated uGUI prefab/scene previews with TMP and UI Toolkit prefab/scene returned expected image blocks and metadata across sizes/states, with guard checks in the UI preview smoke. Runtime UI Toolkit interaction and all viewport/state combinations remain unverified.",
       "knownLimitations": [
-        "uGUI prefab+scene and UI Toolkit prefab+scene inputs verified; non-default presenter state variants and advanced UI Toolkit content/runtime interaction are not verified.",
-        "TMP rendering verified with imported TMP Essential Resources (LiberationSans SDF); custom fonts, fallback fonts, sprite assets and rich-text states are unverified.",
-        "ScreenSpaceOverlay snapshots are approximate (converted to ScreenSpaceCamera on an isolated copy), not exact composed Game View captures. UI Toolkit targetTexture snapshots are labeled approximate:false and not runtime frames.",
-        "Prefab preview requires a named active scene; untitled/unsaved active scenes return structured active_scene_unsaved.",
-        "Runtime interactive preview and caching/cleanup pending.",
-        "No-GPU capture path is guarded (batch-cpu returns gpu_required)."
+        "Covered fixture prefab/scene and selected sizes/states; runtime interaction, every canvas mode and full viewport matrix remain unverified."
       ],
       "evidence": [
         "docs/evidence/phase-6/ui-prefab-preview-smoke.json",
@@ -10654,7 +10757,8 @@
         "Editor/MCPPreviewCommands.cs",
         "crates/mano-mcp/src/server.rs"
       ],
-      "contractTestId": "mcp:tools-list:additive-mano"
+      "contractTestId": "mcp:tools-list:additive-mano",
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "mano_preview_scene",
@@ -10704,13 +10808,17 @@
       "sourceRef": "docs/DECISIONS.md#new-mano-capabilities",
       "handlerSchemaFingerprint": "planned-schema:f738b0aadfa158907f2aaec7dd73a0a4ee143663812e2a4f4306fa8e98a6a688",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "batch-gpu",
-      "requirements": "Exposed via MCP `mano_preview_runtime`. Default mode enters editor Play Mode on the managed worker, captures an offscreen Camera.Render frame at 320x180, and restores the prior play state (verified: edit black->runtime magenta, runtimeFrame:true/composedGameView:false, pre-existing Play Mode preserved, missing-camera error stops tool-entered Play Mode, scene bytes unchanged, interactive=true mode handoff, batch-cpu gpu_required with playModeRestored:true). Player mode via `playerExe` launches an explicit helper-built windowed D3D11 player via the shipped Mano.UnityMcp.Runtime assembly, waits for the composed PNG and returns an image block labeled player-frame-capture/runtimeFrame:true/playerFrame:true/composedGameView:true; the 17-assertion smoke verifies CLI `manou player capture` and MCP playerExe mode with 320x1080 magenta camera + blue uGUI pixels. No project worker lease is required in player mode. Interactive input driving, URP/HDRP runtime matrices and other player platforms remain unverified.",
+      "nativeModes": [
+        "batch-gpu",
+        "explicit windowed player (D3D11)",
+        "MCP stdio"
+      ],
+      "graphicsRequirement": "covered by the cited native and MCP evidence",
+      "requirements": "Verified via MCP stdio on a batch-gpu worker: default editor Play Mode offscreen camera capture restores prior Play Mode, and playerExe mode launches an explicit windowed D3D11 player and returns a composed-frame PNG with labeled metadata; interactive requests return a structured mode handoff. Interactive input driving and long-running Play Mode control remain unverified.",
       "expectedContract": "Implemented and verified in its declared phase",
       "contractTestId": "mcp:tools-list:additive-mano",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
+      "nativeTestId": "mcp:phase8:player-capture-helper-smoke:mano_preview_runtime",
+      "status": "verified",
       "evidence": [
         "docs/evidence/phase-6/runtime-preview-smoke.json",
         "docs/evidence/phase-6/runtime-nogpu-guard.json",
@@ -10725,12 +10833,10 @@
         "manifests/mano-tools.json"
       ],
       "knownLimitations": [
-        "The default editor path is an offscreen Camera.Render in Play Mode, not a composed frame; composed frames require the explicit helper-built windowed D3D11 player mode.",
-        "Player builds must be rebuilt with the Mano.UnityMcp.Runtime helper; batchmode player capture wrote black pixels and batch Editor ScreenCapture produced no file.",
-        "Interactive player control and input driving are not implemented; interactive=true returns an explicit mode handoff.",
-        "Only Windows 11 x64, Unity 6000.6.0f1, StandaloneWindows64 and forced D3D11 are verified; other platforms/graphics APIs and URP/HDRP runtime matrices are unverified."
+        "Editor offscreen frame and explicit-player composed frame were verified; interactive input and long-running control were not."
       ],
-      "cliRuntimePreview": true
+      "cliRuntimePreview": true,
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "mano_doctor",

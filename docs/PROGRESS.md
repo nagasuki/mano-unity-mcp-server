@@ -28,7 +28,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and nine additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene/ui previews and runtime capture); compile-error/reload recovery verified; full action-error matrix still partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
-| 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs, physics/particles, audio/globals, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material and sprite-atlas workflows verified (18+16+18+18+13+13+17+17+26+16 assertions); 73 advanced tools promoted (`verified` 193); terrain details/holes/grid, lighting/optional-package/debugger families remain pending |
+| 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs, physics/particles, audio/globals, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas and core bridge/routing utilities verified (198 assertions across listed smokes); 87 advanced tools plus 8 additive Mano management tools promoted (`verified` 215); terrain details/holes/grid, lighting/optional-package/debugger families remain pending |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); empty-scenes error path verified; other targets/variants, interactive input, PlayMode step/pause, async package ops, multiplayer and test pagination/cancellation pending |
 | 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build/bench, release packaging and optional VS Code companion are implemented; companion passes 23 mocked-host assertions and a 21-assertion VSIX package/isolated-install/list/uninstall smoke; live extension-host activation, installer/clean-machine rollback remain pending |
 | 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness (mock legacy + 5 ms-poll queue, optional warm batch-gpu worker reads); 41-assertion smoke with actual P50/P95/P99/variance/RSS; Node/GUI/batch-cpu/private-memory/1080p-capture/50-capture matrices and full release gate pending |
@@ -979,7 +979,7 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
 - Release build PASS: `cargo build --workspace --release` in 1m 53s on 1.95.0-x86_64-pc-windows-gnu.
 - Next phase: Phase 5 — native authoring parity and package identity migration.
 
-## Phase 7 — Advanced native parity (in progress: diagnostics, physics/particles, audio/globals)
+## Phase 7 — Advanced native parity (in progress: diagnostics, physics/particles, audio/globals, core utilities)
 
 - Started the Phase 7 advanced-family audit with the CLI advanced-tool gateway
   on an isolated batch-gpu worker. Smoke:
@@ -1132,6 +1132,27 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
     confirmed all values.
   - Remove returned totalPackables 0; delete removed the asset and list returned
     count 0. Generated texture and atlas folder were cleaned up.
+- Core bridge/routing utilities smoke: `scripts/headless-core-routing-smoke.mjs` —
+  **26 assertions passed**, evidence `docs/evidence/phase-7/core-routing-smoke.json`.
+  - Verified on a warm batch-gpu worker with a disposable named scene:
+    `unity_editor_ping` (connected/ok, Unity 6000.6.0f1, protocol 3, plugin
+    2.42.0, project/session fields), `unity_editor_state` (idle edit mode,
+    Unity version, code-execution metadata), `unity_project_info`
+    (product/company/version, Unity, Built-in pipeline, Mono2x, asset count,
+    build scenes), `unity_queue_info` (queue counts, protocol 3, session and
+    result-cache fields) and `unity_get_compilation_errors` (clean state).
+  - `unity_execute_code` logged and returned a unique marker;
+    `unity_console_log` saw it and `unity_console_clear` removed it from the
+    following log read. `unity_list_advanced_tools` returned 296 advanced tools
+    across categories; `unity_get_project_context` returned enabled/metadata;
+    `unity_agents_list` returned agent records; `unity_list_instances` found
+    the live bridge.
+  - `unity_undo` removed a newly created cube from a hierarchy readback;
+    `unity_redo` restored it. Undo/redo messages were success responses.
+  - Limitations: GUI-only operations, screenshot/sceneview capture, instance
+    selection, agent-log detail and long-running Play Mode states were not
+    exercised; large payload fields were checked structurally and for the
+    specific markers above.
 - Matrix promotions (native batch-gpu evidence): `unity_profiler_stats`,
   `unity_profiler_memory`, `unity_profiler_analyze`, `unity_playerprefs_get`,
   `unity_playerprefs_set`, `unity_playerprefs_delete`,
@@ -1163,9 +1184,28 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   `unity_graphics_material_info`, `unity_renderer_set_material`,
   `unity_graphics_renderer_info`, `unity_spriteatlas_create`,
   `unity_spriteatlas_info`, `unity_spriteatlas_list`, `unity_spriteatlas_add`,
-  `unity_spriteatlas_remove`, `unity_spriteatlas_settings` and
-  `unity_spriteatlas_delete` are now **verified**
-  (`verified` 193, `implemented_unverified` 166, `unverified` 2, `blocked` 1).
+  `unity_spriteatlas_remove`, `unity_spriteatlas_settings`,
+  `unity_spriteatlas_delete`, `unity_editor_ping`, `unity_editor_state`,
+  `unity_project_info`, `unity_queue_info`, `unity_get_compilation_errors`,
+  `unity_execute_code`, `unity_console_log`, `unity_console_clear`,
+  `unity_list_advanced_tools`, `unity_get_project_context`, `unity_agents_list`,
+  `unity_list_instances`, `unity_undo` and `unity_redo` are now **verified**
+  (`verified` 207, `implemented_unverified` 152, `unverified` 2, `blocked` 1).
+- Reconciled the additive Mano MCP management tools against existing native/MCP
+  evidence: `mano_project` (list/refresh), `mano_worker` (status/switch),
+  `mano_resources` (project resource/process tree), `mano_daemon` (status),
+  `mano_capabilities` (matrix summary), `mano_compile` (wait compiled),
+  `mano_preview_ui` (uGUI/TMP and UI Toolkit previews) and
+  `mano_preview_runtime` (editor Play Mode offscreen capture and explicit
+  windowed-player composed frame). Evidence: 
+  `docs/evidence/headless/mcp-project-routing-smoke.json`,
+  `docs/evidence/headless/mcp-resource-routing-smoke.json`,
+  `docs/evidence/phase-6/ui-prefab-preview-smoke.json`,
+  `docs/evidence/phase-6/ui-toolkit-preview.json`,
+  `docs/evidence/phase-6/runtime-preview-smoke.json`,
+  `docs/evidence/phase-8/player-capture-helper-smoke.json` plus the
+  `scripts/headless-*` MCP/UI/runtime smoke sources. Final matrix:
+  **verified 215, implemented_unverified 144, unverified 2, blocked 1**.
 - Still pending in this family: `profiler_enable`, `profiler_frame_data`,
   `playerprefs_delete_all` (intentionally not called to avoid wiping prefs),
   Play Mode live rendering profiler data, debugger routes, layer-mask/trigger/
