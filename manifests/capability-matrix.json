@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 242,
-    "verified": 117,
+    "implementedUnverified": 239,
+    "verified": 120,
     "blocked": 1
   },
   "entries": [
@@ -9297,16 +9297,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:ceb6b7b80520db91c7797efc6fa24a2fc596d3273ced6a60775b273e2bf553eb;handler:runTests,getTestJob",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "test-runner tools are not graphics-capture dependent; exercised on a batch-gpu worker",
+      "requirements": "Verified natively on the mode batch-gpu worker through MCP and the CLI alias: starts EditMode filtered runs (one pass, one deliberate failure) and a PlayMode coroutine run; returns a jobId, persists results and reports succeeded/failed. Category/assembly/testNames filters, cancellation, concurrency and long-running job survival remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_testing_run_tests",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_testing_run_tests]"
-      ]
+      "nativeTestId": "native:phase8:test-cli-smoke:unity_testing_run_tests",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_testing_run_tests]docs/evidence/headless/testrunner-smoke.jsondocs/evidence/phase-8/test-cli-smoke.jsonscripts/headless-testrunner-smoke.ps1scripts/headless-test-cli-smoke.mjs",
+      "knownLimitations": [
+        "Covered EditMode pass/fail and PlayMode pass with class-name filters; other filter selectors, cancellation and concurrent runs remain unverified.",
+        "Long-running idle survival, multiplayer and player-build test workflows remain unverified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_testing_get_job",
@@ -9317,16 +9322,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:45360718dd7e61981158ae72cbc886a268df9df586a328dbb0c1fa8d508f03c4;handler:getTestJob",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "test-runner tools are not graphics-capture dependent; exercised on a batch-gpu worker",
+      "requirements": "Verified natively through MCP and CLI test aliases: waits for the PlayMode run across domain reload, returns terminal status, summary counts and per-test results; inspection by jobId and latest-job wait return the requested terminal job. Pagination, retention eviction/expiry and includeFailedOnly remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_testing_get_job",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_testing_get_job]"
-      ]
+      "nativeTestId": "native:phase8:test-cli-smoke:unity_testing_get_job",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_testing_get_job]docs/evidence/headless/testrunner-smoke.jsondocs/evidence/phase-8/test-cli-smoke.jsonscripts/headless-testrunner-smoke.ps1scripts/headless-test-cli-smoke.mjs",
+      "knownLimitations": [
+        "Job wait, status/summary/tests, jobId inspection and latest-job inspection verified; result pagination, retention expiry/eviction, includeFailedOnly and malformed jobId behavior unverified.",
+        "Only Windows 11 x64 / Unity 6000.6.0f1 / test-framework 1.8.0 was exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_testing_list_tests",
@@ -9337,16 +9347,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:5460ec4f11de9af31072bd96328824ef6b2b0d6602aa93f1e4235889f2f1d9fe;handler:listTests",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "test-runner tools are not graphics-capture dependent; exercised on a batch-gpu worker",
+      "requirements": "Verified natively on the mode batch-gpu worker via the CLI alias and direct MCP smoke: EditMode HeadlessAuthoringTests and PlayMode HeadlessPlayModeTests are discoverable with nameFilter/maxResults; response includes totalTests, truncated and test records. Other filters and test-framework versions remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_testing_list_tests",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_testing_list_tests]"
-      ]
+      "nativeTestId": "native:phase8:test-cli-smoke:unity_testing_list_tests",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_testing_list_tests]docs/evidence/headless/testrunner-smoke.jsondocs/evidence/phase-8/test-cli-smoke.jsonscripts/headless-testrunner-smoke.ps1scripts/headless-test-cli-smoke.mjs",
+      "knownLimitations": [
+        "Only EditMode/PlayMode discovery with nameFilter and maxResults was exercised; category/assembly/group filters and truncation edges remain unverified.",
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, com.unity.test-framework 1.8.0; other versions/platforms unverified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_spriteatlas_create",

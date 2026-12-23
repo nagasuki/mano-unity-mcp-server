@@ -29,8 +29,8 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
 | 7 — Advanced parity | pending | — |
-| 8 — Execution parity | IN_PROGRESS | `unity_build` StandaloneWindows64 Release verified (0 errors, 191 artifacts, ~100 MB); built player launched and composed frame captured via the shipped runtime helper through both `manou player capture` and MCP `mano_preview_runtime` + `playerExe`; empty-scenes error path verified; other targets/variants, interactive input, PlayMode step/pause, async package ops and multiplayer pending |
-| 9 — Workbench | IN_PROGRESS | CLI preview commands (`manou preview scene`, `manou preview ui`, `manou preview runtime`) save native PNGs via the shared worker, and `manou player capture` saves a composed player frame via the shipped runtime helper; runtime interactive is a mode handoff; VS Code companion and project picker/inspector remain pending |
+| 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); empty-scenes error path verified; other targets/variants, interactive input, PlayMode step/pause, async package ops, multiplayer and test pagination/cancellation pending |
+| 9 — Workbench | IN_PROGRESS | CLI preview commands and `manou player capture` save native frames; `manou test list/run/job` exposes test-runner workflows; runtime interactive is a mode handoff; VS Code companion and project picker/inspector remain pending |
 | 10 — Release gate | pending | — |
 
 ## Phase 0 — Fork, baseline, license and inventory
@@ -1023,10 +1023,29 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   required. Evidence: `docs/evidence/phase-8/player-capture-helper-smoke.json`.
   The helper is dormant unless the capture args are passed; players built before
   adding it must be rebuilt.
+- Test CLI verified (`scripts/headless-test-cli-smoke.mjs`, **22 assertions**):
+  `manou test list/run/job` through the supervised batch-gpu worker.
+  - EditMode list found `HeadlessAuthoringTests.EditMode_SceneAndPrefabAuthoringWorks`;
+    PlayMode list found `HeadlessPlayModeTests.PlayMode_RunsFramesWithoutGui`.
+  - EditMode pass job succeeded (1 passed); deliberate failure job reported
+    failed (1 failed) with exit code 1; PlayMode coroutine pass job succeeded
+    across domain reload polling; inspection by jobId and latest-job wait matched.
+  - Evidence: `docs/evidence/phase-8/test-cli-smoke.json`; Rust checks:
+    `docs/evidence/phase-8/rust-checks-test-cli.json` (fmt/Clippy, **77/77
+    tests**, release 1m32s). `manou doctor --json` now reports
+    `cliTestRunner:true`. Prerequisite fixtures:
+    `Assets/ManoHeadlessTests/*` and `Assets/ManoHeadlessTestsScene.unity` from
+    the earlier test-runner smoke.
+  - Matrix promotion: `unity_testing_list_tests`, `unity_testing_run_tests` and
+    `unity_testing_get_job` moved to **verified** for the exercised basic native
+    flows (`verified` 120, `implemented_unverified` 239, `unverified` 2,
+    `blocked` 1); pagination/cancellation/retention/filter varieties remain
+    unverified.
 - Still pending for Phase 8: interactive player input/control, other targets and
   managed-code variants, Play Mode pause/step/long-running jobs, async package
   add/remove/failure, multiplayer fixtures (MPPM/ParrelSync), build
-  abort/oversize failure paths and build-cache behavior.
+  abort/oversize failure paths, test filter/pagination/cancellation coverage and
+  build-cache behavior.
 
 ## Phase 9 — Workbench (in progress: CLI scene/ui/runtime previews + player capture)
 
@@ -1080,6 +1099,11 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   `docs/evidence/phase-9/rust-checks-player-capture.json` (fmt/Clippy, 77/77
   tests, release 1m42s). `manou doctor --json` now reports
   `cliPlayerCapture:true`; `manou player --help` lists `capture`.
+- Added `manou test list/run/job` CLI aliases (22 assertions): discovery with
+  mode/filter, runs with wait and pass/fail exit codes, and job inspection by
+  id/latest. Evidence: `docs/evidence/phase-8/test-cli-smoke.json`. The matrix
+  promotes `unity_testing_list_tests`, `unity_testing_run_tests` and
+  `unity_testing_get_job` to verified for the exercised native flows.
 - Still pending for Phase 9: VS Code companion, hierarchy/inspector/console
   workbench surfaces, interactive player input/control, and packaging/release
   gates.

@@ -50,8 +50,8 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 blocked** (GUI-only visual SceneView focus, returns structured `mode_required` + safe alternative); headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
 | 6 — Native preview | IN_PROGRESS | `mano_preview_scene` verified at five sizes with decoded pixels, color/RSS bounds and batch-cpu `gpu_required`; `mano_preview_ui` verified for isolated uGUI prefab **and scene input**, TMP LiberationSans SDF and **UI Toolkit prefab+scene UIDocument** (UXML + PanelSettings.targetTexture), with approximate labels, guards and unchanged source hashes; `mano_preview_runtime` and `manou preview runtime` capture an offscreen Play Mode camera frame and restore stopped Play Mode; the shipped Mano runtime capture helper + `manou player capture` / MCP `mano_preview_runtime` with `playerExe` produce a real composed player frame from a windowed D3D11 player (magenta camera plus blue uGUI overlay; `composedGameView:true`); the tool's default path remains an offscreen Play Mode camera capture; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
 | 7 — Advanced parity | pending | See `docs/PROGRESS.md` |
-| 8 — Execution parity | IN_PROGRESS | `unity_build` StandaloneWindows64 Release verified (0 errors, 191 artifact files); the shipped Mano runtime capture helper in the Unity package and `manou player capture` launch a built player, capture its composed frame and restore clean exit; empty-scene error path verified; other targets/variants, interactive player input, async package ops and multiplayer pending |
-| 9 — Workbench | IN_PROGRESS | `manou preview scene`, `manou preview ui` and `manou preview runtime` save native PNGs via the shared worker; `manou player capture` launches an explicit windowed player with the shipped runtime helper and saves a composed frame; VS Code companion and project picker/inspector pending |
+| 8 — Execution parity | IN_PROGRESS | `unity_build` StandaloneWindows64 Release verified (0 errors, 191 artifact files); shipped runtime helper + `manou player capture` capture a built player's composed frame; `manou test list/run/job` drives EditMode/PlayMode discovery, runs, failure exit codes and job inspection (22 assertions); other targets/variants, interactive input, async package ops, multiplayer, pagination/cancellation pending |
+| 9 — Workbench | IN_PROGRESS | `manou preview scene`, `manou preview ui` and `manou preview runtime` save native PNGs; `manou player capture` launches an explicit windowed player with the shipped runtime helper; `manou test list/run/job` exposes test-runner workflows; VS Code companion and project picker/inspector pending |
 | 10 — Release gate | pending | See `docs/PROGRESS.md` |
 
 ## Build (developer)
@@ -135,6 +135,9 @@ manou preview ui --project MyGame --prefab Assets/UI/Inventory.prefab --size 192
 manou preview ui --project MyGame --scene Assets/Scenes/Menu.unity --size 1280x720 --json
 manou preview runtime --project MyGame --size 1280x720 --settle-ms 1000 --json
 manou player capture --exe Build/MyGame.exe --out ./captures --json
+manou test list --project MyGame --mode EditMode --json
+manou test run --project MyGame --mode EditMode --filter MyTests --wait --json
+manou test job --project MyGame --job-id <jobId> --json
 $env:UNITY_BRIDGE_TIMEOUT='900000'; manou call unity_build --project MyGame --args-file build.json --json
 manou worker stop --project MyGame --json
 manou doctor --json
@@ -164,6 +167,12 @@ returns an explicit mode handoff and never launches a GUI.
   `mano_preview_runtime` with `playerExe` (and optional `playerFrames` /
   `playerTimeoutMs`); the returned metadata is `kind:"player-frame-capture"`,
   `composedGameView:true`, `playerFrame:true`.
+- `manou test list|run|job` wraps the advanced Unity Test Runner tools through
+  the supervised worker. `list` supports `--mode` and `--name-filter`; `run`
+  accepts `--filter`, repeatable `--category`/`--group`/`--assembly`/`--name`
+  and `--wait`; `job` inspects a `--job-id` or the latest job. A `--wait` run
+  exits 0 on `succeeded` and 1 on a failed/cancelled/timed-out job while still
+  printing the job JSON.
 - `unity_build` is synchronous and can exceed the default bridge timeout; set
   `UNITY_BRIDGE_TIMEOUT=900000` (or higher) for cold builds. Verified for
   StandaloneWindows64 Release through `manou call unity_build`; built player

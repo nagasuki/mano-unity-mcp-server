@@ -54,6 +54,11 @@ enum Commands {
         #[command(subcommand)]
         command: PlayerCommand,
     },
+    /// Discover, run and inspect Unity Test Runner tests through a managed worker
+    Test {
+        #[command(subcommand)]
+        command: TestCommand,
+    },
     /// Check native runtime, registry, bridge and environment readiness
     Doctor(DoctorArgs),
     /// Start/stop/status for the shared per-user supervisor daemon
@@ -284,6 +289,97 @@ enum PlayerCommand {
     Capture(PreviewPlayerCaptureArgs),
 }
 
+#[derive(Debug, Subcommand)]
+enum TestCommand {
+    /// List discoverable tests in the project
+    List(TestListArgs),
+    /// Start an EditMode or PlayMode test run, optionally waiting for completion
+    Run(TestRunArgs),
+    /// Inspect a test job (or the latest job)
+    Job(TestJobArgs),
+}
+
+#[derive(Debug, Args)]
+struct TestListArgs {
+    /// Project name from the catalog. Requires a managed worker lease.
+    #[arg(long)]
+    project: String,
+    /// EditMode or PlayMode
+    #[arg(long, default_value = "EditMode")]
+    mode: String,
+    /// Case-insensitive test-name substring filter
+    #[arg(long = "name-filter")]
+    name_filter: Option<String>,
+    /// Maximum tests to return (1-10000)
+    #[arg(long = "max-results", default_value_t = 200)]
+    max_results: u32,
+    /// Stable per-call agent identity
+    #[arg(long)]
+    agent_id: Option<String>,
+    /// Print compact JSON
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Debug, Args)]
+struct TestRunArgs {
+    /// Project name from the catalog. Requires a managed worker lease.
+    #[arg(long)]
+    project: String,
+    /// EditMode or PlayMode
+    #[arg(long, default_value = "EditMode")]
+    mode: String,
+    /// Unity Filter group-name alias (class name or regex)
+    #[arg(long)]
+    filter: Option<String>,
+    /// NUnit category filter; repeatable
+    #[arg(long = "category")]
+    categories: Vec<String>,
+    /// Test fixture group regex; repeatable
+    #[arg(long = "group")]
+    groups: Vec<String>,
+    /// Test assembly name; repeatable
+    #[arg(long = "assembly")]
+    assemblies: Vec<String>,
+    /// Full test name; repeatable
+    #[arg(long = "name")]
+    test_names: Vec<String>,
+    /// Poll until the job reaches a terminal state
+    #[arg(long)]
+    wait: bool,
+    /// Maximum wait for --wait (milliseconds)
+    #[arg(long = "timeout-ms", default_value_t = 600000)]
+    timeout_ms: u64,
+    /// Stable per-call agent identity
+    #[arg(long)]
+    agent_id: Option<String>,
+    /// Print compact JSON
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Debug, Args)]
+struct TestJobArgs {
+    /// Project name from the catalog. Requires a managed worker lease.
+    #[arg(long)]
+    project: String,
+    /// Test job id; omitted = latest job
+    #[arg(long = "job-id")]
+    job_id: Option<String>,
+    /// Poll until the job reaches a terminal state
+    #[arg(long)]
+    wait: bool,
+    /// Maximum wait for --wait (milliseconds)
+    #[arg(long = "timeout-ms", default_value_t = 600000)]
+    timeout_ms: u64,
+    /// Stable per-call agent identity
+    #[arg(long)]
+    agent_id: Option<String>,
+    /// Print compact JSON
+    #[arg(long)]
+    json: bool,
+}
+
 #[derive(Debug, Args)]
 struct PreviewPlayerCaptureArgs {
     /// Built standalone player executable (must include the Mano runtime capture helper)
@@ -417,6 +513,11 @@ fn command_wants_json(cli: &Cli) -> bool {
         Commands::Player { command } => match command {
             PlayerCommand::Capture(args) => args.json,
         },
+        Commands::Test { command } => match command {
+            TestCommand::List(args) => args.json,
+            TestCommand::Run(args) => args.json,
+            TestCommand::Job(args) => args.json,
+        },
         Commands::Doctor(args) => args.json,
         Commands::Compile(args) => args.json,
         Commands::Daemon { command } => match command {
@@ -453,6 +554,7 @@ async fn run(cli: Cli) -> Result<i32, ManoError> {
         Commands::Call(args) => run_call(args).await,
         Commands::Preview { command } => run_preview(command).await,
         Commands::Player { command } => run_player(command).await,
+        Commands::Test { command } => run_test(command).await,
         Commands::Doctor(args) => run_doctor(args).await,
         Commands::Daemon { command } => run_daemon(command).await,
         Commands::Worker { command } => run_worker(command).await,
@@ -1659,6 +1761,315 @@ async fn run_preview_runtime(args: PreviewRuntimeArgs) -> Result<i32, ManoError>
     Ok(ExitCode::Success.as_i32())
 }
 
+fn normalize_test_mode(value: &str) -> Result<&'static str, ManoError> {
+    match value.trim().to_ascii_lowercase().as_str() {
+        "editmode" => Ok("EditMode"),
+        "playmode" => Ok("PlayMode"),
+        _ => Err(ManoError::InvalidInput(
+            "test mode must be EditMode or PlayMode".into(),
+        )),
+    }
+}
+
+fn unwrap_test_payload(response: &ToolResponse) -> Option<Value> {
+    let value = preview_response_json(response)?;
+    if let Some(data) = value.get("data")
+        && (data.is_object() || data.is_array())
+    {
+        return Some(data.clone());
+    }
+    Some(value)
+}
+
+async fn call_test_tool(
+    runtime: &Runtime,
+    tool: &str,
+    params: Map<String, Value>,
+    meta: &Option<Map<String, Value>>,
+) -> ToolResponse {
+    let mut gateway = Map::new();
+    gateway.insert("tool".into(), Value::String(tool.to_string()));
+    gateway.insert("params".into(), Value::Object(params));
+    runtime
+        .call_tool("unity_advanced_tool", Some(gateway), meta.clone(), None)
+        .await
+}
+
+fn terminal_test_status(status: &str) -> bool {
+    matches!(
+        status.to_ascii_lowercase().as_str(),
+        "succeeded" | "failed" | "error" | "cancelled" | "canceled" | "timedout"
+    )
+}
+
+async fn wait_for_test_job(
+    runtime: &Runtime,
+    meta: &Option<Map<String, Value>>,
+    job_id: &str,
+    timeout_ms: u64,
+) -> Result<Value, String> {
+    let deadline = Instant::now() + Duration::from_millis(timeout_ms);
+    let mut last_observation = String::from("no job response yet");
+    loop {
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        if remaining.is_zero() {
+            return Err(format!(
+                "test job {job_id} did not finish within {timeout_ms} ms; last observation: {last_observation}"
+            ));
+        }
+        let wait_secs = remaining.as_secs().clamp(1, 30);
+        let mut params = Map::new();
+        params.insert("jobId".into(), Value::String(job_id.to_string()));
+        params.insert("includeDetails".into(), Value::Bool(true));
+        params.insert("waitTimeout".into(), json!(wait_secs));
+        let response = call_test_tool(runtime, "unity_testing_get_job", params, meta).await;
+        if response.is_error {
+            last_observation = format!(
+                "job query error: {}",
+                preview_response_text(&response)
+                    .chars()
+                    .take(400)
+                    .collect::<String>()
+            );
+        } else if let Some(payload) = unwrap_test_payload(&response) {
+            if let Some(status) = preview_find_key(&payload, "status").and_then(Value::as_str) {
+                if terminal_test_status(status) {
+                    return Ok(payload);
+                }
+                last_observation = format!("status={status}");
+            } else {
+                last_observation = "job response has no status field".into();
+            }
+        } else {
+            last_observation = "job response was not JSON".into();
+        }
+        if Instant::now() >= deadline {
+            return Err(format!(
+                "test job {job_id} did not finish within {timeout_ms} ms; last observation: {last_observation}"
+            ));
+        }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+    }
+}
+
+fn print_test_payload(payload: &Value, json_output: bool) -> Result<(), ManoError> {
+    if json_output {
+        println!(
+            "{}",
+            serde_json::to_string(payload)
+                .map_err(|error| ManoError::Protocol(error.to_string()))?
+        );
+    } else {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(payload)
+                .map_err(|error| ManoError::Protocol(error.to_string()))?
+        );
+    }
+    Ok(())
+}
+
+fn test_job_exit_code(payload: &Value) -> i32 {
+    match preview_find_key(payload, "status").and_then(Value::as_str) {
+        Some(status) if status.eq_ignore_ascii_case("succeeded") => ExitCode::Success.as_i32(),
+        _ => ExitCode::OperationFailed.as_i32(),
+    }
+}
+
+async fn run_test(command: TestCommand) -> Result<i32, ManoError> {
+    match command {
+        TestCommand::List(args) => run_test_list(args).await,
+        TestCommand::Run(args) => run_test_run(args).await,
+        TestCommand::Job(args) => run_test_job(args).await,
+    }
+}
+
+async fn run_test_list(args: TestListArgs) -> Result<i32, ManoError> {
+    let mode = normalize_test_mode(&args.mode)?;
+    if args.max_results == 0 || args.max_results > 10_000 {
+        return Err(ManoError::InvalidInput(
+            "test max-results must be between 1 and 10000".into(),
+        ));
+    }
+    let registry =
+        Arc::new(Registry::load_builtin().map_err(|error| ManoError::Protocol(error.to_string()))?);
+    let (runtime, lease, port) =
+        acquire_preview_worker(Arc::clone(&registry), &args.project).await?;
+    let meta = preview_meta(port, args.agent_id.as_deref());
+    let outcome: Result<i32, ManoError> = async {
+        let mut params = Map::new();
+        params.insert("mode".into(), Value::String(mode.to_string()));
+        params.insert("maxResults".into(), json!(args.max_results));
+        if let Some(name_filter) = &args.name_filter
+            && !name_filter.trim().is_empty()
+        {
+            params.insert(
+                "nameFilter".into(),
+                Value::String(name_filter.trim().to_string()),
+            );
+        }
+        let response = call_test_tool(&runtime, "unity_testing_list_tests", params, &meta).await;
+        if response.is_error {
+            return Ok(report_preview_failure(&response, args.json));
+        }
+        let Some(payload) = unwrap_test_payload(&response) else {
+            return Err(ManoError::Protocol(
+                "unity_testing_list_tests returned no JSON payload".into(),
+            ));
+        };
+        print_test_payload(&payload, args.json)?;
+        Ok(0)
+    }
+    .await;
+    release_preview_worker(lease).await;
+    outcome
+}
+
+async fn run_test_run(args: TestRunArgs) -> Result<i32, ManoError> {
+    let mode = normalize_test_mode(&args.mode)?;
+    if args.timeout_ms == 0 || args.timeout_ms > 3_600_000 {
+        return Err(ManoError::InvalidInput(
+            "test timeout-ms must be between 1 and 3600000".into(),
+        ));
+    }
+    let registry =
+        Arc::new(Registry::load_builtin().map_err(|error| ManoError::Protocol(error.to_string()))?);
+    let (runtime, lease, port) =
+        acquire_preview_worker(Arc::clone(&registry), &args.project).await?;
+    let meta = preview_meta(port, args.agent_id.as_deref());
+    let outcome: Result<i32, ManoError> = async {
+        let mut params = Map::new();
+        params.insert("mode".into(), Value::String(mode.to_string()));
+        if let Some(filter) = &args.filter
+            && !filter.trim().is_empty()
+        {
+            params.insert("filter".into(), Value::String(filter.trim().to_string()));
+        }
+        for (name, values) in [
+            ("categories", &args.categories),
+            ("groupNames", &args.groups),
+            ("assemblies", &args.assemblies),
+            ("testNames", &args.test_names),
+        ] {
+            let cleaned: Vec<Value> = values
+                .iter()
+                .map(|value| value.trim())
+                .filter(|value| !value.is_empty())
+                .map(|value| Value::String(value.to_string()))
+                .collect();
+            if !cleaned.is_empty() {
+                params.insert(name.into(), Value::Array(cleaned));
+            }
+        }
+        let response = call_test_tool(&runtime, "unity_testing_run_tests", params, &meta).await;
+        if response.is_error {
+            return Ok(report_preview_failure(&response, args.json));
+        }
+        let Some(start_payload) = unwrap_test_payload(&response) else {
+            return Err(ManoError::Protocol(
+                "unity_testing_run_tests returned no JSON payload".into(),
+            ));
+        };
+        let Some(job_id) = preview_find_key(&start_payload, "jobId")
+            .and_then(Value::as_str)
+            .map(str::to_owned)
+        else {
+            return Err(ManoError::OperationFailed(
+                "unity_testing_run_tests returned no jobId".into(),
+            ));
+        };
+        if !args.wait {
+            print_test_payload(&start_payload, args.json)?;
+            return Ok(0);
+        }
+        let job = match wait_for_test_job(&runtime, &meta, &job_id, args.timeout_ms).await {
+            Ok(job) => job,
+            Err(error) => return Err(ManoError::OperationFailed(error)),
+        };
+        print_test_payload(&job, args.json)?;
+        Ok(test_job_exit_code(&job))
+    }
+    .await;
+    release_preview_worker(lease).await;
+    outcome
+}
+
+async fn run_test_job(args: TestJobArgs) -> Result<i32, ManoError> {
+    if args.timeout_ms == 0 || args.timeout_ms > 3_600_000 {
+        return Err(ManoError::InvalidInput(
+            "test timeout-ms must be between 1 and 3600000".into(),
+        ));
+    }
+    let registry =
+        Arc::new(Registry::load_builtin().map_err(|error| ManoError::Protocol(error.to_string()))?);
+    let (runtime, lease, port) =
+        acquire_preview_worker(Arc::clone(&registry), &args.project).await?;
+    let meta = preview_meta(port, args.agent_id.as_deref());
+    let outcome: Result<i32, ManoError> = async {
+        if !args.wait {
+            let mut params = Map::new();
+            params.insert("includeDetails".into(), Value::Bool(true));
+            if let Some(job_id) = &args.job_id {
+                params.insert("jobId".into(), Value::String(job_id.clone()));
+            }
+            let response = call_test_tool(&runtime, "unity_testing_get_job", params, &meta).await;
+            if response.is_error {
+                return Ok(report_preview_failure(&response, args.json));
+            }
+            let Some(payload) = unwrap_test_payload(&response) else {
+                return Err(ManoError::Protocol(
+                    "unity_testing_get_job returned no JSON payload".into(),
+                ));
+            };
+            print_test_payload(&payload, args.json)?;
+            return Ok(0);
+        }
+
+        let mut job_id = args.job_id.clone();
+        if job_id.is_none() {
+            let mut params = Map::new();
+            params.insert("includeDetails".into(), Value::Bool(true));
+            let response = call_test_tool(&runtime, "unity_testing_get_job", params, &meta).await;
+            if response.is_error {
+                return Ok(report_preview_failure(&response, args.json));
+            }
+            let Some(payload) = unwrap_test_payload(&response) else {
+                return Err(ManoError::Protocol(
+                    "unity_testing_get_job returned no JSON payload".into(),
+                ));
+            };
+            if let Some(status) = preview_find_key(&payload, "status").and_then(Value::as_str)
+                && terminal_test_status(status)
+            {
+                print_test_payload(&payload, args.json)?;
+                return Ok(test_job_exit_code(&payload));
+            }
+            job_id = preview_find_key(&payload, "jobId")
+                .and_then(Value::as_str)
+                .map(str::to_owned);
+            if job_id.is_none() {
+                return Err(ManoError::OperationFailed(
+                    "latest test job response contained no jobId".into(),
+                ));
+            }
+        }
+        let Some(job_id) = job_id else {
+            return Err(ManoError::OperationFailed(
+                "no test job id available".into(),
+            ));
+        };
+        let job = match wait_for_test_job(&runtime, &meta, &job_id, args.timeout_ms).await {
+            Ok(job) => job,
+            Err(error) => return Err(ManoError::OperationFailed(error)),
+        };
+        print_test_payload(&job, args.json)?;
+        Ok(test_job_exit_code(&job))
+    }
+    .await;
+    release_preview_worker(lease).await;
+    outcome
+}
+
 async fn run_player(command: PlayerCommand) -> Result<i32, ManoError> {
     match command {
         PlayerCommand::Capture(args) => run_player_capture(args).await,
@@ -2216,7 +2627,8 @@ async fn run_doctor(args: DoctorArgs) -> Result<i32, ManoError> {
             "mcpRuntimePreview": true,
             "cliRuntimePreview": true,
             "cliPlayerCapture": true,
-            "note": "CLI preview scene/ui/runtime, explicit windowed-player capture via the Mano runtime helper, and MCP project-routed tools/resources/previews are implemented; interactive input driving, UI Toolkit runtime interaction, advanced parity and release gates remain in progress."
+            "cliTestRunner": true,
+            "note": "CLI preview scene/ui/runtime, explicit windowed-player capture, test-runner list/run/job aliases, and MCP project-routed tools/resources/previews are implemented; interactive input driving, UI Toolkit runtime interaction, advanced parity and release gates remain in progress."
         },
         "upstream": {
             "attribution": "Powered by AnkleBreaker MCP",
@@ -2257,7 +2669,7 @@ async fn run_doctor(args: DoctorArgs) -> Result<i32, ManoError> {
             if hub_present { "present" } else { "not found" }
         );
         println!(
-            "Enhanced capabilities in this build: tool contracts/stdio, CLI supervisor + managed batch workers, project catalog, CLI preview scene/ui/runtime, CLI player capture"
+            "Enhanced capabilities in this build: tool contracts/stdio, CLI supervisor + managed batch workers, project catalog, CLI preview scene/ui/runtime, CLI player capture, test-runner CLI"
         );
         println!(
             "Pending capabilities: runtime interactive preview, UI Toolkit runtime interaction, remaining parity validation and release gates"

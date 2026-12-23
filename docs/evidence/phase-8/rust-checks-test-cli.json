@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "component": "rust-checks-test-cli",
+  "commands": [
+    "cargo fmt --all -- --check",
+    "cargo clippy --workspace --all-targets --all-features -- -D warnings",
+    "cargo test --workspace --all-features",
+    "cargo build --workspace --release"
+  ],
+  "result": "PASS",
+  "testsPassed": 77,
+  "testsFailed": 0,
+  "releaseBuildElapsed": "1m 32s",
+  "toolchain": "1.95.0-x86_64-pc-windows-gnu",
+  "cli": {
+    "testSubcommands": ["list", "run", "job"],
+    "helpExit": 0,
+    "doctorTestRunner": true
+  },
+  "notes": "After adding manou test list/run/job (advanced-tool gateway, worker lease, wait polling across PlayMode reload, pass/fail exit codes, JSON payloads) and updating doctor capabilities. The release binary was used for docs/evidence/phase-8/test-cli-smoke.json (22 assertions)."
+}
