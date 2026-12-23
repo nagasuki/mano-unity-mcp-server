@@ -1,0 +1,742 @@
+{
+  "schemaVersion": 1,
+  "phase": 5,
+  "status": "pass",
+  "component": "native-prefab-smoke",
+  "environment": {
+    "mode": "batch-gpu",
+    "fixture": ".work/phase5-upm-fixture",
+    "protocolVersion": 3,
+    "supervisor": "isolated p5prefab daemon",
+    "unity": "6000.6.0f1",
+    "workerPluginVersion": "2.42.0",
+    "upmPackage": "com.manostudio.unity-mcp@2.42.0",
+    "workerGeneration": 1
+  },
+  "summary": {
+    "remainingAuthoringTools": [
+      "unity_animation_add_event",
+      "unity_animation_add_keyframe",
+      "unity_animation_add_layer",
+      "unity_animation_add_parameter",
+      "unity_animation_add_state",
+      "unity_animation_add_transition",
+      "unity_animation_assign_controller",
+      "unity_animation_clip_info",
+      "unity_animation_controller_info",
+      "unity_animation_create_blend_tree",
+      "unity_animation_create_clip",
+      "unity_animation_create_controller",
+      "unity_animation_get_blend_tree",
+      "unity_animation_get_curve_keyframes",
+      "unity_animation_get_events",
+      "unity_animation_remove_curve",
+      "unity_animation_remove_event",
+      "unity_animation_remove_keyframe",
+      "unity_animation_remove_layer",
+      "unity_animation_remove_parameter",
+      "unity_animation_remove_state",
+      "unity_animation_remove_transition",
+      "unity_animation_set_clip_curve",
+      "unity_animation_set_clip_settings",
+      "unity_animation_set_object_reference_curve",
+      "unity_ui_create_canvas",
+      "unity_ui_create_element",
+      "unity_ui_info",
+      "unity_ui_set_image",
+      "unity_ui_set_text"
+    ],
+    "stepCount": 88,
+    "coveredAuthoringToolsAcrossPhase5Runs": 86,
+    "assertions": 28,
+    "authoringToolTotal": 116,
+    "uniqueToolsThisRun": 30
+  },
+  "initialBaseLightIntensity": 1.0,
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "label": "unity_scene_new",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_script_create",
+      "label": "unity_script_create",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 95
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "label": "unity_gameobject_create",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 130
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "label": "unity_gameobject_create",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 130
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "label": "unity_gameobject_create",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 132
+    },
+    {
+      "tool": "unity_component_add",
+      "label": "unity_component_add",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 111
+    },
+    {
+      "tool": "unity_component_add",
+      "label": "unity_component_add",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 119
+    },
+    {
+      "tool": "unity_scene_save",
+      "label": "unity_scene_save",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 104
+    },
+    {
+      "tool": "unity_asset_create_prefab",
+      "label": "unity_asset_create_prefab",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 93
+    },
+    {
+      "tool": "unity_prefab_get_hierarchy",
+      "label": "unity_prefab_get_hierarchy",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 780
+    },
+    {
+      "tool": "unity_prefab_get_properties",
+      "label": "unity_prefab_get_properties",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 3278
+    },
+    {
+      "tool": "unity_prefab_set_property",
+      "label": "unity_prefab_set_property",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 121
+    },
+    {
+      "tool": "unity_prefab_get_properties",
+      "label": "unity_prefab_get_properties",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 3280
+    },
+    {
+      "tool": "unity_prefab_set_property",
+      "label": "prefab_set_property unknown-property guard",
+      "expectedError": true,
+      "isError": true,
+      "resultBytes": 82
+    },
+    {
+      "tool": "unity_prefab_add_component",
+      "label": "unity_prefab_add_component",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 137
+    },
+    {
+      "tool": "unity_prefab_get_properties",
+      "label": "unity_prefab_get_properties",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 1602
+    },
+    {
+      "tool": "unity_prefab_remove_component",
+      "label": "unity_prefab_remove_component",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 119
+    },
+    {
+      "tool": "unity_prefab_get_properties",
+      "label": "prefab_remove_component verification",
+      "expectedError": true,
+      "isError": true,
+      "resultBytes": 79
+    },
+    {
+      "tool": "unity_prefab_add_component",
+      "label": "unity_prefab_add_component",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 135
+    },
+    {
+      "tool": "unity_prefab_get_properties",
+      "label": "unity_prefab_get_properties",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 441
+    },
+    {
+      "tool": "unity_prefab_set_reference",
+      "label": "unity_prefab_set_reference",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 159
+    },
+    {
+      "tool": "unity_prefab_get_properties",
+      "label": "unity_prefab_get_properties",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 521
+    },
+    {
+      "tool": "unity_prefab_set_reference",
+      "label": "unity_prefab_set_reference",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 156
+    },
+    {
+      "tool": "unity_prefab_get_properties",
+      "label": "unity_prefab_get_properties",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 441
+    },
+    {
+      "tool": "unity_prefab_remove_component",
+      "label": "unity_prefab_remove_component",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 124
+    },
+    {
+      "tool": "unity_prefab_add_gameobject",
+      "label": "unity_prefab_add_gameobject",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 104
+    },
+    {
+      "tool": "unity_prefab_get_hierarchy",
+      "label": "unity_prefab_get_hierarchy",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 1052
+    },
+    {
+      "tool": "unity_prefab_remove_gameobject",
+      "label": "unity_prefab_remove_gameobject",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 118
+    },
+    {
+      "tool": "unity_prefab_get_hierarchy",
+      "label": "unity_prefab_get_hierarchy",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 780
+    },
+    {
+      "tool": "unity_prefab_remove_gameobject",
+      "label": "prefab_remove_gameobject root guard",
+      "expectedError": true,
+      "isError": true,
+      "resultBytes": 79
+    },
+    {
+      "tool": "unity_prefab_info",
+      "label": "unity_prefab_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 143
+    },
+    {
+      "tool": "unity_scene_new",
+      "label": "unity_scene_new",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_prefab_create_variant",
+      "label": "unity_prefab_create_variant",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 157
+    },
+    {
+      "tool": "unity_prefab_create_variant",
+      "label": "prefab_create_variant overwrite guard",
+      "expectedError": true,
+      "isError": true,
+      "resultBytes": 240
+    },
+    {
+      "tool": "unity_prefab_variant_info",
+      "label": "unity_prefab_variant_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 268
+    },
+    {
+      "tool": "unity_prefab_variant_info",
+      "label": "unity_prefab_variant_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 348
+    },
+    {
+      "tool": "unity_prefab_compare_variant",
+      "label": "unity_prefab_compare_variant",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 1356
+    },
+    {
+      "tool": "unity_prefab_set_property",
+      "label": "unity_prefab_set_property",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 129
+    },
+    {
+      "tool": "unity_prefab_get_properties",
+      "label": "unity_prefab_get_properties",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 3288
+    },
+    {
+      "tool": "unity_prefab_compare_variant",
+      "label": "unity_prefab_compare_variant",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 1442
+    },
+    {
+      "tool": "unity_prefab_apply_variant_override",
+      "label": "unity_prefab_apply_variant_override",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 147
+    },
+    {
+      "tool": "unity_prefab_get_properties",
+      "label": "unity_prefab_get_properties",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 3280
+    },
+    {
+      "tool": "unity_prefab_compare_variant",
+      "label": "unity_prefab_compare_variant",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 1356
+    },
+    {
+      "tool": "unity_prefab_set_property",
+      "label": "unity_prefab_set_property",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 129
+    },
+    {
+      "tool": "unity_prefab_get_properties",
+      "label": "unity_prefab_get_properties",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 3288
+    },
+    {
+      "tool": "unity_prefab_revert_variant_override",
+      "label": "unity_prefab_revert_variant_override",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 79
+    },
+    {
+      "tool": "unity_prefab_get_properties",
+      "label": "unity_prefab_get_properties",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 3288
+    },
+    {
+      "tool": "unity_prefab_compare_variant",
+      "label": "prefab_compare_variant rejects base prefab",
+      "expectedError": true,
+      "isError": true,
+      "resultBytes": 91
+    },
+    {
+      "tool": "unity_prefab_apply_variant_override",
+      "label": "prefab_apply_variant_override rejects base prefab",
+      "expectedError": true,
+      "isError": true,
+      "resultBytes": 91
+    },
+    {
+      "tool": "unity_prefab_create_variant",
+      "label": "unity_prefab_create_variant",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 157
+    },
+    {
+      "tool": "unity_prefab_set_property",
+      "label": "unity_prefab_set_property",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 129
+    },
+    {
+      "tool": "unity_prefab_transfer_variant_overrides",
+      "label": "unity_prefab_transfer_variant_overrides",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 105
+    },
+    {
+      "tool": "unity_prefab_get_properties",
+      "label": "unity_prefab_get_properties",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 3286
+    },
+    {
+      "tool": "unity_prefab_transfer_variant_overrides",
+      "label": "prefab_transfer_variant_overrides rejects non-variant target",
+      "expectedError": true,
+      "isError": true,
+      "resultBytes": 167
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "label": "unity_gameobject_create",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 139
+    },
+    {
+      "tool": "unity_asset_instantiate_prefab",
+      "label": "unity_asset_instantiate_prefab",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 144
+    },
+    {
+      "tool": "unity_asset_create_prefab",
+      "label": "unity_asset_create_prefab",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 97
+    },
+    {
+      "tool": "unity_prefab_get_hierarchy",
+      "label": "unity_prefab_get_hierarchy",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 1017
+    },
+    {
+      "tool": "unity_prefab_get_properties",
+      "label": "unity_prefab_get_properties",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 3298
+    },
+    {
+      "tool": "unity_prefab_create_variant",
+      "label": "unity_prefab_create_variant",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 169
+    },
+    {
+      "tool": "unity_prefab_set_property",
+      "label": "unity_prefab_set_property",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 136
+    },
+    {
+      "tool": "unity_prefab_get_properties",
+      "label": "unity_prefab_get_properties",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 3306
+    },
+    {
+      "tool": "unity_prefab_compare_variant",
+      "label": "unity_prefab_compare_variant",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 1490
+    },
+    {
+      "tool": "unity_prefab_apply_variant_override",
+      "label": "unity_prefab_apply_variant_override",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 156
+    },
+    {
+      "tool": "unity_prefab_get_properties",
+      "label": "unity_prefab_get_properties",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 3299
+    },
+    {
+      "tool": "unity_prefab_get_properties",
+      "label": "unity_prefab_get_properties",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 3280
+    },
+    {
+      "tool": "unity_scene_new",
+      "label": "unity_scene_new",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_asset_instantiate_prefab",
+      "label": "unity_asset_instantiate_prefab",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 140
+    },
+    {
+      "tool": "unity_prefab_info",
+      "label": "unity_prefab_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 1018
+    },
+    {
+      "tool": "unity_component_set_property",
+      "label": "unity_component_set_property",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 114
+    },
+    {
+      "tool": "unity_prefab_info",
+      "label": "unity_prefab_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 1076
+    },
+    {
+      "tool": "unity_prefab_revert_overrides",
+      "label": "unity_prefab_revert_overrides",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 104
+    },
+    {
+      "tool": "unity_component_get_properties",
+      "label": "unity_component_get_properties",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 3516
+    },
+    {
+      "tool": "unity_asset_instantiate_prefab",
+      "label": "unity_asset_instantiate_prefab",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 139
+    },
+    {
+      "tool": "unity_component_set_property",
+      "label": "unity_component_set_property",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 114
+    },
+    {
+      "tool": "unity_prefab_apply_overrides",
+      "label": "unity_prefab_apply_overrides",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 201
+    },
+    {
+      "tool": "unity_prefab_get_properties",
+      "label": "unity_prefab_get_properties",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 3278
+    },
+    {
+      "tool": "unity_asset_instantiate_prefab",
+      "label": "unity_asset_instantiate_prefab",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 140
+    },
+    {
+      "tool": "unity_prefab_unpack",
+      "label": "unity_prefab_unpack",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 90
+    },
+    {
+      "tool": "unity_prefab_info",
+      "label": "prefab_unpack removes prefab instance identity",
+      "expectedError": true,
+      "isError": true,
+      "resultBytes": 71
+    },
+    {
+      "tool": "unity_gameobject_info",
+      "label": "unity_gameobject_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 619
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "label": "unity_gameobject_create",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 138
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "label": "unity_gameobject_create",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 145
+    },
+    {
+      "tool": "unity_gameobject_delete",
+      "label": "unity_gameobject_delete",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 65
+    },
+    {
+      "tool": "unity_scene_hierarchy",
+      "label": "unity_scene_hierarchy",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 1338
+    },
+    {
+      "tool": "unity_gameobject_info",
+      "label": "deleted GameObject is no longer addressable",
+      "expectedError": true,
+      "isError": true,
+      "resultBytes": 56
+    },
+    {
+      "tool": "unity_gameobject_delete",
+      "label": "unity_gameobject_delete missing-object guard",
+      "expectedError": true,
+      "isError": true,
+      "resultBytes": 56
+    },
+    {
+      "tool": "unity_scene_save",
+      "label": "unity_scene_save",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 120
+    }
+  ],
+  "assertions": [
+    "prefab hierarchy lists the root Light component",
+    "prefab_set_property persisted m_Intensity=1.5 on base prefab",
+    "prefab_set_reference wired ManoPrefabLink.target to Body",
+    "prefab_set_reference clear=true nulled the reference",
+    "prefab_remove_gameobject removed the added child from Body",
+    "prefab_info identifies the base prefab asset",
+    "prefab_variant_info lists VariantA under its base",
+    "prefab_variant_info reports VariantA base path",
+    "new VariantA has no m_Intensity override",
+    "prefab_compare_variant reports the VariantA m_Intensity override",
+    "prefab_apply_variant_override applied at least one override",
+    "variant override applied to base m_Intensity=2.5",
+    "applied variant no longer carries the m_Intensity override",
+    "prefab_revert_variant_override reverted at least one override",
+    "reverted VariantA matches base m_Intensity=2.5",
+    "prefab_transfer_variant_overrides copied the m_Intensity override",
+    "transferred override visible on VariantB m_Intensity=3.0",
+    "nested Base starts with the base m_Intensity=2.5",
+    "nested variant override visible on NestedBase m_Intensity=4.25",
+    "prefab_compare_variant reports nested Base m_Intensity override",
+    "nested variant override applied to Nested prefab",
+    "nested prefab base received the override m_Intensity=4.25",
+    "outer Base prefab was not mutated by the nested override",
+    "prefab_info identifies a clean scene instance",
+    "prefab_info reports scene instance overrides after editing",
+    "prefab_revert_overrides restored instance m_Intensity=2.5",
+    "prefab_apply_overrides wrote m_Intensity=6.0 to the base prefab",
+    "unity_gameobject_delete removed the parent subtree"
+  ],
+  "uniqueToolsThisRun": [
+    "unity_asset_create_prefab",
+    "unity_asset_instantiate_prefab",
+    "unity_component_add",
+    "unity_component_get_properties",
+    "unity_component_set_property",
+    "unity_gameobject_create",
+    "unity_gameobject_delete",
+    "unity_gameobject_info",
+    "unity_prefab_add_component",
+    "unity_prefab_add_gameobject",
+    "unity_prefab_apply_overrides",
+    "unity_prefab_apply_variant_override",
+    "unity_prefab_compare_variant",
+    "unity_prefab_create_variant",
+    "unity_prefab_get_hierarchy",
+    "unity_prefab_get_properties",
+    "unity_prefab_info",
+    "unity_prefab_remove_component",
+    "unity_prefab_remove_gameobject",
+    "unity_prefab_revert_overrides",
+    "unity_prefab_revert_variant_override",
+    "unity_prefab_set_property",
+    "unity_prefab_set_reference",
+    "unity_prefab_transfer_variant_overrides",
+    "unity_prefab_unpack",
+    "unity_prefab_variant_info",
+    "unity_scene_hierarchy",
+    "unity_scene_new",
+    "unity_scene_save",
+    "unity_script_create"
+  ],
+  "notExecuted": [
+    "ProBuilder shared-runtime-mesh force guard for unity_gameobject_delete was not reproduced (no ProBuilder package in this fixture).",
+    "Variant-of-variant nested override matrices beyond the one nested Base case were not exhausted.",
+    "GUI-mode prefab interaction and asset-version-control prompts are not covered."
+  ],
+  "note": "Covers 18 prefab asset/variant routes plus unity_gameobject_delete and supporting authoring calls. Calls ran through the Rust CLI and shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. No absolute paths, tokens, or logs are included."
+}

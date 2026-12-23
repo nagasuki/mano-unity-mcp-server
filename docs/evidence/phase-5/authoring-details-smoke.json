@@ -5,19 +5,15 @@
   "component": "native-authoring-details-smoke",
   "environment": {
     "mode": "batch-gpu",
-    "supervisor": "isolated p5details daemon",
+    "fixture": ".work/phase5-upm-fixture",
     "protocolVersion": 3,
-    "workerGeneration": 1,
-    "workerPluginVersion": "2.42.0",
+    "supervisor": "isolated p5details daemon",
     "unity": "6000.6.0f1",
+    "workerPluginVersion": "2.42.0",
     "upmPackage": "com.manostudio.unity-mcp@2.42.0",
-    "fixture": ".work/phase5-upm-fixture"
+    "workerGeneration": 1
   },
   "summary": {
-    "authoringToolTotal": 116,
-    "uniqueToolsThisRun": 60,
-    "assertions": 4,
-    "coveredAuthoringToolsAcrossPhase5Runs": 67,
     "remainingAuthoringTools": [
       "unity_animation_add_event",
       "unity_animation_add_keyframe",
@@ -44,32 +40,17 @@
       "unity_animation_set_clip_curve",
       "unity_animation_set_clip_settings",
       "unity_animation_set_object_reference_curve",
-      "unity_gameobject_delete",
-      "unity_prefab_add_component",
-      "unity_prefab_add_gameobject",
-      "unity_prefab_apply_overrides",
-      "unity_prefab_apply_variant_override",
-      "unity_prefab_compare_variant",
-      "unity_prefab_create_variant",
-      "unity_prefab_get_hierarchy",
-      "unity_prefab_get_properties",
-      "unity_prefab_info",
-      "unity_prefab_remove_component",
-      "unity_prefab_remove_gameobject",
-      "unity_prefab_revert_overrides",
-      "unity_prefab_revert_variant_override",
-      "unity_prefab_set_property",
-      "unity_prefab_set_reference",
-      "unity_prefab_transfer_variant_overrides",
-      "unity_prefab_unpack",
-      "unity_prefab_variant_info",
       "unity_ui_create_canvas",
       "unity_ui_create_element",
       "unity_ui_info",
       "unity_ui_set_image",
       "unity_ui_set_text"
     ],
-    "stepCount": 94
+    "stepCount": 99,
+    "coveredAuthoringToolsAcrossPhase5Runs": 86,
+    "assertions": 4,
+    "authoringToolTotal": 116,
+    "uniqueToolsThisRun": 60
   },
   "steps": [
     {
@@ -301,7 +282,7 @@
       "label": "unity_taglayer_info",
       "expectedError": false,
       "isError": false,
-      "resultBytes": 365
+      "resultBytes": 419
     },
     {
       "tool": "unity_taglayer_add_tag",
@@ -336,7 +317,7 @@
       "label": "unity_taglayer_info",
       "expectedError": false,
       "isError": false,
-      "resultBytes": 383
+      "resultBytes": 437
     },
     {
       "tool": "unity_gameobject_info",
@@ -612,6 +593,20 @@
       "resultBytes": 195
     },
     {
+      "tool": "unity_asmdef_create",
+      "label": "asmdef_create platform-list exclusivity guard",
+      "expectedError": true,
+      "isError": true,
+      "resultBytes": 190
+    },
+    {
+      "tool": "unity_asmdef_create",
+      "label": "asmdef_create one-per-folder guard",
+      "expectedError": true,
+      "isError": true,
+      "resultBytes": 281
+    },
+    {
       "tool": "unity_asmdef_info",
       "label": "unity_asmdef_info",
       "expectedError": false,
@@ -651,7 +646,21 @@
       "label": "unity_asmdef_set_platforms",
       "expectedError": false,
       "isError": false,
-      "resultBytes": 145
+      "resultBytes": 136
+    },
+    {
+      "tool": "unity_asmdef_set_platforms",
+      "label": "asmdef_set_platforms exclusivity guard",
+      "expectedError": true,
+      "isError": true,
+      "resultBytes": 181
+    },
+    {
+      "tool": "unity_asmdef_info",
+      "label": "unity_asmdef_info",
+      "expectedError": false,
+      "isError": false,
+      "resultBytes": 376
     },
     {
       "tool": "unity_asmdef_update_settings",
@@ -665,7 +674,14 @@
       "label": "unity_asmdef_info",
       "expectedError": false,
       "isError": false,
-      "resultBytes": 391
+      "resultBytes": 382
+    },
+    {
+      "tool": "unity_asmdef_create_ref",
+      "label": "asmdef_create_ref one-per-folder guard",
+      "expectedError": true,
+      "isError": true,
+      "resultBytes": 281
     },
     {
       "tool": "unity_asmdef_create_ref",
@@ -686,7 +702,7 @@
       "label": "unity_undo_history",
       "expectedError": false,
       "isError": false,
-      "resultBytes": 141
+      "resultBytes": 140
     },
     {
       "tool": "unity_gameobject_create",
@@ -714,7 +730,7 @@
       "label": "unity_undo_history",
       "expectedError": false,
       "isError": false,
-      "resultBytes": 4820
+      "resultBytes": 4815
     },
     {
       "tool": "unity_undo_clear",
@@ -799,19 +815,15 @@
     "unity_undo_history",
     "unity_undo_last"
   ],
-  "safetyFixObserved": {
-    "pluginFix": "MonoScript.FromScriptableObject guard; returns code script_asset_required",
-    "badAssetCreated": false,
-    "mismatch": "class ManoMismatchedSO defined in ManoAuthoringProbe.cs",
-    "route": "unity_scriptableobject_create",
-    "outcome": "error requiring MonoScript before asset creation",
-    "correctlyFiledTypePersistedAcrossSaveReopen": true
-  },
-  "notExecuted": [
-    "unity_selection_focus_scene_view requires a GUI SceneView; batch returned an error as expected.",
-    "Prefab asset/variant family (18 tools) is covered by a separate smoke.",
-    "Animation (25 tools) and UI (5 tools) families are covered by separate smokes.",
-    "Script/asmdef delete/cleanup and package-present optional integrations are not part of this run."
+  "safetyFixesObserved": [
+    "scriptableobject_create refuses types without MonoScript (script_asset_required); correct file matching persists through save/reopen",
+    "asmdef_create/set-platforms reject includePlatforms+excludePlatforms together",
+    "asmdef_create/asmdef_create_ref reject more than one .asmdef/.asmref in a folder"
   ],
-  "note": "Test calls ran through the Rust manou CLI and shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. No absolute paths, tokens, or logs are included. 67/116 authoring tools have smoke coverage; the Phase-5 gate is still open."
+  "notExecuted": [
+    "Prefab asset/variant family is covered by phase5-prefab-smoke.json",
+    "Animation (25 tools) and UI (5 tools) families are covered by separate smokes",
+    "Script/asmdef delete/cleanup and package-present optional integrations are not part of this run"
+  ],
+  "note": "Test calls ran through the Rust manou CLI and shared supervisor against a real Unity 6000.6.0f1 batch-gpu worker. No absolute paths, tokens, or logs are included."
 }
