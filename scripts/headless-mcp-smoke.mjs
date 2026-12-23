@@ -184,6 +184,9 @@ let child = null;
 let mcp = null;
 let report = null;
 let failure = null;
+let contextProbeFile = null;
+let contextProbeDir = null;
+let contextProbeDirExisted = false;
 const steps = [];
 const assertions = [];
 const logs = { stderr: "" };
@@ -493,6 +496,34 @@ try {
   const fileProject = await callTool("mano_project", { action: "refresh", id: projectName });
   assert(fileProject.text.includes(projectName), "mano_project refresh returns the project record");
 
+  // MCP resources routed through `_meta.project`: create a unique project
+  // context Markdown file, then list/read it without any GUI editor or prior
+  // unity_select_instance. The file is removed again before the rest of the run.
+  contextProbeDir = join(projectPath, "Assets", "MCP", "Context");
+  contextProbeDirExisted = existsSync(contextProbeDir);
+  mkdirSync(contextProbeDir, { recursive: true });
+  const resourceCategory = `ManoResourceProbe${process.pid}${Date.now()}`;
+  contextProbeFile = join(contextProbeDir, `${resourceCategory}.md`);
+  const resourceMarker = `Mano project resource routing marker ${Date.now()}`;
+  writeFileSync(contextProbeFile, `# ${resourceCategory}\n\n${resourceMarker}\n`, "utf8");
+  const resourceMeta = { project: projectName, agentId: "resource-routing-smoke" };
+  const resourceList = await request("resources/list", { _meta: resourceMeta }, 60000);
+  const resourceUris = (resourceList.resources ?? []).map((resource) => resource.uri);
+  assert(
+    resourceUris.includes(`unity-context://${resourceCategory}`),
+    `resources/list with _meta.project returned the project context category ${resourceCategory}`,
+  );
+  const resourceRead = await request(
+    "resources/read",
+    { uri: `unity-context://${resourceCategory}`, _meta: resourceMeta },
+    60000,
+  );
+  const resourceText = (resourceRead.contents ?? []).map((content) => content.text ?? "").join("\n");
+  assert(resourceText.includes(resourceMarker), "resources/read with _meta.project returned the Markdown context content");
+  rmSync(contextProbeFile, { force: true });
+  rmSync(`${contextProbeFile}.meta`, { force: true });
+  contextProbeFile = null;
+
   // No-GPU mode: switch the same project to a batch-cpu (-nographics) worker and
   // verify capture routes fail with a structured gpu_required result instead of
   // rendering a bogus image or hanging.
@@ -542,6 +573,7 @@ try {
     sceneDirtyGuard,
     warmedCaptures,
     workerRssDeltaBytes: { before: rssBefore, after: rssAfter, deltaBytes: rssDeltaBytes },
+    resourceRouting: { listContainedCategory: true, readReturnedMarker: true, readTextBytes: resourceText.length },
     noGpuEvidence,
     testJob: { jobId, status, summary: findKey(job, "summary") ?? null, tests: findKey(job, "tests") ?? null },
   };
@@ -551,6 +583,8 @@ try {
   process.exitCode = 1;
   console.error(error?.stack ?? String(error));
 } finally {
+  if (contextProbeFile) rmSync(contextProbeFile, { force: true });
+  if (contextProbeDir && !contextProbeDirExisted) rmSync(contextProbeDir, { recursive: true, force: true });
   try {
     if (child) {
       child.stdin.end();

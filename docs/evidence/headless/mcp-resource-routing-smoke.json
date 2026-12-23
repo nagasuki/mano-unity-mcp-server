@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "component": "mcp-resources-project-routing-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "workerMode": "batch-gpu then batch-cpu final phase",
+    "runtime": "manou.exe release",
+    "supervisor": "isolated headlessmcp daemon"
+  },
+  "transport": "MCP stdio JSON-RPC resources/list and resources/read with _meta.project",
+  "verified": {
+    "contextProbeFileRemovedAfterTest": true,
+    "readReturnedMarkdownContext": true,
+    "readTextBytes": 90,
+    "noMonitorEditorOrSelectionRequired": true,
+    "listReturnedProjectContextCategory": true
+  },
+  "assertions": [
+    "resources/list with _meta.project returned the project context category ManoResourceProbe456961798033107758",
+    "resources/read with _meta.project returned the Markdown context content"
+  ],
+  "evidence": "docs/evidence/headless/mcp-project-routing-smoke.json",
+  "note": "A unique Assets/MCP/Context/*.md category was created, listed and read through the MCP resource API with only MCP `_meta.project` routing to an automatically started batch worker; the temporary file was removed."
+}

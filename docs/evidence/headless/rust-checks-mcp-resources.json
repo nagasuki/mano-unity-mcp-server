@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "component": "rust-checks-mcp-resource-routing",
+  "commands": [
+    "cargo fmt --all -- --check",
+    "cargo clippy --workspace --all-targets --all-features -- -D warnings",
+    "cargo test --workspace --all-features",
+    "cargo build --workspace --release"
+  ],
+  "result": "PASS",
+  "testsPassed": 77,
+  "testsFailed": 0,
+  "releaseBuildElapsed": "1m 48s",
+  "toolchain": "1.95.0-x86_64-pc-windows-gnu",
+  "toolCount": 88,
+  "notes": "After adding `_meta.project` worker lease routing for MCP resources/list and resources/read using the existing supervisor lease and per-worker runtime endpoint."
+}

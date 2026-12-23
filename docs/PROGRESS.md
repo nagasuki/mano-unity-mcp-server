@@ -655,6 +655,27 @@ scenes/prefabs. A managed Unity batch worker process is used under the hood
   `mano_daemon`, `mano_capabilities`, `mano_compile`, `mano_preview_scene` and
   `mano_preview_ui` directly.
 
+### MCP resources routed through `_meta.project`
+
+- `resources/list` and `resources/read` now honor `_meta.project` using the same
+  supervisor worker lease as tools: acquire lease → per-call runtime endpoint →
+  read project context through the worker → release lease. The project name is
+  stripped before bridge routing; combining project with an explicit port is
+  rejected (list returns empty on errors like upstream; read returns an MCP
+  error with the reason). 
+- Verified with a real `manou mcp serve` process and an automatically started
+  batch worker:
+  - a unique `Assets/MCP/Context/<category>.md` file was created;
+  - `resources/list` with `_meta.project` returned the category URI
+    `unity-context://<category>`;
+  - `resources/read` returned the Markdown marker (90 bytes of text);
+  - no GUI editor or prior `unity_select_instance` was needed; the temporary
+    context file was removed afterward.
+- Evidence: `docs/evidence/headless/mcp-resource-routing-smoke.json` and
+  `docs/evidence/headless/mcp-project-routing-smoke.json` (now 40 recorded steps
+  / 60 assertions). Rust checks: 77/77 tests, release 1m48s:
+  `docs/evidence/headless/rust-checks-mcp-resources.json`.
+
 ### Additive Mano tools exposed through MCP
 
 - MCP `tools/list` now returns **88 tools**: the pinned 80 upstream tools remain
@@ -685,7 +706,7 @@ scenes/prefabs. A managed Unity batch worker process is used under the hood
   an EditMode test: `tools/list` = 80 upstream + 8 Mano; `mano_project
   list/refresh`, `mano_worker status/switch`, `mano_resources` (process tree/RSS),
   `mano_daemon status`, `mano_capabilities`, `mano_compile` and
-  `mano_preview_scene` all succeeded. **40 recorded steps, 58 assertions,
+  `mano_preview_scene` all succeeded. **40 recorded steps, 60 assertions,
   EditMode job succeeded (1 passed, 0 failed)**. Evidence:
   `docs/evidence/headless/mcp-project-routing-smoke.json` and
   `docs/evidence/phase-6/scene-preview-smoke.json`.
@@ -737,8 +758,8 @@ MCP stdio:
   `code:"gpu_required", requiredMode:"batch-gpu"` with a safe alternative and no
   image. Plugin guards all offscreen capture entry points. Evidence:
   `docs/evidence/phase-6/no-gpu-capture.json`.
-- MCP smoke total after the no-GPU phase: **40 recorded steps / 58 assertions**
-  after the UI tool was added to the 88-tool surface.
+- MCP smoke total after the no-GPU phase: **40 recorded steps / 60 assertions**
+  after the UI tool and MCP resource routing tests were added.
 
 ### Native uGUI prefab preview (`mano_preview_ui`, first slice)
 

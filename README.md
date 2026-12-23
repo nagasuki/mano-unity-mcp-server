@@ -146,8 +146,9 @@ manou credits
   tools: `mano_project`, `mano_worker`, `mano_resources`, `mano_daemon`,
   `mano_capabilities`, `mano_compile`, native offscreen `mano_preview_scene`
   and isolated uGUI prefab `mano_preview_ui` (88 tools total including the 80
-  pinned upstream tools); runtime preview, doctor and benchmark tools remain
-  later-phase work.
+  pinned upstream tools). MCP `resources/list`/`resources/read` also accept
+  `_meta.project` for headless project-context access. Runtime preview, doctor
+  and benchmark tools remain later-phase work.
 - Worker lifecycle: default max **one** managed worker, default policy `warm`,
   idle timeout 120 s. `--mode batch-gpu|batch-cpu`; `--policy cold|warm|persistent`.
   `worker stop` refuses active leases and dirty scenes unless explicitly saved or

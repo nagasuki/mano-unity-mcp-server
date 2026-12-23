@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use mano_contracts::ManoError;
 use mano_registry::{first_sentence, strip_schema_descriptions};
-use mano_supervisor::ensure_daemon;
+use mano_supervisor::{IpcClient, ensure_daemon};
 use rmcp::model::{
     CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, Implementation,
     ListResourcesResult, ListToolsResult, PaginatedRequestParams, ReadResourceRequestParams,
@@ -17,7 +17,7 @@ use tracing::warn;
 use crate::executor::Runtime;
 use crate::response::{ToolResponse, check_resource_response_bytes};
 
-const SERVER_INSTRUCTIONS: &str = "IMPORTANT: Always use the MCP tools provided by this server (unity_* / mano_*) to interact with Unity. NEVER call the Unity HTTP bridge directly (e.g. http://127.0.0.1:7890/api/...). The bridge is an internal communication layer between this MCP server and the Unity Editor plugin. Direct HTTP calls bypass the multi-agent queue, agent tracking, and safety mechanisms. Use the unity_* MCP tools for all Unity operations — they handle queuing, retries, and agent identity automatically. MULTI-INSTANCE: This MCP server supports multiple Unity Editor instances running simultaneously. On your first tool call, instances are auto-discovered. If multiple instances are found, you MUST ask the user which instance to work with and call unity_select_instance before proceeding. Use unity_list_instances to see all available instances at any time. HEADLESS PROJECT ROUTING: For a project registered with `manou project add --path ...`, pass `_meta.project` with the project name to any Unity tool call. The server then acquires a lease from the shared user-scoped supervisor, starts a managed Unity batch worker headlessly if needed, routes the call to that worker, and releases the lease. This requires no interactive Unity Editor window. Do not combine `_meta.project` with `_meta.port` or a top-level `port` argument, and do not call unity_select_instance for project-routed calls. Without `_meta.project`, the original instance-selection behavior remains.";
+const SERVER_INSTRUCTIONS: &str = "IMPORTANT: Always use the MCP tools provided by this server (unity_* / mano_*) to interact with Unity. NEVER call the Unity HTTP bridge directly (e.g. http://127.0.0.1:7890/api/...). The bridge is an internal communication layer between this MCP server and the Unity Editor plugin. Direct HTTP calls bypass the multi-agent queue, agent tracking, and safety mechanisms. Use the unity_* MCP tools for all Unity operations — they handle queuing, retries, and agent identity automatically. MULTI-INSTANCE: This MCP server supports multiple Unity Editor instances running simultaneously. On your first tool call, instances are auto-discovered. If multiple instances are found, you MUST ask the user which instance to work with and call unity_select_instance before proceeding. Use unity_list_instances to see all available instances at any time. HEADLESS PROJECT ROUTING: For a project registered with `manou project add --path ...`, pass `_meta.project` with the project name to any Unity tool call. The server then acquires a lease from the shared user-scoped supervisor, starts a managed Unity batch worker headlessly if needed, routes the call to that worker, and releases the lease. This requires no interactive Unity Editor window. Do not combine `_meta.project` with `_meta.port` or a top-level `port` argument, and do not call unity_select_instance for project-routed calls. Without `_meta.project`, the original instance-selection behavior remains. The same `_meta.project` lease routing also applies to MCP resources/list and resources/read, so project context documents can be read without a GUI editor.";
 
 /// rmcp adapter around the native tool executor. All tool/route behavior lives
 /// in `Runtime`; this type only translates MCP request/response models and
@@ -441,6 +441,71 @@ impl ManoMcpServer {
         )))
     }
 
+    async fn acquire_project_worker_runtime(
+        &self,
+        project: &str,
+        base_meta: Option<&Map<String, Value>>,
+    ) -> Result<(IpcClient, String, Arc<Runtime>, Map<String, Value>), ManoError> {
+        if base_meta
+            .and_then(|map| map.get("port"))
+            .is_some_and(|value| !value.is_null())
+        {
+            return Err(ManoError::InvalidInput(
+                "MCP _meta.project cannot be combined with an explicit port override for resource requests."
+                    .into(),
+            ));
+        }
+        let mut client = ensure_daemon().await?;
+        let acquired = client
+            .request_default("worker.acquire", json!({ "project": project }))
+            .await?;
+        let Some(lease_id) = acquired
+            .get("leaseId")
+            .and_then(Value::as_str)
+            .map(str::to_owned)
+        else {
+            return Err(ManoError::Protocol(
+                "supervisor worker.acquire returned no lease id".into(),
+            ));
+        };
+        let endpoint = acquired.get("endpoint").cloned().unwrap_or(Value::Null);
+        let port = endpoint
+            .get("port")
+            .and_then(Value::as_u64)
+            .and_then(|value| u16::try_from(value).ok());
+        let token = endpoint
+            .get("token")
+            .and_then(Value::as_str)
+            .map(str::to_owned);
+        let (Some(port), Some(token)) = (port, token) else {
+            Self::release_project_worker(&mut client, &lease_id).await;
+            return Err(ManoError::Protocol(
+                "supervisor worker.acquire returned no usable endpoint".into(),
+            ));
+        };
+        let runtime = match self.runtime.with_worker_endpoint(port, token) {
+            Ok(runtime) => runtime,
+            Err(error) => {
+                Self::release_project_worker(&mut client, &lease_id).await;
+                return Err(error);
+            }
+        };
+        let mut runtime_meta = base_meta.cloned().unwrap_or_default();
+        runtime_meta.remove("project");
+        runtime_meta.remove("port");
+        runtime_meta.insert("port".into(), Value::from(port));
+        Ok((client, lease_id, runtime, runtime_meta))
+    }
+
+    async fn release_project_worker(client: &mut IpcClient, lease_id: &str) {
+        if let Err(error) = client
+            .request_default("worker.release", json!({ "leaseId": lease_id }))
+            .await
+        {
+            warn!(error = %error, "failed to release MCP project worker lease");
+        }
+    }
+
     async fn call_project_pinned(
         &self,
         name: &str,
@@ -624,11 +689,40 @@ impl ServerHandler for ManoMcpServer {
             request.as_ref().and_then(|params| params.meta.as_ref()),
             &context.meta,
         );
-        let categories = match self
-            .runtime
-            .list_context_categories(meta.as_ref(), Some(&context.ct))
-            .await
-        {
+        let project = meta
+            .as_ref()
+            .and_then(|map| map.get("project"))
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|project| !project.is_empty())
+            .map(str::to_owned);
+        let categories = if let Some(project) = project {
+            if meta
+                .as_ref()
+                .and_then(|map| map.get("port"))
+                .is_some_and(|value| !value.is_null())
+            {
+                return Ok(ListResourcesResult::with_all_items(Vec::new()));
+            }
+            match self
+                .acquire_project_worker_runtime(&project, meta.as_ref())
+                .await
+            {
+                Ok((mut client, lease_id, runtime, runtime_meta)) => {
+                    let result = runtime
+                        .list_context_categories(Some(&runtime_meta), Some(&context.ct))
+                        .await;
+                    Self::release_project_worker(&mut client, &lease_id).await;
+                    result
+                }
+                Err(error) => Err(error),
+            }
+        } else {
+            self.runtime
+                .list_context_categories(meta.as_ref(), Some(&context.ct))
+                .await
+        };
+        let categories = match categories {
             Ok(categories) => categories,
             Err(_) => return Ok(ListResourcesResult::with_all_items(Vec::new())),
         };
@@ -667,11 +761,40 @@ impl ServerHandler for ManoMcpServer {
         let category = decode_uri_component(encoded)
             .map_err(|message| McpError::internal_error(message, None))?;
         let meta = merge_meta(request.meta.as_ref(), &context.meta);
-        let text = self
-            .runtime
-            .read_context_category(meta.as_ref(), &category, Some(&context.ct))
-            .await
-            .map_err(|error| McpError::internal_error(error.to_string(), None))?;
+        let project = meta
+            .as_ref()
+            .and_then(|map| map.get("project"))
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|project| !project.is_empty())
+            .map(str::to_owned);
+        let text = if let Some(project) = project {
+            if meta
+                .as_ref()
+                .and_then(|map| map.get("port"))
+                .is_some_and(|value| !value.is_null())
+            {
+                return Err(McpError::internal_error(
+                    "MCP _meta.project cannot be combined with an explicit port override for resource requests."
+                        .to_string(),
+                    None,
+                ));
+            }
+            let (mut client, lease_id, runtime, runtime_meta) = self
+                .acquire_project_worker_runtime(&project, meta.as_ref())
+                .await
+                .map_err(|error| McpError::internal_error(error.to_string(), None))?;
+            let result = runtime
+                .read_context_category(Some(&runtime_meta), &category, Some(&context.ct))
+                .await;
+            Self::release_project_worker(&mut client, &lease_id).await;
+            result.map_err(|error| McpError::internal_error(error.to_string(), None))?
+        } else {
+            self.runtime
+                .read_context_category(meta.as_ref(), &category, Some(&context.ct))
+                .await
+                .map_err(|error| McpError::internal_error(error.to_string(), None))?
+        };
         let result = ReadResourceResult::new(vec![
             ResourceContents::text(text, uri.clone()).with_mime_type("text/markdown"),
         ]);

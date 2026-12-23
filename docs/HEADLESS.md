@@ -39,6 +39,7 @@ manou MCP/CLI executor ──► per-user supervisor daemon (named pipe, token a
 | PlayMode `[UnityTest]` coroutine test pass | CLI through supervisor | same |
 | MCP stdio scene edit, prefab creation/instantiation, native scene previews at five sizes and EditMode test pass using `_meta.project` + additive tools | real `manou mcp serve` process | `docs/evidence/headless/mcp-project-routing-smoke.json`, `docs/evidence/phase-6/scene-preview-smoke.json` |
 | MCP stdio uGUI prefab preview at 320x180 and 1280x720 with decoded swatch/legacy Text pixels and unchanged prefab/scene hashes | MCP `mano_preview_ui` on batch-gpu worker | `docs/evidence/phase-6/ui-prefab-preview-smoke.json` |
+| MCP `resources/list` + `resources/read` routed by `_meta.project` to a managed batch worker, no GUI editor | real `manou mcp serve` stdio process | `docs/evidence/headless/mcp-resource-routing-smoke.json` |
 | Normal CI batch (`-batchmode -nographics -quit`) remains excluded from the managed bridge | direct Unity run | Phase-3 evidence |
 
 The MCP stdio smoke exposed the pinned **80 upstream tools plus eight additive
@@ -109,6 +110,17 @@ same `_meta.project`.
 - `unity_select_instance` is not used for project-routed calls; the project
   route selects the verified worker lease automatically.
 - `unity_list_instances` and `unity_hub_*` remain normal local/host operations.
+
+### Project context resources
+
+`resources/list` and `resources/read` accept the same `_meta.project` routing as
+tool calls. Project context Markdown files live in `Assets/MCP/Context/`; each
+non-empty category is exposed as `unity-context://<category>`. The server
+acquires a supervisor worker lease, reads context through that worker, and
+releases the lease per request. Verified without a GUI editor or prior instance
+selection using a temporary context file that was listed and read through MCP
+and then removed:
+[`mcp-resource-routing-smoke.json`](evidence/headless/mcp-resource-routing-smoke.json).
 
 ### Native scene preview
 
@@ -217,6 +229,5 @@ scene and returns one PNG image block per requested viewport size:
   work. `approximateOverlay:true` is rejected, never faked.
 - PlayMode coverage here is a coroutine smoke test; long-running interaction,
   input-driven runtime and player-build workflows remain Phase-8 work.
-- MCP resources are not yet project-routed through supervisor leases.
 - The worker runs on the configured Unity installation. No other editor
   instance or project is modified or killed.
