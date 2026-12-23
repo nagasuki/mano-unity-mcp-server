@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "advanced-terrain-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu",
+    "pluginVersion": "2.42.0",
+    "frontend": "manou CLI advanced-tool gateway through the shared supervisor"
+  },
+  "assertions": [
+    "terrain create returned the requested name, data path and 65 heightmap resolution",
+    "terrain create reported the requested 200x100x200 size",
+    "terrain info returned name, size, resolution and draw flags",
+    "terrain list returned the created active terrain",
+    "terrain flatten accepted height 0.25 at resolution 65",
+    "terrain height after flatten is 25 units at the center",
+    "terrain get-height echoes the world coordinates",
+    "terrain set-height accepted height 0.8 at normalized center",
+    "terrain height after set-height is 80 units at the center",
+    "terrain raise-lower accepted delta 0.1 with smooth falloff",
+    "terrain height after raise-lower is about 90 units at the center",
+    "terrain set-heights-region reported the 2x2 region at (10,10)",
+    "terrain get-heights-region returned the requested 2x2 region at (10,10)",
+    "terrain get-heights-region returned a flat 4-value height array",
+    "terrain region readback matches the written 2x2 heights row-major",
+    "terrain height inside the written region is about 10 units",
+    "terrain get-steepness returned a numeric slope",
+    "terrain get-steepness converted world (50,50) to normalized (0.25,0.25)"
+  ],
+  "assertionsPassed": 18,
+  "terrain": {
+    "created": {
+      "name": "ManoAdvTerrain",
+      "instanceId": "5497558157646",
+      "size": {
+        "x": 200,
+        "y": 100,
+        "z": 200
+      },
+      "heightmapResolution": 65,
+      "dataPath": "Assets/ManoAdvTerrainSmokeData.asset"
+    },
+    "info": {
+      "name": "ManoAdvTerrain",
+      "size": {
+        "x": 200,
+        "y": 100,
+        "z": 200
+      },
+      "heightmapResolution": 65,
+      "drawHeightmap": true,
+      "materialType": "Default-Terrain-Standard"
+    },
+    "list": {
+      "count": 1,
+      "names": [
+        "ManoAdvTerrain"
+      ]
+    },
+    "heights": {
+      "afterFlatten": 25.0015259,
+      "afterSetHeight": 80.00061,
+      "afterRaiseLower": 90.00183,
+      "region": {
+        "written": [
+          [
+            0.1,
+            0.2
+          ],
+          [
+            0.3,
+            0.4
+          ]
+        ],
+        "read": [
+          0.1,
+          0.2,
+          0.3,
+          0.4
+        ],
+        "worldSample": 10.0012207
+      },
+      "steepness": {
+        "steepness": 0,
+        "normal": {
+          "x": 0,
+          "y": 1,
+          "z": 0
+        },
+        "x": 0.25,
+        "z": 0.25
+      }
+    }
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 50
+    },
+    {
+      "tool": "unity_scene_save",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 122
+    },
+    {
+      "tool": "unity_terrain_create",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 201
+    },
+    {
+      "tool": "unity_terrain_info",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 455
+    },
+    {
+      "tool": "unity_terrain_list",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 183
+    },
+    {
+      "tool": "unity_terrain_flatten",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 70
+    },
+    {
+      "tool": "unity_terrain_get_height",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 91
+    },
+    {
+      "tool": "unity_terrain_set_height",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 91
+    },
+    {
+      "tool": "unity_terrain_get_height",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 87
+    },
+    {
+      "tool": "unity_terrain_raise_lower",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 109
+    },
+    {
+      "tool": "unity_terrain_get_height",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 87
+    },
+    {
+      "tool": "unity_terrain_set_heights_region",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 99
+    },
+    {
+      "tool": "unity_terrain_get_heights_region",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 107
+    },
+    {
+      "tool": "unity_terrain_get_height",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 95
+    },
+    {
+      "tool": "unity_terrain_get_steepness",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 86
+    },
+    {
+      "tool": "unity_asset_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 151
+    },
+    {
+      "tool": "terrain data cleanup",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 0
+    }
+  ],
+  "knownLimitations": [
+    "Terrain coverage exercised create/list/info, flatten, set/get height, raise/lower, set/get a 2x2 height region and steepness; terrain layers/textures, trees, details, holes, resize, neighbor connections, heightmap import/export and grid creation remain unverified.",
+    "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker with the built-in Terrain module verified; rendering/tessellation and custom terrain materials were not exercised."
+  ]
+}

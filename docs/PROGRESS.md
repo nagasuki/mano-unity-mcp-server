@@ -28,7 +28,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and nine additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene/ui previews and runtime capture); compile-error/reload recovery verified; full action-error matrix still partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
-| 7 — Advanced parity | IN_PROGRESS | Profiler stats/memory/analyze + PlayerPrefs get/set/delete (18 assertions); physics queries + particle controls (16 assertions); audio info/create-source/set-global + gravity + collision-layer restore (18 assertions); 21 advanced tools promoted (`verified` 141); terrain/lighting/navigation/renderer/optional-package/debugger families remain pending |
+| 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs, physics/particles, audio/gravity/layers and terrain create/info/list/flatten/heights/region/steepness verified (18+16+18+18 assertions); 31 advanced tools promoted (`verified` 151); terrain layers/trees/details/holes, lighting/navigation/renderer/optional-package/debugger families remain pending |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); empty-scenes error path verified; other targets/variants, interactive input, PlayMode step/pause, async package ops, multiplayer and test pagination/cancellation pending |
 | 9 — Workbench | IN_PROGRESS | CLI preview commands and `manou player capture` save native frames; `manou test list/run/job` exposes test-runner workflows; runtime interactive is a mode handoff; VS Code companion and project picker/inspector remain pending |
 | 10 — Release gate | pending | — |
@@ -1028,6 +1028,23 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   - `unity_physics_set_collision_layer` Default/UI ignore=true removed the pair
     from both collision-matrix rows; ignore=false restored the Default row to
     the exact baseline.
+- Terrain family smoke: `scripts/headless-terrain-smoke.mjs` — **18 assertions
+  passed**, evidence `docs/evidence/phase-7/terrain-smoke.json`.
+  - `unity_terrain_create` built a 200x100x200 terrain with 65 heightmap
+    resolution and a TerrainData asset at the requested Assets path;
+    `unity_terrain_info` and `unity_terrain_list` returned the created active
+    terrain (size/resolution/draw flags/material type).
+  - `unity_terrain_flatten` 0.25 → `unity_terrain_get_height` at the world center
+    reported about 25 units; `unity_terrain_set_height` 0.8 → about 80;
+    `unity_terrain_raise_lower` +0.1 smooth → about 90.
+  - `unity_terrain_set_heights_region` with a nested 2x2 array at xBase/yBase 10
+    reported pointsSet 4; `unity_terrain_get_heights_region` returned a **flat**
+    row-major [0.1,0.2,0.3,0.4] array (startX/startZ 10, 2x2), and
+    `unity_terrain_get_height` reported about 10 units at the written sample.
+  - `unity_terrain_get_steepness` at world (50,50) returned normalized
+    x/z 0.25/0.25, a numeric steepness and normal.
+  - The generated TerrainData asset was removed after the test; the disposable
+    named scene asset remains fixture-only.
 - Matrix promotions (native batch-gpu evidence): `unity_profiler_stats`,
   `unity_profiler_memory`, `unity_profiler_analyze`, `unity_playerprefs_get`,
   `unity_playerprefs_set`, `unity_playerprefs_delete`,
@@ -1036,16 +1053,22 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   `unity_particle_create`, `unity_particle_info`, `unity_particle_set_main`,
   `unity_particle_set_emission`, `unity_particle_set_shape`,
   `unity_particle_playback`, `unity_audio_info`, `unity_audio_create_source`,
-  `unity_audio_set_global`, `unity_physics_set_gravity` and
-  `unity_physics_set_collision_layer` are now **verified**
-  (`verified` 141, `implemented_unverified` 218, `unverified` 2, `blocked` 1).
+  `unity_audio_set_global`, `unity_physics_set_gravity`,
+  `unity_physics_set_collision_layer`, `unity_terrain_create`,
+  `unity_terrain_info`, `unity_terrain_list`, `unity_terrain_flatten`,
+  `unity_terrain_get_height`, `unity_terrain_set_height`,
+  `unity_terrain_raise_lower`, `unity_terrain_set_heights_region`,
+  `unity_terrain_get_heights_region` and `unity_terrain_get_steepness` are now
+  **verified** (`verified` 151, `implemented_unverified` 208, `unverified` 2,
+  `blocked` 1).
 - Still pending in this family: `profiler_enable`, `profiler_frame_data`,
   `playerprefs_delete_all` (intentionally not called to avoid wiping prefs),
   Play Mode live rendering profiler data, debugger routes, layer-mask/trigger/
   non-box physics cases, particle/audio Play Mode playback and rendering, audio
   clip/spatial-listener behavior, custom collision-layer pairs, and category
-  testing of all other advanced families (terrain, lighting, navigation,
-  renderer/LOD, constraints, optional packages).
+  testing of all other advanced families (terrain layers/textures, trees,
+  details, holes, resize, grid/neighbors and heightmap import/export; lighting,
+  navigation, renderer/LOD, constraints, optional packages).
 - Note: the disposable fixture required clearing a stale
   `Library/PackageManager/projectResolution.json`/`ProjectCache` cache (old
   upstream package identity) before Unity re-resolved the local package; no

@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 218,
-    "verified": 141,
+    "implementedUnverified": 208,
+    "verified": 151,
     "blocked": 1
   },
   "entries": [
@@ -7493,16 +7493,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:e7a825f0e5ec0c586b8d8c01e88fca91990d072e0ca48b6414449471a8e796d3;handler:createTerrain",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: created a named 200x100x200 terrain at the origin with a 65 heightmap resolution and generated TerrainData at the requested Assets path; terrain_info/list and later height operations found it. Terrain layer/tree/detail asset workflows remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_create",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_create]"
-      ]
+      "nativeTestId": "native:phase7:terrain-smoke:unity_terrain_create",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_create]docs/evidence/phase-7/terrain-smoke.jsonscripts/headless-terrain-smoke.mjs",
+      "knownLimitations": [
+        "Verified one small terrain data asset and resolution 65; layer textures, trees, details, resize, neighbors and rendering/tessellation were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_info",
@@ -7513,16 +7518,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:5e96fda3efb8f1aae62e9b191501adf34d694aaa67deafc7afa343104e9ebfd8;handler:getTerrainInfo",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: returned name, position, size, heightmap resolution, alphamap/baseMap resolution, terrainLayers/tree/detail arrays and draw/material flags for the created terrain. Other terrain configurations remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_info",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_info]"
-      ]
+      "nativeTestId": "native:phase7:terrain-smoke:unity_terrain_info",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_info]docs/evidence/phase-7/terrain-smoke.jsonscripts/headless-terrain-smoke.mjs",
+      "knownLimitations": [
+        "Verified default-material terrain module readback on one terrain; mutated settings, custom materials and layer/tree/detail contents were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_set_height",
@@ -7533,16 +7543,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:8deb84538d6adf95db106f6fd0b6c30d78899254c102cc8d4e8ed186812a8efd;handler:setTerrainHeight",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: normalized (0.5,0.5) height 0.8 radius 1 returned success and get-height readback reported about 80 units at the world center. Other brushes/radii, falloff and undo remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_set_height",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_set_height]"
-      ]
+      "nativeTestId": "native:phase7:terrain-smoke:unity_terrain_set_height",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_set_height]docs/evidence/phase-7/terrain-smoke.jsonscripts/headless-terrain-smoke.mjs",
+      "knownLimitations": [
+        "Verified one normalized center brush at height 0.8/radius 1; other brush sizes, radius edges, falloff and undo/redo were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_flatten",
@@ -7553,16 +7568,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:8d50288833366c98e30d089f0b406a17db74f39f7af168f356810fc2aa3f3a9f;handler:flattenTerrain",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: flattening to 0.25 at resolution 65 returned success and get-height reported about 25 units at the world center. Other heights, names and undo behavior remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_flatten",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_flatten]"
-      ]
+      "nativeTestId": "native:phase7:terrain-smoke:unity_terrain_flatten",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_flatten]docs/evidence/phase-7/terrain-smoke.jsonscripts/headless-terrain-smoke.mjs",
+      "knownLimitations": [
+        "Verified one constant height on one terrain; other heights, names and undo/redo behavior were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_add_layer",
@@ -7593,16 +7613,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:023e9c7bacf1be1ae00b5f963811fa13c2d2f1be1ceb1f91791eb43c60fc6883;handler:getTerrainHeight",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: world-coordinate queries returned worldX/worldZ, height and worldY for flat and sculpted spots (approx 25, 80, 90 and 10 units). Out-of-bounds and multi-terrain coordinate handling remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_get_height",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_get_height]"
-      ]
+      "nativeTestId": "native:phase7:terrain-smoke:unity_terrain_get_height",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_get_height]docs/evidence/phase-7/terrain-smoke.jsonscripts/headless-terrain-smoke.mjs",
+      "knownLimitations": [
+        "Verified several in-bounds world samples on one terrain; out-of-bounds, overlapping terrain and undo behavior were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_list",
@@ -7613,16 +7638,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:listTerrains",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: returned count 1 and the created active terrain with name/instanceId/position/size/isActive. Multiple terrains, grids and neighbor scenes remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_list",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_list]"
-      ]
+      "nativeTestId": "native:phase7:terrain-smoke:unity_terrain_list",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_list]docs/evidence/phase-7/terrain-smoke.jsonscripts/headless-terrain-smoke.mjs",
+      "knownLimitations": [
+        "Verified one active terrain; multiple/grid/neighbor terrains were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_raise_lower",
@@ -7633,16 +7663,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:9715bf327b68814f8c67b61f97aa0f17cebbaa5fa0a620458c59a5df28d0d79b;handler:raiseLowerTerrainHeight",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: delta 0.1 at normalized center with radius 3 and smooth falloff returned success; get-height increased from about 80 to 90 units. Negative deltas, other falloffs and undo remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_raise_lower",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_raise_lower]"
-      ]
+      "nativeTestId": "native:phase7:terrain-smoke:unity_terrain_raise_lower",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_raise_lower]docs/evidence/phase-7/terrain-smoke.jsonscripts/headless-terrain-smoke.mjs",
+      "knownLimitations": [
+        "Verified one positive raise with smooth falloff; negative lowering, linear/constant falloff, radii and undo were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_smooth",
@@ -7693,16 +7728,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:4fbf77e088f8454ff677f0d3b7479a339c97d1d1f39b0ec05330ee61295baa5d;handler:setTerrainHeightsRegion",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: a nested 2x2 heights array at xBase/yBase 10 returned pointsSet 4, and get_heights_region/get_height confirmed the row-major values (0.1,0.2,0.3,0.4) and ~10 units. Flat-array input, out-of-range regions and undo remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_set_heights_region",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_set_heights_region]"
-      ]
+      "nativeTestId": "native:phase7:terrain-smoke:unity_terrain_set_heights_region",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_set_heights_region]docs/evidence/phase-7/terrain-smoke.jsonscripts/headless-terrain-smoke.mjs",
+      "knownLimitations": [
+        "Verified one valid nested 2x2 region via the schema adapter; flat-array/heightSize edge cases, bounds, other row sizes and undo were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_get_heights_region",
@@ -7713,16 +7753,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:d819d572b94efcb4ef2313a9da4e2436d54532665e527982cc99e602bcef6c6c;handler:getTerrainHeightsRegion",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: querying xBase/yBase 10 width/height 2 returned startX/startZ 10, width/height 2 and a flat 4-value heights array matching the written 2x2 region. Step/downsampling, oversized regions and bounds remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_get_heights_region",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_get_heights_region]"
-      ]
+      "nativeTestId": "native:phase7:terrain-smoke:unity_terrain_get_heights_region",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_get_heights_region]docs/evidence/phase-7/terrain-smoke.jsonscripts/headless-terrain-smoke.mjs",
+      "knownLimitations": [
+        "Verified one 2x2 region with the xBase/yBase schema mapping; step downsampling, oversized-region errors and boundary clamping were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_remove_layer",
@@ -8113,16 +8158,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:023e9c7bacf1be1ae00b5f963811fa13c2d2f1be1ceb1f91791eb43c60fc6883;handler:getTerrainSteepness",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced gateway on a batch-gpu worker: world (50,50) was normalized to (0.25,0.25) and the tool returned a numeric steepness and normal. Only a mostly flat sample was asserted; steep slopes, out-of-range positions and other terrains remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_terrain_get_steepness",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_get_steepness]"
-      ]
+      "nativeTestId": "native:phase7:terrain-smoke:unity_terrain_get_steepness",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_terrain_get_steepness]docs/evidence/phase-7/terrain-smoke.jsonscripts/headless-terrain-smoke.mjs",
+      "knownLimitations": [
+        "Verified one world-coordinate sample and normalization; steep-slope values, normal accuracy on slopes, out-of-range handling and multiple terrains were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_particle_create",
