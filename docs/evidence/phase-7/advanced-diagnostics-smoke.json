@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "advanced-diagnostics-settings-prefs-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu",
+    "pluginVersion": "2.42.0",
+    "frontend": "manou CLI advanced-tool gateway through the shared supervisor"
+  },
+  "assertions": [
+    "profiler stats returned draw-call, triangle, frame-time and note fields",
+    "profiler stats reports edit-time isPlaying=false in this smoke",
+    "profiler memory returned allocated, Mono and graphics-driver memory figures",
+    "profiler analyze returned memory/rendering/scene sections and suggestions",
+    "player settings returned company, product and version fields",
+    "player settings returned scripting backend and color space",
+    "PlayerPrefs string key exists after set",
+    "PlayerPrefs string value round-trips",
+    "PlayerPrefs string delete reports the key existed",
+    "PlayerPrefs string key is absent after delete",
+    "PlayerPrefs int key exists after set",
+    "PlayerPrefs int value round-trips",
+    "PlayerPrefs int delete reports the key existed",
+    "PlayerPrefs int key is absent after delete",
+    "PlayerPrefs float key exists after set",
+    "PlayerPrefs float value round-trips",
+    "PlayerPrefs float delete reports the key existed",
+    "PlayerPrefs float key is absent after delete"
+  ],
+  "assertionsPassed": 18,
+  "results": {
+    "profiler": {
+      "stats": {
+        "drawCalls": 0,
+        "triangles": 0,
+        "frameTime": 0,
+        "isPlaying": false,
+        "note": "Stats are most meaningful during Play mode. Enter play mode for accurate rendering data."
+      },
+      "memory": {
+        "totalAllocatedMB": 321.74,
+        "totalReservedMB": 1009.7,
+        "monoUsedMB": 24.65,
+        "gfxDriverMB": 212.54
+      },
+      "analysis": {
+        "suggestionCount": 1,
+        "suggestionSample": [
+          "High Mono heap fragmentation: 25MB used of 166MB heap (15% utilization). Consider reducing allocations to allow the heap to shrink."
+        ],
+        "sceneComplexity": {
+          "gameObjectCount": 0,
+          "rendererCount": 0,
+          "lightCount": 0,
+          "realtimeLights": 0,
+          "bakedLights": 0,
+          "shadowCastingLights": 0
+        }
+      },
+      "note": "Stats are edit-time values; Live Play Mode profiler frame/rendering coverage is a separate smoke."
+    },
+    "settings": {
+      "companyName": "Mano Studio",
+      "productName": "Mano Authoring Fixture",
+      "bundleVersion": "0.5.0",
+      "scriptingBackend": "Mono2x",
+      "colorSpace": "Gamma",
+      "targetArchitecture": "StandaloneWindows64"
+    },
+    "playerPrefs": {
+      "keys": [
+        "ManoAdvSmoke.String",
+        "ManoAdvSmoke.Int",
+        "ManoAdvSmoke.Float"
+      ],
+      "roundTrippedTypes": [
+        "string",
+        "int",
+        "float"
+      ],
+      "allDeleted": true,
+      "deleteAllExercised": false
+    }
+  },
+  "steps": [
+    {
+      "tool": "unity_playerprefs_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 84
+    },
+    {
+      "tool": "unity_playerprefs_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 81
+    },
+    {
+      "tool": "unity_playerprefs_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 83
+    },
+    {
+      "tool": "unity_profiler_stats",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 715
+    },
+    {
+      "tool": "unity_profiler_memory",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 365
+    },
+    {
+      "tool": "unity_profiler_analyze",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 570
+    },
+    {
+      "tool": "unity_settings_player",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 386
+    },
+    {
+      "tool": "unity_playerprefs_set",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 100
+    },
+    {
+      "tool": "unity_playerprefs_get",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 99
+    },
+    {
+      "tool": "unity_playerprefs_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 83
+    },
+    {
+      "tool": "unity_playerprefs_get",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 97
+    },
+    {
+      "tool": "unity_playerprefs_set",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 89
+    },
+    {
+      "tool": "unity_playerprefs_get",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 88
+    },
+    {
+      "tool": "unity_playerprefs_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 80
+    },
+    {
+      "tool": "unity_playerprefs_get",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 91
+    },
+    {
+      "tool": "unity_playerprefs_set",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 94
+    },
+    {
+      "tool": "unity_playerprefs_get",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 93
+    },
+    {
+      "tool": "unity_playerprefs_delete",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 82
+    },
+    {
+      "tool": "unity_playerprefs_get",
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 95
+    }
+  ],
+  "knownLimitations": [
+    "Profiler stats/memory/analyze were exercised in edit mode on a batch-gpu worker; Play Mode live profiler frame data and profiler enable/deep-profile were not part of this smoke.",
+    "PlayerPrefs delete-all was intentionally not called to avoid wiping the project/user prefs; only three unique keys were set, read and deleted.",
+    "Settings writes (settings_set_player etc.) were not re-exercised here; the already-verified read path is checked for context."
+  ]
+}

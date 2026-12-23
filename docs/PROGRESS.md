@@ -28,7 +28,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and nine additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene/ui previews and runtime capture); compile-error/reload recovery verified; full action-error matrix still partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
-| 7 — Advanced parity | pending | — |
+| 7 — Advanced parity | IN_PROGRESS | Profiler stats/memory/analyze and PlayerPrefs get/set/delete verified with a batch-gpu smoke (18 assertions); matrix promotes six tools (`verified` 126); terrain/lighting/physics/nav/audio/particles/renderer/optional-package/debugger families remain pending |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); empty-scenes error path verified; other targets/variants, interactive input, PlayMode step/pause, async package ops, multiplayer and test pagination/cancellation pending |
 | 9 — Workbench | IN_PROGRESS | CLI preview commands and `manou player capture` save native frames; `manou test list/run/job` exposes test-runner workflows; runtime interactive is a mode handoff; VS Code companion and project picker/inspector remain pending |
 | 10 — Release gate | pending | — |
@@ -978,6 +978,38 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
 - Plugin: `c853d07575ef308352cd1e1e80a3e6df4f638d13`.
 - Release build PASS: `cargo build --workspace --release` in 1m 53s on 1.95.0-x86_64-pc-windows-gnu.
 - Next phase: Phase 5 — native authoring parity and package identity migration.
+
+## Phase 7 — Advanced native parity (in progress: profiler and PlayerPrefs diagnostics)
+
+- Started the Phase 7 advanced-family audit with the CLI advanced-tool gateway
+  on an isolated batch-gpu worker. Smoke:
+  `scripts/headless-advanced-diagnostics-smoke.mjs` — **18 assertions passed**,
+  evidence `docs/evidence/phase-7/advanced-diagnostics-smoke.json`.
+  - `unity_profiler_stats`: returned drawCalls/triangles/frameTime/render,
+    texture/VBO and screenResolution fields with the edit-mode note
+    (`isPlaying:false`).
+  - `unity_profiler_memory`: returned positive total allocated/reserved memory,
+    Mono used/heap, graphics-driver and temp-allocator figures.
+  - `unity_profiler_analyze`: returned memory/rendering/profiler/sceneComplexity
+    sections, suggestions and suggestion count.
+  - `unity_settings_player`: returned company/product/version, scripting backend
+    and color space (already verified in Phase 5; used as context).
+  - `unity_playerprefs_set/get/delete`: string (`alpha`), int (`42`) and float
+    (`1.5`) values round-tripped; delete reported `existed:true`; subsequent get
+    reported `exists:false`; all unique keys were removed.
+- Matrix promotions (native batch-gpu evidence): `unity_profiler_stats`,
+  `unity_profiler_memory`, `unity_profiler_analyze`, `unity_playerprefs_get`,
+  `unity_playerprefs_set`, `unity_playerprefs_delete` are now **verified**
+  (`verified` 126, `implemented_unverified` 233, `unverified` 2, `blocked` 1).
+- Still pending in this family: `profiler_enable`, `profiler_frame_data`,
+  `playerprefs_delete_all` (intentionally not called to avoid wiping prefs),
+  Play Mode live rendering profiler data, debugger routes, and category testing
+  of all other advanced families (terrain, lighting, physics, navigation, audio,
+  particles, constraints, LOD, optional packages).
+- Note: the disposable fixture required clearing a stale
+  `Library/PackageManager/projectResolution.json`/`ProjectCache` cache (old
+  upstream package identity) before Unity re-resolved the local package; no
+  repository source was changed by that cache cleanup.
 
 ## Phase 8 — Execution parity (in progress: native Windows build and player launch verified)
 

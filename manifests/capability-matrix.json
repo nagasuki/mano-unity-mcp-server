@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 239,
-    "verified": 120,
+    "implementedUnverified": 233,
+    "verified": 126,
     "blocked": 1
   },
   "entries": [
@@ -5675,16 +5675,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:getRenderingStats",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced-tool gateway on a batch-gpu editor worker: returns drawCalls, triangle/vertex counts, frameTime/renderTime, texture/VBO counts, screenResolution, isPlaying and note fields. Edit-time values are zero/non-rendering; live Play Mode stats and frame data remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_profiler_stats",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_profiler_stats]"
-      ]
+      "nativeTestId": "native:phase7:advanced-diagnostics-smoke:unity_profiler_stats",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_profiler_stats]docs/evidence/phase-7/advanced-diagnostics-smoke.jsonscripts/headless-advanced-diagnostics-smoke.mjs",
+      "knownLimitations": [
+        "Verified in edit mode; Play Mode rendering stats/frame data were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_profiler_memory",
@@ -5695,16 +5700,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:getMemoryInfo",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced-tool gateway on a batch-gpu editor worker: returns allocated/reserved memory, Mono heap usage, graphics-driver memory and temp allocator figures with byte units. Deep/live profiler behavior remains unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_profiler_memory",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_profiler_memory]"
-      ]
+      "nativeTestId": "native:phase7:advanced-diagnostics-smoke:unity_profiler_memory",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_profiler_memory]docs/evidence/phase-7/advanced-diagnostics-smoke.jsonscripts/headless-advanced-diagnostics-smoke.mjs",
+      "knownLimitations": [
+        "Values vary with editor state; assertions check structure and positive allocated memory, not fixed numbers.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_profiler_frame_data",
@@ -5735,16 +5745,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:analyzePerformance",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced-tool gateway on a batch-gpu editor worker: returns memory/rendering/profiler/sceneComplexity sections and suggestions with a suggestion count. Rendering analysis in Play Mode and profiler-driven CPU analysis remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_profiler_analyze",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_profiler_analyze]"
-      ]
+      "nativeTestId": "native:phase7:advanced-diagnostics-smoke:unity_profiler_analyze",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_profiler_analyze]docs/evidence/phase-7/advanced-diagnostics-smoke.jsonscripts/headless-advanced-diagnostics-smoke.mjs",
+      "knownLimitations": [
+        "Verified edit-time sections and suggestion output; live rendering/C++ profiler analysis was not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_debugger_enable",
@@ -8985,16 +9000,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:f1fd1b5ed7c42654415c31e06b7d6f2db0911fced9027dd0b944a5332b0635b5;handler:getPlayerPref",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced-tool gateway on a batch-gpu worker with unique keys: string/int/float get returns exists/value/type after corresponding sets, and exists:false after deletes. delete-all and nonstandard types were not exercised.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_playerprefs_get",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_playerprefs_get]"
-      ]
+      "nativeTestId": "native:phase7:advanced-diagnostics-smoke:unity_playerprefs_get",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_playerprefs_get]docs/evidence/phase-7/advanced-diagnostics-smoke.jsonscripts/headless-advanced-diagnostics-smoke.mjs",
+      "knownLimitations": [
+        "Only string/int/float round-trips for three unique keys were verified; delete-all was intentionally not exercised to avoid wiping project prefs.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_playerprefs_set",
@@ -9005,16 +9025,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:f00ccd799f8b95ca48cf7a5096a116ac2d0008a3af6814cf82f7f54fa0757ee4;handler:setPlayerPref",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced-tool gateway on a batch-gpu worker with unique keys: string/int/float set returns success/key/value/type and is readable via get. delete-all and other preference types were not exercised.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_playerprefs_set",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_playerprefs_set]"
-      ]
+      "nativeTestId": "native:phase7:advanced-diagnostics-smoke:unity_playerprefs_set",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_playerprefs_set]docs/evidence/phase-7/advanced-diagnostics-smoke.jsonscripts/headless-advanced-diagnostics-smoke.mjs",
+      "knownLimitations": [
+        "Only string/int/float keys were verified; delete-all was intentionally not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_playerprefs_delete",
@@ -9025,16 +9050,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:9e36a9bd3feff5225a7709f65c25b4677723d4a478ce4669a1991d4363859634;handler:deletePlayerPref",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics-capture dependent; verified on a batch-gpu worker",
+      "requirements": "Verified natively through the CLI advanced-tool gateway on a batch-gpu worker with unique keys: delete returns success, key and existed:true for previously set keys; subsequent get reports exists:false. delete-all and nonexistent-key behavior were not exercised.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_playerprefs_delete",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_playerprefs_delete]"
-      ]
+      "nativeTestId": "native:phase7:advanced-diagnostics-smoke:unity_playerprefs_delete",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_playerprefs_delete]docs/evidence/phase-7/advanced-diagnostics-smoke.jsonscripts/headless-advanced-diagnostics-smoke.mjs",
+      "knownLimitations": [
+        "Nonexistent-key and delete-all behavior were not exercised.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu worker verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_playerprefs_delete_all",
