@@ -30,8 +30,8 @@
   ],
   "summary": {
     "total": 362,
-    "unverified": 3,
-    "implementedUnverified": 242,
+    "unverified": 2,
+    "implementedUnverified": 243,
     "verified": 116,
     "blocked": 1
   },
@@ -10304,13 +10304,25 @@
       "handlerSchemaFingerprint": "planned-schema:f738b0aadfa158907f2aaec7dd73a0a4ee143663812e2a4f4306fa8e98a6a688",
       "aliases": [],
       "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "phase-gated",
+      "graphicsRequirement": "batch-gpu",
+      "requirements": "Exposed via MCP `mano_preview_runtime` (non-interactive capture action only). Enters Play Mode on the managed worker, waits for the runtime Start() ticker to change Camera.main background from black to magenta, captures an offscreen Camera.Render frame at 320x180, verifies the runtime pixels, stops Play Mode, and returns metadata marking runtimeFrame:true, composedGameView:false and stateRestored:true. Interactive=true returns structured mode_required with requiredMode interactive_player and does not enter Play Mode. Scene bytes unchanged; worker editor state isPlaying=false after capture. Interactive player/input driving, composed Game View/engine-presented frames, runtime controls and pre-existing Play Mode sessions remain pending.",
       "expectedContract": "Implemented and verified in its declared phase",
-      "contractTestId": null,
+      "contractTestId": "mcp:tools-list:additive-mano",
       "nativeTestId": null,
-      "status": "unverified",
-      "evidence": []
+      "status": "implemented_unverified",
+      "evidence": [
+        "docs/evidence/phase-6/runtime-preview-smoke.json",
+        "scripts/headless-runtime-preview-smoke.mjs",
+        "crates/mano-mcp/src/server.rs",
+        "manifests/mano-tools.json"
+      ],
+      "knownLimitations": [
+        "Runtime capture is an offscreen Camera.Render while in Play Mode, not a composed Game View or engine-presented frame and not an interactive player capture.",
+        "Interactive player/control and scripted input driving are not implemented; interactive=true returns structured mode_required.",
+        "Only the default/capture action is implemented; other actions are rejected.",
+        "Pre-existing Play Mode preservation logic is implemented but not yet verified in native evidence.",
+        "No-GPU runtime capture behavior and URP/HDRP runtime matrices are unverified."
+      ]
     },
     {
       "id": "mano_doctor",

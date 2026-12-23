@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use mano_contracts::ManoError;
 use mano_registry::{first_sentence, strip_schema_descriptions};
@@ -161,6 +162,55 @@ fn response_contains_text(response: &ToolResponse, needle: &str) -> bool {
     })
 }
 
+fn response_text(response: &ToolResponse) -> String {
+    response
+        .content
+        .iter()
+        .filter_map(|block| match block {
+            ContentBlock::Text(text) => Some(text.text.clone()),
+            _ => None,
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+fn response_json_value(response: &ToolResponse) -> Option<Value> {
+    for block in &response.content {
+        if let ContentBlock::Text(text) = block
+            && let Ok(parsed) = serde_json::from_str::<Value>(&text.text)
+            && (parsed.is_object() || parsed.is_array())
+        {
+            return Some(parsed);
+        }
+    }
+    None
+}
+
+fn error_value_response(value: Value) -> ToolResponse {
+    ToolResponse::blocks(vec![ContentBlock::text(value.to_string())]).with_error(true)
+}
+
+fn runtime_error_response(
+    code: &str,
+    message: impl Into<String>,
+    safe_alternative: Option<&str>,
+) -> ToolResponse {
+    let mut value = json!({
+        "success": false,
+        "code": code,
+        "error": message.into(),
+    });
+    if let Some(safe_alternative) = safe_alternative
+        && let Some(object) = value.as_object_mut()
+    {
+        object.insert(
+            "safeAlternative".into(),
+            Value::String(safe_alternative.to_string()),
+        );
+    }
+    error_value_response(value)
+}
+
 fn response_converted_overlay_count(response: &ToolResponse) -> Option<u64> {
     for block in &response.content {
         if let ContentBlock::Text(text) = block
@@ -215,6 +265,315 @@ fn annotate_scene_preview(
 }
 
 impl ManoMcpServer {
+    async fn runtime_preview_call(
+        &self,
+        name: &str,
+        arguments: Map<String, Value>,
+        meta: &Map<String, Value>,
+        project: &str,
+        context: &RequestContext<RoleServer>,
+    ) -> ToolResponse {
+        match self
+            .call_project_pinned(name, Some(arguments), meta.clone(), project, context)
+            .await
+        {
+            Ok(response) => response,
+            Err(error) => ToolResponse::error_text(error.to_string()),
+        }
+    }
+
+    async fn poll_runtime_play_state(
+        &self,
+        expected: bool,
+        project: &str,
+        meta: &Map<String, Value>,
+        context: &RequestContext<RoleServer>,
+        timeout: Duration,
+    ) -> Result<Value, String> {
+        let started = Instant::now();
+        loop {
+            let response = self
+                .runtime_preview_call("unity_editor_state", Map::new(), meta, project, context)
+                .await;
+            let observation = if response.is_error {
+                format!("editor state error: {}", response_text(&response))
+            } else if let Some(payload) = response_json_value(&response) {
+                let playing = find_nested_key(&payload, "isPlaying").and_then(Value::as_bool);
+                let compiling = find_nested_key(&payload, "isCompiling")
+                    .and_then(Value::as_bool)
+                    .unwrap_or(false);
+                match playing {
+                    Some(playing) if playing == expected && !compiling => return Ok(payload),
+                    Some(playing) => {
+                        format!("isPlaying={playing}, isCompiling={compiling}")
+                    }
+                    None => "editor state response has no isPlaying field".to_string(),
+                }
+            } else {
+                "editor state response was not JSON".to_string()
+            };
+            if started.elapsed() >= timeout {
+                return Err(format!(
+                    "timed out after {} ms waiting for Play Mode state isPlaying={expected}; last observation: {observation}",
+                    timeout.as_millis()
+                ));
+            }
+            tokio::time::sleep(Duration::from_millis(250)).await;
+        }
+    }
+
+    async fn call_mano_preview_runtime(
+        &self,
+        arguments: Option<Map<String, Value>>,
+        context: &RequestContext<RoleServer>,
+    ) -> Result<CallToolResponse, McpError> {
+        let args = arguments.unwrap_or_default();
+        let Some(project) = args
+            .get("project")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+        else {
+            return Ok(tool_response_into_mcp(ToolResponse::error_text(
+                "mano_preview_runtime requires project: a registered project name.",
+            )));
+        };
+        if args
+            .get("interactive")
+            .and_then(Value::as_bool)
+            .unwrap_or(false)
+        {
+            return Ok(tool_response_into_mcp(error_value_response(json!({
+                "success": false,
+                "code": "mode_required",
+                "requiredMode": "interactive_player",
+                "error": "Interactive player/input-driven runtime preview is not implemented in this build. Only managed non-interactive Play Mode capture is available.",
+                "safeAlternative": "Omit interactive (or pass false) for managed Play Mode camera capture. Use an explicit Unity player/editor session for interactive input control; no GUI was launched by this tool.",
+            }))));
+        }
+        let action = args
+            .get("action")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .unwrap_or("");
+        if !action.is_empty() && !action.eq_ignore_ascii_case("capture") {
+            return Ok(tool_response_into_mcp(runtime_error_response(
+                "invalid_input",
+                format!(
+                    "mano_preview_runtime action '{}' is not implemented; omit action or pass 'capture'.",
+                    action
+                ),
+                None,
+            )));
+        }
+        let requested_size = args
+            .get("size")
+            .and_then(Value::as_str)
+            .unwrap_or("1280x720")
+            .trim();
+        let (width, height) = match parse_preview_size(Some(requested_size)) {
+            Ok(size) => size,
+            Err(error) => {
+                return Ok(tool_response_into_mcp(runtime_error_response(
+                    "invalid_capture_dimensions",
+                    error.to_string(),
+                    None,
+                )));
+            }
+        };
+        let settle_ms = args
+            .get("settleMs")
+            .and_then(Value::as_u64)
+            .unwrap_or(1000)
+            .min(10_000);
+        let camera = args
+            .get("camera")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .trim()
+            .to_string();
+        let mut meta = merge_meta(None, &context.meta).unwrap_or_default();
+        meta.remove("project");
+        meta.remove("port");
+
+        let initial_state = self
+            .runtime_preview_call("unity_editor_state", Map::new(), &meta, project, context)
+            .await;
+        let initial_payload = if initial_state.is_error {
+            None
+        } else {
+            response_json_value(&initial_state)
+        };
+        let Some(initial_payload) = initial_payload else {
+            return Ok(tool_response_into_mcp(runtime_error_response(
+                "runtime_state_unavailable",
+                format!(
+                    "Could not read the worker editor state before starting runtime preview: {}",
+                    response_text(&initial_state)
+                ),
+                Some(
+                    "Resolve the worker/bridge state or compile error, then retry; the preview did not enter Play Mode.",
+                ),
+            )));
+        };
+        let was_playing = find_nested_key(&initial_payload, "isPlaying")
+            .and_then(Value::as_bool)
+            .unwrap_or(false);
+        let play_requested = !was_playing;
+        let mut entered_play_mode = false;
+        let mut stopped_play_mode = false;
+        let mut failure: Option<(&'static str, String, Option<&'static str>)> = None;
+
+        if play_requested {
+            let mut play_args = Map::new();
+            play_args.insert("action".into(), Value::String("play".into()));
+            let play_response = self
+                .runtime_preview_call("unity_play_mode", play_args, &meta, project, context)
+                .await;
+            let play_detail = if play_response.is_error {
+                response_text(&play_response)
+            } else {
+                String::new()
+            };
+            match self
+                .poll_runtime_play_state(true, project, &meta, context, Duration::from_secs(90))
+                .await
+            {
+                Ok(_) => {
+                    entered_play_mode = true;
+                }
+                Err(error) => {
+                    let mut message = error;
+                    if !play_detail.is_empty() {
+                        message.push_str("; play request result: ");
+                        message.push_str(&play_detail);
+                    }
+                    failure = Some(("runtime_play_mode_failed", message, None));
+                }
+            }
+        }
+
+        let mut capture_response: Option<ToolResponse> = None;
+        if failure.is_none() {
+            if settle_ms > 0 {
+                tokio::time::sleep(Duration::from_millis(settle_ms)).await;
+            }
+            let mut capture_args = Map::new();
+            capture_args.insert("width".into(), Value::from(width));
+            capture_args.insert("height".into(), Value::from(height));
+            if !camera.is_empty() {
+                capture_args.insert("cameraName".into(), Value::String(camera.clone()));
+            }
+            let mut response = self
+                .runtime_preview_call(
+                    "unity_graphics_game_capture",
+                    capture_args.clone(),
+                    &meta,
+                    project,
+                    context,
+                )
+                .await;
+            if response.is_error {
+                tokio::time::sleep(Duration::from_millis(500)).await;
+                response = self
+                    .runtime_preview_call(
+                        "unity_graphics_game_capture",
+                        capture_args,
+                        &meta,
+                        project,
+                        context,
+                    )
+                    .await;
+            }
+            let has_image = response
+                .content
+                .iter()
+                .any(|block| matches!(block, ContentBlock::Image(_)));
+            if response.is_error {
+                failure = Some((
+                    "runtime_capture_failed",
+                    format!(
+                        "Camera capture during Play Mode failed: {}",
+                        response_text(&response)
+                    ),
+                    Some(
+                        "Ensure the scene has an enabled camera and a graphics device (batch-gpu), then retry. Play Mode state will be restored if this tool entered it.",
+                    ),
+                ));
+            } else if !has_image {
+                failure = Some((
+                    "runtime_capture_failed",
+                    "Camera capture during Play Mode returned no image data.".into(),
+                    None,
+                ));
+            } else {
+                capture_response = Some(response);
+            }
+        }
+
+        if play_requested {
+            let mut stop_args = Map::new();
+            stop_args.insert("action".into(), Value::String("stop".into()));
+            let _ = self
+                .runtime_preview_call("unity_play_mode", stop_args, &meta, project, context)
+                .await;
+            match self
+                .poll_runtime_play_state(false, project, &meta, context, Duration::from_secs(90))
+                .await
+            {
+                Ok(_) => stopped_play_mode = true,
+                Err(error) => {
+                    failure = Some((
+                        "runtime_stop_failed",
+                        format!(
+                            "Runtime capture finished, but Play Mode could not be confirmed stopped: {error}"
+                        ),
+                        Some(
+                            "Call unity_play_mode with action 'stop' on this project and verify unity_editor_state isPlaying=false before running more edits.",
+                        ),
+                    ));
+                }
+            }
+        }
+
+        if let Some((code, message, safe_alternative)) = failure {
+            return Ok(tool_response_into_mcp(runtime_error_response(
+                code,
+                message,
+                safe_alternative,
+            )));
+        }
+        let Some(mut response) = capture_response else {
+            return Ok(tool_response_into_mcp(runtime_error_response(
+                "runtime_capture_failed",
+                "Runtime preview produced no capture response.".to_string(),
+                None,
+            )));
+        };
+        annotate_preview_metadata(
+            &mut response,
+            json!({
+                "kind": "runtime-camera-capture",
+                "source": "native Unity Camera.Render to RenderTexture while in Play Mode via managed worker",
+                "runtimeFrame": true,
+                "playMode": true,
+                "captureMethod": "Camera.Render offscreen",
+                "composedGameView": false,
+                "interactive": false,
+                "project": project,
+                "camera": if camera.is_empty() { "Camera.main" } else { camera.as_str() },
+                "requestedSize": format!("{width}x{height}"),
+                "preExistingPlayMode": was_playing,
+                "enteredPlayMode": entered_play_mode,
+                "stoppedPlayModeByTool": stopped_play_mode,
+                "stateRestored": if play_requested { stopped_play_mode } else { true },
+                "settleMs": settle_ms,
+                "emitsPngImageBlock": true,
+            }),
+        );
+        Ok(tool_response_into_mcp(response))
+    }
+
     async fn call_mano_preview_scene(
         &self,
         arguments: Option<Map<String, Value>>,
@@ -666,6 +1025,11 @@ impl ServerHandler for ManoMcpServer {
         }
         if request.name == "mano_preview_ui" {
             return self.call_mano_preview_ui(request.arguments, &context).await;
+        }
+        if request.name == "mano_preview_runtime" {
+            return self
+                .call_mano_preview_runtime(request.arguments, &context)
+                .await;
         }
         if request.name.starts_with("mano_") {
             let value = crate::mano_tools::call(&request.name, request.arguments).await;

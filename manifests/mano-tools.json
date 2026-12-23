@@ -211,7 +211,7 @@
     {
       "name": "mano_preview_runtime",
       "phase": 6,
-      "purpose": "Start explicit runtime/Play Mode preview, drive actual input and capture real frames.",
+      "purpose": "Enter Play Mode on a managed project worker, capture an offscreen camera frame while playing, and restore the prior play state. Only the non-interactive capture action is implemented; interactive player control/input driving and composed Game View frames are not implemented.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -219,10 +219,26 @@
             "type": "string"
           },
           "interactive": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Interactive player mode is not implemented; omit or pass false."
           },
           "action": {
-            "type": "string"
+            "type": "string",
+            "description": "Only capture (or an omitted action) is implemented in this build."
+          },
+          "size": {
+            "type": "string",
+            "description": "Viewport WIDTHxHEIGHT (default 1280x720)."
+          },
+          "camera": {
+            "type": "string",
+            "description": "Camera scene object name/path; omitted = Camera.main."
+          },
+          "settleMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "description": "Milliseconds to wait after Play Mode starts before capture (default 1000)."
           }
         }
       }

@@ -8,9 +8,9 @@ Generated from `manifests/capability-matrix.json`. Do not hand-edit this summary
 |---|---:|---|
 | upstream-tool | 349 | implemented_unverified: 233, verified: 115, blocked: 1 |
 | upstream-route | 2 | implemented_unverified: 2 |
-| mano-tool | 11 | implemented_unverified: 7, verified: 1, unverified: 3 |
+| mano-tool | 11 | implemented_unverified: 8, verified: 1, unverified: 2 |
 
-Total: **362** entries — 3 unverified, 242 implemented-unverified, 116 verified, 1 blocked.
+Total: **362** entries — 2 unverified, 243 implemented-unverified, 116 verified, 1 blocked.
 
 ## Verification rules
 
@@ -25,7 +25,7 @@ Total: **362** entries — 3 unverified, 242 implemented-unverified, 116 verifie
 | 2-contract | 0 | 39 | 40 | 1 |
 | 2-or-native | 0 | 194 | 75 | 0 |
 | route-special | 0 | 2 | 0 | 0 |
-| new-capability | 3 | 7 | 1 | 0 |
+| new-capability | 2 | 8 | 1 | 0 |
 
 A route or tool may move from `unverified` only with recorded test evidence. Mock-only tests do not verify native Unity parity.
 

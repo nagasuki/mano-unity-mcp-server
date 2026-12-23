@@ -41,12 +41,14 @@ manou MCP/CLI executor ──► per-user supervisor daemon (named pipe, token a
 | MCP stdio uGUI prefab preview at 320x180 and 1280x720 with decoded swatch/legacy Text pixels and unchanged prefab/scene hashes | MCP `mano_preview_ui` on batch-gpu worker | `docs/evidence/phase-6/ui-prefab-preview-smoke.json` |
 | MCP `resources/list` + `resources/read` routed by `_meta.project` to a managed batch worker, no GUI editor | real `manou mcp serve` stdio process | `docs/evidence/headless/mcp-resource-routing-smoke.json` |
 | MCP stdio UI Toolkit prefab+scene preview via `PanelSettings.targetTexture`, blue background and yellow Label pixels at two sizes | MCP `mano_preview_ui` auto-detect + deferred route on batch-gpu worker | `docs/evidence/phase-6/ui-toolkit-preview.json` |
+| MCP stdio runtime preview: edit-time black frame, Play Mode Start() changes camera to magenta, runtime capture at 320x180, Play Mode stopped and scene hash unchanged | MCP `mano_preview_runtime` on batch-gpu worker | `docs/evidence/phase-6/runtime-preview-smoke.json` |
 | Normal CI batch (`-batchmode -nographics -quit`) remains excluded from the managed bridge | direct Unity run | Phase-3 evidence |
 
-The MCP stdio smoke exposed the pinned **80 upstream tools plus eight additive
+The MCP stdio smoke exposed the pinned **80 upstream tools plus nine additive
 Mano tools** (`mano_project`, `mano_worker`, `mano_resources`, `mano_daemon`,
-`mano_capabilities`, `mano_compile`, `mano_preview_scene`, `mano_preview_ui`) and
-used `_meta.project`; tools outside the direct surface were called through
+`mano_capabilities`, `mano_compile`, `mano_preview_scene`, `mano_preview_ui`,
+`mano_preview_runtime`) and used `_meta.project`; tools outside the direct
+surface were called through
 `unity_advanced_tool` exactly as an MCP client would. The server auto-started
 the isolated supervisor daemon and managed worker. No GUI process or window was
 launched.
@@ -229,8 +231,24 @@ prefab UIDocument and returns one PNG image block per requested viewport size:
   active scenes and unchanged prefab/scene/UXML/PanelSettings hashes. Runtime
   panel interaction is unverified; custom TMP configurations and non-default
   presenter states also remain Phase-6 work.
-- Preview caching/cleanup beyond per-call destruction and runtime interactive
-  preview remain Phase-6 work.
+- Preview caching/cleanup beyond per-call destruction and interactive runtime
+  player preview remain Phase-6 work.
+
+### Runtime preview (`mano_preview_runtime`)
+
+Call with `_meta.project` and arguments `project`, optional `size`,
+`camera`, `settleMs` and `action` (only omitted/`capture` is implemented).
+The tool reads `unity_editor_state`, enters Play Mode through
+`unity_play_mode`, waits for the runtime script and `settleMs`, captures an
+offscreen camera frame through `unity_graphics_game_capture`, then stops Play
+Mode and verifies `isPlaying:false` before returning the image. It labels the
+frame `runtimeFrame:true` and `composedGameView:false`; this is a camera render
+during Play Mode, not a composed Game View or interactive player frame.
+`interactive:true` returns structured `mode_required`/`interactive_player`
+without entering Play Mode. The 18-assertion smoke uses a generated runtime
+`Start()` ticker to change the camera from edit-time black to Play Mode magenta
+and verifies the captured pixels, metadata, stopped worker state and unchanged
+scene bytes: `docs/evidence/phase-6/runtime-preview-smoke.json`.
 
 ## Limitations and explicit mode gaps
 
@@ -244,13 +262,14 @@ prefab UIDocument and returns one PNG image block per requested viewport size:
   (start/stop/status/restart/switch), `mano_resources` (worker/daemon process
   trees and memory), `mano_daemon` (status/start/stop), `mano_capabilities`
   (embedded matrix summary/blocked entries), `mano_compile` (compile wait +
-  diagnostics), `mano_preview_scene` (native offscreen camera PNG) and
+  diagnostics), `mano_preview_scene` (native offscreen camera PNG),
   `mano_preview_ui` (isolated uGUI prefab/scene and UI Toolkit prefab/scene PNG
-  per requested viewport size). Reserved `mano_preview_runtime`, `mano_doctor` and
-  `mano_benchmark` tools are not exposed yet because their native
-  implementations are later-phase work. Worker `drain`, daemon `reload`,
-  `mano_compile` baseline comparison and non-default UI states return explicit
-  not-implemented errors rather than being silently inert.
+  per requested viewport size) and `mano_preview_runtime` (managed Play Mode
+  offscreen camera capture; interactive player rejected explicitly).
+  `mano_doctor` and `mano_benchmark` remain reserved until their later-phase
+  implementations exist. Worker `drain`, daemon `reload`, `mano_compile`
+  baseline comparison, non-default UI states and non-capture runtime actions
+  return explicit not-implemented errors rather than being silently inert.
 - Scene preview covers only native camera capture (`mano_preview_scene`):
   verified at 720p, 1080p, 1440p, 4K and ultrawide in batch-gpu with PNG
   signature/dimension decoding, pixel-color assertion, camera state restoration,
@@ -265,7 +284,18 @@ prefab UIDocument and returns one PNG image block per requested viewport size:
   TMP configurations, non-default state variants and runtime interactive
   frames/caching remain Phase-6 work. `approximateOverlay:true` is rejected,
   never faked.
-- PlayMode coverage here is a coroutine smoke test; long-running interaction,
-  input-driven runtime and player-build workflows remain Phase-8 work.
+- Runtime preview (`mano_preview_runtime`) is verified for the non-interactive
+  capture action: the smoke starts Play Mode on the managed worker, a runtime
+  `Start()` ticker changes the camera background from edit-time black to
+  magenta, the tool captures an offscreen `Camera.Render` frame at 320x180,
+  stops Play Mode, verifies the worker returns to `isPlaying:false`, keeps the
+  scene hash unchanged and reports `runtimeFrame:true`, `composedGameView:false`
+  and `stateRestored:true`. `interactive:true` returns structured
+  `mode_required`/`interactive_player` without entering Play Mode. This is not
+  a composed Game View or engine-presented frame and is not an interactive
+  player; input-driven runtime control and actual player frames remain pending.
+- PlayMode coverage here is a coroutine smoke test plus the fake-script runtime
+  capture above; long-running interaction, input-driven runtime and player-build
+  workflows remain Phase-8 work.
 - The worker runs on the configured Unity installation. No other editor
   instance or project is modified or killed.

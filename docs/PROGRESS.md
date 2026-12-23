@@ -25,9 +25,9 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 1 — Rust foundations | PASS | Native `manou` MCP stdio + CLI; 70/70 Rust tests; fmt/clippy/release pass |
 | 2 — Parity server | IN_PROGRESS | Contract port complete: differential 349/349, focused 36/36; GUI-mode old-plugin smoke pending authorization |
 | 3 — Batch bridge | PASS (batch scope) | Plugin managed worker: manifest/nonce/PID/start/project/Unity identity; 10 cold `batch-gpu` launches; Phase-6 addendum verified a `batch-cpu` (`-nographics`) worker and the graphics-null capture guard; GUI regression pending |
-| 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and eight additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene preview/ui prefab preview); compile-error/reload recovery verified; full action-error matrix still partial |
+| 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and nine additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene/ui previews and runtime capture); compile-error/reload recovery verified; full action-error matrix still partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
-| 6 — Preview | IN_PROGRESS | `mano_preview_scene` verified via MCP at five sizes with pixel-warm-capture checks and batch-cpu `gpu_required`; `mano_preview_ui` verified for uGUI prefab+scene, TMP LiberationSans SDF and **UI Toolkit prefab+scene UIDocument** (UXML + PanelSettings.targetTexture), with approximate labels, guards and unchanged source hashes; UI Toolkit runtime-panel interaction, runtime/interactive preview and caching tests pending |
+| 6 — Preview | IN_PROGRESS | `mano_preview_scene` verified via MCP at five sizes with pixel-warm-capture checks and batch-cpu `gpu_required`; `mano_preview_ui` verified for uGUI prefab+scene, TMP LiberationSans SDF and **UI Toolkit prefab+scene UIDocument**; `mano_preview_runtime` verified entering Play Mode, capturing a runtime-changed 320x180 camera frame and restoring `isPlaying:false`; interactive player/input driving, UI Toolkit runtime-panel interaction, composed Game View frames, caching and URP/HDRP matrices pending |
 | 7 — Advanced parity | pending | — |
 | 8 — Execution parity | pending | — |
 | 9 — Workbench | IN_PROGRESS | CLI preview commands (`manou preview scene` and `manou preview ui`) save native PNGs via the shared worker; VS Code companion, project picker/inspector and runtime preview CLI remain pending |
@@ -678,8 +678,8 @@ scenes/prefabs. A managed Unity batch worker process is used under the hood
 
 ### Additive Mano tools exposed through MCP
 
-- MCP `tools/list` now returns **88 tools**: the pinned 80 upstream tools remain
-  byte-for-byte unchanged, followed by eight additive Mano tools present in
+- MCP `tools/list` now returns **89 tools**: the pinned 80 upstream tools remain
+  byte-for-byte unchanged, followed by nine additive Mano tools present in
   `manifests/mano-tools.json`:
   - `mano_project`: catalog `add`, `list`, `remove`, `refresh`.
   - `mano_worker`: `start`, `stop`, `status`, `restart`, `switch`; `drain` returns
@@ -694,22 +694,27 @@ scenes/prefabs. A managed Unity batch worker process is used under the hood
     image block plus provenance metadata; `approximateOverlay` is explicitly
     rejected.
   - `mano_preview_ui` (Phase 6): native UI preview for uGUI prefab/scene input
-    (Canvas modes), and UI Toolkit UIDocument prefab input; for each requested
-    size returns an MCP PNG image block + per-size metadata. Non-default state
-    variants are rejected, and runtime-panel interaction beyond editor snapshots is
-  not implemented.
-- The three later-phase reserved tools (`mano_preview_runtime`, `mano_doctor`,
-  `mano_benchmark`) remain unexposed until implemented. The contract-only
-  updater and tools-list tests explicitly allow only these eight additive names.
-- MCP stdio smoke (real `manou mcp serve`, 2026-12-23) verified all eight additive
-  tools over the same session that did scene/prefab edits, native previews at
-  five sizes, 50 warmed captures, color assertions, batch-cpu no-GPU guard and
-  an EditMode test: `tools/list` = 80 upstream + 8 Mano; `mano_project
-  list/refresh`, `mano_worker status/switch`, `mano_resources` (process tree/RSS),
-  `mano_daemon status`, `mano_capabilities`, `mano_compile` and
-  `mano_preview_scene` all succeeded. **40 recorded steps, 60 assertions,
-  EditMode job succeeded (1 passed, 0 failed)**. Evidence:
-  `docs/evidence/headless/mcp-project-routing-smoke.json` and
+    (Canvas modes) and UI Toolkit UIDocument prefab/scene input; for each
+    requested size returns an MCP PNG image block + per-size metadata.
+    Non-default state variants are rejected, and runtime-panel interaction
+    beyond editor snapshots is not implemented.
+  - `mano_preview_runtime` (Phase 6): enters Play Mode on the managed worker,
+    captures an offscreen camera frame while playing, and restores the stopped
+    state. Interactive player/input driving is rejected with structured
+    `mode_required`/`interactive_player`; only the capture action is implemented.
+- The two later-phase reserved tools (`mano_doctor`, `mano_benchmark`) remain
+  unexposed until implemented. The contract-only updater and tools-list tests
+  explicitly allow only these nine additive names.
+- MCP stdio smoke (real `manou mcp serve`, 2026-12-23) verified the eight
+  additive tools exposed at that checkpoint (before `mano_preview_runtime`) over
+  the same session that did scene/prefab edits, native previews at five sizes,
+  50 warmed captures, color assertions, batch-cpu no-GPU guard and an EditMode
+  test: `mano_project list/refresh`, `mano_worker status/switch`,
+  `mano_resources` (process tree/RSS), `mano_daemon status`,
+  `mano_capabilities`, `mano_compile` and `mano_preview_scene` all succeeded.
+  **40 recorded steps, 60 assertions, EditMode job succeeded (1 passed,
+  0 failed)**. The ninth tool is covered by the runtime preview smoke below.
+  Evidence: `docs/evidence/headless/mcp-project-routing-smoke.json` and
   `docs/evidence/phase-6/scene-preview-smoke.json`.
 - Dedicated UI preview smoke: **61 assertions**, including approximate
   labeling, TMP pixel assertions, UI Toolkit prefab+scene support and the
@@ -723,7 +728,7 @@ scenes/prefabs. A managed Unity batch worker process is used under the hood
   **349/349 tools, 36/36 focused cases, 3/3 checks pass**
   (`docs/evidence/phase-2/differential-report.json`). The differential's
   `tools-list` check compares only the 80 pinned upstream tools and separately
-  requires exactly the eight implemented Mano names.
+  requires exactly the nine implemented Mano names.
 
 ## Phase 6 — Native previews (in progress)
 
@@ -842,9 +847,42 @@ MCP stdio:
   `mano_preview_ui` = `implemented_unverified` (uGUI and UI Toolkit
   prefab+scene plus TMP tested; non-default state variants and runtime-panel
   interaction not yet verified).
-- Still required for Phase 6: non-default presenter states, runtime actual-frame
-  capture/interactive player path, preview caching/cleanup, and URP/HDRP
-  verification matrices.
+### Managed Play Mode runtime preview (`mano_preview_runtime`, capture slice)
+
+- Exposed as the ninth additive MCP tool. The server orchestrates existing
+  native routes: read `unity_editor_state`, enter Play Mode with
+  `unity_play_mode`, poll state until `isPlaying:true` and `isCompiling:false`
+  across the domain reload, wait `settleMs`, call `unity_graphics_game_capture`,
+  then stop Play Mode and poll until `isPlaying:false`. Bridge calls retry
+  around reload transient failures; an already-playing worker is left running.
+- The returned capture carries `manoPreview` metadata:
+  `kind:"runtime-camera-capture"`, `runtimeFrame:true`, `playMode:true`,
+  `captureMethod:"Camera.Render offscreen"`, `composedGameView:false`,
+  `interactive:false`, `enteredPlayMode`, `stoppedPlayModeByTool`,
+  `preExistingPlayMode`, `stateRestored`, `requestedSize`, `camera`, `project`
+  and `settleMs`.
+- `interactive:true` returns structured
+  `mode_required`/`requiredMode:"interactive_player"` with a safeAlternative
+  and never enters Play Mode. Non-capture actions return structured
+  `invalid_input`.
+- Verified via real MCP stdio with a generated runtime script
+  (`scripts/headless-runtime-preview-smoke.mjs`, **18 assertions**): an edit-time
+  preview of a solid-black camera produced `[0,0,0]`; the running `Start()`
+  ticker changed `Camera.main` background to magenta; the 320x180 runtime image
+  decoded `[255,0,255]` with 14,400 sampled magenta pixels; metadata asserted
+  the runtime/restore flags; saved scene SHA-256 was unchanged; a subsequent
+  `unity_editor_state` call confirmed `isPlaying:false`. The smoke also asserted
+  `tools/list` = 80 upstream + 9 additive (89 total), and that interactive
+  rejection did not start Play Mode.
+- Evidence: `docs/evidence/phase-6/runtime-preview-smoke.json` (18 assertions)
+  and `docs/evidence/phase-6/rust-checks-runtime-preview.json` (fmt/Clippy,
+  **77/77 tests**, release 1m52s). Matrix:
+  `mano_preview_runtime` = `implemented_unverified` because the interactive
+  player, composed Game View/engine-presented frames, input driving, pre-existing
+  Play Mode preservation and GPU/URP/HDRP runtime matrices are not verified.
+- Still required for Phase 6: non-default presenter states, composed/actual
+  Game View or player frame capture, interactive player path, preview
+  caching/cleanup, and URP/HDRP verification matrices.
 - Discovered and fixed while adding the color probe: a dirty scene before an
   EditMode run makes Unity Test Framework call
   `SaveCurrentModifiedScenesIfUserWantsTo`, which blocks the batch worker on a
@@ -854,9 +892,10 @@ MCP stdio:
   `isError=true` / `code=scene_dirty` in 60 s timeout; after `unity_scene_save`
   the same test job succeeded 1 passed / 0 failed. Evidence:
   `docs/evidence/headless/test-runner-dirty-scene-guard.json`.
-- Additive preview work increased MCP tools/list to **88**; the MCP stdio
-  integration test for additive tools expects 8 implemented Mano tools, and
-  the differential tools-list check allows exactly those eight additive names.
+- Additive preview work (through the runtime capture slice) increased MCP
+  tools/list to **89**; the MCP stdio integration test for additive tools
+  expects 9 implemented Mano tools, and the differential tools-list check allows
+  exactly those nine additive names.
 
 
 ### Phase 5 checkpoint (headless scope PASS)

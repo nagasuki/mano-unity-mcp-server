@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "component": "rust-checks-runtime-preview",
+  "commands": [
+    "cargo fmt --all -- --check",
+    "cargo clippy --workspace --all-targets --all-features -- -D warnings",
+    "cargo test --workspace --all-features",
+    "cargo build --workspace --release"
+  ],
+  "result": "PASS",
+  "testsPassed": 77,
+  "testsFailed": 0,
+  "releaseBuildElapsed": "1m 52s",
+  "toolchain": "1.95.0-x86_64-pc-windows-gnu",
+  "toolList": {
+    "total": 89,
+    "upstream": 80,
+    "additiveMano": 9,
+    "runtimePreviewExposed": true
+  },
+  "notes": "After adding mano_preview_runtime orchestration (Play Mode entry/polling, offscreen camera capture, stop-state polling, structured interactive rejection), its manifest schema, and updated additive-tool counts (89 tools, nine Mano names) in tests. The release binary was used for docs/evidence/phase-6/runtime-preview-smoke.json."
+}

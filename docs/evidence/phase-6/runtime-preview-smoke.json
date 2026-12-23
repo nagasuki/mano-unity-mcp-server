@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "phase": 6,
+  "component": "native-runtime-preview-smoke",
+  "status": "partial-pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu",
+    "pluginVersion": "2.42.0",
+    "protocolVersion": 3,
+    "frontend": "MCP stdio via manou.exe"
+  },
+  "toolList": {
+    "total": 89,
+    "upstream": 80,
+    "additiveMano": 9,
+    "runtimePreviewExposed": true
+  },
+  "assertions": [
+    "MCP initialize identifies mano-unity",
+    "MCP tools/list exposes 80 upstream tools plus 9 additive Mano tools",
+    "mano_preview_runtime is exposed in tools/list",
+    "runtime ticker script and preview camera were created",
+    "edit-time scene preview returned one PNG",
+    "edit-time camera background is black before Play Mode (got 0,0,0)",
+    "runtime preview returned one PNG",
+    "runtime PNG has the requested 320x180 dimensions",
+    "runtime frame corner is magenta from the Play Mode Start() script (got 255,0,255)",
+    "runtime frame is predominantly magenta as changed by the running script",
+    "runtime preview includes manoPreview metadata",
+    "runtime metadata distinguishes a Play Mode capture and restored state",
+    "runtime metadata identifies project, requested size and capture method",
+    "runtime preview did not change the saved scene bytes",
+    "worker editor state is not playing after runtime preview",
+    "interactive runtime preview is rejected",
+    "interactive rejection is structured as mode_required",
+    "interactive rejection did not start Play Mode"
+  ],
+  "assertionsPassed": 18,
+  "baseline": {
+    "size": [
+      320,
+      180
+    ],
+    "cornerPixel": [
+      0,
+      0,
+      0
+    ],
+    "note": "edit-time camera background was black"
+  },
+  "runtime": {
+    "size": [
+      320,
+      180
+    ],
+    "cornerPixel": [
+      255,
+      0,
+      255
+    ],
+    "centerPixel": [
+      255,
+      0,
+      255
+    ],
+    "magentaSampledPixels": 14400,
+    "metadata": {
+      "kind": "runtime-camera-capture",
+      "source": "native Unity Camera.Render to RenderTexture while in Play Mode via managed worker",
+      "runtimeFrame": true,
+      "playMode": true,
+      "captureMethod": "Camera.Render offscreen",
+      "composedGameView": false,
+      "interactive": false,
+      "project": "phase5-upm-fixture",
+      "camera": "Camera.main",
+      "requestedSize": "320x180",
+      "preExistingPlayMode": false,
+      "enteredPlayMode": true,
+      "stoppedPlayModeByTool": true,
+      "stateRestored": true,
+      "settleMs": 1500,
+      "emitsPngImageBlock": true
+    },
+    "note": "Play Mode Start() changed Camera.main background from black to magenta; runtime capture saw the change"
+  },
+  "stateAfter": {
+    "isPlaying": false
+  },
+  "interactiveRejection": {
+    "isError": true,
+    "code": "mode_required",
+    "text": "{\"success\":false,\"code\":\"mode_required\",\"requiredMode\":\"interactive_player\",\"error\":\"Interactive player/input-driven runtime preview is not implemented in this build. Only managed non-interactive Play Mode capture is available.\",\"safeAlternative\":\"Omit interactive (or pass false) for managed Play Mode camera capture. Use an explicit Unity player/editor session for interactive input control; no GUI was launched by this tool.\"}",
+    "playModeStarted": false
+  },
+  "sourcePreservation": {
+    "scene": "Assets/ManoRuntimePreviewScene.unity",
+    "sha256Before": "b7541bf9291422270a14b707b371b40798405238e648cd8a714a02633e3e0a67",
+    "sha256After": "b7541bf9291422270a14b707b371b40798405238e648cd8a714a02633e3e0a67"
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "isError": false,
+      "resultBytes": 50,
+      "images": 0
+    },
+    {
+      "tool": "unity_execute_code",
+      "isError": false,
+      "resultBytes": 136,
+      "images": 0
+    },
+    {
+      "tool": "unity_scene_save",
+      "isError": false,
+      "resultBytes": 120,
+      "images": 0
+    },
+    {
+      "tool": "mano_preview_scene",
+      "isError": false,
+      "resultBytes": 358,
+      "images": 1
+    },
+    {
+      "tool": "mano_preview_runtime",
+      "isError": false,
+      "resultBytes": 590,
+      "images": 1
+    },
+    {
+      "tool": "unity_editor_state",
+      "isError": false,
+      "resultBytes": 547,
+      "images": 0
+    },
+    {
+      "tool": "mano_preview_runtime",
+      "isError": true,
+      "resultBytes": 429,
+      "images": 0
+    },
+    {
+      "tool": "unity_editor_state",
+      "isError": false,
+      "resultBytes": 547,
+      "images": 0
+    }
+  ],
+  "knownLimitations": [
+    "Runtime capture is an offscreen Camera.Render from Play Mode, not a composed Game View or engine-presented frame and not an interactive player capture.",
+    "Interactive player/input driving is not implemented; interactive=true returns mode_required with no Play Mode transition.",
+    "Runtime preview does not save or modify the active scene; it restores the prior stopped state after a tool-entered Play Mode session."
+  ]
+}

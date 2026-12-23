@@ -73,13 +73,13 @@ tests or benchmarks. Statuses are explicit.
 - This decision preserves the pinned plugin's queue policy and legacy GUI path.
 
 - Additive Mano tools may appear in MCP `tools/list` only when implemented and
-  backed by real tests. Seven are exposed now: `mano_project`, `mano_worker`,
-  `mano_resources`, `mano_daemon`, `mano_capabilities`, `mano_compile` and
-  `mano_preview_scene` (Phase 6 first slice) and `mano_preview_ui` (Phase 6
-  uGUI prefab slice). Unimplemented reserved names (`mano_preview_runtime`,
-  `mano_doctor`, `mano_benchmark`) stay hidden. The upstream 80-tool list
-  remains byte-for-byte unchanged after filtering out `mano_*` tools, and the
-  differential check enforces exactly those eight additive names.
+  backed by real tests. Nine are exposed now: `mano_project`, `mano_worker`,
+  `mano_resources`, `mano_daemon`, `mano_capabilities`, `mano_compile`,
+  `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Phase 6
+  capture slice). Unimplemented reserved names (`mano_doctor`, `mano_benchmark`)
+  stay hidden. The upstream 80-tool list remains byte-for-byte unchanged after
+  filtering out `mano_*` tools, and the differential check enforces exactly
+  those nine additive names.
 
 ## D-008 — Mano tool result contract
 - Status: accepted design
@@ -152,6 +152,20 @@ tests or benchmarks. Statuses are explicit.
 - Exact composed overlay/runtime frames remain the job of the future runtime
   preview path; the UI preview must never claim to be that path.
 - Verified for both uGUI prefab and additive-scene inputs (35-assertion smoke).
+
+## D-013 — Runtime preview is explicit Play Mode capture, not an interactive player
+- Status: accepted and verified for the non-interactive capture slice (2026-12-23).
+- `mano_preview_runtime` enters Play Mode on the managed worker, waits for a
+  runtime `Start()` ticker to change camera state, then captures with
+  `Camera.Render` offscreen and must restore the prior stopped state. This is
+  distinct from editor-time previews and is labeled `runtimeFrame:true`.
+- It is still not a composed Game View or engine-presented frame, and it is not
+  an interactive player. Metadata therefore also carries `composedGameView:false`
+  and `interactive:false`; docs and tests must not claim composed frames.
+- `interactive:true` is an explicit structured handoff
+  (`mode_required`/`interactive_player`). No GUI window is launched and no
+  Play Mode transition occurs for that rejection. Input-driving controls and
+  actual player frames remain future Phase-6/Phase-8 work.
 
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
