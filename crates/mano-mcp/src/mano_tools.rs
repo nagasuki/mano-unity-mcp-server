@@ -24,6 +24,8 @@ pub const IMPLEMENTED: &[&str] = &[
     "mano_preview_ui",
     "mano_preview_scene",
     "mano_preview_runtime",
+    "mano_doctor",
+    "mano_benchmark",
 ];
 
 pub fn exposed_tools(compact: bool) -> Vec<Tool> {
@@ -242,6 +244,9 @@ fn call_capabilities(args: &Map<String, Value>) -> Result<Value, ManoError> {
         .map_err(|error| ManoError::Protocol(error.to_string()))?;
     let registry =
         Registry::load_builtin().map_err(|error| ManoError::Protocol(error.to_string()))?;
+    let declared = mano_registry::mano_tools()
+        .map(|manifest| manifest.tools.len())
+        .unwrap_or(0);
     let blocked: Vec<Value> = matrix
         .get("entries")
         .and_then(Value::as_array)
@@ -267,10 +272,9 @@ fn call_capabilities(args: &Map<String, Value>) -> Result<Value, ManoError> {
         "toolCounts": {
             "upstreamDeclared": registry.len(),
             "upstreamExposedDirectly": registry.exposed_tools().count(),
+            "manoDeclared": declared,
             "manoImplemented": IMPLEMENTED.len(),
-            "manoReserved": mano_registry::mano_tools()
-                .map(|manifest| manifest.tools.len())
-                .unwrap_or(0),
+            "manoReserved": declared.saturating_sub(IMPLEMENTED.len()),
         },
     });
     if let Some(project) = optional_str(args, "project") {
@@ -281,6 +285,116 @@ fn call_capabilities(args: &Map<String, Value>) -> Result<Value, ManoError> {
     Ok(result)
 }
 
+async fn run_self_json(args: Vec<String>) -> Result<Value, ManoError> {
+    let executable = std::env::current_exe().map_err(|error| {
+        ManoError::Internal(format!("cannot resolve current executable: {error}"))
+    })?;
+    let child_command = executable.clone();
+    let child_args = args.clone();
+    let output = tokio::task::spawn_blocking(move || {
+        std::process::Command::new(&child_command)
+            .args(&child_args)
+            .output()
+    })
+    .await
+    .map_err(|error| ManoError::Internal(format!("native helper task failed: {error}")))?
+    .map_err(|error| ManoError::Internal(format!("cannot run native helper: {error}")))?;
+    if !output.status.success() {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let detail = if !stderr.trim().is_empty() {
+            stderr.trim()
+        } else {
+            stdout.trim()
+        };
+        return Err(ManoError::Protocol(format!(
+            "native helper `{}` failed ({}): {}",
+            args.join(" "),
+            output.status,
+            detail.chars().take(800).collect::<String>()
+        )));
+    }
+    if let Ok(value) = serde_json::from_slice::<Value>(&output.stdout) {
+        return Ok(value);
+    }
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    for line in stdout.lines().rev() {
+        let trimmed = line.trim();
+        if !trimmed.starts_with('{') {
+            continue;
+        }
+        if let Ok(value) = serde_json::from_str::<Value>(trimmed) {
+            return Ok(value);
+        }
+    }
+    Err(ManoError::Protocol(format!(
+        "native helper `{}` returned no JSON payload",
+        args.join(" ")
+    )))
+}
+
+async fn call_doctor(_args: &Map<String, Value>) -> Result<Value, ManoError> {
+    run_self_json(vec!["doctor".into(), "--json".into()]).await
+}
+
+fn optional_bench_u64(
+    args: &Map<String, Value>,
+    key: &str,
+    minimum: u64,
+    maximum: u64,
+) -> Result<Option<u64>, ManoError> {
+    let Some(value) = args.get(key) else {
+        return Ok(None);
+    };
+    if value.is_null() {
+        return Ok(None);
+    }
+    let Some(number) = value.as_u64() else {
+        return Err(ManoError::InvalidInput(format!(
+            "{key} must be an integer between {minimum} and {maximum}"
+        )));
+    };
+    if number < minimum || number > maximum {
+        return Err(ManoError::InvalidInput(format!(
+            "{key} must be an integer between {minimum} and {maximum}"
+        )));
+    }
+    Ok(Some(number))
+}
+
+async fn call_benchmark(args: &Map<String, Value>) -> Result<Value, ManoError> {
+    let suite = optional_str(args, "suite").unwrap_or("all");
+    if suite != "all" && suite != "mock" {
+        return Err(ManoError::InvalidInput(
+            "suite must be 'all' or 'mock'".into(),
+        ));
+    }
+    let project = optional_str(args, "project");
+    if suite == "mock" && project.is_some() {
+        return Err(ManoError::InvalidInput(
+            "suite 'mock' cannot be combined with project; omit project or use suite 'all'".into(),
+        ));
+    }
+    let mut cli_args = vec!["bench".to_string(), "--json".to_string()];
+    if let Some(project) = project {
+        cli_args.push("--project".into());
+        cli_args.push(project.to_string());
+    }
+    if let Some(rounds) = optional_bench_u64(args, "rounds", 1, 1_000)? {
+        cli_args.push("--rounds".into());
+        cli_args.push(rounds.to_string());
+    }
+    if let Some(samples) = optional_bench_u64(args, "samples", 1, 1_000)? {
+        cli_args.push("--samples".into());
+        cli_args.push(samples.to_string());
+    }
+    if let Some(warmup) = optional_bench_u64(args, "warmup", 0, 100)? {
+        cli_args.push("--warmup".into());
+        cli_args.push(warmup.to_string());
+    }
+    run_self_json(cli_args).await
+}
+
 async fn call_inner(name: &str, args: &Map<String, Value>) -> Result<Value, ManoError> {
     match name {
         "mano_project" => call_project(args).await,
@@ -289,6 +403,8 @@ async fn call_inner(name: &str, args: &Map<String, Value>) -> Result<Value, Mano
         "mano_daemon" => call_daemon(args).await,
         "mano_capabilities" => call_capabilities(args),
         "mano_compile" => call_compile(args).await,
+        "mano_doctor" => call_doctor(args).await,
+        "mano_benchmark" => call_benchmark(args).await,
         other => Err(ManoError::InvalidInput(format!(
             "unknown or not-yet-implemented Mano tool: {other}"
         ))),

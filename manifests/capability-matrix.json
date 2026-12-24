@@ -30,9 +30,9 @@
   ],
   "summary": {
     "total": 362,
-    "unverified": 2,
+    "unverified": 0,
     "implementedUnverified": 49,
-    "verified": 302,
+    "verified": 304,
     "blocked": 9
   },
   "entries": [
@@ -11316,14 +11316,28 @@
       "sourceRef": "docs/DECISIONS.md#new-mano-capabilities",
       "handlerSchemaFingerprint": "planned-schema:5da971d95254fb412c01a39c46fa050abb6b66203091ecf79220722cf90f6354",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "phase-gated",
+      "nativeModes": [
+        "MCP stdio",
+        "native CLI helper (doctor --json)"
+      ],
+      "graphicsRequirement": "not graphics dependent (local runtime/registry/config inspection)",
+      "requirements": "Verified via MCP stdio on an isolated state dir: tools/list exposes 91 tools (80 upstream + 11 additive); mano_doctor returns product/version/runtime (native, nodeRequired:false), registry counts and capabilities matching manou doctor --json; product Mano Unity MCP, version 0.1.0. Tool spawns the native CLI helper with no shell and returns its JSON.",
       "expectedContract": "Implemented and verified in its declared phase",
-      "contractTestId": null,
-      "nativeTestId": null,
-      "status": "unverified",
-      "evidence": []
+      "contractTestId": "mcp:tools-list:additive-mano",
+      "nativeTestId": "mcp:phase10:mcp-additive-tools-smoke:mano_doctor",
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/phase-10/mcp-additive-tools-smoke.json",
+        "scripts/headless-mcp-additive-tools-smoke.mjs",
+        "crates/mano-mcp/src/mano_tools.rs",
+        "manifests/mano-tools.json"
+      ],
+      "knownLimitations": [
+        "MCP tool invokes the native manou doctor --json helper child process with the same binary/environment.",
+        "Verified on Windows 11 x64 at the current checkout; other platforms unverified. The report intentionally contains local filesystem paths and config locations; evidence retains only selected fields.",
+        "Doctor is an inspection report: it does not verify Unity licenses, Hub-backed actions or all installed packages."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "mano_benchmark",
@@ -11334,14 +11348,29 @@
       "sourceRef": "docs/DECISIONS.md#new-mano-capabilities",
       "handlerSchemaFingerprint": "planned-schema:e832ed9b4b422f24b0c8dc3b88d84a14d99fddef3924daf9140f38f79fdc30a3",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "phase-gated",
+      "nativeModes": [
+        "MCP stdio",
+        "native CLI helper (bench --json)",
+        "batch-gpu worker (project suite)"
+      ],
+      "graphicsRequirement": "mock benchmark not graphics dependent; worker benchmark uses batch-gpu managed worker",
+      "requirements": "Verified via MCP stdio: mock suite (rounds=1, samples=2, warmup=0) returns legacy and 5ms-queue MockBridge results with 2 samples/0 errors per mode; native suite with project phase5-upm-fixture (rounds=1, samples=1, warmup=0) returned worker measurements for unity_editor_state and unity_scene_info with 0 errors, 17 processes before/after, and both mock modes. Invalid suite, mock+project combination and rounds=0 were rejected with messages. Tool wraps the native manou bench --json helper.",
       "expectedContract": "Implemented and verified in its declared phase",
-      "contractTestId": null,
-      "nativeTestId": null,
-      "status": "unverified",
-      "evidence": []
+      "contractTestId": "mcp:tools-list:additive-mano",
+      "nativeTestId": "mcp:phase10:mcp-additive-tools-smoke:mano_benchmark",
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/phase-10/mcp-additive-tools-smoke.json",
+        "scripts/headless-mcp-additive-tools-smoke.mjs",
+        "crates/mano-mcp/src/mano_tools.rs",
+        "manifests/mano-tools.json"
+      ],
+      "knownLimitations": [
+        "MCP tool invokes the native manou bench --json helper child process with the same binary/environment and shared supervisor state; no shell is used.",
+        "Only mock and batch-gpu worker suites with minimal rounds/samples were exercised here; the broader Phase 10 benchmark matrix (full Node-vs-Rust tool-call comparison, GUI baseline, startup distributions, memory scaling, captures) remains separate/pending.",
+        "Verified on Windows 11 x64, Unity 6000.6.0f1 and the current release binary; other platforms/targets unverified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     }
   ],
   "contractEvidence": {

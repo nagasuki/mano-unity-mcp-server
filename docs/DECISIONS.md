@@ -732,6 +732,35 @@ tests or benchmarks. Statuses are explicit.
   The CLI `test job` command does not expose pagination flags; pagination was
   called through the generic `unity_testing_get_job` route.
 
+## D-039 — Reserved additive tools implemented: mano_doctor and mano_benchmark
+- Status: implemented and verified (2026-12-24). Exposed MCP tools: 80
+  upstream + 11 additive = **91**; matrix has **verified 304,
+  implemented_unverified 49, unverified 0, blocked 9**.
+- `crates/mano-mcp/src/mano_tools.rs` adds both names to `IMPLEMENTED`.
+  - `mano_doctor` calls the native `manou doctor --json` helper (same binary,
+    no shell) and returns its JSON report; core product/version/runtime/
+    registry/capability fields match a direct CLI doctor run.
+  - `mano_benchmark` validates `suite` (`all`/`mock`), optional `project`, and
+    `rounds`/`samples`/`warmup` bounds (1-1000, 1-1000, 0-100); `suite:mock`
+    with a project is rejected. It wraps the native `manou bench --json`
+    helper. `manifests/mano-tools.json` documents the new optional fields.
+  - `mano_capabilities.toolCounts` now reports `manoDeclared:11`,
+    `manoImplemented:11`, `manoReserved:0` (plus existing upstream counts).
+- `scripts/headless-mcp-additive-tools-smoke.mjs`: **25 assertions passed** on
+  a real MCP stdio session. tools/list = 91; mock suite = legacy+queue, 2
+  samples, 0 errors per mode; native suite on `phase5-upm-fixture` = worker
+  `unity_editor_state`/`unity_scene_info` 1 sample each, 0 errors, 17 processes
+  before/after, both mock modes; invalid inputs rejected; tools/list still 91.
+  Evidence: `docs/evidence/phase-10/mcp-additive-tools-smoke.json`.
+- Rust checks (`scripts/check.ps1`): fmt, clippy `-D warnings`, 85/85 tests and
+  workspace release build (2m22s) passed; evidence
+  `docs/evidence/phase-10/rust-checks-additive-tools.json`.
+- Limits: both tools invoke the native CLI harness as a short-lived child
+  process (same binary/env; no shell). Benchmark coverage is 1 round and 1-2
+  samples on Windows 11 x64/Unity 6000.6.0f1/batch-gpu; full Phase 10
+  benchmark/regression matrix remains pending. Count-dependent smoke scripts
+  were updated for 91 tools and should be rerun for refreshed evidence.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

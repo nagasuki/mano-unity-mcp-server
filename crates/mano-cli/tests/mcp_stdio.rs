@@ -238,8 +238,8 @@ async fn initialize_and_list_tools_match_pinned_surface() {
     let list = tools["result"]["tools"].as_array().expect("tools");
     assert_eq!(
         list.len(),
-        89,
-        "pinned 80 upstream tools plus 9 implemented additive Mano tools"
+        91,
+        "pinned 80 upstream tools plus 11 implemented additive Mano tools"
     );
     let names: Vec<&str> = list
         .iter()
@@ -270,6 +270,8 @@ async fn initialize_and_list_tools_match_pinned_surface() {
         "mano_preview_scene",
         "mano_preview_ui",
         "mano_preview_runtime",
+        "mano_doctor",
+        "mano_benchmark",
     ] {
         assert!(
             names.contains(&tool_name),
@@ -315,7 +317,9 @@ async fn mano_capabilities_tool_reports_embedded_matrix_honestly() {
     assert_eq!(payload["project"], "demo-project");
     assert_eq!(payload["toolCounts"]["upstreamDeclared"], 349);
     assert_eq!(payload["toolCounts"]["upstreamExposedDirectly"], 80);
-    assert_eq!(payload["toolCounts"]["manoImplemented"], 9);
+    assert_eq!(payload["toolCounts"]["manoDeclared"], 11);
+    assert_eq!(payload["toolCounts"]["manoImplemented"], 11);
+    assert_eq!(payload["toolCounts"]["manoReserved"], 0);
     assert!(payload["matrixSummary"]["verified"].as_u64().unwrap() >= 115);
     assert!(payload["matrixSummary"]["blocked"].as_u64().unwrap() >= 1);
 }
@@ -456,7 +460,7 @@ async fn connection_refused_returns_unavailable_and_recovers() {
     assert!(pong["error"].as_str().unwrap().contains("bridge"));
     // The process must still answer after an unavailable endpoint.
     let tools = mcp.list_tools().await;
-    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 89);
+    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 91);
 
     // Point the same server at a live bridge with explicit routing.
     drop(mcp);
@@ -635,7 +639,7 @@ async fn cancelled_request_is_dropped_and_server_stays_healthy() {
     );
     // The stdio session remains healthy.
     let tools = mcp.list_tools().await;
-    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 89);
+    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 91);
 }
 
 #[tokio::test]

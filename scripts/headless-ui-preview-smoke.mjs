@@ -277,9 +277,9 @@ try {
   const exposed = new Set((toolList.tools ?? []).map((tool) => tool.name));
   assert(
     [...exposed].filter((name) => name.startsWith("unity_")).length === 80 &&
-      [...exposed].filter((name) => name.startsWith("mano_")).length === 9 &&
-      exposed.size === 89,
-    "MCP tools/list exposes 80 upstream tools plus 9 additive Mano tools",
+      [...exposed].filter((name) => name.startsWith("mano_")).length === 11 &&
+      exposed.size === 91,
+    "MCP tools/list exposes 80 upstream tools plus 11 additive Mano tools",
   );
   assert(exposed.has("mano_preview_ui"), "mano_preview_ui is exposed in tools/list");
   const callUnity = async (name, args, timeoutMs = 300000) =>

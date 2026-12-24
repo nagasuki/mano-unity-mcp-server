@@ -62,6 +62,7 @@ manou MCP/CLI executor ──► per-user supervisor daemon (named pipe, token a
 | MCP stdio protocol baseline: pinned Node oracle vs Rust initialize/ping/tools-list latency and server private/working-set memory; Rust child PATH has no Node; 17 assertions | `node scripts/bench-mcp-protocol.mjs --exe target/release/manou.exe --report <report>` | `docs/evidence/phase-10/bench-node-rust-mcp.json` |
 | GUI-only routes in headless mode: scene-view info/camera, Scene View/EditorWindow/Game screenshots, graphics scene capture and Frame Debugger events/details return structured mode_required/gui with safe alternatives; no screenshot files or image payloads; 12 assertions | `node scripts/headless-gui-mode-required-smoke.mjs --exe target/release/manou.exe --project .work/phase5-upm-fixture --report .work/gui-mode-required-smoke.json` | `docs/evidence/phase-7/gui-mode-required-smoke.json` |
 | Queue ticket status: real completed ticket queried via unity_queue_ticket_status after reading a ticket ID from the plugin completed-ticket cache through unity_execute_code; Completed response, timings, result; unknown ticket 404 (12 assertions) | `node scripts/headless-queue-ticket-smoke.mjs --exe target/release/manou.exe --project .work/phase5-upm-fixture --report .work/headless-queue-ticket-smoke.json` | `docs/evidence/phase-7/queue-ticket-smoke.json` |
+| Additive MCP tools: `mano_doctor` matches native CLI doctor core fields; `mano_benchmark` runs legacy/queue mock and managed-worker suites; tools/list = 80 upstream + 11 additive; invalid benchmark args rejected (25 assertions) | `node scripts/headless-mcp-additive-tools-smoke.mjs --exe target/release/manou.exe --project .work/phase5-upm-fixture --report .work/mcp-additive-tools-smoke.json` | `docs/evidence/phase-10/mcp-additive-tools-smoke.json` |
 | Installer embedded Unity plugin: project conflict guards, plugin copied to Packages/com.manostudio.unity-mcp, Unity 6000.6.0f1 batch-gpu worker loads it and serves unity_editor_state, upgrade pairing guard, rollback plugin sync, uninstall cleanup (39 assertions) | `pwsh -File scripts/headless-installer-unity-plugin-smoke.ps1 -ReleaseDir <release-dir> -BaseFixture <fixture> -ReportPath <report>` | `docs/evidence/phase-9/installer-unity-plugin-smoke.json` |
 | VS Code companion source: project picker/add, hierarchy/inspector/console, scene preview open action, doctor; mocked-host activation and command test | `node editors/vscode/test/run-tests.js` | `docs/evidence/phase-9/vscode-extension-smoke.json` |
 | VS Code VSIX: vsce packaging, manifest/content checks, isolated `code --install-extension`/list/uninstall with isolated extensions and user-data dirs | `scripts/package-vscode-extension.ps1` + `scripts/headless-vscode-vsix-smoke.ps1` | `docs/evidence/phase-9/vscode-vsix-smoke.json` |
@@ -84,10 +85,10 @@ manou MCP/CLI executor ──► per-user supervisor daemon (named pipe, token a
 | Built player launched and captured its own composed frame (magenta camera + blue uGUI overlay) via ScreenCapture; required explicit windowed D3D11 run, batchmode wrote black | fixture player harness (`scripts/headless-player-frame-smoke.mjs`; brief player window, no Editor GUI) | `docs/evidence/phase-6/player-frame-smoke.json` |
 | Normal CI batch (`-batchmode -nographics -quit`) remains excluded from the managed bridge | direct Unity run | Phase-3 evidence |
 
-The MCP stdio smoke exposed the pinned **80 upstream tools plus nine additive
+The MCP stdio smoke exposed the pinned **80 upstream tools plus eleven additive
 Mano tools** (`mano_project`, `mano_worker`, `mano_resources`, `mano_daemon`,
 `mano_capabilities`, `mano_compile`, `mano_preview_scene`, `mano_preview_ui`,
-`mano_preview_runtime`) and used `_meta.project`; tools outside the direct
+`mano_preview_runtime`, `mano_doctor`, `mano_benchmark`) and used `_meta.project`; tools outside the direct
 surface were called through
 `unity_advanced_tool` exactly as an MCP client would. The server auto-started
 the isolated supervisor daemon and managed worker. No GUI process or window was

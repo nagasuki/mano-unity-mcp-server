@@ -157,9 +157,13 @@ process per server with 2 excluded warm-ups and 50 measured requests each for
 
 This is a protocol-level baseline only: `initialize`, `ping` and `tools/list`
 with no Unity tools, mock/HTTP bridge, queue, workers or tool-call argument
-behavior. Rust exposes 89 tools (80 upstream + 9 additive Mano tools) and Node
-80, so `tools/list` is not an identical-payload comparison; the recorded
-response sizes give context. New-process times include Node.js startup/module
+behavior. At that checkpoint Rust exposed 89 tools (80 upstream + 9 additive
+Mano tools) and Node 80, so `tools/list` is not an identical-payload
+comparison; the recorded response sizes give context. After `mano_doctor` and
+`mano_benchmark` were implemented (D-039), the current Rust list is 91 tools
+(80 upstream + 11 additive), verified separately by
+`docs/evidence/phase-10/mcp-additive-tools-smoke.json`; the protocol benchmark
+above has not yet been rerun for 91. New-process times include Node.js startup/module
 load and have warm OS file caches. The raw client excludes MCP SDK client
 overhead on both sides. It starts a Node-vs-Rust comparison but is not the full
 mock-bridge/tool-call Node baseline required by the methodology.

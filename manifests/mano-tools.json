@@ -275,15 +275,41 @@
     {
       "name": "mano_benchmark",
       "phase": 10,
-      "purpose": "Run reproducible mock/native benchmark workloads and report measured latency/memory.",
+      "purpose": "Run reproducible native benchmark workloads through the Mano bench harness and report measured latency/memory.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "suite": {
-            "type": "string"
+            "type": "string",
+            "enum": ["all", "mock"],
+            "default": "all",
+            "description": "all (mock suites plus worker benchmarks when project is supplied) or mock (in-process mock suites only)."
+          },
+          "project": {
+            "type": "string",
+            "description": "Optional registered project name; enables managed-worker benchmarks in the all suite."
+          },
+          "rounds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Measured rounds per operation (default 5 in the bench harness)."
+          },
+          "samples": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Sequential calls per round (default 10 in the bench harness)."
+          },
+          "warmup": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Excluded warm-up rounds before measurement (default 1 in the bench harness)."
           },
           "json": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Accepted for parity with the CLI; MCP tool results are always JSON."
           }
         }
       }

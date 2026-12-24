@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "phase": 10,
+  "component": "mcp-additive-tools-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "runtime": "manou release binary",
+    "mcpTransport": "raw MCP stdio JSON-RPC",
+    "workerMode": "batch-gpu managed worker for the native benchmark suite"
+  },
+  "assertions": [
+    "MCP initialize identifies mano-unity",
+    "tools/list exposes 80 upstream + 11 additive = 91 tools",
+    "tools/list includes mano_doctor and mano_benchmark",
+    "existing additive Mano tools remain exposed",
+    "mano_doctor returns a successful JSON tool payload",
+    "mano_doctor product/version match manou doctor --json",
+    "mano_doctor reports native runtime with no Node requirement",
+    "mano_doctor registry counts match the native CLI doctor",
+    "mano_doctor capabilities include MCP stdio, build and benchmark",
+    "mano_capabilities reports all 11 additive tools implemented with 0 reserved",
+    "mano_benchmark mock suite returns a successful manou-bench report",
+    "mano_benchmark applies rounds/samples/warmup and reports no project",
+    "mano_benchmark mock suite covers legacy and queue protocol modes",
+    "mano_benchmark mock suite measures two calls per mode with zero errors",
+    "mock-only benchmark reports the worker suite as not-run",
+    "invalid benchmark suite is rejected",
+    "mock suite combined with project is rejected",
+    "out-of-range benchmark rounds is rejected",
+    "mano_benchmark native worker suite returns a successful manou-bench report",
+    "native benchmark reports the requested project",
+    "native benchmark reports worker before/after process state",
+    "native benchmark includes editor_state and scene_info operation measurements",
+    "native benchmark worker operations report zero errors",
+    "native benchmark still includes both mock protocol modes",
+    "tools/list remains 91 after additive tool calls"
+  ],
+  "assertionsPassed": 25,
+  "results": {
+    "toolsList": {
+      "total": 91,
+      "upstream": 80,
+      "additive": 11,
+      "additiveNames": [
+        "mano_benchmark",
+        "mano_capabilities",
+        "mano_compile",
+        "mano_daemon",
+        "mano_doctor",
+        "mano_preview_runtime",
+        "mano_preview_scene",
+        "mano_preview_ui",
+        "mano_project",
+        "mano_resources",
+        "mano_worker"
+      ]
+    },
+    "doctor": {
+      "product": "Mano Unity MCP",
+      "version": "0.1.0",
+      "runtimeNative": true,
+      "nodeRequired": false,
+      "registry": {
+        "declaredTools": 349,
+        "exposedTools": 80,
+        "declaredRoutes": 338
+      },
+      "matchesCliDoctor": true,
+      "capabilities": {
+        "mcpStdio": true,
+        "cliBench": true,
+        "cliBuild": true
+      }
+    },
+    "capabilities": {
+      "upstreamDeclared": 349,
+      "upstreamExposedDirectly": 80,
+      "manoDeclared": 11,
+      "manoImplemented": 11,
+      "manoReserved": 0
+    },
+    "mockBenchmark": {
+      "kind": "manou-bench",
+      "config": {
+        "rounds": 1,
+        "samplesPerRound": 2,
+        "warmupRounds": 0,
+        "project": null
+      },
+      "modes": [
+        {
+          "protocol": "legacy (queue protocol disabled)",
+          "queuePollIntervalMs": null,
+          "aggregate": {
+            "samples": 2,
+            "errors": 0,
+            "errorRate": 0,
+            "minMs": 2.115,
+            "medianMs": 2.115,
+            "p95Ms": 7.165,
+            "p99Ms": 7.165,
+            "maxMs": 7.165,
+            "meanMs": 4.64,
+            "varianceMs2": 12.754,
+            "stddevMs": 3.571
+          }
+        },
+        {
+          "protocol": "queue (5ms poll interval)",
+          "queuePollIntervalMs": 5,
+          "aggregate": {
+            "samples": 2,
+            "errors": 0,
+            "errorRate": 0,
+            "minMs": 3.87,
+            "medianMs": 3.87,
+            "p95Ms": 6,
+            "p99Ms": 6,
+            "maxMs": 6,
+            "meanMs": 4.935,
+            "varianceMs2": 2.268,
+            "stddevMs": 1.506
+          }
+        }
+      ],
+      "worker": {
+        "status": "not-run",
+        "reason": "--project was not supplied"
+      }
+    },
+    "nativeBenchmark": {
+      "kind": "manou-bench",
+      "project": "phase5-upm-fixture",
+      "workerProject": "phase5-upm-fixture",
+      "acquiredMs": 13355.639,
+      "workerOperationTools": [
+        "unity_editor_state",
+        "unity_scene_info"
+      ],
+      "workerOperationErrors": [
+        0,
+        0
+      ],
+      "processCountBefore": 17,
+      "processCountAfter": 17,
+      "rssDeltaBytes": -147456,
+      "mockModeCount": 2
+    },
+    "invalidGuards": {
+      "suiteRejected": true,
+      "comboRejected": true,
+      "roundsRejected": true
+    },
+    "steps": [
+      {
+        "tool": "mano_doctor",
+        "isError": false,
+        "textBytes": 1586
+      },
+      {
+        "tool": "mano_capabilities",
+        "isError": false,
+        "textBytes": 5590
+      },
+      {
+        "tool": "mano_benchmark",
+        "isError": false,
+        "textBytes": 2773
+      },
+      {
+        "tool": "mano_benchmark",
+        "isError": true,
+        "textBytes": 80
+      },
+      {
+        "tool": "mano_benchmark",
+        "isError": true,
+        "textBytes": 128
+      },
+      {
+        "tool": "mano_benchmark",
+        "isError": true,
+        "textBytes": 95
+      },
+      {
+        "tool": "mano_benchmark",
+        "isError": false,
+        "textBytes": 4341
+      }
+    ]
+  },
+  "limitations": [
+    "mano_doctor and mano_benchmark are implemented as additive MCP tools that invoke the native `manou doctor --json` / `manou bench --json` harness as a short-lived child process (no shell); the child uses the same native binary and shared supervisor state.",
+    "Only the mock+worker benchmark with 1 round / 1-2 samples and the 80-upstream + 11-additive tool-list shape were exercised here. Full Phase 10 benchmark matrices (Node oracle, GUI comparison, startup/capture distributions, memory scaling) remain separate or pending.",
+    "The benchmark was run on Windows 11 x64, Unity 6000.6.0f1, batch-gpu and one release binary; other platforms/targets were not tested.",
+    "Tool schemas were exercised by the MCP tool-list and representative valid/invalid calls; exhaustive JSON-schema conformance for every optional default is not asserted here."
+  ]
+}
