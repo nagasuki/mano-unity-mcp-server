@@ -284,15 +284,20 @@ impl HubClient {
                     .run_unity_cli(&["editors".into(), "--installed".into()], 30_000, false)
                     .await;
                 if cli.get("success").and_then(Value::as_bool) == Some(true) {
-                    let raw = output_text(&cli);
+                    let raw = stdout_text(&cli);
+                    let stderr = cli.get("stderr").cloned().unwrap_or(Value::Null);
                     return match parse_unity_cli_editors(&raw) {
-                        Ok(editors) => {
-                            json!({ "editors": editors, "raw": raw, "source": "standalone-unity-cli" })
-                        }
+                        Ok(editors) => json!({
+                            "editors": editors,
+                            "raw": raw,
+                            "stderr": stderr,
+                            "source": "standalone-unity-cli"
+                        }),
                         Err(error) => json!({
                             "success": false,
                             "error": format!("Unity CLI returned an invalid editors response: {error}"),
                             "raw": raw,
+                            "stderr": stderr,
                             "source": "standalone-unity-cli"
                         }),
                     };
@@ -325,10 +330,14 @@ impl HubClient {
                 let cli = self
                     .run_unity_cli(&["editors".into(), "--releases".into()], 30_000, false)
                     .await;
-                let raw = output_text(&cli);
                 if cli.get("success").and_then(Value::as_bool) == Some(true) {
-                    return json!({ "raw": raw, "source": "standalone-unity-cli" });
+                    return json!({
+                        "raw": stdout_text(&cli),
+                        "stderr": cli.get("stderr").cloned().unwrap_or(Value::Null),
+                        "source": "standalone-unity-cli"
+                    });
                 }
+                let raw = output_text(&cli);
                 return with_raw(cli, &raw);
             }
             let raw = output_text(&result);
@@ -373,17 +382,7 @@ impl HubClient {
                 .run_unity_cli(&["install-path".into(), "--get".into()], 30_000, false)
                 .await;
             if cli.get("success").and_then(Value::as_bool) == Some(true) {
-                let raw = output_text(&cli);
-                if let Some(path) = parse_unity_cli_install_path(&raw) {
-                    let mut normalized = cli;
-                    if let Some(fields) = normalized.as_object_mut() {
-                        fields.insert("stdout".into(), Value::String(path.clone()));
-                        fields.insert("raw".into(), Value::String(raw));
-                        fields.insert("installPath".into(), Value::String(path));
-                    }
-                    return normalized;
-                }
-                return cli;
+                return normalize_unity_cli_install_path_result(cli);
             }
             let raw = output_text(&cli);
             return with_raw(cli, &raw);
@@ -392,13 +391,38 @@ impl HubClient {
     }
 
     pub async fn set_install_path(&self, path: &str) -> Value {
-        self.run_command(
-            &["install-path".into(), "--set".into(), path.to_string()],
-            30_000,
-            true,
-        )
-        .await
+        let result = self
+            .run_command(
+                &["install-path".into(), "--set".into(), path.to_string()],
+                30_000,
+                true,
+            )
+            .await;
+        if self.unity_cli_fallback_available(&result) {
+            let cli = self
+                .run_unity_cli(
+                    &["install-path".into(), "--set".into(), path.to_string()],
+                    30_000,
+                    true,
+                )
+                .await;
+            if cli.get("success").and_then(Value::as_bool) == Some(true) {
+                return normalize_unity_cli_install_path_result(cli);
+            }
+            let raw = output_text(&cli);
+            return with_raw(cli, &raw);
+        }
+        result
     }
+}
+
+fn stdout_text(result: &Value) -> String {
+    result
+        .get("stdout")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .trim()
+        .to_string()
 }
 
 fn output_text(result: &Value) -> String {
@@ -466,6 +490,20 @@ fn parse_unity_cli_install_path(raw: &str) -> Option<String> {
         .map(str::to_string)
 }
 
+fn normalize_unity_cli_install_path_result(cli: Value) -> Value {
+    let raw = stdout_text(&cli);
+    if let Some(path) = parse_unity_cli_install_path(&raw) {
+        let mut normalized = cli;
+        if let Some(fields) = normalized.as_object_mut() {
+            fields.insert("stdout".into(), Value::String(path.clone()));
+            fields.insert("raw".into(), Value::String(raw));
+            fields.insert("installPath".into(), Value::String(path));
+        }
+        return normalized;
+    }
+    cli
+}
+
 /// Parse a line like `2022.3.0f1 , installed at C:\Program Files\Unity\...`.
 fn parse_editor_line(line: &str) -> Option<(String, String)> {
     let lower = line.to_ascii_lowercase();
@@ -527,6 +565,22 @@ mod tests {
         );
         assert_eq!(path.as_deref(), Some(r"C:\Program Files\Unity\Hub\Editor"));
         assert!(parse_unity_cli_install_path("not json").is_none());
+
+        let normalized = normalize_unity_cli_install_path_result(json!({
+            "success": true,
+            "stdout": r#"{"success":true,"data":{"path":"D:\\Mano\\InstallRoot"}}"#,
+            "stderr": "Unity CLI sends usage analytics and crash reports...\n",
+            "source": "standalone-unity-cli"
+        }));
+        assert_eq!(normalized["installPath"], r"D:\Mano\InstallRoot");
+        assert_eq!(normalized["stdout"], r"D:\Mano\InstallRoot");
+        assert_eq!(normalized["source"], "standalone-unity-cli");
+        assert!(
+            normalized["stderr"]
+                .as_str()
+                .unwrap()
+                .contains("usage analytics")
+        );
     }
 
     #[test]

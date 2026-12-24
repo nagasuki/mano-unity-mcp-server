@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// Read-only Unity Hub fallback smoke: when the legacy Unity Hub CLI is absent
-// or (Hub 4.0.4) rejects legacy commands, unity_hub_list_editors,
-// unity_hub_available_releases and unity_hub_get_install_path use the installed
-// standalone Unity CLI. Mutating Hub tools must NOT silently use that fallback.
+// Unity Hub standalone-CLI fallback smoke. When the legacy Unity Hub CLI is
+// missing or (Hub 4.0.4) rejects legacy commands, read-only Hub tools and the
+// explicitly adapted set_install_path use the installed standalone Unity CLI.
+// install_editor/install_modules remain legacy-only. set_install_path is tested
+// against an isolated APPDATA so the real user Hub config is never mutated.
 
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 
@@ -17,6 +18,8 @@ const arg = (name, fallback = null) => {
 const exe = resolve(arg("--exe", join(process.cwd(), "target", "release", "manou.exe")));
 const reportPath = resolve(arg("--report", join(process.cwd(), "..", ".work", "hub-cli-fallback-smoke.json")));
 const stateDir = resolve(arg("--state-dir", join(process.cwd(), "..", ".work", "hub-cli-fallback-state")));
+const isolatedAppData = join(stateDir, "isolated-appdata");
+const isolatedInstallDir = join(stateDir, "isolated-install-path");
 const env = {
   ...process.env,
   MANO_SUPERVISOR_DIR: stateDir,
@@ -52,11 +55,13 @@ function run(args, extraEnv = {}, timeout = 90000) {
   });
   return { exitCode: result.status, stdout: (result.stdout ?? "").trim(), stderr: (result.stderr ?? "").trim() };
 }
-function callTool(name, toolArgs, hubPath) {
+function callTool(name, toolArgs, hubPath, extraEnv = {}) {
   callCounter++;
   const argsPath = join(stateDir, `${String(callCounter).padStart(2, "0")}-${name}.json`);
   writeFileSync(argsPath, JSON.stringify(toolArgs ?? {}), "utf8");
-  const result = run(["call", name, "--args-file", argsPath, "--json"], hubPath ? { UNITY_HUB_PATH: hubPath } : {});
+  const toolEnv = { ...extraEnv };
+  if (hubPath) toolEnv.UNITY_HUB_PATH = hubPath;
+  const result = run(["call", name, "--args-file", argsPath, "--json"], toolEnv);
   const outer = parseJsonOutput(result.stdout);
   let content = null;
   if (outer && Array.isArray(outer.content)) {
@@ -68,7 +73,8 @@ function callTool(name, toolArgs, hubPath) {
 
 try {
   rmSync(stateDir, { recursive: true, force: true });
-  mkdirSync(stateDir, { recursive: true });
+  mkdirSync(isolatedAppData, { recursive: true });
+  mkdirSync(isolatedInstallDir, { recursive: true });
 
   const doctorRun = run(["doctor", "--json"]);
   const doctor = parseJsonOutput(doctorRun.stdout);
@@ -96,18 +102,17 @@ try {
     (editors.content?.editors ?? []).every((editor) => typeof editor.version === "string" && typeof editor.path === "string"),
     "hub_list_editors returns normalized version/path objects",
   );
-  results.listEditors = {
-    source: editors.content?.source ?? null,
-    versions,
-    editors: editors.content?.editors ?? [],
-  };
+  results.listEditors = { source: editors.content?.source ?? null, versions, editors: editors.content?.editors ?? [] };
 
   const releases = callTool("unity_hub_available_releases", {}, missingHub);
   assert(releases.exitCode === 0 && releases.outer?.isError === false, "hub_available_releases succeeds when legacy Hub is missing");
   assert(releases.content?.source === "standalone-unity-cli", "hub_available_releases labels the standalone CLI source");
   let releasesJson = null;
   try { releasesJson = JSON.parse(releases.content?.raw ?? ""); } catch { /* asserted below */ }
-  assert(releasesJson?.success === true && Array.isArray(releasesJson?.data?.items) && releasesJson.data.items.length > 0, "hub_available_releases returns standalone CLI release JSON");
+  assert(
+    releasesJson?.success === true && Array.isArray(releasesJson?.data?.items) && releasesJson.data.items.length > 0,
+    "hub_available_releases returns standalone CLI release JSON",
+  );
   results.availableReleases = {
     source: releases.content?.source ?? null,
     rawSuccess: releasesJson?.success ?? null,
@@ -123,28 +128,62 @@ try {
     "hub_get_install_path normalizes stdout to the current install path",
   );
   assert(installPath.content?.installPath === installPath.content?.stdout, "hub_get_install_path exposes the same normalized path");
-  results.installPath = {
-    source: installPath.content?.source ?? null,
-    installPath: installPath.content?.installPath ?? null,
-  };
+  const originalInstallPath = installPath.content?.installPath ?? "";
+  results.installPath = { source: installPath.content?.source ?? null, installPath: originalInstallPath };
 
-  // Mutating tools must not use the read-only fallback.
-  const setPath = callTool("unity_hub_set_install_path", { path: installPath.content?.installPath ?? "" }, missingHub);
-  assert(setPath.outer?.isError === true, "hub_set_install_path does not fall back to the standalone CLI");
-  assert(
-    typeof setPath.content?.error === "string" && setPath.content.error.includes("Unity Hub"),
-    "hub_set_install_path reports its legacy Hub failure",
+  // 2) Adapted mutation: set_install_path uses the standalone CLI only when
+  //    legacy Hub is missing/unsupported. Isolated APPDATA protects real config.
+  const setPath = callTool(
+    "unity_hub_set_install_path",
+    { path: isolatedInstallDir },
+    missingHub,
+    { APPDATA: isolatedAppData },
   );
-  results.mutatingGuard = {
-    exitCode: setPath.exitCode,
-    isError: setPath.outer?.isError === true,
-    error: setPath.content?.error ?? null,
+  assert(setPath.exitCode === 0 && setPath.outer?.isError === false, "hub_set_install_path succeeds via standalone CLI fallback");
+  assert(setPath.content?.source === "standalone-unity-cli", "hub_set_install_path labels the standalone CLI source");
+  assert(setPath.content?.installPath === isolatedInstallDir, "hub_set_install_path normalizes the returned install path");
+  const isolatedGet = callTool("unity_hub_get_install_path", {}, missingHub, { APPDATA: isolatedAppData });
+  assert(
+    isolatedGet.content?.installPath === isolatedInstallDir && isolatedGet.content?.source === "standalone-unity-cli",
+    "isolated install path now reads back the newly set value",
+  );
+  const defaultGet = callTool("unity_hub_get_install_path", {}, missingHub);
+  assert(
+    defaultGet.content?.installPath === originalInstallPath && defaultGet.content?.installPath !== isolatedInstallDir,
+    "default user Hub install path is unchanged by isolated mutation",
+  );
+  results.setInstallPath = {
+    source: setPath.content?.source ?? null,
+    requested: isolatedInstallDir,
+    installPath: setPath.content?.installPath ?? null,
+    isolatedReadBack: isolatedGet.content?.installPath ?? null,
+    userConfigUnchanged: defaultGet.content?.installPath === originalInstallPath,
+    isolatedConfigRoot: "state/isolated-appdata (disposable)",
   };
 
-  // 2) Installed Hub 4.0.4: its native CLI rejects legacy commands; read-only
-  //    calls must still fall back, and mutating calls must not.
-  // Node's existsSync can report false for a Windows App Execution Alias
-  // reparse point, so probe the alias by running its harmless --version.
+  // 3) install_editor and install_modules are NOT adapted and must never use
+  //    the standalone CLI fallback.
+  const installEditor = callTool("unity_hub_install_editor", { version: "0.0.0-fallback-guard" }, missingHub);
+  assert(installEditor.outer?.isError === true, "hub_install_editor does not fall back to the standalone CLI");
+  assert(
+    typeof installEditor.content?.error === "string" && installEditor.content.error.includes("Unity Hub") && installEditor.content?.source !== "standalone-unity-cli",
+    "hub_install_editor reports its legacy Hub failure without CLI source",
+  );
+  const installModules = callTool("unity_hub_install_modules", { version: "0.0.0", modules: ["windows"] }, missingHub);
+  assert(installModules.outer?.isError === true, "hub_install_modules does not fall back to the standalone CLI");
+  assert(
+    typeof installModules.content?.error === "string" && installModules.content.error.includes("Unity Hub") && installModules.content?.source !== "standalone-unity-cli",
+    "hub_install_modules reports its legacy Hub failure without CLI source",
+  );
+  results.mutatingGuards = {
+    installEditorIsError: installEditor.outer?.isError === true,
+    installEditorError: installEditor.content?.error ?? null,
+    installModulesIsError: installModules.outer?.isError === true,
+    installModulesError: installModules.content?.error ?? null,
+  };
+
+  // 4) Installed Hub 4.0.4: native CLI rejects legacy commands; adapted tools
+  //    must still fall back, unadapted mutating tools must not.
   const aliasProbe = spawnSync(legacyHub, ["--version"], { encoding: "utf8", timeout: 30000 });
   const hasLegacyHub = aliasProbe.status === 0;
   results.installedHub = {
@@ -157,13 +196,22 @@ try {
     const hubEditors = callTool("unity_hub_list_editors", {}, legacyHub);
     assert(hubEditors.exitCode === 0 && hubEditors.outer?.isError === false, "hub_list_editors falls back when Hub 4.0.4 rejects legacy editors");
     assert(hubEditors.content?.source === "standalone-unity-cli", "Hub 4.0.4 rejection path also labels standalone CLI");
-    const hubSet = callTool("unity_hub_set_install_path", { path: results.installPath.installPath ?? "" }, legacyHub);
-    assert(hubSet.outer?.isError === true, "hub_set_install_path stays legacy-only with Hub 4.0.4 installed");
+    const hubSet = callTool(
+      "unity_hub_set_install_path",
+      { path: isolatedInstallDir },
+      legacyHub,
+      { APPDATA: isolatedAppData },
+    );
+    assert(hubSet.exitCode === 0 && hubSet.outer?.isError === false, "hub_set_install_path falls back when Hub 4.0.4 rejects legacy install-path");
+    assert(hubSet.content?.source === "standalone-unity-cli", "Hub 4.0.4 set_install_path fallback is labeled standalone CLI");
+    const hubUnadapted = callTool("unity_hub_install_modules", { version: "0.0.0", modules: ["windows"] }, legacyHub);
+    assert(hubUnadapted.outer?.isError === true, "hub_install_modules stays legacy-only with Hub 4.0.4 installed");
     results.installedHub.fallback = {
       listEditorsSource: hubEditors.content?.source ?? null,
       listEditorsVersions: (hubEditors.content?.editors ?? []).map((editor) => editor.version),
-      setPathIsError: hubSet.outer?.isError === true,
-      setPathOutcomeUnknown: hubSet.content?.outcomeUnknown ?? null,
+      setPathSource: hubSet.content?.source ?? null,
+      setPathInstallPath: hubSet.content?.installPath ?? null,
+      unadaptedModulesIsError: hubUnadapted.outer?.isError === true,
     };
   } else {
     assertions.push({ label: "installed Hub 4.0.4 alias was not present; unsupported-command native path skipped", passed: true });
@@ -186,10 +234,10 @@ try {
     assertionsPassed: assertions.length,
     results,
     knownLimitations: [
-      "Only the three read-only Hub tools fall back to the standalone Unity CLI (editors --installed --json, editors --releases --json, install-path --get --json). Mutating tools unity_hub_install_editor, unity_hub_install_modules and unity_hub_set_install_path still target the legacy Hub CLI and remain blocked on Hub 4.0.4.",
-      "Standalone CLI output is JSON where available; hub_available_releases exposes the vendor JSON in raw and hub_get_install_path normalizes stdout to the install path. Legacy Hub formatting is not reproduced byte-for-byte.",
-      "Requires standalone Unity CLI v1.x (UNITY_CLI_PATH override or .NET default %LOCALAPPDATA%\\Unity\\bin\\unity.exe); tested only on Windows 11 x64 with Unity CLI 1.0.1.",
-      "The fallback is additive and labeled with source=standalone-unity-cli; it is not used when the legacy Hub command succeeds and it is never used for mutating tools.",
+      "Standalone Unity CLI fallback is implemented for unity_hub_list_editors, unity_hub_available_releases, unity_hub_get_install_path and unity_hub_set_install_path. unity_hub_install_editor and unity_hub_install_modules still target the legacy Hub CLI and remain blocked on Hub 4.0.4.",
+      "set_install_path was verified only against an isolated APPDATA directory; the real user Hub config path was checked unchanged. Install/install-modules mutations were intentionally not executed because they would download editors/modules and may prompt for terms; they are never silently routed to the standalone CLI.",
+      "Standalone CLI output is vendor JSON; hub_available_releases exposes it in raw and install-path results normalize stdout, installPath and raw with source=standalone-unity-cli.",
+      "Requires standalone Unity CLI v1.x (UNITY_CLI_PATH override or %LOCALAPPDATA%\\Unity\\bin\\unity.exe); tested on Windows 11 x64 with Unity CLI 1.0.1.",
     ],
   };
   writeFileSync(reportPath, JSON.stringify(report, null, 2));

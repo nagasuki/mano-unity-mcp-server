@@ -18,18 +18,21 @@ claim that every requirement in `Mano_Unity_MCP_Master_Prompt.md` is met.
 >   (alias `unityhub.exe`); its native CLI rejects the legacy
 >   `editors`/`install-path` contract and points to the standalone Unity CLI
 >   v1.0.1 installed at `C:\Users\YY\AppData\Local\Unity\bin\unity.exe` (different
->   syntax/output). The three read-only Hub tools now use this vendor CLI as a
->   labeled fallback (D-050, 18 native assertions); the three mutating Hub tools
->   remain blocked. Evidence: `docs/evidence/phase-7/unity-hub-location.json`
->   and `docs/evidence/phase-7/hub-standalone-cli-fallback.json`.
-> - Matrix: **41 blocked optional entries out-of-scope + 14 in-scope blocked**
->   (mutating Hub 3, GUI 9 accepted, instance selection 1, internal route 1).
->   Verified 307. Gate is still **BLOCKED**; release eligibility false. Where
+>   syntax/output). Three read-only Hub tools and set_install_path now use this
+>   vendor CLI as a labeled fallback (D-050/D-052, 27 native assertions; set path
+>   verified in isolated APPDATA with real user config unchanged); the two
+>   editor/module install tools remain blocked. Evidence:
+>   `docs/evidence/phase-7/unity-hub-location.json` and
+>   `docs/evidence/phase-7/hub-standalone-cli-fallback.json`.
+> - Matrix: **41 blocked optional entries out-of-scope + 13 in-scope blocked**
+>   (Hub install tools 2, GUI 9 accepted, instance selection 1, internal route 1).
+>   Verified 308. Gate is still **BLOCKED**; release eligibility false. Where
 >   this update differs from older paragraphs below, this update and
 >   `docs/RELEASE_GATE.md` govern.
 > - A fresh development package was rebuilt after D-050 at server `f5f0b9b` /
 >   plugin `feae0b3` and validated on the first run (D-051: packaging 77,
->   installer 58, embedded-plugin installer 39); still `releaseEligible:false`.
+>   installer 58, embedded-plugin installer 39); it predates D-052 and needs
+>   rebuild. Still `releaseEligible:false`.
 
 ## 1. Repositories and pinned baselines
 
@@ -50,24 +53,25 @@ See `docs/RELEASE_GATE.md` and
 `docs/evidence/phase-10/release-gate-blocked.json`.
 
 - `gateStatus: blocked`, `releaseEligible: false`, `fullParityClaim: false`.
-- Matrix: **362 entries — verified 307, implemented_unverified 0, unverified 0,
-  blocked 55** — with 41 blocked optional-package entries excluded from the
-  current scope by user decision and 14 remaining in-scope blocked (mutating Hub
-  3, GUI 9 accepted, instance selection 1, internal `_meta/routes` 1).
+- Matrix: **362 entries — verified 308, implemented_unverified 0, unverified 0,
+  blocked 54** — with 41 blocked optional-package entries excluded from the
+  current scope by user decision and 13 remaining in-scope blocked (Hub install
+  tools 2, GUI 9 accepted, instance selection 1, internal `_meta/routes` 1).
 - MCP surface: **91 tools = 80 pinned upstream tools + 11 additive Mano tools**.
 - No stable package version/tag exists. Fresh development packages rebuilt
   after D-050 were validated at server `f5f0b9b` / plugin `feae0b3` (D-051):
   packaging smoke 77, installer smoke 58, embedded-plugin installer smoke 39 on
-  the first run. The package remains `releaseEligible:false` and is not
-  byte-for-byte reproducible.
+  the first run. It predates D-052 (set_install_path fallback) and needs
+  rebuild; it remains `releaseEligible:false` and is not byte-for-byte
+  reproducible.
 
-## 3. Blocking conditions (55 matrix entries)
+## 3. Blocking conditions (54 matrix entries)
 
 | Family | Count | Condition | Evidence |
 |---|---:|---|---|
 | Amplify Shader Editor | 23 | **Excluded from current scope** (user, D-048); package absent/unlicensed, native success unverified | `docs/evidence/phase-7/optional-packages-smoke.json` |
 | UMA (15 tools + `route:uma/rename-asset`) | 16 | **Excluded from current scope** (user, D-048); external package/asset setup absent | `docs/evidence/phase-7/optional-packages-smoke.json` |
-| Unity Hub mutating tools | 3 | Hub 4.0.4 rejects legacy mutating commands; standalone Unity CLI v1.0.1 mutation adapter is not implemented/tested. The other three read-only Hub tools are verified via labeled vendor-CLI fallback (D-050) | `docs/evidence/phase-7/unity-hub-location.json`, `docs/evidence/phase-7/hub-standalone-cli-fallback.json` |
+| Unity Hub editor/module install tools | 2 | Hub 4.0.4 rejects legacy install/install-modules; standalone Unity CLI v1.0.1 install adapter is not implemented/tested (downloads, terms/licensing prompts). Read-only tools and set_install_path are verified via labeled vendor-CLI fallback (D-050/D-052) | `docs/evidence/phase-7/unity-hub-location.json`, `docs/evidence/phase-7/hub-standalone-cli-fallback.json` |
 | VFX Graph | 2 | **Excluded from current scope** (user, D-048); `com.unity.visualeffectgraph` not installed; `unity_vfx_open` also needs GUI | `docs/evidence/phase-7/optional-packages-smoke.json` |
 | GUI/visual-only routes | 9 | Require interactive Editor views; headless returns structured `mode_required` for six capture routes, `unity_selection_focus_scene_view`, `unity_debugger_events` and `unity_debugger_event_details` | `docs/evidence/phase-7/gui-mode-required-smoke.json`, Phase 5 evidence |
 | `unity_select_instance` | 1 | Managed workers are not in the interactive instance registry (READY worker: list totalCount 0; selection refused) | `docs/evidence/phase-7/instance-selection-headless-probe.json` |
@@ -85,11 +89,12 @@ contract tests are not counted as native success.
 - Native authoring parity (116/116 headless authoring tools exercised), native
   scene/prefab/asset/UI animation/Undo/EditMode/PlayMode tests, 349/349
   differential contract matches against the pinned Node oracle.
-- Read-only Unity Hub tools (`unity_hub_list_editors`,
-  `unity_hub_available_releases`, `unity_hub_get_install_path`) verified through
-  an additive standalone-Unity-CLI fallback on Hub 4.0.4 (D-050, 18 assertions:
-  editor list, release JSON, normalized install path, mutating-tool guard);
-  mutating Hub tools remain blocked.
+- Unity Hub tools `unity_hub_list_editors`, `unity_hub_available_releases`,
+  `unity_hub_get_install_path` and `unity_hub_set_install_path` verified through
+  an additive standalone-Unity-CLI fallback on Hub 4.0.4 (D-050/D-052, 27
+  assertions: editor list, release JSON, normalized install path, isolated-
+  APPDATA set/readback with real user config unchanged, unadapted install guard);
+  `install_editor` and `install_modules` remain blocked.
 - Native previews (scene/UI/runtime), windowed-player composed-frame capture,
   **interactive windowed-player keyboard input** (CLI and MCP `inputs` scripts
   delivered as real Windows key events after helper readiness/focus; 24-assertion
@@ -113,10 +118,10 @@ contract tests are not counted as native success.
 
 | Report | Assertions / result | Evidence |
 |---|---:|---|
-| Rust checks (`scripts/check.ps1`, D-050) | fmt/clippy clean, **91/91 tests**, workspace release build | `docs/evidence/phase-10/rust-checks-hub-cli-fallback.json` |
+| Rust checks (`scripts/check.ps1`, D-052) | fmt/clippy clean, **91/91 tests**, workspace release build | `docs/evidence/phase-10/rust-checks-hub-set-install-path.json` |
 | Player-input smoke (CLI + MCP) | **24** (real Space keydown → green camera + marker; baseline magenta; invalid inputs rejected) | `docs/evidence/phase-6/player-input-smoke.json` |
 | Unity Hub location probe | Hub 4.0.4 MSIX + standalone Unity CLI v1.0.1 found; legacy CLI unsupported | `docs/evidence/phase-7/unity-hub-location.json` |
-| Hub read-only standalone CLI fallback | **18** (editors list, releases JSON, install path, mutating-tool guard; Hub 4.0.4 + missing Hub) | `docs/evidence/phase-7/hub-standalone-cli-fallback.json` |
+| Hub standalone CLI fallback (read-only + set_install_path) | **27** (editors list, releases JSON, install path, isolated set/readback, unadapted install guards; Hub 4.0.4 + missing Hub) | `docs/evidence/phase-7/hub-standalone-cli-fallback.json` |
 | Differential oracle contract | 349/349 matched | `docs/evidence/phase-2/differential-report.json` |
 | Headless MCP stdio smoke | **63** | `docs/evidence/headless/mcp-project-routing-smoke.json` |
 | MCP additive tools (91-tool surface) | **25** | `docs/evidence/phase-10/mcp-additive-tools-smoke.json` |
@@ -181,6 +186,7 @@ Fresh development package rebuilt after D-050 at server `f5f0b9b` (full
 `f5f0b9b776e2caf362382112c5bb5b01d90d8d43`) and plugin `feae0b3`
 (`feae0b3109cf6e20b074859ef56718d6c45e1c2b`), validated on the first run by
 packaging smoke 77, installer smoke 58 and embedded-plugin installer smoke 39.
+**It predates D-052 (set_install_path fallback) and must be rebuilt.**
 `releaseStage:"development-package"`, `releaseEligible:false`, no stable
 release claim; D-051.
 
@@ -210,10 +216,10 @@ flake did not recur on D-051 but remains a residual risk.
    headless claim); an opt-in interactive Editor session would still be required
    to verify them.
 3. Hub 4.0.4 legacy CLI contract is unsupported; read-only list/release/get-path
-   now use the standalone Unity CLI v1.0.1 with explicit source labeling
-   (D-050). The three mutating Hub tools still need an approved mutation-safe
-   adapter (or legacy Hub CLI) with native tests. Interactive player input/control
-   is implemented and verified (D-047).
+   and set_install_path now use the standalone Unity CLI v1.0.1 with explicit
+   source labeling (D-050/D-052). The two editor/module install Hub tools still
+   need an approved install adapter (or legacy Hub CLI) with native tests.
+   Interactive player input/control is implemented and verified (D-047).
 4. Implement remaining feasible Phase 8 items: Play Mode step/long-running
    jobs, real multiplayer/MPPM workflows, retention eviction/expiry and
    remaining filter types, forced build abort/timeout, additional targets/cache,

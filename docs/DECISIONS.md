@@ -1095,7 +1095,36 @@ tests or benchmarks. Statuses are explicit.
     `26658b1f22fd38137a418a21557d40a11734a774939da7b540e2213034175926`
 - Independent builds still produce different zip/VSIX bytes (VSIX hash changed
   from the previous 10,789 B build), so packaging is not byte-reproducible.
-  Evidence updated under `docs/evidence/phase-9/`.
+  Evidence updated under `docs/evidence/phase-9/`. This package predates D-052
+  (`set_install_path` fallback) and needs rebuild.
+
+## D-052 — Hub set_install_path standalone-CLI fallback, isolated-APPDATA verified
+- Status: implemented and natively verified (2026-12-24). Matrix advances to
+  **verified 308, blocked 54** (41 excluded optional + 13 in-scope: Hub
+  editor/module install 2, GUI 9 accepted, select 1, internal route 1). Gate
+  remains **BLOCKED**; `releaseEligible:false`.
+- `unity_hub_set_install_path` now falls back to standalone Unity CLI
+  `install-path --set <path> --json --non-interactive` only when legacy Hub is
+  missing or rejects legacy install-path; result is normalized
+  (`stdout`/`installPath` = path, `raw` = vendor JSON, `source` labeled).
+- Bug found and fixed during verification: the standalone CLI writes a
+  first-run analytics notice to stderr when the APPDATA profile is new.
+  Fallback JSON parsing now uses stdout only (`stdout_text`), with stderr
+  preserved separately, so isolated-profile runs normalize correctly.
+- Verification: `scripts/headless-hub-cli-smoke.mjs` now **27 assertions**:
+  legacy-missing and Hub 4.0.4 unsupported fallback for list/releases/get-path;
+  set_install_path to a disposable path with `APPDATA` isolated; isolated
+  readback returns the new path; default user Hub install path is unchanged;
+  `install_editor`/`install_modules` never use CLI fallback (missing Hub and
+  Hub 4.0.4 guards). Evidence:
+  `docs/evidence/phase-7/hub-standalone-cli-fallback.json`.
+- Rust checks: `scripts/check.ps1` passed fmt/clippy, **91/91 tests** and
+  workspace release build (`docs/evidence/phase-10/rust-checks-hub-set-install-path.json`).
+- Limits: only installed-config set path was verified; installing editors/
+  modules was intentionally not run (downloads, terms/licensing prompts;
+  no auto-EULA). Real user config was preserved; isolated config is
+  disposable under `.work`. Windows 11 x64 / Unity CLI 1.0.1 only.
+- D-051 package predates this code and must be rebuilt before final artifacts.
 
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local

@@ -25,13 +25,22 @@
     "hub_get_install_path labels the standalone CLI source",
     "hub_get_install_path normalizes stdout to the current install path",
     "hub_get_install_path exposes the same normalized path",
-    "hub_set_install_path does not fall back to the standalone CLI",
-    "hub_set_install_path reports its legacy Hub failure",
+    "hub_set_install_path succeeds via standalone CLI fallback",
+    "hub_set_install_path labels the standalone CLI source",
+    "hub_set_install_path normalizes the returned install path",
+    "isolated install path now reads back the newly set value",
+    "default user Hub install path is unchanged by isolated mutation",
+    "hub_install_editor does not fall back to the standalone CLI",
+    "hub_install_editor reports its legacy Hub failure without CLI source",
+    "hub_install_modules does not fall back to the standalone CLI",
+    "hub_install_modules reports its legacy Hub failure without CLI source",
     "hub_list_editors falls back when Hub 4.0.4 rejects legacy editors",
     "Hub 4.0.4 rejection path also labels standalone CLI",
-    "hub_set_install_path stays legacy-only with Hub 4.0.4 installed"
+    "hub_set_install_path falls back when Hub 4.0.4 rejects legacy install-path",
+    "Hub 4.0.4 set_install_path fallback is labeled standalone CLI",
+    "hub_install_modules stays legacy-only with Hub 4.0.4 installed"
   ],
-  "assertionsPassed": 18,
+  "assertionsPassed": 27,
   "results": {
     "doctor": {
       "unityHub": "C:\\Program Files\\Unity Hub\\Unity Hub.exe",
@@ -75,10 +84,19 @@
       "source": "standalone-unity-cli",
       "installPath": "C:\\Program Files\\Unity\\Hub\\Editor"
     },
-    "mutatingGuard": {
-      "exitCode": 1,
-      "isError": true,
-      "error": "Unity Hub command failed: The system cannot find the path specified. (os error 3) Unity Hub not found at \"C:\\Users\\YY\\AppData\\Local\\Temp\\definitely-missing-unity-hub\\Unity Hub.exe\". Set UNITY_HUB_PATH to the executable path."
+    "setInstallPath": {
+      "source": "standalone-unity-cli",
+      "requested": "D:\\ManoUnityMCP\\.work\\hub-cli-fallback-state\\isolated-install-path",
+      "installPath": "D:\\ManoUnityMCP\\.work\\hub-cli-fallback-state\\isolated-install-path",
+      "isolatedReadBack": "D:\\ManoUnityMCP\\.work\\hub-cli-fallback-state\\isolated-install-path",
+      "userConfigUnchanged": true,
+      "isolatedConfigRoot": "state/isolated-appdata (disposable)"
+    },
+    "mutatingGuards": {
+      "installEditorIsError": true,
+      "installEditorError": "Unity Hub command failed: The system cannot find the path specified. (os error 3) Unity Hub not found at \"C:\\Users\\YY\\AppData\\Local\\Temp\\definitely-missing-unity-hub\\Unity Hub.exe\". Set UNITY_HUB_PATH to the executable path.",
+      "installModulesIsError": true,
+      "installModulesError": "Unity Hub command failed: The system cannot find the path specified. (os error 3) Unity Hub not found at \"C:\\Users\\YY\\AppData\\Local\\Temp\\definitely-missing-unity-hub\\Unity Hub.exe\". Set UNITY_HUB_PATH to the executable path."
     },
     "installedHub": {
       "alias": "C:\\Users\\YY\\AppData\\Local\\Microsoft\\WindowsApps\\unityhub.exe",
@@ -91,15 +109,16 @@
           "6000.6.0f1",
           "6000.5.6f1"
         ],
-        "setPathIsError": true,
-        "setPathOutcomeUnknown": true
+        "setPathSource": "standalone-unity-cli",
+        "setPathInstallPath": "D:\\ManoUnityMCP\\.work\\hub-cli-fallback-state\\isolated-install-path",
+        "unadaptedModulesIsError": true
       }
     }
   },
   "knownLimitations": [
-    "Only the three read-only Hub tools fall back to the standalone Unity CLI (editors --installed --json, editors --releases --json, install-path --get --json). Mutating tools unity_hub_install_editor, unity_hub_install_modules and unity_hub_set_install_path still target the legacy Hub CLI and remain blocked on Hub 4.0.4.",
-    "Standalone CLI output is JSON where available; hub_available_releases exposes the vendor JSON in raw and hub_get_install_path normalizes stdout to the install path. Legacy Hub formatting is not reproduced byte-for-byte.",
-    "Requires standalone Unity CLI v1.x (UNITY_CLI_PATH override or .NET default %LOCALAPPDATA%\\Unity\\bin\\unity.exe); tested only on Windows 11 x64 with Unity CLI 1.0.1.",
-    "The fallback is additive and labeled with source=standalone-unity-cli; it is not used when the legacy Hub command succeeds and it is never used for mutating tools."
+    "Standalone Unity CLI fallback is implemented for unity_hub_list_editors, unity_hub_available_releases, unity_hub_get_install_path and unity_hub_set_install_path. unity_hub_install_editor and unity_hub_install_modules still target the legacy Hub CLI and remain blocked on Hub 4.0.4.",
+    "set_install_path was verified only against an isolated APPDATA directory; the real user Hub config path was checked unchanged. Install/install-modules mutations were intentionally not executed because they would download editors/modules and may prompt for terms; they are never silently routed to the standalone CLI.",
+    "Standalone CLI output is vendor JSON; hub_available_releases exposes it in raw and install-path results normalize stdout, installPath and raw with source=standalone-unity-cli.",
+    "Requires standalone Unity CLI v1.x (UNITY_CLI_PATH override or %LOCALAPPDATA%\\Unity\\bin\\unity.exe); tested on Windows 11 x64 with Unity CLI 1.0.1."
   ]
 }

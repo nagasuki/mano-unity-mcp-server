@@ -32,10 +32,10 @@
     "total": 362,
     "unverified": 0,
     "implementedUnverified": 0,
-    "verified": 307,
-    "blocked": 55,
+    "verified": 308,
+    "blocked": 54,
     "blockedOutOfScope": 41,
-    "blockedInScope": 14
+    "blockedInScope": 13
   },
   "entries": [
     {
@@ -182,7 +182,7 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "Blocked: the mutating upstream Hub contract is not available on Hub 4.0.4, and the standalone Unity CLI mutating adapter (install/install-modules/install-path --set) was not implemented or natively verified. Read-only fallback for list/release/get-path is verified separately (D-050).",
+      "requirements": "Blocked: the mutating upstream Hub install contract is not available on Hub 4.0.4; the standalone Unity CLI editor/module install adapter was not implemented or natively verified. No automatic EULA/license acceptance; downloads not executed.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_hub_install_editor",
       "nativeTestId": null,
@@ -193,15 +193,15 @@
         "docs/evidence/phase-7/hub-standalone-cli-fallback.json"
       ],
       "knownLimitations": [
-        "The tool still targets the legacy Hub CLI and therefore fails on Hub 4.0.4 (native error points to the standalone Unity CLI).",
-        "A standalone Unity CLI v1.0.1 is installed, but only the three read-only Hub tools were adapted and natively verified; install_editor, install_modules and set_install_path require a separate mutation-safe adapter and native tests before promotion.",
-        "No EULA acceptance flags are added automatically; changed install path/module semantics must be reviewed before enabling mutations."
+        "Legacy Hub 4.0.4 CLI rejects install/install-modules.",
+        "Standalone Unity CLI v1.x install/install-modules adapter is not implemented/verified; would require native install/terms testing in a disposable environment.",
+        "Read-only tools and set_install_path are adapted and verified separately (D-050/D-052); mutations are never silently routed to an unverified path."
       ],
       "requiredModes": [
         "host:Unity Hub 4.0.4 legacy CLI (unsupported mutations)",
         "host:standalone Unity CLI v1.0.1 (mutating adapter not implemented)"
       ],
-      "blockedReason": "Hub 4.0.4 legacy CLI rejects install/install-modules/install-path. Read-only Hub fallback to the standalone Unity CLI is implemented and verified (D-050), but mutating standalone CLI operations are not implemented/tested: the modern CLI uses positional editor versions, --editor-version for modules, different module naming and explicit mutation semantics. No silent fallback is allowed for these mutations.",
+      "blockedReason": "Hub 4.0.4 rejects legacy install_editor/install_modules; standalone Unity CLI v1.x editor/module installation is not adapted or natively verified. Installing editors/modules would download payloads and may require interactive license/terms acceptance, so it was not executed. The read-only Hub tools and set_install_path are adapted/verified separately (D-050/D-052).",
       "blockedPhase": 7
     },
     {
@@ -215,7 +215,7 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "Blocked: the mutating upstream Hub contract is not available on Hub 4.0.4, and the standalone Unity CLI mutating adapter (install/install-modules/install-path --set) was not implemented or natively verified. Read-only fallback for list/release/get-path is verified separately (D-050).",
+      "requirements": "Blocked: the mutating upstream Hub install contract is not available on Hub 4.0.4; the standalone Unity CLI editor/module install adapter was not implemented or natively verified. No automatic EULA/license acceptance; downloads not executed.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_hub_install_modules",
       "nativeTestId": null,
@@ -226,15 +226,15 @@
         "docs/evidence/phase-7/hub-standalone-cli-fallback.json"
       ],
       "knownLimitations": [
-        "The tool still targets the legacy Hub CLI and therefore fails on Hub 4.0.4 (native error points to the standalone Unity CLI).",
-        "A standalone Unity CLI v1.0.1 is installed, but only the three read-only Hub tools were adapted and natively verified; install_editor, install_modules and set_install_path require a separate mutation-safe adapter and native tests before promotion.",
-        "No EULA acceptance flags are added automatically; changed install path/module semantics must be reviewed before enabling mutations."
+        "LegacyHub 4.0.4 CLI rejects install/install-modules.",
+        "Standalone Unity CLI v1.x install/install-modules adapter is not implemented/verified; would require native install/terms testing in a disposable environment.",
+        "Read-only tools and set_install_path are adapted and verified separately (D-050/D-052); mutations are never silently routed to an unverified path."
       ],
       "requiredModes": [
         "host:Unity Hub 4.0.4 legacy CLI (unsupported mutations)",
         "host:standalone Unity CLI v1.0.1 (mutating adapter not implemented)"
       ],
-      "blockedReason": "Hub 4.0.4 legacy CLI rejects install/install-modules/install-path. Read-only Hub fallback to the standalone Unity CLI is implemented and verified (D-050), but mutating standalone CLI operations are not implemented/tested: the modern CLI uses positional editor versions, --editor-version for modules, different module naming and explicit mutation semantics. No silent fallback is allowed for these mutations.",
+      "blockedReason": "Hub 4.0.4 rejects legacy install_editor/install_modules; standalone Unity CLI v1.x editor/module installation is not adapted or natively verified. Installing editors/modules would download payloads and may require interactive license/terms acceptance, so it was not executed. The read-only Hub tools and set_install_path are adapted/verified separately (D-050/D-052).",
       "blockedPhase": 7
     },
     {
@@ -285,28 +285,35 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:6f547dfd9ed76164736496587dd42d352812feed90f0abf2a4483a707bcefee0;handler:none",
       "aliases": [],
-      "nativeModes": [],
+      "nativeModes": [
+        "host:Unity Hub 4.0.4 legacy CLI (rejects legacy commands)",
+        "host:standalone Unity CLI v1.0.1 fallback (install-path --set)",
+        "MCP stdio",
+        "manou call"
+      ],
       "graphicsRequirement": "unknown",
-      "requirements": "Blocked: the mutating upstream Hub contract is not available on Hub 4.0.4, and the standalone Unity CLI mutating adapter (install/install-modules/install-path --set) was not implemented or natively verified. Read-only fallback for list/release/get-path is verified separately (D-050).",
-      "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
+      "requirements": "Verified with isolated user-config mutation: when legacy Hub is missing or Hub 4.0.4 rejects install-path, unity_hub_set_install_path falls back to standalone Unity CLI v1.x install-path --set --json --non-interactive. Smoke (27 assertions with D-052) set a disposable path under isolated APPDATA, read it back, verified the real user install path stayed unchanged, and checked source=standalone-unity-cli and normalized installPath.",
+      "expectedContract": "Implemented and verified in its declared phase",
       "contractTestId": "oracle:differential:unity_hub_set_install_path",
-      "nativeTestId": null,
-      "status": "blocked",
+      "nativeTestId": "native:phase7:hub-standalone-cli-fallback:unity_hub_set_install_path",
+      "status": "verified",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_set_install_path]",
         "docs/evidence/phase-7/unity-hub-location.json",
-        "docs/evidence/phase-7/hub-standalone-cli-fallback.json"
+        "docs/evidence/phase-7/hub-standalone-cli-fallback.json",
+        "scripts/headless-hub-cli-smoke.mjs",
+        "crates/mano-transport/src/hub.rs",
+        "crates/mano-transport/src/config.rs"
       ],
       "knownLimitations": [
-        "The tool still targets the legacy Hub CLI and therefore fails on Hub 4.0.4 (native error points to the standalone Unity CLI).",
-        "A standalone Unity CLI v1.0.1 is installed, but only the three read-only Hub tools were adapted and natively verified; install_editor, install_modules and set_install_path require a separate mutation-safe adapter and native tests before promotion.",
-        "No EULA acceptance flags are added automatically; changed install path/module semantics must be reviewed before enabling mutations."
+        "Uses standalone Unity CLI v1.x install-path --set only when legacy Hub is missing or unsupported; verified with isolated APPDATA on Windows 11 x64 / Unity CLI 1.0.1. It changes the Hub install-path configuration in that isolated profile; installer/editor/module downloads are not performed.",
+        "Tests deliberately used a disposable APPDATA directory to avoid mutating the real user Hub configuration; user-config preservation was verified.",
+        "Only Windows 11 x64 was tested; standalone CLI JSON normalization differs from legacy Hub stdout."
       ],
       "requiredModes": [
         "host:Unity Hub 4.0.4 legacy CLI (unsupported mutations)",
         "host:standalone Unity CLI v1.0.1 (mutating adapter not implemented)"
       ],
-      "blockedReason": "Hub 4.0.4 legacy CLI rejects install/install-modules/install-path. Read-only Hub fallback to the standalone Unity CLI is implemented and verified (D-050), but mutating standalone CLI operations are not implemented/tested: the modern CLI uses positional editor versions, --editor-version for modules, different module naming and explicit mutation semantics. No silent fallback is allowed for these mutations.",
       "blockedPhase": 7
     },
     {

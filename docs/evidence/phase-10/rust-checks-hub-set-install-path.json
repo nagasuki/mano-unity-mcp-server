@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "phase": 10,
+  "component": "rust-checks-hub-set-install-path",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "rustc": "1.95.0",
+    "runner": "scripts/check.ps1"
+  },
+  "commands": [
+    { "command": "cargo fmt --all -- --check", "exitCode": 0 },
+    { "command": "cargo clippy --workspace --all-targets --all-features -- -D warnings", "exitCode": 0 },
+    { "command": "cargo test --workspace --all-features", "exitCode": 0 },
+    { "command": "cargo build --workspace --release", "exitCode": 0 }
+  ],
+  "testSuites": [
+    { "passed": 9, "failed": 0, "ignored": 0 },
+    { "passed": 17, "failed": 0, "ignored": 0 },
+    { "passed": 4, "failed": 0, "ignored": 0 },
+    { "passed": 20, "failed": 0, "ignored": 0 },
+    { "passed": 1, "failed": 0, "ignored": 0 },
+    { "passed": 1, "failed": 0, "ignored": 0 },
+    { "passed": 10, "failed": 0, "ignored": 0 },
+    { "passed": 7, "failed": 0, "ignored": 0 },
+    { "passed": 22, "failed": 0, "ignored": 0 }
+  ],
+  "tests": { "passed": 91, "failed": 0, "ignored": 0 },
+  "notes": [
+    "Full scripts/check.ps1 completed with exit code 0: fmt, clippy -D warnings with all features, workspace tests and workspace release build passed.",
+    "Hub CLI fallback smoke with isolated-APPDATA set_install_path passed 27 assertions in docs/evidence/phase-7/hub-standalone-cli-fallback.json.",
+    "Unit coverage includes install-path JSON normalization with stderr analytics noise (stdout-only parsing) and fallback selection.",
+    "Workspace release artifacts include D-052; packaging/installer artifacts D-051 predate D-052 and need rebuild."
+  ]
+}

@@ -190,7 +190,9 @@ managed worker plugin 2.42.0 READY/editor-state checks.
 
 Fresh development packages were rebuilt after D-050 at server commit
 `f5f0b9b` and plugin commit `feae0b3` (D-051), including both the D-047
-interactive-player input and D-050 read-only Hub fallback. `scripts/package-release-smoke.ps1
+interactive-player input and D-050 read-only Hub fallback. They predate the
+D-052 set_install_path fallback code change and need a final rebuild.
+`scripts/package-release-smoke.ps1
 -SkipBuild -IncludeVsCodeExtension` passed **77 assertions** on the package
 built under `.work/package-smoke-r77/dist` (evidence
 `docs/evidence/phase-9/packaging-smoke.json`):
