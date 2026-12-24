@@ -397,14 +397,15 @@ tests or benchmarks. Statuses are explicit.
   extracts the server to `<InstallRoot>/versions/<version>/`, writes
   `bin/manou.cmd` + `current.txt`/`previous.txt`, records ownership in
   `install.json`, and stages the UPM plugin zip plus an optional VSIX under
-  `payloads/<version>/`. It does not edit PATH or install into Unity/VS Code.
+  `payloads/<version>/`. It does not edit PATH or add the UPM plugin to a Unity
+  project. Optional VS Code extension installation was added later in D-028.
 - Upgrade keeps the previous version and updates the wrapper target; `-Rollback`
   swaps pointers; `-Uninstall` removes only installer-owned paths and preserves
   unrelated files. Unowned layouts without the marker and manifest-hash
   mismatches are refused. A wrapper run with PATH reduced to
   System32/Windows + NODE_PATH cleared reported native runtime,
   nodeRequired:false and 349 tools.
-- 50-assertion installer smoke passed; upgrade/rollback used a synthetic
+- 58-assertion installer smoke passed; upgrade/rollback used a synthetic
   manifest version reusing the real archives (installer-mechanics fixture, not a
   product release). The package remains releaseEligible:false.
 - Evidence: `docs/evidence/phase-9/installer-smoke.json`,
@@ -422,14 +423,15 @@ tests or benchmarks. Statuses are explicit.
 - `install-manou.ps1` now auto-stages a manifest-listed VSIX, while still
   accepting an explicit `-VsCodeVsix` path; its marker records the VSIX SHA-256.
 - Packaging smoke with `-IncludeVsCodeExtension`: **77 assertions**; installer
-  smoke against the same clean release directory: **50 assertions**. Clean
-  build commit `0d223e2`. Evidence:
+  smoke against the same clean release directory: **58 assertions**. Clean
+  build commit `95a6790`. Evidence:
   `docs/evidence/phase-9/packaging-smoke.json`,
   `docs/evidence/phase-9/installer-smoke.json`; usage in
   `docs/PACKAGING.md`.
-- Remaining limits: no automatic Unity package import or VS Code extension
-  installation, no live extension-host activation, no clean-machine/Phase 10
-  release gate, no official tags; both packages are development artifacts.
+- Remaining limits: no automatic Unity package import; VS Code extension
+  installation is optional (D-028), no live extension-host activation, no
+  clean-machine/Phase 10 release gate, no official tags; both packages are
+  development artifacts.
 
 ## D-026 — Real-worker benchmark matrix: daemon/worker memory, cold starts, CLI reads, 1080p capture and 50-capture growth
 - Status: partial Phase 10 measurements (2026-12-24); not a release gate.
@@ -475,6 +477,28 @@ tests or benchmarks. Statuses are explicit.
   Node startup/module load is included in cold starts; OS file cache is warm;
   one machine/Node version; no full mock-bridge Node baseline yet. Evidence:
   `docs/evidence/phase-10/bench-node-rust-mcp.json`.
+
+## D-028 — Installer can optionally install the VS Code extension into a profile
+- Status: implemented and verified (2026-12-24).
+- New installer flags: `-InstallVsCodeExtension`, `-CodeCli`, and optional
+  `-VsCodeExtensionsDir`/`-VsCodeUserDataDir`. The installer validates the VSIX
+  extension identity against the manifest, resolves the VS Code CLI, installs
+  the staged VSIX (`--install-extension --force`), verifies it with
+  `--list-extensions --show-versions`, and records the extension id/version,
+  CLI and profile dirs in `install.json`. Uninstall removes the tracked
+  extension before deleting installer-owned files. Server rollback does not
+  switch the installed extension version.
+- Verified by the 58-assertion installer smoke against the clean packaged release
+  at `95a6790`: clean install into isolated extensions/user-data dirs with
+  VS Code CLI 1.151.1 showed `mano-studio.mano-unity-mcp@0.1.0` and the
+  extension directory; a subsequent upgrade without the flag preserved it;
+  uninstall removed it from the isolated profile. Installer+package evidence:
+  `docs/evidence/phase-9/installer-smoke.json`,
+  `docs/evidence/phase-9/packaging-smoke.json`.
+- Limits: this is VS Code CLI installation, not a live extension-host activation;
+  the VS Code CLI requires Node.js (the core server still does not); automatic
+  UPM plugin import into Unity projects remains pending; package remains
+  `releaseEligible:false`.
 
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local

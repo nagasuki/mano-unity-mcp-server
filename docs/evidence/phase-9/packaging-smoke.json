@@ -47,16 +47,16 @@
     "VSIX archive contains extension.vsixmanifest",
     "VSIX archive excludes extension test files",
     "SHA256SUMS contains all 4 artifacts and the manifest",
-    "SHA256SUMS entry exists: com.manostudio.unity-mcp-2.42.0.zip",
-    "SHA256SUMS hash matches: com.manostudio.unity-mcp-2.42.0.zip",
-    "SHA256SUMS entry exists: mano-unity-mcp-server-0.1.0-win64.zip",
-    "SHA256SUMS hash matches: mano-unity-mcp-server-0.1.0-win64.zip",
-    "SHA256SUMS entry exists: RELEASE-MANIFEST.json",
-    "SHA256SUMS hash matches: RELEASE-MANIFEST.json",
     "SHA256SUMS entry exists: install-manou.ps1",
     "SHA256SUMS hash matches: install-manou.ps1",
+    "SHA256SUMS entry exists: com.manostudio.unity-mcp-2.42.0.zip",
+    "SHA256SUMS hash matches: com.manostudio.unity-mcp-2.42.0.zip",
     "SHA256SUMS entry exists: mano-unity-mcp-0.1.0.vsix",
     "SHA256SUMS hash matches: mano-unity-mcp-0.1.0.vsix",
+    "SHA256SUMS entry exists: RELEASE-MANIFEST.json",
+    "SHA256SUMS hash matches: RELEASE-MANIFEST.json",
+    "SHA256SUMS entry exists: mano-unity-mcp-server-0.1.0-win64.zip",
+    "SHA256SUMS hash matches: mano-unity-mcp-server-0.1.0-win64.zip",
     "server archive contains multiple entries",
     "server archive contains manou.exe",
     "server archive contains LICENSE",
@@ -101,7 +101,7 @@
     "notes": "Pre-release packaging validation; the Phase 10 full release gate has not been run.",
     "server": {
       "version": "0.1.0",
-      "commit": "0d223e216887d87affb3aa29de3ceed8229ea681",
+      "commit": "95a6790174c8885fd5f47afec4690dae70e63839",
       "worktreeDirty": false,
       "binary": "manou.exe",
       "upstreamBaseline": "v2.36.0 @ a669788cd367de7f0b7bfd657a66807a9156628a"
@@ -117,8 +117,8 @@
       {
         "name": "mano-unity-mcp-server-0.1.0-win64.zip",
         "kind": "server-cli-win64-zip",
-        "bytes": 17636350,
-        "sha256": "5252063ccf30c23843bae8670afa8560ed788cefe713448075978e5d4d0da770"
+        "bytes": 17649306,
+        "sha256": "fc7621376250539c8f34d8604187be6332d3ab601d178f20767abb22aed74253"
       },
       {
         "name": "com.manostudio.unity-mcp-2.42.0.zip",
@@ -129,30 +129,30 @@
       {
         "name": "install-manou.ps1",
         "kind": "installer-powershell",
-        "bytes": 15840,
-        "sha256": "5f02bf61d2a529165f9a6989215ce300b6f9059c9bfc0ed6c6947665014da434"
+        "bytes": 24342,
+        "sha256": "09423fdc63aa4bfd596db8fc83e8018210b521af5961a616e84d891d1a659ca0"
       },
       {
         "name": "mano-unity-mcp-0.1.0.vsix",
         "kind": "vscode-extension-vsix",
         "bytes": 10789,
-        "sha256": "b404c1093942a3b67aa4f32c6e0fbaf2209b044a768932d2231de6722890df63"
+        "sha256": "4ba499b736bb97141407ef14062cb5887adf3b428fd6570ef789800b3aa960f1"
       }
     ],
     "checksumsFile": "SHA256SUMS",
     "packagingTool": "scripts/package-release.ps1",
-    "generatedAtUtc": "2026-12-24T00:36:20.0595553Z",
+    "generatedAtUtc": "2026-12-24T01:11:19.1450323Z",
     "vscodeExtension": {
       "name": "mano-unity-mcp",
       "version": "0.1.0",
       "artifact": "mano-unity-mcp-0.1.0.vsix",
-      "commit": "0d223e216887d87affb3aa29de3ceed8229ea681",
+      "commit": "95a6790174c8885fd5f47afec4690dae70e63839",
       "worktreeDirty": false
     }
   },
   "serverPackage": {
     "archive": "mano-unity-mcp-server-0.1.0-win64.zip",
-    "entries": 208,
+    "entries": 210,
     "extractedVersion": "manou 0.1.0",
     "doctorExit": 0,
     "toolCount": 349,

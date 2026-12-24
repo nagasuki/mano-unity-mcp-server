@@ -70,6 +70,11 @@ manifest and packaged archives:
 
 ```powershell
 pwsh -File install-manou.ps1 -ReleaseDir . -InstallRoot .\MyInstall
+# optional: install the staged VSIX into the current VS Code profile
+pwsh -File install-manou.ps1 -ReleaseDir . -InstallRoot .\MyInstall -InstallVsCodeExtension
+# optional isolated VS Code profile (used by the installer smoke)
+pwsh -File install-manou.ps1 -ReleaseDir . -InstallRoot .\MyInstall -InstallVsCodeExtension `
+  -CodeCli code -VsCodeExtensionsDir .\vscode-extensions -VsCodeUserDataDir .\vscode-user-data
 # optional VS Code extension payload when not already listed in the manifest
 pwsh -File install-manou.ps1 -ReleaseDir . -InstallRoot .\MyInstall -VsCodeVsix .\mano-unity-mcp-0.1.0.vsix
 # rollback / uninstall
@@ -83,17 +88,25 @@ pwsh -File install-manou.ps1 -InstallRoot .\MyInstall -Uninstall
   `bin/manou.cmd`, tracks `current.txt`/`previous.txt`, and stages the UPM zip
   plus an optional VSIX under `payloads/<version>/`. A VSIX listed in the
   manifest is staged automatically; `-VsCodeVsix` overrides/adds one explicitly.
+- `-InstallVsCodeExtension` optionally installs the staged VSIX through the
+  VS Code CLI and verifies it with `--list-extensions`; the install marker
+  records the extension identity, CLI and VS Code profile directories. Uninstall
+  removes that tracked extension before deleting installer-owned files. Server
+  rollback does not switch the extension version.
 - Refuses unowned Mano-shaped install roots and hash mismatches. Uninstall
   removes installer-owned files and leaves unrelated files in place. PATH is
   not modified; add `<InstallRoot>\bin` manually if desired.
-- Installer smoke: `scripts/headless-installer-smoke.ps1` — **50 assertions**
+- Installer smoke: `scripts/headless-installer-smoke.ps1` — **58 assertions**
   with a path containing spaces, clean run with Node/npm removed from PATH,
   versioned upgrade/rollback (synthetic manifest version reusing the real
   archives), manifest-listed VSIX auto-staging on clean install and upgrade,
-  uninstall preservation, tamper and unowned-root refusal. Evidence:
+  VSIX install into an isolated VS Code profile, extension preservation across
+  upgrade and removal on uninstall, tamper and unowned-root refusal. Evidence:
   `docs/evidence/phase-9/installer-smoke.json`.
-- Limits: UPM/VSIX installation into Unity/VS Code remains a separate explicit
-  step; the package under test is development-stage (`releaseEligible:false`).
+- Limits: automatic UPM plugin import into a Unity project remains an explicit
+  step; the VS Code extension is not activated in a live extension host; server
+  rollback does not manage extension versions; the package under test is
+  development-stage (`releaseEligible:false`).
 
 - Manual server/CLI path: extract the server archive to a stable directory and run
   `manou.exe` from there (optionally add that directory to `PATH`). Stop your
@@ -135,5 +148,6 @@ absent from `PATH` (version, doctor, 349-tool registry, clean project catalog,
 credits). Evidence: `docs/evidence/phase-9/packaging-smoke.json`. The recorded
 artifact hashes are development-package hashes, not a stable release claim.
 The separate installer smoke was run against the same freshly packaged release
-directory: **50 assertions** passed, including manifest-listed VSIX
-auto-staging.
+directory: **58 assertions** passed, including manifest-listed VSIX
+auto-staging, optional VS Code extension installation into an isolated profile
+and removal on uninstall.

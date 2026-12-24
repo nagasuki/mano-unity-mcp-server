@@ -13,8 +13,11 @@
     "pluginVersion": "2.42.0",
     "pluginArtifactSha256": "3420f1c49bc4d90352c0ad77a5ebf4c5567a0976b272d24a8bd02be2a30670a3",
     "vsixIncluded": true,
-    "vsixSha256": "b404c1093942a3b67aa4f32c6e0fbaf2209b044a768932d2231de6722890df63",
+    "vsixSha256": "4ba499b736bb97141407ef14062cb5887adf3b428fd6570ef789800b3aa960f1",
     "vsixStagingMode": "manifest-auto",
+    "codeCliAvailable": true,
+    "codeCliVersion": "1.151.1",
+    "vsCodeExtensionInstallTested": true,
     "installRootPath": "temporary path containing spaces",
     "upgradeFixture": "synthetic manifest with version 9.9.9-installer-test reusing the real archives; not a product release"
   },
@@ -35,6 +38,10 @@
     "install marker records ownership and current version",
     "install marker records the paired plugin version",
     "install marker records the VSIX payload name and SHA-256",
+    "install output reports the installed VS Code extension",
+    "install marker records the installed VS Code extension identity",
+    "installed VS Code extension appears in the isolated profile list",
+    "installed VS Code extension directory contains extension.js",
     "server executable is extracted under versions/<version>",
     "server archive license is installed with the payload",
     "server archive notice is installed with the payload",
@@ -53,6 +60,8 @@
     "upgrade updates current pointer and records the previous version",
     "upgraded version directory contains the server executable",
     "wrapper resolves to the upgraded version directory",
+    "upgrade without the extension flag preserves installed VS Code extension state",
+    "VS Code extension remains installed across an upgrade without the flag",
     "upgrade auto-stages the manifest-listed VSIX payload",
     "auto-staged VSIX on upgrade matches the manifest hash",
     "rollback exits 0",
@@ -65,12 +74,14 @@
     "uninstall removes version pointers",
     "uninstall removes the install marker",
     "uninstall preserves unrelated files in the install root",
+    "uninstall output reports removal of the VS Code extension",
+    "VS Code extension is removed from the isolated profile after uninstall",
     "installer refuses to modify an unowned Mano layout",
     "refused unowned install did not create a marker",
     "installer rejects a server archive whose hash differs from the manifest",
     "rejected hash does not create an install root"
   ],
-  "assertionsPassed": 50,
+  "assertionsPassed": 58,
   "results": {
     "cleanInstall": {
       "version": "0.1.0",
@@ -78,6 +89,12 @@
       "wrapper": "bin/manou.cmd",
       "pluginPayload": "payloads/0.1.0/com.manostudio.unity-mcp-2.42.0.zip",
       "vsixPayload": "payloads/0.1.0/mano-unity-mcp-0.1.0.vsix",
+      "vsCodeExtension": {
+        "id": "mano-studio.mano-unity-mcp",
+        "version": "0.1.0",
+        "installed": true,
+        "isolatedProfile": true
+      },
       "noNodePathCheck": {
         "path": "<System32;Windows only>",
         "versionOutput": "manou 0.1.0",
@@ -102,6 +119,7 @@
     "uninstall": {
       "removedOwnedPayloads": true,
       "preservedUnrelatedFile": true,
+      "extensionRemoved": true,
       "rootLeftWithUnrelatedOnly": "unrelated-user-file.txt"
     },
     "unownedProtection": {
@@ -117,7 +135,8 @@
     "The package under test is a development-package with releaseEligible:false; this verifies installer mechanics, not a stable release gate.",
     "The upgrade/rollback check uses a synthetic manifest version (9.9.9-installer-test) that reuses the real archives; the server binary is identical across both versions, so version output does not change. The wrapper-selected executable path is used to prove current-version switching.",
     "The clean-install no-Node check runs the installed launcher with PATH reduced to System32/Windows and NODE_PATH emptied; it verifies CLI/doctor startup, not a full Unity worker/build/MCP session. MCP stdio is covered by separate evidence.",
-    "The installer stages the UPM plugin zip and optional VSIX as payloads under payloads/<version>/ (VSIX auto-listed in the manifest for this run; explicit -VsCodeVsix is also supported); it does not add a package to a Unity project or install the extension into VS Code. Those integrations remain with Unity Package Manager and the separate VSIX install smoke.",
+    "The installer stages the UPM plugin zip and optional VSIX as payloads under payloads/<version>/ (VSIX auto-listed in the manifest for this run; explicit -VsCodeVsix is also supported). With -InstallVsCodeExtension it installs the VSIX into the VS Code profile through the VS Code CLI; this smoke used isolated extensions/user-data directories. It does not add a package to a Unity project.",
+    "The installed VS Code extension is not activated in a live extension host here, and server rollback does not switch the extension version; uninstall removes the extension tracked by the install marker.",
     "Only Windows 11 x64 and PowerShell 7 were tested; the installer does not modify PATH automatically."
   ]
 }
