@@ -628,6 +628,26 @@ tests or benchmarks. Statuses are explicit.
   executed). The Phase 10 release gate is still blocked by missing optional
   packages/Hub/benchmark/regression items and is not claimed complete.
 
+## D-034 — Queue ticket status verified with a real completed ticket
+- Status: implemented and verified (2026-12-24); no product code changes.
+- The public CLI/MCP surface does not return queue ticket IDs, so the smoke reads
+  a real ID from `UnityMCP.Editor.MCPRequestQueue._completedTickets` through the
+  supported `unity_execute_code` tool and then calls
+  `unity_queue_ticket_status` normally.
+- On a batch-gpu worker: `unity_queue_info` reported 7 completed tickets (max
+  4096). The selected completed ticket returned status `Completed`, actionName
+  `ping`, agentId `anonymous`, processingTimeMs 0.2408, queueWaitMs 0.0319, an
+  empty errorMessage and result data. Ticket ID 0 returned structured HTTP 404
+  not found. `scripts/headless-queue-ticket-smoke.mjs` passed **12 assertions**;
+  evidence `docs/evidence/phase-7/queue-ticket-smoke.json`. The tool is
+  promoted; matrix is verified 302, implemented_unverified 51, unverified 2,
+  blocked 7.
+- Limits: only a completed ping/health ticket on one worker/Unity 6000.6.0f1
+  batch-gpu run was exercised; queue admission, poll cadence, cancellation,
+  timeout/expiry and multi-agent fairness remain covered elsewhere or pending.
+  Reflection is test setup only; the actual status tool ran through normal CLI
+  routing.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

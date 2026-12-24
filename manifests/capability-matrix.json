@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 52,
-    "verified": 301,
+    "implementedUnverified": 51,
+    "verified": 302,
     "blocked": 7
   },
   "entries": [
@@ -9792,15 +9792,22 @@
           "dispatchable": false
         }
       ],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics dependent; verified on a batch-gpu worker",
+      "requirements": "Verified on a batch-gpu worker after real tool calls. unity_queue_info reported completedCacheSize=7 (maxCount 4096). A real completed ping ticket returned by unity_queue_ticket_status had status Completed, actionName ping, agentId anonymous, processingTimeMs 0.2408, queueWaitMs 0.0319, empty errorMessage and a result. An unknown ticket ID 0 returned structured HTTP 404 not found.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_queue_ticket_status",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_queue_ticket_status]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
-      "knownLimitations": "Headless probe 2026-12-24: ticketId 0 returned a structured HTTP 404 not-found; no live queued-ticket success path was exercised."
+      "nativeTestId": "native:phase7:queue-ticket-smoke:unity_queue_ticket_status",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_queue_ticket_status] docs/evidence/phase-7/queue-ticket-smoke.json scripts/headless-queue-ticket-smoke.mjs",
+      "knownLimitations": [
+        "Ticket IDs are not returned by the public CLI/MCP surface; the smoke used unity_execute_code reflection into UnityMCP.Editor.MCPRequestQueue._completedTickets to obtain a real completed ticket ID, then called the target tool through normal routing.",
+        "The exercised ticket was a completed ping/health ticket. Queue admission, poll cadence, cancellation, timeout/expiry and multi-agent fairness are covered separately or remain pending.",
+        "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu and the release binary were tested."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_mppm_list_scenarios",

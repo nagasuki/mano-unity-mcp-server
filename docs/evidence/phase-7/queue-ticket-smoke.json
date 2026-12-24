@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "queue-ticket-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu managed worker, warm policy",
+    "runtime": "manou release binary",
+    "ticketDiscovery": "plugin completed-ticket dictionary read via unity_execute_code reflection (no public ticket-ID return path)"
+  },
+  "assertions": [
+    "managed batch-gpu worker reaches READY",
+    "a read call completes and produces a queue ticket",
+    "unity_queue_info reports the completed-ticket cache after the read",
+    "unity_execute_code can inspect the completed-ticket cache for a real ID",
+    "at least one completed ticket ID is available from the queue",
+    "unity_queue_ticket_status returns a non-error result for a real ticket",
+    "queue status returns the requested ticketId",
+    "queue status returns a documented ticket status",
+    "queue status returns the ticket action name",
+    "the completed-cache ticket is terminal (Completed/Failed)",
+    "queue status returns the submitting agent id",
+    "queue status reports an error for an unknown ticket id"
+  ],
+  "assertionsPassed": 12,
+  "results": {
+    "queueInfo": {
+      "completedCache": 7,
+      "textSample": "{\"success\":true,\"data\":{\"totalQueued\":0,\"activeAgents\":0,\"executingCount\":0,\"completedCacheSize\":7,\"completedResults\":{\"count\":7,\"maxCount\":4096,\"costBytes\":13992,\"maxCostBytes\":268435456,\"peakCostBytes\":13992,\"evictions\":0,\"oversizedNotCached\":0},\"perAgentQueued\":{},\"totalSessionsTracked\":2,\"evictedSessions\":0,\"sessionRetentionSeconds\":1800,\"maxInactiveSessions\":256,\"maxIdleSessions\":1024,\"idleSessionsTracked\":2,\"pressureEvictedSessions\":0,\"pendingHistoryRecords\":0,\"droppedHistoryRecords\":0,\"ma"
+    },
+    "reflectedTicketIds": [
+      1798079238797001,
+      1798079238797002,
+      1798079238797003,
+      1798079238797004,
+      1798079238797005,
+      1798079238797006,
+      1798079238797007,
+      1798079238797008,
+      1798079238797009
+    ],
+    "ticket": {
+      "ticketId": 1798079238797009,
+      "status": "Completed",
+      "actionName": "ping",
+      "agentId": "anonymous",
+      "errorMessage": "",
+      "hasResult": true,
+      "processingTimeMs": 0.2408,
+      "queueWaitMs": 0.0319
+    },
+    "invalidTicket": {
+      "ticketId": 0,
+      "isError": true,
+      "text": "{\"success\":false,\"error\":\"HTTP 404: {\\\"error\\\":\\\"Ticket 0 not found or expired\\\"}\"}"
+    }
+  },
+  "limitations": [
+    "Ticket IDs are not returned by the public CLI/MCP tool surface. The smoke uses unity_execute_code reflection against UnityMCP.Editor.MCPRequestQueue._completedTickets to obtain a real, recently completed ticket ID; the target tool itself is then called normally.",
+    "Only one worker and a small set of read calls were exercised. Queue admission, poll cadence, cancellation, timeout/expiry and multi-agent fairness are covered by other queue/MCP evidence or remain pending.",
+    "Only Windows 11 x64, Unity 6000.6.0f1, batch-gpu and the release binary were tested."
+  ]
+}
