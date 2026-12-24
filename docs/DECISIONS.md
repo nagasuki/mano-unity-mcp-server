@@ -847,6 +847,31 @@ tests or benchmarks. Statuses are explicit.
   GUI/comparable RAM benchmarks, complete final-artifact regression and
   packaging refresh.
 
+## D-044 — Fresh development package validated; packaging bytes are not reproducible
+- Status: development package rebuilt/validated (2026-12-24); gate remains
+  blocked; no stable release/tag.
+- Server `3f410b0` (clean) + plugin `c199d8e` (clean) packaged with
+  `-IncludeVsCodeExtension`; `package-release-smoke.ps1` passed **77
+  assertions**. Validated package is `.work/package-smoke-r69/dist`; evidence
+  `docs/evidence/phase-9/packaging-smoke.json` and hashes in
+  `docs/PACKAGING.md`. Manifest: `releaseStage:"development-package"`,
+  `releaseEligible:false`, server/plugin/VSIX commits matching the repos.
+- Hashes of the validated package: server zip 17,712,374 bytes
+  `6c64a782a461a31437e9cf0f450e8dc0831ca06e912f657598be8118cab76d35`; plugin zip
+  14,649,122 bytes `cc4b1c46564a7f1b2892be624843ddc334640860611898f42402060974176007`;
+  installer 35,678 bytes `75724dc04df5c32dc3ce09629ed8a908d4de7edb6450f3b285ae5cd593c62626`;
+  VSIX 10,789 bytes `d041081062ae2998c10f0049d0fd8c8290678b999d5c2acb261b7c770c96abbb`;
+  manifest `6498216716c2a26c00dbd880f8879adb1b2bf662a7c46d48044fb17b666e4c38`.
+- Reproducibility limit: an independent build of the same commits gave a
+  different server zip (17,710,025 bytes,
+  `a3a44e1ac04cb85d53e0519fd81370c67d54496de0bdcf3c541526ed7795d8d8`) and a
+  different VSIX hash; zip/VSIX metadata or binary build variance makes package
+  bytes non-reproducible. The manifest/hashes identify the one validated
+  development package, not a stable release.
+- Installer (58-assertion) and embedded-plugin (39-assertion) smokes were not
+  rerun against this fresh package; Phase 10 gate remains BLOCKED (matrix
+  304 verified / 58 blocked, plus non-matrix gaps).
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

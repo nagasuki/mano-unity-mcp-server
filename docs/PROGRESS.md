@@ -1963,6 +1963,20 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   unverified 0, blocked 58**. Gate status is **BLOCKED (not passed)**:
   `releaseEligible:false`, no stable full-parity release claim, no release
   version/tag; development package artifacts predate current binaries.
+- Fresh development package at server `3f410b0` / plugin `c199d8e` (D-044):
+  `scripts/package-release.ps1 -IncludeVsCodeExtension` and
+  `scripts/package-release-smoke.ps1` reran; **77 assertions passed** on the
+  package at `.work/package-smoke-r69/dist` (evidence
+  `docs/evidence/phase-9/packaging-smoke.json`). Validated hashes:
+  server zip 17,712,374 bytes `6c64a782...6d35`; plugin zip 14,649,122 bytes
+  `cc4b1c46...6007`; installer 35,678 bytes `75724dc0...2626`; VSIX 10,789 bytes
+  `d0410810...bb`; manifest `64982167...c38`. Both worktrees were clean and the
+  manifest still records `releaseStage:"development-package"`,
+  `releaseEligible:false`. Two independent builds of the same commit produced
+  different server-zip/VSIX hashes (other server zip: 17,710,025 bytes,
+  `a3a44e1a...d8d8`), so package bytes are not reproducible; the validated
+  `.work` package is identified by its manifest/hashes. Installer (58) and
+  embedded-plugin (39) smokes were not rerun against this fresh package.
 - Still pending for Phase 10: complete regression/security suite, full Node
   mock-bridge/tool-call baseline, normal GUI matrix, repeated-run
   startup/capture distributions, cold daemon+worker timing, adapter/GPU/CPU

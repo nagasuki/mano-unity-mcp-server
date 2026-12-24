@@ -1,9 +1,12 @@
 # Mano Unity MCP — Release gate assessment
 
 **Gate status: BLOCKED (not passed).** No stable full-parity release claim is
-made. No final release version/tag has been created. Current package artifacts
-remain development-stage and predate recent binaries; regenerate them only as
-development packages, not as a gated release.
+made. No final release version/tag has been created. Fresh development packages
+were rebuilt and validated at server `3f410b0` / plugin `c199d8e`
+(packaging-smoke 77 assertions; D-044), but they remain
+`releaseStage:"development-package"` / `releaseEligible:false` and their bytes
+are not byte-for-byte reproducible across builds. Installer smokes were not
+rerun against this fresh package.
 
 Assessment date: 2026-12-24 (Asia/Bangkok) · Repositories on `mano/development`.
 
@@ -48,9 +51,10 @@ These remain open even after the matrix is fully accounted for:
   `clearStuck`, retention eviction/expiry and remaining filter types; forced
   build abort/timeout, additional build targets, build caching; package
   version-conflict/downgrade/duplicate/offline paths.
-- **Phase 9 workbench:** interactive player input/control; final packaging
-  artifacts regenerated from the current binaries and revalidated (current
-  artifacts are from an earlier commit).
+- **Phase 9 workbench:** interactive player input/control; rerun
+  installer/embedded-plugin smokes against the fresh validated development
+  package (packaging smoke itself was rerun at server `3f410b0`/plugin
+  `c199d8e`, D-044).
 - **Phase 10 benchmark:** full Node mock-bridge/tool-call baseline (current
   Node-vs-Rust evidence is protocol-only), comparable GUI-mode/batch-vs-GUI RAM
   matrix, fuller queue-wait/adapter/GPU/CPU benchmark separation, repeated

@@ -177,7 +177,35 @@ extracted plugin route check (`342 routes`) and extracted CLI runs with Node
 absent from `PATH` (version, doctor, 349-tool registry, clean project catalog,
 credits). Evidence: `docs/evidence/phase-9/packaging-smoke.json`. The recorded
 artifact hashes are development-package hashes, not a stable release claim.
-The separate installer smoke was run against the same freshly packaged release
-directory: **58 assertions** passed, including manifest-listed VSIX
-auto-staging, optional VS Code extension installation into an isolated profile
-and removal on uninstall.
+At an earlier package checkpoint (before the additive doctor/benchmark tools),
+the separate installer smoke passed **58 assertions**, including
+manifest-listed VSIX auto-staging, optional VS Code extension installation into
+an isolated profile and removal on uninstall; the embedded-Unity-plugin smoke
+passed **39 assertions**. Those installer smokes have not been rerun against
+the current fresh package below.
+
+### Current package checkpoint (2026-12-24)
+
+Fresh development packages were built and validated at server commit
+`3f410b0` and plugin commit `c199d8e`. `scripts/package-release-smoke.ps1
+-IncludeVsCodeExtension` passed **77 assertions** on the package built under
+`.work/package-smoke-r69/dist` (evidence
+`docs/evidence/phase-9/packaging-smoke.json`):
+
+| Artifact | Bytes | SHA-256 |
+|---|---:|---|
+| `mano-unity-mcp-server-0.1.0-win64.zip` | 17,712,374 | `6c64a782a461a31437e9cf0f450e8dc0831ca06e912f657598be8118cab76d35` |
+| `com.manostudio.unity-mcp-2.42.0.zip` | 14,649,122 | `cc4b1c46564a7f1b2892be624843ddc334640860611898f42402060974176007` |
+| `install-manou.ps1` | 35,678 | `75724dc04df5c32dc3ce09629ed8a908d4de7edb6450f3b285ae5cd593c62626` |
+| `mano-unity-mcp-0.1.0.vsix` | 10,789 | `d041081062ae2998c10f0049d0fd8c8290678b999d5c2acb261b7c770c96abbb` |
+| `RELEASE-MANIFEST.json` | — | `6498216716c2a26c00dbd880f8879adb1b2bf662a7c46d48044fb17b666e4c38` |
+
+`releaseStage` remains `development-package`, `releaseEligible:false`; no
+release tag or full-parity claim exists. Two independent package builds from
+the same clean commits produced different archive/VSIX bytes (another build of
+the server zip was 17,710,025 bytes, hash
+`a3a44e1ac04cb85d53e0519fd81370c67d54496de0bdcf3c541526ed7795d8d8`; its VSIX hash
+differed too), so packaging is **not byte-for-byte reproducible** (zip/VSIX
+metadata/timestamps or binary build variance). The hashes above identify only
+the validated checkpoint package under `.work`; the package smoke, not a stable
+release, is the evidence.

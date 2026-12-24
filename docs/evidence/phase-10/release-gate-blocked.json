@@ -6,7 +6,7 @@
   "gateStatus": "blocked",
   "releaseEligible": false,
   "fullParityClaim": false,
-  "packageArtifacts": "development-stage and stale relative to current binaries; no stable release tag/version created",
+  "packageArtifacts": "Fresh development packages rebuilt and validated at server 3f410b0 / plugin c199d8e (packaging smoke 77 assertions; D-044); releaseStage development-package, releaseEligible false, bytes not byte-reproducible across independent builds; no stable release tag/version created",
   "matrix": {
     "total": 362,
     "verified": 304,
@@ -81,7 +81,7 @@
   ],
   "pendingNonMatrixGaps": [
     "Phase 8: interactive player input/control; Play Mode step/long-running jobs; real multiplayer/MPPM workflows; test cancellation/clearStuck, retention eviction/expiry and remaining filter types; forced build abort/timeout, additional targets and build caching; package conflict/downgrade/duplicate/offline paths.",
-    "Phase 9: interactive player input/control; regeneration and revalidation of release packaging/artifacts from current binaries.",
+    "Phase 9: interactive player input/control; rerun installer/embedded-plugin smokes against the fresh validated development package (packaging smoke already rerun at server 3f410b0/plugin c199d8e).",
     "Phase 10: full Node mock-bridge/tool-call baseline; comparable GUI-mode and batch-vs-GUI RAM matrices; fuller queue-wait/adapter/GPU/CPU benchmark separation; repeated startup/capture distributions; project switch/compile/import/build/multiplayer benchmarks; target evaluation.",
     "Regression/security: complete cross-suite regression and plugin/Unity reruns on final artifacts; coverage-guided fuzzing/ASAN/soak; npm dev tooling/Unity package/OS dependency audits; release version/tag and notices only after gate passes."
   ],
@@ -95,6 +95,7 @@
     "docs/evidence/phase-7/instance-selection-headless-probe.json (8 probes, blocked limitation)",
     "docs/evidence/phase-8/package-operations-smoke.json (16 assertions)",
     "docs/evidence/phase-9/build-cli-smoke.json (33 assertions)",
+    "docs/evidence/phase-9/packaging-smoke.json (77 assertions at server 3f410b0 / plugin c199d8e; development package)",
     "docs/evidence/phase-8/test-cli-smoke.json (30 assertions)"
   ]
 }
