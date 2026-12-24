@@ -131,10 +131,45 @@ hypothesis; CLI simple-read P95 364.949 ms vs the ≤500 ms hypothesis; 1080p
 preview P95 452.379 ms vs the ≤2 s hypothesis; max one managed worker default
 confirmed. These do not satisfy the full Phase 10 methodology or release gate.
 
+## MCP stdio protocol baseline: Node oracle vs Rust (2026-12-24)
+
+`scripts/bench-mcp-protocol.mjs` passed **17 assertions**. It spawns the pinned
+upstream Node oracle (`oracle/node`, upstream v2.36.0 source at
+`a669788cd367de7f0b7bfd657a66807a9156628a`) and the native Rust
+`manou mcp serve`; both are driven by the same raw newline-delimited JSON-RPC
+client code. Node v26.13.0 was used as the development oracle. The Rust child
+was launched with PATH restricted to System32/Windows and `NODE_PATH` cleared,
+and still initialized, showing this path needs no Node runtime. Measurement:
+one excluded warm-up process per server, then 5 new-process `initialize`
+samples with alternating order (OS file cache warm), then one initialized
+process per server with 2 excluded warm-ups and 50 measured requests each for
+`ping` and `tools/list`. All 0 errors. Evidence:
+`docs/evidence/phase-10/bench-node-rust-mcp.json`.
+
+| Metric | Node oracle | Rust native | Rust/Node |
+|---|---:|---:|---:|
+| New-process `initialize` P95 (n=5) | 496.443 ms | 44.468 ms | 0.090 |
+| Warm `ping` P95 (n=50) | 0.466 ms | 0.152 ms | 0.326 |
+| Warm `tools/list` P95 (n=50) | 1.417 ms | 1.575 ms | 1.112 |
+| `tools/list` tools / last response bytes | 80 / 48,015 | 89 / 49,515 | — |
+| Server private / working set after initialize | 51.348 / 87.527 MiB | 4.723 / 12.680 MiB | — |
+| Server private / working set after warm loops | 57.961 / 93.570 MiB | 5.574 / 13.680 MiB | — |
+
+This is a protocol-level baseline only: `initialize`, `ping` and `tools/list`
+with no Unity tools, mock/HTTP bridge, queue, workers or tool-call argument
+behavior. Rust exposes 89 tools (80 upstream + 9 additive Mano tools) and Node
+80, so `tools/list` is not an identical-payload comparison; the recorded
+response sizes give context. New-process times include Node.js startup/module
+load and have warm OS file caches. The raw client excludes MCP SDK client
+overhead on both sides. It starts a Node-vs-Rust comparison but is not the full
+mock-bridge/tool-call Node baseline required by the methodology.
+
 ## Planned methodology still required (from the master prompt)
 
-1. Mock bridge: pinned Node server vs native Rust server with identical
-   schemas, data, authentication and limits; warm and cold runs separated.
+1. Full mock-bridge Node baseline vs native Rust server with identical
+   schemas, data, authentication and limits; warm and cold runs separated. A
+   protocol-only Node-vs-Rust stdio baseline is recorded above; tool-call and
+   mock-bridge comparisons are still missing.
 2. Real Unity: same project, scene and warmed Library, comparing normal GUI,
    managed batch GPU, batch CPU (where equivalent), warm supervisor, and fully
    stopped states. Include Node baseline where comparable.
@@ -150,7 +185,8 @@ confirmed. These do not satisfy the full Phase 10 methodology or release gate.
 
 ## Not yet measured
 
-- Original Node oracle baseline and Node-vs-Rust comparison.
+- Full Node-vs-Rust mock-bridge/tool-call comparison (the MCP stdio protocol
+  baseline above is available).
 - Normal GUI editor mode, repeated startup distributions, a fully stopped cold
   daemon-plus-worker workspace, and repeated runs with variance across the
   startup/capture measurements.

@@ -456,6 +456,26 @@ tests or benchmarks. Statuses are explicit.
   observed for this scene only and needs profiling; no target pass/fail or
   bounded-memory claim for all workloads.
 
+## D-027 — MCP stdio protocol benchmark starts the Node-oracle comparison (protocol only)
+- Status: partial Phase 10 Node/Rust benchmark (2026-12-24); not a release gate.
+- `scripts/bench-mcp-protocol.mjs` (17 assertions) drives the pinned Node oracle
+  `oracle/node` (upstream v2.36.0) and native `manou mcp serve` through the same
+  raw newline-delimited JSON-RPC client. Isolation: Rust children had PATH
+  reduced to System32/Windows and `NODE_PATH` cleared; Node v26.13.0 was used
+  only as the development oracle.
+- Measured: new-process initialize P95 Node 496.443 ms / Rust 44.468 ms; warm
+  ping P95 Node 0.466 ms / Rust 0.152 ms; warm tools/list P95 Node 1.417 ms /
+  Rust 1.575 ms. Rust's response has 89 tools / 49,515 bytes vs Node's 80 tools
+  / 48,015 bytes, so tools/list is not an identical-payload comparison. Server
+  private/working set after initialize: Node 51.348/87.527 MiB vs Rust
+  4.723/12.680 MiB; after warm loops 57.961/93.570 MiB vs 5.574/13.680 MiB.
+  All measured operations had 0 errors.
+- Limits: protocol-only (no Unity tools, mock/HTTP bridge, queue, workers,
+  tool-call argument behavior); raw client excludes MCP SDK client overhead;
+  Node startup/module load is included in cold starts; OS file cache is warm;
+  one machine/Node version; no full mock-bridge Node baseline yet. Evidence:
+  `docs/evidence/phase-10/bench-node-rust-mcp.json`.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

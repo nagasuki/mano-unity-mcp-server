@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "phase": 10,
+  "component": "node-rust-mcp-protocol-benchmark",
+  "status": "pass",
+  "generatedAtUtc": "2026-12-24T00:59:46.846Z",
+  "environment": {
+    "os": "Windows 11 x64",
+    "node": "v26.13.0",
+    "nodeOracle": "oracle/node, upstream pinned v2.36.0 source (commit a669788cd367de7f0b7bfd657a66807a9156628a)",
+    "rustBinary": "target/release/manou.exe",
+    "protocolVersion": "2024-11-05"
+  },
+  "invocation": {
+    "rust": "manou mcp serve (stdio JSON-RPC)",
+    "node": "node oracle/node/src/index.js (stdio JSON-RPC)",
+    "comparison": "same raw newline-delimited JSON-RPC client code; no SDK client overhead",
+    "cold": "new server process, initialize response time; one excluded warm-up process each; measured starts alternate order; OS file cache is warm",
+    "warm": "one initialized process per server; 50 measured requests after 2 excluded ping and tools/list warm-ups",
+    "unityWork": "none: no Unity tools, bridge, worker, queue or hub calls were made"
+  },
+  "assertions": [
+    "Rust release binary exists",
+    "Node oracle source exists",
+    "benchmark sample counts are valid",
+    "all Rust new-process initialize runs succeed",
+    "all Node new-process initialize runs succeed",
+    "Rust initialize identifies mano-unity 0.1.0",
+    "pinned Node oracle initialize identifies unity-mcp 2.36.0",
+    "tools/list returns 89 Rust tools vs 80 pinned Node upstream tools",
+    "Rust tool list has exactly the 9 additive Mano tools",
+    "all Rust warm ping calls succeed",
+    "all Node warm ping calls succeed",
+    "all Rust warm tools/list calls succeed",
+    "all Node warm tools/list calls succeed",
+    "Rust protocol responses are non-empty",
+    "Node protocol responses are non-empty",
+    "server process private memory is measurable for both",
+    "Rust MCP server was initialized with Node/npm removed from its PATH"
+  ],
+  "assertionsPassed": 17,
+  "results": {
+    "rust": {
+      "command": "manou mcp serve",
+      "initialize": {
+        "n": 5,
+        "errors": 0,
+        "unit": "ms",
+        "medianMs": 41.099,
+        "p95Ms": 44.468,
+        "p99Ms": 44.468,
+        "meanMs": 40.166,
+        "varianceMs2": 17.685,
+        "minMs": 34.578,
+        "maxMs": 44.468
+      },
+      "warm": {
+        "ping": {
+          "n": 50,
+          "errors": 0,
+          "unit": "ms",
+          "medianMs": 0.101,
+          "p95Ms": 0.152,
+          "p99Ms": 0.283,
+          "meanMs": 0.108,
+          "varianceMs2": 0.001,
+          "minMs": 0.073,
+          "maxMs": 0.283,
+          "lastResponseBytes": 37
+        },
+        "toolsList": {
+          "n": 50,
+          "errors": 0,
+          "unit": "ms",
+          "medianMs": 0.993,
+          "p95Ms": 1.575,
+          "p99Ms": 1.91,
+          "meanMs": 1.1,
+          "varianceMs2": 0.066,
+          "minMs": 0.79,
+          "maxMs": 1.91,
+          "toolCount": 89,
+          "lastResponseBytes": 49515
+        }
+      },
+      "memory": {
+        "idleAfterInitialize": {
+          "privateMiB": 4.723,
+          "workingSetMiB": 12.68
+        },
+        "afterWarmLoops": {
+          "privateMiB": 5.574,
+          "workingSetMiB": 13.68
+        }
+      },
+      "serverInfo": {
+        "name": "mano-unity",
+        "version": "0.1.0"
+      },
+      "noNodePath": true,
+      "environment": "release binary; PATH reduced to System32/Windows and NODE_PATH cleared"
+    },
+    "node": {
+      "command": "node oracle/node/src/index.js",
+      "initialize": {
+        "n": 5,
+        "errors": 0,
+        "unit": "ms",
+        "medianMs": 479.308,
+        "p95Ms": 496.443,
+        "p99Ms": 496.443,
+        "meanMs": 474.349,
+        "varianceMs2": 589.171,
+        "minMs": 433.441,
+        "maxMs": 496.443
+      },
+      "warm": {
+        "ping": {
+          "n": 50,
+          "errors": 0,
+          "unit": "ms",
+          "medianMs": 0.258,
+          "p95Ms": 0.466,
+          "p99Ms": 0.739,
+          "meanMs": 0.281,
+          "varianceMs2": 0.009,
+          "minMs": 0.182,
+          "maxMs": 0.739,
+          "lastResponseBytes": 37
+        },
+        "toolsList": {
+          "n": 50,
+          "errors": 0,
+          "unit": "ms",
+          "medianMs": 0.988,
+          "p95Ms": 1.417,
+          "p99Ms": 1.595,
+          "meanMs": 1.007,
+          "varianceMs2": 0.046,
+          "minMs": 0.699,
+          "maxMs": 1.595,
+          "toolCount": 80,
+          "lastResponseBytes": 48015
+        }
+      },
+      "memory": {
+        "idleAfterInitialize": {
+          "privateMiB": 51.348,
+          "workingSetMiB": 87.527
+        },
+        "afterWarmLoops": {
+          "privateMiB": 57.961,
+          "workingSetMiB": 93.57
+        }
+      },
+      "serverInfo": {
+        "name": "unity-mcp",
+        "version": "2.36.0"
+      },
+      "noNodePath": false,
+      "environment": "Node oracle requires Node.js; Node runs only as development oracle, not product runtime"
+    }
+  },
+  "comparison": {
+    "metric": "ratio rust/node; lower means Rust was faster",
+    "initializeP95Ratio": 0.09,
+    "pingP95Ratio": 0.326,
+    "toolsListP95Ratio": 1.112,
+    "toolsListPayloadWarning": "Rust exposes 89 tools (80 upstream + 9 additive Mano tools); Node exposes 80. Raw tools/list response bytes differ and this is not an identical-payload comparison."
+  },
+  "limitations": [
+    "Protocol-only Node baseline: initialize, ping and tools/list; no Unity tool calls, mock bridge, HTTP bridge, queue, worker startup, tool argument schema fidelity or resource behavior was benchmarked here.",
+    "Not an identical tools/list payload comparison: Rust exposes 89 tools including 9 additive Mano tools vs 80 upstream Node tools; ping is payload-equal modulo JSON key order and id. Raw response sizes are recorded for context only.",
+    "New-process cold start excludes OS file-cache coldness (one excluded warm-up per server and warmed dependencies); Node.js startup and module loading are included in Node's measured initialize time.",
+    "Only one Windows 11 x64 machine, one Node v26.13.0/Node oracle 2.36.0 and one Rust release binary were tested; no repeated multi-run variance beyond the measured samples is reported.",
+    "Raw newline-delimited JSON-RPC client code is used for both servers, so MCP SDK client overhead is excluded; both include their own server-side SDK/framework costs.",
+    "Memory is the OS private/working-set snapshot of the server process only, not the full daemon/worker process tree or GPU memory; no target threshold is applied.",
+    "No complete Phase 10 release gate, mixed-tool differential performance matrix, GUI baseline, or full Node-vs-Rust comparable mock-bridge benchmark exists yet."
+  ]
+}

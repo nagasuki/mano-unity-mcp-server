@@ -31,7 +31,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs/profiler frame data, physics/particles, audio/globals, URP lighting rig with before/after audit, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas, core utilities, shader inventory/properties, advanced-tool gateway, execute-menu-item, object-reference assignment, PlayerPrefs delete-all, decoded game capture, memory/agent/preview metadata and ProBuilder (14/14), Shader Graph (14/14), Input System (8/8), MPPM (10/10), terrain details/holes/grid (7/7) and package-manager operations (5/5) verified (452 assertions across listed smokes); 172 advanced tools plus 8 additive Mano management tools promoted (`verified` 300); UMA/Amplify/VFX, debugger-event, memory-snapshot, Hub-backed and GUI-only capture families remain pending |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); package search/add/remove verified with domain-reload polling (11 assertions); Play Mode play/pause/stop and latest-frame profiler readback verified (25 assertions); other targets/variants, interactive input, PlayMode step/long-running, package failures, multiplayer and test pagination/cancellation pending |
 | 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build/bench, release packaging and optional VS Code companion are implemented; companion passes 23 mocked-host assertions and a 21-assertion VSIX package/isolated-install/list/uninstall smoke; packaging+installer passes 77+50 assertions (installer/VSIX in manifest, clean versioned install without Node, manifest-listed VSIX auto-staging, upgrade/rollback, uninstall preserving unrelated files, hash/unowned guards); automatic UPM/VSIX installation and live extension-host activation remain pending |
-| 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness (mock legacy + 5 ms-poll queue, optional warm batch-gpu worker reads) verified with 41 assertions; a 19-assertion real-worker matrix adds idle daemon private memory, batch-gpu/batch-cpu cold starts, 1080p preview latency, 50 warmed captures and process/private memory; Node oracle, GUI/batch-vs-GUI RAM, fuller memory/queue matrix and release gate pending |
+| 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness (mock legacy + 5 ms-poll queue, optional warm batch-gpu worker reads) verified with 41 assertions; a 19-assertion real-worker matrix adds idle daemon private memory, batch-gpu/batch-cpu cold starts, 1080p preview latency, 50 warmed captures and process/private memory; a 17-assertion protocol baseline compares pinned Node oracle vs Rust MCP stdio (initialize P95 44.468 vs 496.443 ms, ping P95 0.152 vs 0.466 ms, tools/list P95 1.575 vs 1.417 ms for 89 vs 80 tools, private memory 4.723 vs 51.348 MiB after initialize); full Node mock-bridge/tool-call baseline, GUI/batch-vs-GUI RAM, fuller memory/queue matrix and release gate pending |
 
 ## Phase 0 — Fork, baseline, license and inventory
 
@@ -1772,9 +1772,31 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
     452.379 ms vs ≤2 s; max one worker default confirmed. Not a full release
     gate. Details and remaining measurements: `docs/BENCHMARK.md`; decision
     D-026.
-- Still pending for Phase 10: complete regression/security suite, Node oracle
-  baseline, normal GUI matrix, repeated-run startup/capture distributions, cold
-  daemon+worker timing, adapter/GPU/CPU memory and queue-wait separation,
-  batch-vs-GUI RAM comparison, project switch/compile/import/build/multiplayer
-  benchmarks, target evaluation, release gate, immutable paired version/tag
-  (only after gate), notices.
+- Node-vs-Rust MCP stdio protocol baseline (`scripts/bench-mcp-protocol.mjs`) —
+  **17 assertions passed**, evidence
+  `docs/evidence/phase-10/bench-node-rust-mcp.json`. Pinned Node oracle
+  `oracle/node` (upstream v2.36.0, Node v26.13.0) versus Rust
+  `manou mcp serve`, same raw newline-delimited JSON-RPC client. Rust children
+  ran with PATH reduced to System32/Windows and NODE_PATH cleared.
+  - New-process `initialize` (one excluded warm-up each, then 5 samples with
+    alternating order, OS file cache warm): Node P95 496.443 ms, Rust P95
+    44.468 ms (ratio 0.090); 0 errors each.
+  - Warm operations (one initialized process per server, 2 excluded warm-ups,
+    50 measured requests each): ping P95 Node 0.466 ms / Rust 0.152 ms; tools/list
+    P95 Node 1.417 ms / Rust 1.575 ms; 0 errors. Rust returns 89 tools
+    (49,515 response bytes) vs Node 80 (48,015 bytes), so tools/list is not an
+    identical-payload comparison.
+  - Server process private / working set: after initialize Node 51.348 /
+    87.527 MiB vs Rust 4.723 / 12.680 MiB; after warm loops Node 57.961 /
+    93.570 MiB vs Rust 5.574 / 13.680 MiB.
+  - Limits: protocol-only (no Unity tools, mock/HTTP bridge, queue, workers or
+    tool-call behavior); raw client excludes MCP SDK client overhead; Node
+    startup/module load is included; OS file cache warm; single machine. This is
+    not the full Node mock-bridge/tool-call baseline. Details:
+    `docs/BENCHMARK.md`; decision D-027.
+- Still pending for Phase 10: complete regression/security suite, full Node
+  mock-bridge/tool-call baseline, normal GUI matrix, repeated-run
+  startup/capture distributions, cold daemon+worker timing, adapter/GPU/CPU
+  memory and queue-wait separation, batch-vs-GUI RAM comparison, project
+  switch/compile/import/build/multiplayer benchmarks, target evaluation,
+  release gate, immutable paired version/tag (only after gate), notices.
