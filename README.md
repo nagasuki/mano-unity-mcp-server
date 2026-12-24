@@ -119,7 +119,8 @@ npm test
 ```
 
 Add `UNITY_MCP_COMPACT_TOOLS=1` to the server environment for the compact tool listing.
-Set `UNITY_MCP_PRETTY_JSON=1` for human-readable tool JSON. Automatic context injection
+Set `UNITY_MCP_PRETTY_JSON=1` for human-readable tool JSON.
+Set `MANO_DEFAULT_PROJECT=<registered project>` to route calls that omit `_meta.project` (and any port) automatically: the project's open interactive Unity Editor is used when one is live, otherwise a managed headless batch worker is started through the supervisor. Register the project once with `manou project add --path <path>`. Automatic context injection
 is prefixed `PROJECT CONTEXT` and never counts as a tool error.
 
 ## CLI quick reference

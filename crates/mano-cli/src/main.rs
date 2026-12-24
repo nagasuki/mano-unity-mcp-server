@@ -11,7 +11,8 @@ use mano_mock_bridge::{MockBridge, MockMode, MockReply};
 use mano_registry::Registry;
 use mano_supervisor::{IpcClient, ProjectCatalog, ensure_daemon, serve_daemon, try_connect};
 use mano_transport::{
-    Config, inject_player_input, parse_input_steps, parse_settle_ms, same_project, summarize_steps,
+    Config, inject_player_input, instance_matches_project, parse_input_steps, parse_settle_ms,
+    summarize_steps,
 };
 use rmcp::model::ContentBlock;
 use serde_json::{Map, Value, json};
@@ -860,8 +861,34 @@ async fn run_call(args: CallArgs) -> Result<i32, ManoError> {
 
     if let Some(project_name) = &args.project {
         if port.is_none() {
-            // Project-pinned invocation goes through the single shared supervisor:
-            // acquire a lease, receive the verified worker endpoint/token, then call.
+            // Prefer a live interactive Unity Editor for the project (normal mode).
+            // Only when none is open, fall back to a managed headless worker through
+            // the single shared supervisor (lease, verified endpoint/token, call, release).
+            let live_runtime = Runtime::from_env(Arc::clone(&registry))?;
+            let project_path = ProjectCatalog::load_default()
+                .ok()
+                .and_then(|catalog| catalog.get(project_name).map(|record| record.path.clone()));
+            let live = live_runtime.discover_live_instances().await;
+            let matching: Vec<&Value> = live
+                .iter()
+                .filter(|instance| instance.get("managed").and_then(Value::as_bool) != Some(true))
+                .filter(|instance| {
+                    instance_matches_project(instance, project_name, project_path.as_deref())
+                })
+                .collect();
+            let editor_index = matching
+                .iter()
+                .position(|instance| instance.get("isClone").and_then(Value::as_bool) != Some(true))
+                .or_else(|| (!matching.is_empty()).then_some(0));
+            let editor_port = editor_index
+                .and_then(|index| matching.get(index))
+                .and_then(|instance| instance.get("port"))
+                .and_then(Value::as_u64)
+                .and_then(|value| u16::try_from(value).ok());
+            if let Some(editor_port) = editor_port {
+                port = Some(editor_port);
+                runtime_override = Some(live_runtime);
+            } else {
             let mut client = ensure_daemon().await?;
             let acquired = client
                 .request_default("worker.acquire", json!({ "project": project_name }))
@@ -907,6 +934,7 @@ async fn run_call(args: CallArgs) -> Result<i32, ManoError> {
                     return Err(error);
                 }
             }
+            }
         } else {
             let runtime = Runtime::from_env(Arc::clone(&registry))?;
             let catalog = ProjectCatalog::load_default().map_err(ManoError::from)?;
@@ -924,11 +952,7 @@ async fn run_call(args: CallArgs) -> Result<i32, ManoError> {
                     "no live Unity bridge was verified on port {selected_port}; refusing to route project-pinned work"
                 )));
             };
-            let project_identity = json!({
-                "projectPath": project.path,
-                "projectName": project.name,
-            });
-            if !same_project(instance, &project_identity) {
+            if !instance_matches_project(instance, project_name, Some(project.path.as_str())) {
                 return Err(ManoError::Busy(format!(
                     "port {selected_port} belongs to a different Unity project ({}) than catalog project \"{}\"; refusing cross-project routing",
                     instance

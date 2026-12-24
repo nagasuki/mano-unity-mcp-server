@@ -137,6 +137,71 @@ pub fn same_project(info: &Value, selected: &Value) -> bool {
     !info_name.is_empty() && info_name == selected_name
 }
 
+/// Normalizes a Unity project path for identity comparisons across the plugin
+/// (forward slashes, `D:/Game`) and the catalog (`\\?\D:\Game`).
+pub fn normalize_project_path(path: &str) -> String {
+    let mut text = path.trim().replace('/', "\\");
+    if let Some(rest) = text.strip_prefix(r"\\?\") {
+        text = rest.to_string();
+    }
+    while text.len() > 3 && text.ends_with('\\') {
+        text.pop();
+    }
+    text.to_lowercase()
+}
+
+fn project_slug(name: &str) -> String {
+    let mut slug = String::new();
+    let mut pending_separator = false;
+    for ch in name.trim().chars() {
+        if ch.is_alphanumeric() {
+            if pending_separator && !slug.is_empty() {
+                slug.push('-');
+            }
+            pending_separator = false;
+            slug.extend(ch.to_lowercase());
+        } else {
+            pending_separator = true;
+        }
+    }
+    slug
+}
+
+/// True when a live bridge instance belongs to the named project. Paths win
+/// when both sides provide one; otherwise normalized display names and folder
+/// names ("Monster Delicious" vs "monster-delicious") are compared.
+pub fn instance_matches_project(
+    instance: &Value,
+    project_name: &str,
+    project_path: Option<&str>,
+) -> bool {
+    let instance_path = instance
+        .get("projectPath")
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    if let Some(expected_path) = project_path.filter(|path| !path.trim().is_empty())
+        && !instance_path.trim().is_empty()
+        && normalize_project_path(instance_path) == normalize_project_path(expected_path)
+    {
+        return true;
+    }
+    let instance_name = instance
+        .get("projectName")
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    let instance_slug = project_slug(instance_name);
+    if !instance_slug.is_empty() && instance_slug == project_slug(project_name) {
+        return true;
+    }
+    project_path.is_some_and(|path| {
+        let folder = path
+            .trim_end_matches(['/', '\\'])
+            .rsplit(['/', '\\'])
+            .find(|part| !part.is_empty());
+        folder.is_some_and(|folder| !instance_slug.is_empty() && project_slug(folder) == instance_slug)
+    })
+}
+
 pub async fn probe_instance(
     client: &BridgeClient,
     host: &str,

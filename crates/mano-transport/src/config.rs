@@ -36,6 +36,10 @@ pub struct Config {
     /// Optional launch token for a managed worker bridge. Supplied from
     /// `MANO_WORKER_TOKEN` by the supervisor (never logged or printed).
     pub worker_token: Option<String>,
+    /// Registered project used automatically by MCP calls that do not pass
+    /// `_meta.project` or a port. An open interactive Editor for the project is
+    /// preferred; otherwise the supervisor starts a managed headless worker.
+    pub default_project: Option<String>,
 }
 
 impl std::fmt::Debug for Config {
@@ -129,6 +133,9 @@ impl Config {
             compact_tools: env_string("UNITY_MCP_COMPACT_TOOLS").as_deref() == Some("1"),
             pretty_json: env_string("UNITY_MCP_PRETTY_JSON").as_deref() == Some("1"),
             worker_token: env_string("MANO_WORKER_TOKEN"),
+            default_project: env_string("MANO_DEFAULT_PROJECT")
+                .map(|value| value.trim().to_string())
+                .filter(|value| !value.is_empty()),
         }
     }
 

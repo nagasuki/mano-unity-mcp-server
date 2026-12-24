@@ -7,9 +7,10 @@ use base64::Engine as _;
 
 use mano_contracts::ManoError;
 use mano_registry::{first_sentence, strip_schema_descriptions};
-use mano_supervisor::{IpcClient, ensure_daemon};
+use mano_supervisor::{IpcClient, ProjectCatalog, ensure_daemon};
 use mano_transport::{
-    PlayerInputStep, inject_player_input, parse_input_steps, parse_settle_ms, summarize_steps,
+    PlayerInputStep, inject_player_input, instance_matches_project, parse_input_steps,
+    parse_settle_ms, summarize_steps,
 };
 use rmcp::model::{
     CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, Implementation,
@@ -25,7 +26,7 @@ use tracing::warn;
 use crate::executor::Runtime;
 use crate::response::{ToolResponse, check_resource_response_bytes};
 
-const SERVER_INSTRUCTIONS: &str = "IMPORTANT: Always use the MCP tools provided by this server (unity_* / mano_*) to interact with Unity. NEVER call the Unity HTTP bridge directly (e.g. http://127.0.0.1:7890/api/...). The bridge is an internal communication layer between this MCP server and the Unity Editor plugin. Direct HTTP calls bypass the multi-agent queue, agent tracking, and safety mechanisms. Use the unity_* MCP tools for all Unity operations — they handle queuing, retries, and agent identity automatically. MULTI-INSTANCE: This MCP server supports multiple Unity Editor instances running simultaneously. On your first tool call, instances are auto-discovered. If multiple instances are found, you MUST ask the user which instance to work with and call unity_select_instance before proceeding. Use unity_list_instances to see all available instances at any time. HEADLESS PROJECT ROUTING: For a project registered with `manou project add --path ...`, pass `_meta.project` with the project name to any Unity tool call. The server then acquires a lease from the shared user-scoped supervisor, starts a managed Unity batch worker headlessly if needed, routes the call to that worker, and releases the lease. This requires no interactive Unity Editor window. Do not combine `_meta.project` with `_meta.port` or a top-level `port` argument, and do not call unity_select_instance for project-routed calls. Without `_meta.project`, the original instance-selection behavior remains. The same `_meta.project` lease routing also applies to MCP resources/list and resources/read, so project context documents can be read without a GUI editor.";
+const SERVER_INSTRUCTIONS: &str = "IMPORTANT: Always use the MCP tools provided by this server (unity_* / mano_*) to interact with Unity. NEVER call the Unity HTTP bridge directly (e.g. http://127.0.0.1:7890/api/...). The bridge is an internal communication layer between this MCP server and the Unity Editor plugin. Direct HTTP calls bypass the multi-agent queue, agent tracking, and safety mechanisms. Use the unity_* MCP tools for all Unity operations — they handle queuing, retries, and agent identity automatically. MULTI-INSTANCE: This MCP server supports multiple Unity Editor instances running simultaneously. On your first tool call, instances are auto-discovered. If multiple instances are found, you MUST ask the user which instance to work with and call unity_select_instance before proceeding. Use unity_list_instances to see all available instances at any time. HEADLESS PROJECT ROUTING: For a project registered with `manou project add --path ...`, pass `_meta.project` with the project name to any Unity tool call. The server then acquires a lease from the shared user-scoped supervisor, starts a managed Unity batch worker headlessly if needed, routes the call to that worker, and releases the lease. This requires no interactive Unity Editor window. Do not combine `_meta.project` with `_meta.port` or a top-level `port` argument, and do not call unity_select_instance for project-routed calls. Without `_meta.project`, the original instance-selection behavior remains. DEFAULT PROJECT: When the server is started with MANO_DEFAULT_PROJECT=<registered project>, tool and resource calls without `_meta.project` and without an explicit port automatically use that project's running interactive Unity Editor when one is open, and otherwise acquire or start a managed headless worker for that project. Treat that automatic route as already selected; do not call unity_select_instance for it. The same `_meta.project` lease routing also applies to MCP resources/list and resources/read, so project context documents can be read without a GUI editor.";
 
 /// rmcp adapter around the native tool executor. All tool/route behavior lives
 /// in `Runtime`; this type only translates MCP request/response models and
@@ -42,6 +43,28 @@ impl ManoMcpServer {
 
     pub fn runtime(&self) -> &Arc<Runtime> {
         &self.runtime
+    }
+
+    /// Port of a live interactive Unity Editor running the named project, or
+    /// `None` when only a managed headless worker (or nothing) is available.
+    async fn interactive_editor_port(&self, project: &str) -> Option<u16> {
+        let project_path = ProjectCatalog::load_default()
+            .ok()
+            .and_then(|catalog| catalog.get(project).map(|record| record.path.clone()));
+        let instances = self.runtime.discover_live_instances().await;
+        let matching: Vec<&Value> = instances
+            .iter()
+            .filter(|instance| instance.get("managed").and_then(Value::as_bool) != Some(true))
+            .filter(|instance| instance_matches_project(instance, project, project_path.as_deref()))
+            .collect();
+        let chosen = matching
+            .iter()
+            .find(|instance| instance.get("isClone").and_then(Value::as_bool) != Some(true))
+            .or_else(|| matching.first())?;
+        chosen
+            .get("port")
+            .and_then(Value::as_u64)
+            .and_then(|port| u16::try_from(port).ok())
     }
 
     fn tools(&self) -> Vec<Tool> {
@@ -1485,6 +1508,21 @@ impl ServerHandler for ManoMcpServer {
             .and_then(|map| map.get("project"))
             .and_then(Value::as_str)
             .map(str::to_owned);
+        let explicit_port = request
+            .arguments
+            .as_ref()
+            .and_then(|arguments| arguments.get("port"))
+            .is_some_and(|value| !value.is_null())
+            || meta
+                .as_ref()
+                .and_then(|map| map.get("port"))
+                .is_some_and(|value| !value.is_null());
+        let default_project = self
+            .runtime
+            .config
+            .default_project
+            .as_deref()
+            .filter(|_| project.is_none() && !explicit_port && project_routing_applies(&request.name));
         let response = if let Some(project) = project {
             if request.name == "unity_select_instance" {
                 ToolResponse::error_text(
@@ -1529,6 +1567,35 @@ impl ServerHandler for ManoMcpServer {
                     }
                 }
             }
+        } else if let Some(project) = default_project {
+            match self.interactive_editor_port(project).await {
+                Some(port) => {
+                    let mut interactive_meta = meta.unwrap_or_default();
+                    interactive_meta.remove("project");
+                    interactive_meta.insert("port".into(), Value::from(port));
+                    self.runtime
+                        .call_tool(
+                            &request.name,
+                            request.arguments,
+                            Some(interactive_meta),
+                            Some(&context.ct),
+                        )
+                        .await
+                }
+                None => match self
+                    .call_project_pinned(
+                        &request.name,
+                        request.arguments,
+                        meta.unwrap_or_default(),
+                        project,
+                        &context,
+                    )
+                    .await
+                {
+                    Ok(response) => response,
+                    Err(error) => ToolResponse::error_text(error.to_string()),
+                },
+            }
         } else {
             self.runtime
                 .call_tool(&request.name, request.arguments, meta, Some(&context.ct))
@@ -1558,12 +1625,18 @@ impl ServerHandler for ManoMcpServer {
             .map(str::trim)
             .filter(|project| !project.is_empty())
             .map(str::to_owned);
+        let explicit_port = meta
+            .as_ref()
+            .and_then(|map| map.get("port"))
+            .is_some_and(|value| !value.is_null());
+        let default_project = self
+            .runtime
+            .config
+            .default_project
+            .as_deref()
+            .filter(|_| project.is_none() && !explicit_port);
         let categories = if let Some(project) = project {
-            if meta
-                .as_ref()
-                .and_then(|map| map.get("port"))
-                .is_some_and(|value| !value.is_null())
-            {
+            if explicit_port {
                 return Ok(ListResourcesResult::with_all_items(Vec::new()));
             }
             match self
@@ -1578,6 +1651,28 @@ impl ServerHandler for ManoMcpServer {
                     result
                 }
                 Err(error) => Err(error),
+            }
+        } else if let Some(project) = default_project {
+            if let Some(port) = self.interactive_editor_port(project).await {
+                let mut pinned = meta.clone().unwrap_or_default();
+                pinned.insert("port".into(), Value::from(port));
+                self.runtime
+                    .list_context_categories(Some(&pinned), Some(&context.ct))
+                    .await
+            } else {
+                match self
+                    .acquire_project_worker_runtime(project, meta.as_ref())
+                    .await
+                {
+                    Ok((mut client, lease_id, runtime, runtime_meta)) => {
+                        let result = runtime
+                            .list_context_categories(Some(&runtime_meta), Some(&context.ct))
+                            .await;
+                        Self::release_project_worker(&mut client, &lease_id).await;
+                        result
+                    }
+                    Err(error) => Err(error),
+                }
             }
         } else {
             self.runtime
@@ -1630,12 +1725,18 @@ impl ServerHandler for ManoMcpServer {
             .map(str::trim)
             .filter(|project| !project.is_empty())
             .map(str::to_owned);
+        let explicit_port = meta
+            .as_ref()
+            .and_then(|map| map.get("port"))
+            .is_some_and(|value| !value.is_null());
+        let default_project = self
+            .runtime
+            .config
+            .default_project
+            .as_deref()
+            .filter(|_| project.is_none() && !explicit_port);
         let text = if let Some(project) = project {
-            if meta
-                .as_ref()
-                .and_then(|map| map.get("port"))
-                .is_some_and(|value| !value.is_null())
-            {
+            if explicit_port {
                 return Err(McpError::internal_error(
                     "MCP _meta.project cannot be combined with an explicit port override for resource requests."
                         .to_string(),
@@ -1651,6 +1752,25 @@ impl ServerHandler for ManoMcpServer {
                 .await;
             Self::release_project_worker(&mut client, &lease_id).await;
             result.map_err(|error| McpError::internal_error(error.to_string(), None))?
+        } else if let Some(project) = default_project {
+            if let Some(port) = self.interactive_editor_port(project).await {
+                let mut pinned = meta.clone().unwrap_or_default();
+                pinned.insert("port".into(), Value::from(port));
+                self.runtime
+                    .read_context_category(Some(&pinned), &category, Some(&context.ct))
+                    .await
+                    .map_err(|error| McpError::internal_error(error.to_string(), None))?
+            } else {
+                let (mut client, lease_id, runtime, runtime_meta) = self
+                    .acquire_project_worker_runtime(project, meta.as_ref())
+                    .await
+                    .map_err(|error| McpError::internal_error(error.to_string(), None))?;
+                let result = runtime
+                    .read_context_category(Some(&runtime_meta), &category, Some(&context.ct))
+                    .await;
+                Self::release_project_worker(&mut client, &lease_id).await;
+                result.map_err(|error| McpError::internal_error(error.to_string(), None))?
+            }
         } else {
             self.runtime
                 .read_context_category(meta.as_ref(), &category, Some(&context.ct))
@@ -1759,5 +1879,33 @@ mod tests {
         assert!(decode_uri_component("%ZZ").is_err());
         assert!(decode_uri_component("%").is_err());
         assert!(decode_uri_component("%FF").is_err());
+    }
+
+    #[test]
+    fn project_matching_handles_bridge_catalog_path_and_name_forms() {
+        let instance = json!({
+            "projectName": "Monster Delicious",
+            "projectPath": "D:/ProjectUnity/monster-delicious"
+        });
+        assert!(instance_matches_project(
+            &instance,
+            "monster-delicious",
+            Some(r"\\?\D:\ProjectUnity\monster-delicious")
+        ));
+        assert!(instance_matches_project(&instance, "Monster Delicious", None));
+        assert!(!instance_matches_project(
+            &instance,
+            "sundyz-focus",
+            Some(r"\\?\D:\ProjectUnity\sundyz-focus")
+        ));
+        let other = json!({
+            "projectName": "Focus with Sundyz!",
+            "projectPath": "D:/ProjectUnity/sundyz-focus"
+        });
+        assert!(!instance_matches_project(
+            &other,
+            "monster-delicious",
+            Some(r"\\?\D:\ProjectUnity\monster-delicious")
+        ));
     }
 }

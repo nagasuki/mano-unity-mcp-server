@@ -23,6 +23,7 @@
 | `UNITY_MCP_DEBUG` | unset | Set to `1` for diagnostic logging; 5 MiB rotation threshold, one previous generation and 64 KiB entries. [Behavior and limits](debug-logging.md) |
 | `UNITY_MCP_PRETTY_JSON` | unset | Set to `1` to pretty-print tool responses (default is compact JSON — 20-50% fewer tokens) |
 | `UNITY_MCP_COMPACT_TOOLS` | unset | Set to `1` for a smaller tool registry: keeps all 80 exposed tools and schema structure, drops per-parameter prose. For clients with registry size limits. |
+| `MANO_DEFAULT_PROJECT` | unset | Registered project name used by `manou mcp serve` when a tool or resource call has no `_meta.project` and no explicit port. If an interactive Unity Editor for that project is live, normal Editor routing is used; otherwise the shared supervisor acquires or starts a managed headless worker for the project. The `manou call --project` CLI follows the same preference. |
 
 The Unity plugin also has its own settings accessible via the Dashboard (`Window > AB Unity MCP > Dashboard`) for port, auto-start, and per-category feature toggles.
 
