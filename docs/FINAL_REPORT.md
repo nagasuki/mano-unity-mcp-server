@@ -134,6 +134,7 @@ contract tests are not counted as native success.
 | UPM package operations | **16** | `docs/evidence/phase-8/package-operations-smoke.json` |
 | Test CLI (list/run/job/pagination) | **30** | `docs/evidence/phase-8/test-cli-smoke.json` |
 | Test cancellation / clearStuck / recovery | **10** | `docs/evidence/phase-8/test-cancel-smoke.json` |
+| EditMode test filters (assembly/category/testNames) | **13** | `docs/evidence/phase-8/test-filters-smoke.json` |
 | Build CLI (variants + failure path) | **33** | `docs/evidence/phase-9/build-cli-smoke.json` |
 | Packaging smoke (D-051 package, post-D-050) | **77** | `docs/evidence/phase-9/packaging-smoke.json` |
 | Server installer smoke (D-051 package) | **58** | `docs/evidence/phase-9/installer-smoke.json` |
@@ -221,9 +222,11 @@ flake did not recur on D-051 but remains a residual risk.
    need an approved install adapter (or legacy Hub CLI) with native tests.
    Interactive player input/control is implemented and verified (D-047).
 4. Implement remaining feasible Phase 8 items: Play Mode step/long-running
-   jobs, real multiplayer/MPPM workflows, retention eviction/expiry and
-   remaining filter types, forced build abort/timeout, additional targets/cache,
-   package version-conflict/downgrade/duplicate/offline paths.
+   jobs, real multiplayer/MPPM workflows, retention eviction/expiry, forced
+   build abort/timeout, additional targets/cache, package
+   version-conflict/downgrade/duplicate/offline paths. EditMode assembly,
+   category and exact testNames filters are verified (D-053, 13 assertions;
+   class/group alias already covered by test CLI smoke).
 5. Complete Phase 10: full Node mock-bridge/tool-call baseline, comparable
    GUI and batch-vs-GUI RAM measurements, fuller queue/memory separation,
    repeated startup/capture distributions, project-switch/compile/import/build/

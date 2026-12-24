@@ -1126,6 +1126,36 @@ tests or benchmarks. Statuses are explicit.
   disposable under `.work`. Windows 11 x64 / Unity CLI 1.0.1 only.
 - D-051 package predates this code and must be rebuilt before final artifacts.
 
+## D-053 — EditMode test filters by assembly, category and exact testNames verified
+- Status: verification-only progress (2026-12-24), no matrix/tool changes.
+  Gate remains BLOCKED.
+- `scripts/headless-test-filters-smoke.mjs` created a temporary Editor test
+  assembly (`Assets/ManoFilterSmoke/EditMode/ManoFilterSmoke.Editor.asmdef`,
+  `optionalUnityReferences: ["TestAssemblies"]`, no duplicate explicit
+  TestRunner references) with two tests, one `[Category("ManoFilterCategoryA")]`.
+- **13 assertions passed** on a fresh managed batch-gpu worker:
+  - worker READY after compiling the temporary assembly; test list discovers
+    both tests;
+  - `--assembly ManoFilterSmoke.Editor` selects exactly 2 tests (2 passed);
+  - `--assembly ... --category ManoFilterCategoryA` selects exactly 1
+    categorized test;
+  - `--assembly ... --name ManoFilterSmokeTests.UnCategorizedTestPasses`
+    selects exactly 1 exact test;
+  - temporary test assembly removed and verified gone (cleanup after daemon
+    stop in `finally`).
+- Note: first attempt failed correctly at worker startup because explicitly
+  listing `UnityEngine.TestRunner`/`UnityEditor.TestRunner` alongside
+  `optionalUnityReferences: TestAssemblies` caused duplicate-reference
+  compile errors; the fixture was corrected by using the TestAssemblies marker
+  only, and the rerun passed all 13 assertions. The temporary files were
+  cleaned after both runs.
+- Remaining test gap: history retention eviction (128 jobs/32 MiB) and
+  30-minute expiry are still unverified; only `historyRetention` metadata was
+  previously observed in pagination evidence. Class/group alias filter was
+  already covered by `docs/evidence/phase-8/test-cli-smoke.json`. PlayMode
+  filter combinations were not repeated.
+- Evidence: `docs/evidence/phase-8/test-filters-smoke.json`.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "phase": 8,
+  "component": "test-filters-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "EditMode batch-gpu managed worker",
+    "frontend": "manou test list/run --json",
+    "temporaryAssembly": "ManoFilterSmoke.Editor"
+  },
+  "assertions": [
+    "project registered",
+    "managed batch-gpu worker is READY with temporary test assembly compiled",
+    "temporary categorized test assembly is discovered",
+    "assembly-filtered run succeeds",
+    "assembly filter selects both temporary tests",
+    "assembly-filtered result contains both test full names",
+    "category-filtered run succeeds",
+    "category filter selects exactly one categorized test",
+    "category-filtered result contains only the categorized test",
+    "full-test-name-filtered run succeeds",
+    "testNames filter selects exactly one exact test",
+    "testNames result contains only the requested test",
+    "temporary filter test assembly was removed after runs"
+  ],
+  "assertionsPassed": 13,
+  "results": {
+    "listed": {
+      "totalTests": 2,
+      "names": [
+        "ManoFilterSmokeTests.CategoryFilteredTestPasses",
+        "ManoFilterSmokeTests.UnCategorizedTestPasses"
+      ]
+    },
+    "assemblyFilter": {
+      "summary": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "duration": 0.09
+      },
+      "tests": [
+        "ManoFilterSmokeTests.CategoryFilteredTestPasses",
+        "ManoFilterSmokeTests.UnCategorizedTestPasses"
+      ]
+    },
+    "categoryFilter": {
+      "category": "ManoFilterCategoryA",
+      "summary": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "duration": 0.01
+      },
+      "tests": [
+        "ManoFilterSmokeTests.CategoryFilteredTestPasses"
+      ]
+    },
+    "testNamesFilter": {
+      "requested": "ManoFilterSmokeTests.UnCategorizedTestPasses",
+      "summary": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "duration": 0
+      },
+      "tests": [
+        "ManoFilterSmokeTests.UnCategorizedTestPasses"
+      ]
+    }
+  },
+  "knownLimitations": [
+    "Filter smoke covers EditMode test assembly, category and exact testNames filters; the class/group alias filter is covered separately by docs/evidence/phase-8/test-cli-smoke.json. PlayMode filtering was not repeated here.",
+    "The temporary assembly has only two tests and is removed after the smoke; results are not a broad test-selection performance claim.",
+    "Native Unity test history retention eviction/expiry remains unverified; only historyRetention metadata was previously observed in pagination evidence."
+  ]
+}

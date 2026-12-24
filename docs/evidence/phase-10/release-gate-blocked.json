@@ -105,8 +105,8 @@
     }
   ],
   "pendingNonMatrixGaps": [
-    "Phase 8: Play Mode step/long-running jobs; real multiplayer/MPPM workflows; test retention eviction/expiry and remaining filter types; forced build abort/timeout, additional targets and build caching; package conflict/downgrade/duplicate/offline paths. Interactive windowed-player keyboard input is verified (D-047); test cancellation/clearStuck and recovery are verified (D-046).",
-    "Phase 9: interactive windowed-player input is verified (D-047). Packaging smoke (77), installer smoke (58) and embedded-plugin installer smoke (39) were rerun at server 3f410b0/plugin c199d8e.",
+    "Phase 8: Play Mode step/long-running jobs; real multiplayer/MPPM workflows; test retention eviction/expiry (assembly/category/exact testNames filters verified D-053; class/group alias in CLI smoke); forced build abort/timeout, additional targets and build caching; package conflict/downgrade/duplicate/offline paths. Interactive windowed-player keyboard input is verified (D-047); test cancellation/clearStuck and recovery are verified (D-046).",
+    "Phase 9: interactive windowed-player input is verified (D-047); Hub read-only tools and set_install_path fallback verified (D-050/D-052). Packaging smoke (77), installer smoke (58) and embedded-plugin installer smoke (39) passed on the first attempt for the D-051 package at server f5f0b9b/plugin feae0b3, which predates D-052 and needs rebuild. Test filters verified D-053 (13 assertions); test history retention eviction/expiry remains unverified.",
     "Phase 10: full Node mock-bridge/tool-call baseline; comparable GUI-mode and batch-vs-GUI RAM matrices; fuller queue-wait/adapter/GPU/CPU benchmark separation; repeated startup/capture distributions; project switch/compile/import/build/multiplayer benchmarks; target evaluation.",
     "Regression/security: complete cross-suite regression and plugin/Unity reruns on final artifacts; coverage-guided fuzzing/ASAN/soak; npm dev tooling/Unity package/OS dependency audits; release version/tag and notices only after gate passes."
   ],
@@ -131,7 +131,8 @@
     "docs/evidence/phase-7/unity-hub-location.json (Hub 4.0.4 MSIX + standalone Unity CLI v1.0.1 located; legacy CLI incompatibility recorded)",
     "docs/evidence/phase-7/hub-standalone-cli-fallback.json (27 assertions, D-050/D-052: Hub CLI fallback read-only + isolated set_install_path, unadapted install guards)",
     "docs/evidence/phase-10/rust-checks-hub-cli-fallback.json (91/91 tests, fmt/clippy/release, D-050)",
-    "docs/evidence/phase-10/rust-checks-hub-set-install-path.json (91/91 tests, fmt/clippy/release, D-052)"
+    "docs/evidence/phase-10/rust-checks-hub-set-install-path.json (91/91 tests, fmt/clippy/release, D-052)",
+    "docs/evidence/phase-8/test-filters-smoke.json (13 assertions: EditMode assembly/category/exact testNames filters, temporary test assembly cleanup; D-053)"
   ],
   "scopeDecisions": {
     "userDecisionsDate": "2026-12-24",
