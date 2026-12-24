@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "phase": 8,
+  "component": "test-cancel-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "workerMode": "batch-gpu managed worker, warm policy",
+    "testFramework": "Unity Test Framework 1.8.0",
+    "frontend": "manou call unity_testing_* through the native Rust tool route",
+    "temporaryFixture": "Assets/ManoHeadlessTests/EditMode/ManoSlowCancelTests.cs"
+  },
+  "assertions": [
+    "managed batch-gpu worker is READY after compiling the temporary slow test",
+    "slow UnityTest is discovered in EditMode test list",
+    "slow test run is accepted with a jobId",
+    "second test run while slow job is active is refused with the active jobId",
+    "clearStuck force-clears the active slow job",
+    "clearStuck reports cancellationRequested and nativeRunMayContinue booleans",
+    "force-cleared job is reported failed with Force-cleared reason",
+    "a normal test job is accepted after clearStuck recovery",
+    "normal EditMode test succeeds after clearStuck recovery",
+    "worker remains READY after cancellation and recovery"
+  ],
+  "assertionsPassed": 10,
+  "results": {
+    "slowJobId": "a52b736fd752",
+    "conflict": {
+      "error": "A test run is already in progress",
+      "currentJobIdMatched": true
+    },
+    "clearStuck": {
+      "returnedJobId": "a52b736fd752",
+      "cancellationRequested": true,
+      "cancellationError": null,
+      "nativeRunMayContinue": true
+    },
+    "clearedJob": {
+      "status": "failed",
+      "errorMessage": "Force-cleared by user"
+    },
+    "recoveryJob": {
+      "jobId": "91e4822fb837",
+      "status": "succeeded",
+      "summary": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "duration": 0.25
+      }
+    }
+  },
+  "limitations": [
+    "A temporary EditMode [UnityTest] that yields for 12 seconds was added to the disposable fixture for this check and removed in cleanup; it is not part of the permanent test fixtures.",
+    "clearStuck force-clears MCP job state and requests native cancellation; the response's nativeRunMayContinue/cancellationRequested values are recorded as observed. A normal recovery job was required to succeed within the polling window.",
+    "Only one active-job conflict, one clearStuck and one recovery run were tested on Windows 11 x64 / Unity 6000.6.0f1 / batch-gpu. Long-running job timeout semantics, multiple stacked runs and native cancellation failures remain unverified."
+  ],
+  "steps": [
+    {
+      "tool": "unity_testing_run_tests",
+      "ms": 2589,
+      "exitCode": 0,
+      "isError": false,
+      "textBytes": 550
+    },
+    {
+      "tool": "unity_testing_run_tests",
+      "ms": 558,
+      "exitCode": 1,
+      "isError": true,
+      "textBytes": 168
+    },
+    {
+      "tool": "unity_testing_run_tests",
+      "ms": 401,
+      "exitCode": 0,
+      "isError": false,
+      "textBytes": 182
+    },
+    {
+      "tool": "unity_testing_get_job",
+      "ms": 318,
+      "exitCode": 1,
+      "isError": true,
+      "textBytes": 540
+    },
+    {
+      "tool": "unity_testing_run_tests",
+      "ms": 2532,
+      "exitCode": 0,
+      "isError": false,
+      "textBytes": 517
+    },
+    {
+      "tool": "unity_testing_get_job",
+      "ms": 218,
+      "exitCode": 0,
+      "isError": false,
+      "textBytes": 517
+    }
+  ]
+}

@@ -48,10 +48,11 @@ native success-path verification.
 These remain open even after the matrix is fully accounted for:
 
 - **Phase 8 execution:** interactive player input/control; Play Mode
-  step/long-running jobs; real multiplayer/MPPM workflows; test cancellation/
-  `clearStuck`, retention eviction/expiry and remaining filter types; forced
-  build abort/timeout, additional build targets, build caching; package
-  version-conflict/downgrade/duplicate/offline paths.
+  step/long-running jobs; real multiplayer/MPPM workflows; test retention
+  eviction/expiry and remaining filter types; forced build abort/timeout,
+  additional build targets, build caching; package
+  version-conflict/downgrade/duplicate/offline paths. (Test cancellation/
+  `clearStuck` and recovery are verified in D-046.)
 - **Phase 9 workbench:** interactive player input/control. Packaging smoke
   (77), installer smoke (58) and embedded-plugin installer smoke (39) were
   rerun at server `3f410b0`/plugin `c199d8e` (D-044/D-045).

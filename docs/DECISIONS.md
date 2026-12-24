@@ -891,6 +891,27 @@ tests or benchmarks. Statuses are explicit.
   publish to the Marketplace. Package bytes remain non-reproducible (D-044).
   Phase 10 gate remains BLOCKED (304 verified / 58 blocked plus gaps).
 
+## D-046 — Test-runner active-job refusal, clearStuck and recovery verified
+- Status: implemented and verified (2026-12-24); no product code changes.
+- Added `scripts/headless-test-cancel-smoke.mjs` and evidence
+  `docs/evidence/phase-8/test-cancel-smoke.json` (**10 assertions passed**).
+  A temporary EditMode `[UnityTest]` yielding 12s was added to the disposable
+  fixture, compiled on a fresh batch-gpu worker, and started via
+  `unity_testing_run_tests`.
+- Results: a second run while active was refused with "A test run is already in
+  progress" and the active jobId; `clearStuck:true` returned success with
+  matching `clearedJobId`, `cancellationRequested:true`, `cancellationError:null`
+  and `nativeRunMayContinue:true`; `unity_testing_get_job` reported status
+  `failed` with "Force-cleared by user"; a subsequent normal EditMode test
+  (HeadlessAuthoringTests) was accepted and succeeded (1 passed), with worker
+  READY after recovery.
+- Temporary fixture file and `.meta` were removed in cleanup (verified absent).
+  Limits: one slow job, one clearStuck, one recovery run on Windows 11 x64 /
+  Unity 6000.6.0f1 / batch-gpu. `nativeRunMayContinue` remained true; native
+  cancellation completion is inferred from recovery acceptance. Long-running
+  timeout/multi-run semantics remain unverified. Gate remains BLOCKED
+  (304 verified / 58 blocked plus remaining non-matrix gaps).
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

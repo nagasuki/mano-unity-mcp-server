@@ -80,7 +80,7 @@
     }
   ],
   "pendingNonMatrixGaps": [
-    "Phase 8: interactive player input/control; Play Mode step/long-running jobs; real multiplayer/MPPM workflows; test cancellation/clearStuck, retention eviction/expiry and remaining filter types; forced build abort/timeout, additional targets and build caching; package conflict/downgrade/duplicate/offline paths.",
+    "Phase 8: interactive player input/control; Play Mode step/long-running jobs; real multiplayer/MPPM workflows; test retention eviction/expiry and remaining filter types; forced build abort/timeout, additional targets and build caching; package conflict/downgrade/duplicate/offline paths. Test cancellation/clearStuck and recovery are verified (D-046).",
     "Phase 9: interactive player input/control. Packaging smoke (77), installer smoke (58) and embedded-plugin installer smoke (39) were rerun at server 3f410b0/plugin c199d8e.",
     "Phase 10: full Node mock-bridge/tool-call baseline; comparable GUI-mode and batch-vs-GUI RAM matrices; fuller queue-wait/adapter/GPU/CPU benchmark separation; repeated startup/capture distributions; project switch/compile/import/build/multiplayer benchmarks; target evaluation.",
     "Regression/security: complete cross-suite regression and plugin/Unity reruns on final artifacts; coverage-guided fuzzing/ASAN/soak; npm dev tooling/Unity package/OS dependency audits; release version/tag and notices only after gate passes."
@@ -98,7 +98,8 @@
     "docs/evidence/phase-9/packaging-smoke.json (77 assertions at server 3f410b0 / plugin c199d8e; development package)",
     "docs/evidence/phase-9/installer-smoke.json (58 assertions on the fresh package)",
     "docs/evidence/phase-9/installer-unity-plugin-smoke.json (39 assertions on the fresh package)",
-    "docs/evidence/phase-8/test-cli-smoke.json (30 assertions)"
+    "docs/evidence/phase-8/test-cli-smoke.json (30 assertions)",
+    "docs/evidence/phase-8/test-cancel-smoke.json (10 assertions: active-run refusal, clearStuck, Force-cleared failure, recovery)"
   ]
 }
 
