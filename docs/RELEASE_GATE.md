@@ -2,12 +2,11 @@
 
 **Gate status: BLOCKED (not passed).** No stable full-parity release claim is
 made. No final release version/tag has been created. Fresh development packages
-were rebuilt after D-050 at server `f5f0b9b` / plugin `feae0b3` (D-051) and
-validated on the first run: packaging-smoke 77 assertions; installer smoke 58;
-embedded-Unity-plugin installer smoke 39. The earlier D-049
+were rebuilt after D-052/D-054 at server `4321b5a` / plugin `feae0b3` (D-055)
+and validated on the first run: packaging-smoke 77 assertions; installer smoke
+58; embedded-Unity-plugin installer smoke 39. The earlier D-049
 post-worker-shutdown `Temp/UnityLockfile` flake did not recur but remains a
-documented residual risk. These D-051 artifacts predate D-052
-(set_install_path fallback) and must be rebuilt. They remain
+documented residual risk. They remain
 `releaseStage:"development-package"` / `releaseEligible:false`, bytes are not
 byte-for-byte reproducible across builds, and no release tag exists.
 
@@ -105,9 +104,8 @@ These remain open even after the matrix is fully accounted for:
 - **Phase 9 workbench:** interactive windowed-player input is verified (D-047)
   and Hub fallback (read-only plus set_install_path) is verified (D-050/D-052).
   Packaging smoke (77), installer smoke (58) and embedded-plugin installer
-  smoke (39) passed on the first run for the post-D-050 development package at
-  server `f5f0b9b`/plugin `feae0b3` (D-051), which predates D-052's
-  set_install_path code and needs a final rebuild. The earlier D-049
+  smoke (39) passed on the first run for the post-D-052/D-054 development
+  package at server `4321b5a`/plugin `feae0b3` (D-055). The earlier D-049
   stale-`Temp/UnityLockfile` flake did not recur; it remains recorded as a
   residual risk, not hidden.
 - **Phase 10 benchmark:** full Node mock-bridge/tool-call baseline (current
@@ -133,14 +131,15 @@ ticket status with a real ticket, MCP stdio routing and additive tools, VS Code
 VSIX packaging/installation and live extension-host activation (D-032), and the
 archived evidence under `docs/evidence/`.
 
-Latest checks: `scripts/check.ps1` — fmt/clippy clean, **89/89 Rust tests**,
-workspace release build (`docs/evidence/phase-10/rust-checks-interactive-input.json`);
-runtime preview smoke 34 assertions refreshed (`docs/evidence/phase-6/runtime-preview-smoke.json`);
-interactive player input smoke 24 assertions (`docs/evidence/phase-6/player-input-smoke.json`).
-Fresh development package D-051 includes the D-047 interactive-player and
-D-050 read-only Hub fallback changes, passed 77/58/39 packaging/installer
-assertions on the first attempt, but predates D-052 (set_install_path fallback)
-and needs a final rebuild. It remains non-release-eligible.
+Latest checks: `scripts/check.ps1` — fmt/clippy clean, **91/91 Rust tests**,
+workspace release build (`docs/evidence/phase-10/rust-checks-hub-set-install-path.json`);
+runtime preview smoke 34 assertions (`docs/evidence/phase-6/runtime-preview-smoke.json`);
+interactive player input smoke 24 assertions (`docs/evidence/phase-6/player-input-smoke.json`);
+test filters 13 assertions (`docs/evidence/phase-8/test-filters-smoke.json`);
+retention cleanup 12 assertions (`docs/evidence/phase-8/test-retention-smoke.json`).
+Fresh development package D-055 includes D-047, D-050/D-052 and D-054 evidence,
+and passed 77/58/39 packaging/installer assertions on the first attempt. It
+remains non-release-eligible.
 
 Security/dependency evidence: `docs/evidence/phase-10/dependency-audit.json`
 (Rust workspace: 212 dependencies, 0 vulnerabilities, 0 warnings) and

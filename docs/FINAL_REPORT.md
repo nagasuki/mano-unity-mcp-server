@@ -29,16 +29,16 @@ claim that every requirement in `Mano_Unity_MCP_Master_Prompt.md` is met.
 >   Verified 308. Gate is still **BLOCKED**; release eligibility false. Where
 >   this update differs from older paragraphs below, this update and
 >   `docs/RELEASE_GATE.md` govern.
-> - A fresh development package was rebuilt after D-050 at server `f5f0b9b` /
->   plugin `feae0b3` and validated on the first run (D-051: packaging 77,
->   installer 58, embedded-plugin installer 39); it predates D-052 and needs
->   rebuild. Still `releaseEligible:false`.
+> - A fresh development package was rebuilt after D-052/D-054 at server
+>   `4321b5a` / plugin `feae0b3` and validated on the first run (D-055:
+>   packaging 77, installer 58, embedded-plugin installer 39). Still
+>   `releaseEligible:false`.
 
 ## 1. Repositories and pinned baselines
 
 | Repository | Local branch / HEAD | Upstream baseline | Local state |
 |---|---|---|---|
-| `D:\ManoUnityMCP\mano-unity-mcp-server` | `mano/development` @ `f5f0b9b` (D-050 commit; report/package follow-up on top) | server v2.36.0 @ `a669788cd367de7f0b7bfd657a66807a9156628a` | clean |
+| `D:\ManoUnityMCP\mano-unity-mcp-server` | `mano/development` @ `4321b5a` (D-054 commit; report/package follow-up on top) | server v2.36.0 @ `a669788cd367de7f0b7bfd657a66807a9156628a` | clean |
 | `D:\ManoUnityMCP\mano-unity-mcp-plugin` | `mano/development` @ `feae0b3` | plugin v2.41.5 @ `44f072f8f27042ce4f1d6642d8db7e5b11762247` | clean |
 
 Both repositories retain an `upstream` remote only; no public fork/`origin` was
@@ -59,11 +59,10 @@ See `docs/RELEASE_GATE.md` and
   tools 2, GUI 9 accepted, instance selection 1, internal `_meta/routes` 1).
 - MCP surface: **91 tools = 80 pinned upstream tools + 11 additive Mano tools**.
 - No stable package version/tag exists. Fresh development packages rebuilt
-  after D-050 were validated at server `f5f0b9b` / plugin `feae0b3` (D-051):
-  packaging smoke 77, installer smoke 58, embedded-plugin installer smoke 39 on
-  the first run. It predates D-052 (set_install_path fallback) and needs
-  rebuild; it remains `releaseEligible:false` and is not byte-for-byte
-  reproducible.
+  after D-052/D-054 were validated at server `4321b5a` / plugin `feae0b3`
+  (D-055): packaging smoke 77, installer smoke 58, embedded-plugin installer
+  smoke 39 on the first run. It remains `releaseEligible:false` and is not
+  byte-for-byte reproducible.
 
 ## 3. Blocking conditions (54 matrix entries)
 
@@ -137,9 +136,9 @@ contract tests are not counted as native success.
 | EditMode test filters (assembly/category/testNames) | **13** | `docs/evidence/phase-8/test-filters-smoke.json` |
 | Test retention cleanup (expiry/count/byte pressure; synthetic jobs) | **12** | `docs/evidence/phase-8/test-retention-smoke.json` |
 | Build CLI (variants + failure path) | **33** | `docs/evidence/phase-9/build-cli-smoke.json` |
-| Packaging smoke (D-051 package, post-D-050) | **77** | `docs/evidence/phase-9/packaging-smoke.json` |
-| Server installer smoke (D-051 package) | **58** | `docs/evidence/phase-9/installer-smoke.json` |
-| Embedded-plugin installer smoke (D-051 package) | **39** | `docs/evidence/phase-9/installer-unity-plugin-smoke.json` |
+| Packaging smoke (D-055 package, post-D-052/D-054) | **77** | `docs/evidence/phase-9/packaging-smoke.json` |
+| Server installer smoke (D-055 package) | **58** | `docs/evidence/phase-9/installer-smoke.json` |
+| Embedded-plugin installer smoke (D-055 package) | **39** | `docs/evidence/phase-9/installer-unity-plugin-smoke.json` |
 | Live VS Code extension host | **10** | `docs/evidence/phase-9/vscode-extension-host-smoke.json` |
 | VS Code VSIX install/list/uninstall | **21** | `docs/evidence/phase-9/vscode-vsix-smoke.json` |
 | Player composed-frame capture | **10** | `docs/evidence/phase-6/player-frame-smoke.json` |
@@ -184,30 +183,29 @@ the benchmark hypotheses or release gate.
 
 ## 7. Packaging
 
-Fresh development package rebuilt after D-050 at server `f5f0b9b` (full
-`f5f0b9b776e2caf362382112c5bb5b01d90d8d43`) and plugin `feae0b3`
+Fresh development package rebuilt after D-052/D-054 at server `4321b5a` (full
+`4321b5a3f9c7c33d5f67056f3b71fbf904c71e0f`) and plugin `feae0b3`
 (`feae0b3109cf6e20b074859ef56718d6c45e1c2b`), validated on the first run by
 packaging smoke 77, installer smoke 58 and embedded-plugin installer smoke 39.
-**It predates D-052 (set_install_path fallback) and must be rebuilt.**
 `releaseStage:"development-package"`, `releaseEligible:false`, no stable
-release claim; D-051.
+release claim; D-055.
 
 | Artifact | Bytes | SHA-256 |
 |---|---:|---|
-| `mano-unity-mcp-server-0.1.0-win64.zip` | 17,796,666 | `9ae84c260fcd4ddc680aab916799661d547dde278f7d2b35e110b1b86e40bc9f` |
+| `mano-unity-mcp-server-0.1.0-win64.zip` | 17,806,335 | `c2f0b87fcf1e3fee07feeb8dbfcb3d9bf057c99a28be1e2bce88b96543d277d8` |
 | `com.manostudio.unity-mcp-2.42.0.zip` | 14,650,209 | `7fdfadbd9a17712d6e77e4cdcfbf25d99e7b46a50693400d15964d7246bb0b99` |
 | `install-manou.ps1` | 35,678 | `75724dc04df5c32dc3ce09629ed8a908d4de7edb6450f3b285ae5cd593c62626` |
-| `mano-unity-mcp-0.1.0.vsix` | 10,789 | `ed007e20995665f29ccebdb0064da2af37cf33d5d8bfbaf352e61fe9acb4478c` |
-| `RELEASE-MANIFEST.json` | 1,939 | `26658b1f22fd38137a418a21557d40a11734a774939da7b540e2213034175926` |
+| `mano-unity-mcp-0.1.0.vsix` | 10,789 | `316989a3722ca13867541ea33a2d967a6e6b6f468775c5ad88443e31bbd55f39` |
+| `RELEASE-MANIFEST.json` | 1,939 | `537458f48317b3afeae70f6ed25339e025cc868ffae85920e58a6c9072a02182` |
 
-Validated copy: `.work/package-smoke-r77/dist` (disposable workspace).
+Validated copy: `.work/package-smoke-r78/dist` (disposable workspace).
 Hashes identify that single validated development package; independent builds
 of the same commits produced different server zip/VSIX bytes, so package bytes
-are **not byte-for-byte reproducible**. See `docs/PACKAGING.md` and D-051.
+are **not byte-for-byte reproducible**. See `docs/PACKAGING.md` and D-055.
 The earlier D-049 embedded-plugin installer smoke run failed because worker
 shutdown left `Temp/UnityLockfile`; the installer's safety refusal worked, and
 a fresh-fixture retry passed all 39 assertions. That worker-shutdown lockfile
-flake did not recur on D-051 but remains a residual risk.
+flake did not recur on D-051 or D-055 but remains a residual risk.
 
 ## 8. Remaining work before any final gate can pass
 

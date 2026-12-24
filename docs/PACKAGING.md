@@ -188,22 +188,21 @@ managed worker plugin 2.42.0 READY/editor-state checks.
 
 ### Current package checkpoint (2026-12-24)
 
-Fresh development packages were rebuilt after D-050 at server commit
-`f5f0b9b` and plugin commit `feae0b3` (D-051), including both the D-047
-interactive-player input and D-050 read-only Hub fallback. They predate the
-D-052 set_install_path fallback code change and need a final rebuild.
-`scripts/package-release-smoke.ps1
+Fresh development packages were rebuilt after D-052/D-054 at server commit
+`4321b5a` (`4321b5a3f9c7c33d5f67056f3b71fbf904c71e0f`) and plugin commit
+`feae0b3` (D-055), including D-047 interactive input, D-050/D-052 Hub
+fallback and the current evidence docs. `scripts/package-release-smoke.ps1
 -SkipBuild -IncludeVsCodeExtension` passed **77 assertions** on the package
-built under `.work/package-smoke-r77/dist` (evidence
+built under `.work/package-smoke-r78/dist` (evidence
 `docs/evidence/phase-9/packaging-smoke.json`):
 
 | Artifact | Bytes | SHA-256 |
 |---|---:|---|
-| `mano-unity-mcp-server-0.1.0-win64.zip` | 17,796,666 | `9ae84c260fcd4ddc680aab916799661d547dde278f7d2b35e110b1b86e40bc9f` |
+| `mano-unity-mcp-server-0.1.0-win64.zip` | 17,806,335 | `c2f0b87fcf1e3fee07feeb8dbfcb3d9bf057c99a28be1e2bce88b96543d277d8` |
 | `com.manostudio.unity-mcp-2.42.0.zip` | 14,650,209 | `7fdfadbd9a17712d6e77e4cdcfbf25d99e7b46a50693400d15964d7246bb0b99` |
 | `install-manou.ps1` | 35,678 | `75724dc04df5c32dc3ce09629ed8a908d4de7edb6450f3b285ae5cd593c62626` |
-| `mano-unity-mcp-0.1.0.vsix` | 10,789 | `ed007e20995665f29ccebdb0064da2af37cf33d5d8bfbaf352e61fe9acb4478c` |
-| `RELEASE-MANIFEST.json` | 1,939 | `26658b1f22fd38137a418a21557d40a11734a774939da7b540e2213034175926` |
+| `mano-unity-mcp-0.1.0.vsix` | 10,789 | `316989a3722ca13867541ea33a2d967a6e6b6f468775c5ad88443e31bbd55f39` |
+| `RELEASE-MANIFEST.json` | 1,939 | `537458f48317b3afeae70f6ed25339e025cc868ffae85920e58a6c9072a02182` |
 
 Installer smoke passed **58 assertions** and embedded-Unity-plugin installer
 smoke passed **39 assertions on the first attempt** against this package. The
@@ -213,7 +212,7 @@ an open project is intentional safety behavior.
 
 `releaseStage` remains `development-package`, `releaseEligible:false`; no
 release tag or full-parity claim exists. Independent builds produce different
-archive/VSIX bytes (the VSIX hash changed across previous builds even with the
+archive/VSIX bytes (VSIX hashes changed across previous builds even with the
 same byte size), so packaging is **not byte-for-byte reproducible**
 (zip/VSIX metadata/timestamps or binary build variance). The hashes above
 identify only the validated checkpoint package under `.work`; the package

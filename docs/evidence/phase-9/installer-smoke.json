@@ -13,7 +13,7 @@
     "pluginVersion": "2.42.0",
     "pluginArtifactSha256": "7fdfadbd9a17712d6e77e4cdcfbf25d99e7b46a50693400d15964d7246bb0b99",
     "vsixIncluded": true,
-    "vsixSha256": "ed007e20995665f29ccebdb0064da2af37cf33d5d8bfbaf352e61fe9acb4478c",
+    "vsixSha256": "316989a3722ca13867541ea33a2d967a6e6b6f468775c5ad88443e31bbd55f39",
     "vsixStagingMode": "manifest-auto",
     "codeCliAvailable": true,
     "codeCliVersion": "1.151.1",

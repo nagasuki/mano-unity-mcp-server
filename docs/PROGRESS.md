@@ -2065,8 +2065,9 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   user-config preservation, and guards proving `install_editor` /
   `install_modules` never fall back. Matrix now **verified 308, blocked 54**
   (41 excluded optional + 13 in-scope: Hub editor/module install 2, GUI 9
-  accepted, select 1, internal route 1). The D-051 package predates D-052 and
-  needs rebuild. Evidence: `docs/evidence/phase-7/hub-standalone-cli-fallback.json`.
+  accepted, select 1, internal route 1). The D-051 package predated D-052 and
+  was rebuilt in D-055 (D-052 included). Evidence:
+  `docs/evidence/phase-7/hub-standalone-cli-fallback.json`.
 - EditMode test filter smoke (`scripts/headless-test-filters-smoke.mjs`,
   **13 assertions passed**; `docs/evidence/phase-8/test-filters-smoke.json`;
   D-053): temporary `ManoFilterSmoke.Editor` TestAssemblies assembly with two
@@ -2088,6 +2089,18 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   (128/30/33,554,432), and cleanup back to an empty history with the eviction
   counter restored. Limits: synthetic timestamps/bytes, no real-time 30-minute
   wait or editor-restart SessionState persistence test. Gate remains BLOCKED.
+- Fresh development package after D-052/D-054 (D-055): rebuilt from clean
+  server `4321b5a` / plugin `feae0b3` under `.work/package-smoke-r78/dist`
+  (development package, `releaseEligible:false`). Packaging smoke **77**,
+  installer smoke **58** and embedded-Unity-plugin installer smoke **39**
+  passed on the first run. Server zip 17,806,335 B sha256
+  `c2f0b87fcf1e3fee07feeb8dbfcb3d9bf057c99a28be1e2bce88b96543d277d8`; VSIX
+  10,789 B sha256
+  `316989a3722ca13867541ea33a2d967a6e6b6f468775c5ad88443e31bbd55f39`;
+  manifest 1,939 B sha256
+  `537458f48317b3afeae70f6ed25339e025cc868ffae85920e58a6c9072a02182`.
+  This package includes D-052 set_install_path fallback and D-054 evidence
+  docs; D-049 stale-lockfile flake did not recur. Not byte-reproducible.
 - Still pending for Phase 10: complete regression/security suite, full Node
   mock-bridge/tool-call baseline, normal GUI matrix, repeated-run
   startup/capture distributions, cold daemon+worker timing, adapter/GPU/CPU

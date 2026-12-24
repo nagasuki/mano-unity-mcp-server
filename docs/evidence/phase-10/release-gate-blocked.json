@@ -6,7 +6,7 @@
   "gateStatus": "blocked",
   "releaseEligible": false,
   "fullParityClaim": false,
-  "packageArtifacts": "Fresh development packages were rebuilt after D-050 and validated on the first run at clean server f5f0b9b776e2caf362382112c5bb5b01d90d8d43 and plugin feae0b3109cf6e20b074859ef56718d6c45e1c2b (D-051: packaging 77, installer 58, embedded-plugin installer 39; D-049 stale-lockfile flake did not recur but remains residual). They include D-047 interactive player input and D-050 read-only Hub fallback, but predate D-052 set_install_path fallback and must be rebuilt. releaseStage development-package, releaseEligible false, bytes not byte-reproducible; no stable release tag.",
+  "packageArtifacts": "Fresh development packages were rebuilt after D-052/D-054 and validated on the first run at clean server 4321b5a3f9c7c33d5f67056f3b71fbf904c71e0f and plugin feae0b3109cf6e20b074859ef56718d6c45e1c2b (D-055: packaging 77, installer 58, embedded-plugin installer 39). They include D-047 interactive player input, D-050/D-052 Hub fallback, and D-053/D-054 evidence. D-049 stale-lockfile flake did not recur but remains residual. releaseStage development-package, releaseEligible false, bytes not byte-reproducible; no stable release tag.",
   "matrix": {
     "total": 362,
     "verified": 308,
@@ -106,7 +106,7 @@
   ],
   "pendingNonMatrixGaps": [
     "Phase 8: Play Mode step/long-running jobs; real multiplayer/MPPM workflows; forced build abort/timeout, additional targets and build caching; package conflict/downgrade/duplicate/offline paths. Verified: interactive windowed-player keyboard input (D-047), cancellation/clearStuck/recovery (D-046), filters assembly/category/exact testNames (D-053), test retention cleanup expiry/128-job/32-MiB pressure via synthetic jobs/reflection (D-054; real-time wait/editor-restart persistence not exercised).",
-    "Phase 9: interactive windowed-player input is verified (D-047); Hub read-only tools and set_install_path fallback verified (D-050/D-052). Packaging smoke (77), installer smoke (58) and embedded-plugin installer smoke (39) passed on the first attempt for the D-051 package at server f5f0b9b/plugin feae0b3, which predates D-052 and needs rebuild. Test filters D-053 and retention cleanup D-054 verified separately.",
+    "Phase 9: interactive windowed-player input is verified (D-047); Hub read-only tools and set_install_path fallback verified (D-050/D-052). Packaging smoke (77), installer smoke (58) and embedded-plugin installer smoke (39) passed on the first attempt for the D-055 package at server 4321b5a/plugin feae0b3, which includes D-052 and D-054 docs. Test filters D-053 and retention cleanup D-054 verified separately.",
     "Phase 10: full Node mock-bridge/tool-call baseline; comparable GUI-mode and batch-vs-GUI RAM matrices; fuller queue-wait/adapter/GPU/CPU benchmark separation; repeated startup/capture distributions; project switch/compile/import/build/multiplayer benchmarks; target evaluation.",
     "Regression/security: complete cross-suite regression and plugin/Unity reruns on final artifacts; coverage-guided fuzzing/ASAN/soak; npm dev tooling/Unity package/OS dependency audits; release version/tag and notices only after gate passes."
   ],
@@ -121,9 +121,9 @@
     "docs/evidence/phase-7/instance-selection-headless-probe.json (8 probes, blocked limitation)",
     "docs/evidence/phase-8/package-operations-smoke.json (16 assertions)",
     "docs/evidence/phase-9/build-cli-smoke.json (33 assertions)",
-    "docs/evidence/phase-9/packaging-smoke.json (77 assertions at server f5f0b9b / plugin feae0b3; D-051 post-D-050 development package)",
-    "docs/evidence/phase-9/installer-smoke.json (58 assertions on D-051 package)",
-    "docs/evidence/phase-9/installer-unity-plugin-smoke.json (39 assertions on D-051 package, first run)",
+    "docs/evidence/phase-9/packaging-smoke.json (77 assertions at server 4321b5a / plugin feae0b3; D-055 post-D-052/D-054 development package)",
+    "docs/evidence/phase-9/installer-smoke.json (58 assertions on D-055 package)",
+    "docs/evidence/phase-9/installer-unity-plugin-smoke.json (39 assertions on D-055 package, first run)",
     "docs/evidence/phase-8/test-cli-smoke.json (30 assertions)",
     "docs/evidence/phase-8/test-cancel-smoke.json (10 assertions: active-run refusal, clearStuck, Force-cleared failure, recovery)",
     "docs/evidence/phase-6/player-input-smoke.json (24 assertions: Space keydown changes baseline magenta to green + marker in CLI and MCP)",

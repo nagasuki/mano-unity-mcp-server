@@ -985,6 +985,7 @@ tests or benchmarks. Statuses are explicit.
   1). Gate remains BLOCKED because those in-scope gaps and non-matrix gaps
   (benchmarks, remaining Phase 8 items, final artifact regression/repackage)
   persist. `releaseEligible:false`.
+- Package rebuilt in D-055 after D-052/D-054; counts below updated through D-052.
 - Superseded in part by D-050: the three read-only Hub tools
   (`unity_hub_list_editors`, `unity_hub_available_releases`,
   `unity_hub_get_install_path`) are now verified via a labeled standalone
@@ -1096,7 +1097,7 @@ tests or benchmarks. Statuses are explicit.
 - Independent builds still produce different zip/VSIX bytes (VSIX hash changed
   from the previous 10,789 B build), so packaging is not byte-reproducible.
   Evidence updated under `docs/evidence/phase-9/`. This package predates D-052
-  (`set_install_path` fallback) and needs rebuild.
+  (`set_install_path` fallback); rebuilt later in D-055.
 
 ## D-052 — Hub set_install_path standalone-CLI fallback, isolated-APPDATA verified
 - Status: implemented and natively verified (2026-12-24). Matrix advances to
@@ -1124,7 +1125,7 @@ tests or benchmarks. Statuses are explicit.
   modules was intentionally not run (downloads, terms/licensing prompts;
   no auto-EULA). Real user config was preserved; isolated config is
   disposable under `.work`. Windows 11 x64 / Unity CLI 1.0.1 only.
-- D-051 package predates this code and must be rebuilt before final artifacts.
+- D-051 package predates this code; it was rebuilt in D-055 (includes D-052).
 
 ## D-053 — EditMode test filters by assembly, category and exact testNames verified
 - Status: verification-only progress (2026-12-24), no matrix/tool changes.
@@ -1179,6 +1180,32 @@ tests or benchmarks. Statuses are explicit.
   worker (no real 30-minute wait); real SessionState persistence across an
   editor process restart and concurrent real jobs were not exercised.
   Job-history filter and cancellation coverage are in D-046/D-053.
+
+## D-055 — Development package refreshed after D-052 and D-054
+- Status: fresh development package validated on the first attempt
+  (2026-12-24); gate remains **BLOCKED**, `releaseEligible:false`, no tag.
+- Built from clean server commit
+  `4321b5a3f9c7c33d5f67056f3b71fbf904c71e0f` (D-054; includes D-052
+  set_install_path fallback and earlier D-047/D-050) and plugin commit
+  `feae0b3109cf6e20b074859ef56718d6c45e1c2b`.
+- Validation under `.work/package-smoke-r78/dist`: packaging smoke **77
+  assertions**, installer smoke **58**, embedded-Unity-plugin installer smoke
+  **39**, all on the first run. The D-049 stale-`Temp/UnityLockfile` flake did
+  not recur but remains a documented residual risk.
+- Artifact hashes (this build only):
+  - `mano-unity-mcp-server-0.1.0-win64.zip`: 17,806,335 B —
+    `c2f0b87fcf1e3fee07feeb8dbfcb3d9bf057c99a28be1e2bce88b96543d277d8`
+  - `com.manostudio.unity-mcp-2.42.0.zip`: 14,650,209 B —
+    `7fdfadbd9a17712d6e77e4cdcfbf25d99e7b46a50693400d15964d7246bb0b99`
+  - `install-manou.ps1`: 35,678 B —
+    `75724dc04df5c32dc3ce09629ed8a908d4de7edb6450f3b285ae5cd593c62626`
+  - `mano-unity-mcp-0.1.0.vsix`: 10,789 B —
+    `316989a3722ca13867541ea33a2d967a6e6b6f468775c5ad88443e31bbd55f39`
+  - `RELEASE-MANIFEST.json`: 1,939 B —
+    `537458f48317b3afeae70f6ed25339e025cc868ffae85920e58a6c9072a02182`
+- Independent builds still produce different server-zip/VSIX bytes; packaging
+  is not byte-for-byte reproducible. Evidence updated under
+  `docs/evidence/phase-9/`; D-051/D-049 package records remain historical.
 
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
