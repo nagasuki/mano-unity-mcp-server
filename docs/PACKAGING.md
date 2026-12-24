@@ -188,26 +188,31 @@ managed worker plugin 2.42.0 READY/editor-state checks.
 
 ### Current package checkpoint (2026-12-24)
 
-Fresh development packages were built and validated at server commit
-`3f410b0` and plugin commit `c199d8e`. `scripts/package-release-smoke.ps1
--IncludeVsCodeExtension` passed **77 assertions** on the package built under
-`.work/package-smoke-r69/dist` (evidence
+Fresh development packages were rebuilt after D-047 at server commit
+`17f73cf` and plugin commit `feae0b3` (D-049). `scripts/package-release-smoke.ps1
+-SkipBuild -IncludeVsCodeExtension` passed **77 assertions** on the package
+built under `.work/package-smoke-r76/dist` (evidence
 `docs/evidence/phase-9/packaging-smoke.json`):
 
 | Artifact | Bytes | SHA-256 |
 |---|---:|---|
-| `mano-unity-mcp-server-0.1.0-win64.zip` | 17,712,374 | `6c64a782a461a31437e9cf0f450e8dc0831ca06e912f657598be8118cab76d35` |
-| `com.manostudio.unity-mcp-2.42.0.zip` | 14,649,122 | `cc4b1c46564a7f1b2892be624843ddc334640860611898f42402060974176007` |
+| `mano-unity-mcp-server-0.1.0-win64.zip` | 17,771,657 | `ddd9284a47c0397d7c4d0c2a8489a8d7531e49cdcf5916191c3012dfdaf33388` |
+| `com.manostudio.unity-mcp-2.42.0.zip` | 14,650,209 | `7fdfadbd9a17712d6e77e4cdcfbf25d99e7b46a50693400d15964d7246bb0b99` |
 | `install-manou.ps1` | 35,678 | `75724dc04df5c32dc3ce09629ed8a908d4de7edb6450f3b285ae5cd593c62626` |
-| `mano-unity-mcp-0.1.0.vsix` | 10,789 | `d041081062ae2998c10f0049d0fd8c8290678b999d5c2acb261b7c770c96abbb` |
-| `RELEASE-MANIFEST.json` | — | `6498216716c2a26c00dbd880f8879adb1b2bf662a7c46d48044fb17b666e4c38` |
+| `mano-unity-mcp-0.1.0.vsix` | 10,789 | `c79e8643247622ad9f52c2d419916c0a0bc04c3651b1cd2dd19d5e74ce8283a1` |
+| `RELEASE-MANIFEST.json` | 1,939 | `55201be15ff4435eaba8458270db97efa8b4cc4cc5e2eb732906a62b9a9ecd09` |
+
+Installer smoke passed **58 assertions** and embedded-Unity-plugin installer
+smoke passed **39 assertions on a clean-fixture retry** against the same
+package. The first embedded-plugin run failed at its synthetic upgrade because
+worker shutdown left `Temp/UnityLockfile` in the fixture; the installer correctly
+refused. That flake is recorded in D-049 and must be investigated before a
+scoped release.
 
 `releaseStage` remains `development-package`, `releaseEligible:false`; no
-release tag or full-parity claim exists. Two independent package builds from
-the same clean commits produced different archive/VSIX bytes (another build of
-the server zip was 17,710,025 bytes, hash
-`a3a44e1ac04cb85d53e0519fd81370c67d54496de0bdcf3c541526ed7795d8d8`; its VSIX hash
-differed too), so packaging is **not byte-for-byte reproducible** (zip/VSIX
-metadata/timestamps or binary build variance). The hashes above identify only
-the validated checkpoint package under `.work`; the package smoke, not a stable
-release, is the evidence.
+release tag or full-parity claim exists. Independent builds produce different
+archive/VSIX bytes (earlier builds of these commits produced different server
+zip hashes and VSIX bytes), so packaging is **not byte-for-byte reproducible**
+(zip/VSIX metadata/timestamps or binary build variance). The hashes above
+identify only the validated checkpoint package under `.work`; the package
+smoke, not a stable release, is the evidence.

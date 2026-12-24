@@ -985,9 +985,44 @@ tests or benchmarks. Statuses are explicit.
   1). Gate remains BLOCKED because those in-scope gaps and non-matrix gaps
   (benchmarks, remaining Phase 8 items, final artifact regression/repackage)
   persist. `releaseEligible:false`.
-- Current validated development package (server `3f410b0`/plugin `c199d8e`)
-  predates D-047 code changes and must be rebuilt before any final artifact
-  claim.
+- The earlier validated development package (server `3f410b0`/plugin `c199d8e`)
+  predated D-047 and was rebuilt under D-049.
+
+## D-049 — Fresh development package built after D-047 and installer validation
+- Status: fresh development package validated (2026-12-24); gate remains
+  BLOCKED and `releaseEligible:false`. No release tag.
+- Built from clean server commit
+  `17f73cf4f096a367810dd24c5bf58303d474a621` and clean plugin commit
+  `feae0b3109cf6e20b074859ef56718d6c45e1c2b`; this package includes the D-047
+  interactive-player server/CLI/MCP changes and the plugin runtime-helper
+  trigger/readiness support. `releaseStage:"development-package"` in the
+  manifest, not a stable release.
+- Validation: `scripts/package-release-smoke.ps1 -SkipBuild
+  -IncludeVsCodeExtension` passed **77 assertions** on
+  `.work/package-smoke-r76/dist` (evidence
+  `docs/evidence/phase-9/packaging-smoke.json`); installer smoke passed **58
+  assertions** (`docs/evidence/phase-9/installer-smoke.json`); embedded-Unity-
+  plugin installer smoke passed **39 assertions** on a clean-fixture retry
+  (`docs/evidence/phase-9/installer-unity-plugin-smoke.json`).
+- Artifact hashes (this build only; packaging is not byte-for-byte reproducible):
+  - `mano-unity-mcp-server-0.1.0-win64.zip`: 17,771,657 B,
+    `ddd9284a47c0397d7c4d0c2a8489a8d7531e49cdcf5916191c3012dfdaf33388`
+  - `com.manostudio.unity-mcp-2.42.0.zip`: 14,650,209 B,
+    `7fdfadbd9a17712d6e77e4cdcfbf25d99e7b46a50693400d15964d7246bb0b99`
+  - `install-manou.ps1`: 35,678 B,
+    `75724dc04df5c32dc3ce09629ed8a908d4de7edb6450f3b285ae5cd593c62626`
+  - `mano-unity-mcp-0.1.0.vsix`: 10,789 B,
+    `c79e8643247622ad9f52c2d419916c0a0bc04c3651b1cd2dd19d5e74ce8283a1`
+  - `RELEASE-MANIFEST.json`: 1,939 B,
+    `55201be15ff4435eaba8458270db97efa8b4cc4cc5e2eb732906a62b9a9ecd09`
+- Observed installer-smoke flake (not hidden): the first embedded-plugin smoke
+  run on this package passed the worker/plugin checks but its synthetic upgrade
+  step failed because worker shutdown left `Temp/UnityLockfile` in the fixture;
+  the installer correctly refused with "Unity project appears open". A rerun
+  with a fresh fixture passed all 39 assertions. This points to an intermittent
+  worker-shutdown lockfile cleanup risk in Unity 6000.6.0f1/worker teardown that
+  should be investigated before a scoped release; it is not counted as a pass
+  on the first attempt.
 
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local

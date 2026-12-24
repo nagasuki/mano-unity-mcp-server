@@ -24,6 +24,10 @@ claim that every requirement in `Mano_Unity_MCP_Master_Prompt.md` is met.
 >   (Hub 6, GUI 9 accepted, instance selection 1, internal route 1). Gate is
 >   still **BLOCKED**; release eligibility false. Where this update differs from
 >   older paragraphs below, this update and `docs/RELEASE_GATE.md` govern.
+> - A fresh development package was rebuilt after D-047 at server `17f73cf` /
+>   plugin `feae0b3` and validated (D-049: packaging 77, installer 58,
+>   embedded-plugin installer 39 on a clean-fixture retry after a stale
+>   `Temp/UnityLockfile` flake). Still `releaseEligible:false`.
 
 ## 1. Repositories and pinned baselines
 
@@ -49,9 +53,11 @@ See `docs/RELEASE_GATE.md` and
   current scope by user decision and 17 remaining in-scope blocked (Hub 6, GUI 9
   accepted, instance selection 1, internal `_meta/routes` 1).
 - MCP surface: **91 tools = 80 pinned upstream tools + 11 additive Mano tools**.
-- No stable package version/tag exists. Development packages were validated at
-  server `3f410b0` / plugin `c199d8e`; they predate the D-047 interactive-player
-  code changes in both repositories and must be rebuilt/revalidated.
+- No stable package version/tag exists. Fresh development packages rebuilt
+  after D-047 were validated at server `17f73cf` / plugin `feae0b3` (D-049):
+  packaging smoke 77, installer smoke 58, embedded-plugin installer smoke 39 on
+  a clean-fixture retry after a stale `Temp/UnityLockfile` flake. They remain
+  `releaseEligible:false`; packaging is not byte-for-byte reproducible.
 
 ## 3. Blocking conditions (58 matrix entries)
 
@@ -116,9 +122,9 @@ contract tests are not counted as native success.
 | Test CLI (list/run/job/pagination) | **30** | `docs/evidence/phase-8/test-cli-smoke.json` |
 | Test cancellation / clearStuck / recovery | **10** | `docs/evidence/phase-8/test-cancel-smoke.json` |
 | Build CLI (variants + failure path) | **33** | `docs/evidence/phase-9/build-cli-smoke.json` |
-| Packaging smoke (package predates D-047; needs rebuild) | **77** | `docs/evidence/phase-9/packaging-smoke.json` |
-| Server installer smoke (package predates D-047) | **58** | `docs/evidence/phase-9/installer-smoke.json` |
-| Embedded-plugin installer smoke (package predates D-047) | **39** | `docs/evidence/phase-9/installer-unity-plugin-smoke.json` |
+| Packaging smoke (D-049 package, post-D-047) | **77** | `docs/evidence/phase-9/packaging-smoke.json` |
+| Server installer smoke (D-049 package) | **58** | `docs/evidence/phase-9/installer-smoke.json` |
+| Embedded-plugin installer smoke (D-049 package; clean-fixture retry) | **39** | `docs/evidence/phase-9/installer-unity-plugin-smoke.json` |
 | Live VS Code extension host | **10** | `docs/evidence/phase-9/vscode-extension-host-smoke.json` |
 | VS Code VSIX install/list/uninstall | **21** | `docs/evidence/phase-9/vscode-vsix-smoke.json` |
 | Player composed-frame capture | **10** | `docs/evidence/phase-6/player-frame-smoke.json` |
@@ -163,24 +169,30 @@ the benchmark hypotheses or release gate.
 
 ## 7. Packaging
 
-Validated development package at server `3f410b0`, plugin `c199d8e`.
-`releaseStage:"development-package"`, `releaseEligible:false`, no stable release
-claim. **This package predates D-047 interactive-player changes in both
-repositories (server Rust input module/CLI/MCP and plugin runtime helper), so it
-must be rebuilt and revalidated before any final artifact claim.**
+Fresh development package rebuilt after D-047 at server `17f73cf` (full
+`17f73cf4f096a367810dd24c5bf58303d474a621`) and plugin `feae0b3`
+(`feae0b3109cf6e20b074859ef56718d6c45e1c2b`), validated by packaging smoke 77,
+installer smoke 58 and embedded-plugin installer smoke 39 (clean-fixture retry
+after the first run hit a stale `Temp/UnityLockfile`; installer refusal was
+correct). `releaseStage:"development-package"`, `releaseEligible:false`, no
+stable release claim; D-049.
 
 | Artifact | Bytes | SHA-256 |
 |---|---:|---|
-| `mano-unity-mcp-server-0.1.0-win64.zip` | 17,712,374 | `6c64a782a461a31437e9cf0f450e8dc0831ca06e912f657598be8118cab76d35` |
-| `com.manostudio.unity-mcp-2.42.0.zip` | 14,649,122 | `cc4b1c46564a7f1b2892be624843ddc334640860611898f42402060974176007` |
+| `mano-unity-mcp-server-0.1.0-win64.zip` | 17,771,657 | `ddd9284a47c0397d7c4d0c2a8489a8d7531e49cdcf5916191c3012dfdaf33388` |
+| `com.manostudio.unity-mcp-2.42.0.zip` | 14,650,209 | `7fdfadbd9a17712d6e77e4cdcfbf25d99e7b46a50693400d15964d7246bb0b99` |
 | `install-manou.ps1` | 35,678 | `75724dc04df5c32dc3ce09629ed8a908d4de7edb6450f3b285ae5cd593c62626` |
-| `mano-unity-mcp-0.1.0.vsix` | 10,789 | `d041081062ae2998c10f0049d0fd8c8290678b999d5c2acb261b7c770c96abbb` |
-| `RELEASE-MANIFEST.json` | — | `6498216716c2a26c00dbd880f8879adb1b2bf662a7c46d48044fb17b666e4c38` |
+| `mano-unity-mcp-0.1.0.vsix` | 10,789 | `c79e8643247622ad9f52c2d419916c0a0bc04c3651b1cd2dd19d5e74ce8283a1` |
+| `RELEASE-MANIFEST.json` | 1,939 | `55201be15ff4435eaba8458270db97efa8b4cc4cc5e2eb732906a62b9a9ecd09` |
 
-Validated copy: `.work/package-smoke-r69/dist` (disposable workspace).
+Validated copy: `.work/package-smoke-r76/dist` (disposable workspace).
 Hashes identify that single validated development package; independent builds
 of the same commits produced different server zip/VSIX bytes, so package bytes
-are **not byte-for-byte reproducible**. See `docs/PACKAGING.md`.
+are **not byte-for-byte reproducible**. See `docs/PACKAGING.md` and D-049.
+The first embedded-plugin installer smoke run failed because worker shutdown
+left `Temp/UnityLockfile`; the installer's safety refusal worked, and a fresh
+fixture retry passed all 39 assertions. That worker-shutdown lockfile flake is
+recorded as a residual risk before a scoped release.
 
 ## 8. Remaining work before any final gate can pass
 
@@ -199,12 +211,12 @@ are **not byte-for-byte reproducible**. See `docs/PACKAGING.md`.
    jobs, real multiplayer/MPPM workflows, retention eviction/expiry and
    remaining filter types, forced build abort/timeout, additional targets/cache,
    package version-conflict/downgrade/duplicate/offline paths.
-4. Complete Phase 10: full Node mock-bridge/tool-call baseline, comparable
+5. Complete Phase 10: full Node mock-bridge/tool-call baseline, comparable
    GUI and batch-vs-GUI RAM measurements, fuller queue/memory separation,
    repeated startup/capture distributions, project-switch/compile/import/build/
    multiplayer benchmarks, target evaluation, full regression/plugin reruns on
    final artifacts, coverage-guided fuzz/ASAN/soak and broader dependency audits.
-5. Make packaging byte-reproducible (if required), then regenerate and retest
+6. Make packaging byte-reproducible (if required), then regenerate and retest
    the final artifacts; only after the gate passes create release version/tag
    and notices.
 

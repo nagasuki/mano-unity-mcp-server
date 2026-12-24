@@ -6,7 +6,7 @@
   "gateStatus": "blocked",
   "releaseEligible": false,
   "fullParityClaim": false,
-  "packageArtifacts": "Fresh development packages validated at server 3f410b0 / plugin c199d8e (packaging/installer smokes 77/58/39; D-044/D-045) predate the D-047 interactive-player input code changes in both repositories and must be rebuilt; releaseStage development-package, releaseEligible false, bytes not byte-reproducible; no stable release tag.",
+  "packageArtifacts": "Fresh development packages were rebuilt after D-047 and validated at clean server commit 17f73cf4f096a367810dd24c5bf58303d474a621 and plugin commit feae0b3109cf6e20b074859ef56718d6c45e1c2b (D-049): packaging smoke 77, installer smoke 58, embedded-plugin installer smoke 39 on a clean-fixture retry. First embedded-plugin run failed when worker shutdown left Temp/UnityLockfile; installer refusal worked; flake recorded. releaseStage development-package, releaseEligible false, bytes not byte-reproducible; no stable release tag.",
   "matrix": {
     "total": 362,
     "verified": 304,
@@ -121,9 +121,9 @@
     "docs/evidence/phase-7/instance-selection-headless-probe.json (8 probes, blocked limitation)",
     "docs/evidence/phase-8/package-operations-smoke.json (16 assertions)",
     "docs/evidence/phase-9/build-cli-smoke.json (33 assertions)",
-    "docs/evidence/phase-9/packaging-smoke.json (77 assertions at server 3f410b0 / plugin c199d8e; development package)",
-    "docs/evidence/phase-9/installer-smoke.json (58 assertions on the fresh package)",
-    "docs/evidence/phase-9/installer-unity-plugin-smoke.json (39 assertions on the fresh package)",
+    "docs/evidence/phase-9/packaging-smoke.json (77 assertions at server 17f73cf / plugin feae0b3; post-D-047 development package; D-049)",
+    "docs/evidence/phase-9/installer-smoke.json (58 assertions on D-049 package)",
+    "docs/evidence/phase-9/installer-unity-plugin-smoke.json (39 assertions on D-049 package; clean-fixture retry after stale-lockfile flake)",
     "docs/evidence/phase-8/test-cli-smoke.json (30 assertions)",
     "docs/evidence/phase-8/test-cancel-smoke.json (10 assertions: active-run refusal, clearStuck, Force-cleared failure, recovery)",
     "docs/evidence/phase-6/player-input-smoke.json (24 assertions: Space keydown changes baseline magenta to green + marker in CLI and MCP)",
@@ -167,5 +167,6 @@
     "guiOnlyUserAccepted": 9,
     "unitySelectInstance": 1,
     "internalMetaRoutes": 1
-  }
+  },
+  "knownValidationFlake": "Embedded-Unity-plugin installer smoke first run on D-049 failed at synthetic upgrade assertion because worker shutdown left Temp/UnityLockfile in the disposable fixture; installer refused correctly; clean-fixture retry passed 39 assertions. Potential intermittent worker-shutdown lockfile cleanup risk remains before a scoped release."
 }

@@ -2016,6 +2016,23 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   player must be rebuilt. Project-only Editor Play Mode interactive input
   remains GUI-blocked. Rust checks: 89/89 tests pass
   (`docs/evidence/phase-10/rust-checks-interactive-input.json`).
+- Fresh development package after D-047 (D-049): rebuilt from clean server
+  `17f73cf` / plugin `feae0b3` under `.work/package-smoke-r76/dist` (development
+  package, `releaseEligible:false`). `package-release-smoke.ps1 -SkipBuild
+  -IncludeVsCodeExtension` passed **77 assertions**; installer smoke passed
+  **58**; embedded-Unity-plugin installer smoke passed **39 on a clean-fixture
+  retry**. Server zip 17,771,657 B sha256
+  `ddd9284a47c0397d7c4d0c2a8489a8d7531e49cdcf5916191c3012dfdaf33388`;
+  plugin zip 14,650,209 B
+  `7fdfadbd9a17712d6e77e4cdcfbf25d99e7b46a50693400d15964d7246bb0b99`;
+  VSIX 10,789 B
+  `c79e8643247622ad9f52c2d419916c0a0bc04c3651b1cd2dd19d5e74ce8283a1`;
+  manifest 1,939 B
+  `55201be15ff4435eaba8458270db97efa8b4cc4cc5e2eb732906a62b9a9ecd09`.
+  Evidence updated under `docs/evidence/phase-9/`. First embedded-plugin smoke
+  run failed at its synthetic upgrade because worker shutdown left a stale
+  `Temp/UnityLockfile`; the installer correctly refused. Retry passed, but the
+  intermittent worker-shutdown lockfile cleanup risk is recorded (D-049).
 - Still pending for Phase 10: complete regression/security suite, full Node
   mock-bridge/tool-call baseline, normal GUI matrix, repeated-run
   startup/capture distributions, cold daemon+worker timing, adapter/GPU/CPU

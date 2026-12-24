@@ -2,13 +2,13 @@
 
 **Gate status: BLOCKED (not passed).** No stable full-parity release claim is
 made. No final release version/tag has been created. Fresh development packages
-were rebuilt and validated at server `3f410b0` / plugin `c199d8e`
-(packaging-smoke 77 assertions; D-044), and installer smoke (58) plus
-embedded-Unity-plugin installer smoke (39) passed against that package
-(D-045). Those artifacts predate the D-047 interactive-player code changes in
-both repositories and must be rebuilt; they remain
-`releaseStage:"development-package"` / `releaseEligible:false` and their bytes
-are not byte-for-byte reproducible across builds.
+were rebuilt after D-047 at server `17f73cf` / plugin `feae0b3` (D-049) and
+validated: packaging-smoke 77 assertions; installer smoke 58; embedded-Unity-
+plugin installer smoke 39 on a clean-fixture retry after an intermittent
+post-worker-shutdown `Temp/UnityLockfile` caused the installer to refuse the
+first upgrade (correctly; see D-049). They remain
+`releaseStage:"development-package"` / `releaseEligible:false`, bytes are not
+byte-for-byte reproducible across builds, and no release tag exists.
 
 Assessment date: 2026-12-24 (Asia/Bangkok) · Repositories on `mano/development`.
 
@@ -89,7 +89,10 @@ These remain open even after the matrix is fully accounted for:
   `clearStuck` and recovery are verified in D-046.)
 - **Phase 9 workbench:** interactive windowed-player input is verified (D-047).
   Packaging smoke (77), installer smoke (58) and embedded-plugin installer
-  smoke (39) were rerun at server `3f410b0`/plugin `c199d8e` (D-044/D-045).
+  smoke (39, clean-fixture retry) passed on the post-D-047 development package
+  at server `17f73cf`/plugin `feae0b3` (D-049). First embedded-plugin run hit a
+  stale `Temp/UnityLockfile` after worker shutdown; installer refusal worked
+  and the flake is recorded, not hidden.
 - **Phase 10 benchmark:** full Node mock-bridge/tool-call baseline (current
   Node-vs-Rust evidence is protocol-only), comparable GUI-mode/batch-vs-GUI RAM
   matrix, fuller queue-wait/adapter/GPU/CPU benchmark separation, repeated
@@ -117,7 +120,8 @@ Latest checks: `scripts/check.ps1` — fmt/clippy clean, **89/89 Rust tests**,
 workspace release build (`docs/evidence/phase-10/rust-checks-interactive-input.json`);
 runtime preview smoke 34 assertions refreshed (`docs/evidence/phase-6/runtime-preview-smoke.json`);
 interactive player input smoke 24 assertions (`docs/evidence/phase-6/player-input-smoke.json`).
-The validated development package predates D-047 and must be rebuilt.
+Fresh development package D-049 includes these changes and passed 77/58/39
+packaging/installer assertions; it remains non-release-eligible.
 
 Security/dependency evidence: `docs/evidence/phase-10/dependency-audit.json`
 (Rust workspace: 212 dependencies, 0 vulnerabilities, 0 warnings) and
