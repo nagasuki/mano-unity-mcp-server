@@ -1976,7 +1976,9 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   different server-zip/VSIX hashes (other server zip: 17,710,025 bytes,
   `a3a44e1a...d8d8`), so package bytes are not reproducible; the validated
   `.work` package is identified by its manifest/hashes. Installer (58) and
-  embedded-plugin (39) smokes were not rerun against this fresh package.
+  embedded-plugin (39) smokes were rerun against this same fresh package and
+  passed (D-045; evidence `docs/evidence/phase-9/installer-smoke.json` and
+  `docs/evidence/phase-9/installer-unity-plugin-smoke.json`).
 - Still pending for Phase 10: complete regression/security suite, full Node
   mock-bridge/tool-call baseline, normal GUI matrix, repeated-run
   startup/capture distributions, cold daemon+worker timing, adapter/GPU/CPU

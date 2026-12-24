@@ -70,7 +70,7 @@
     },
     "workerVerification": {
       "projectName": "unity-plugin-project",
-      "startupMs": 87205.609,
+      "startupMs": 95576.302,
       "state": "READY",
       "pluginVersion": "2.42.0",
       "editorStateSucceeded": true

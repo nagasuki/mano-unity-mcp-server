@@ -177,12 +177,14 @@ extracted plugin route check (`342 routes`) and extracted CLI runs with Node
 absent from `PATH` (version, doctor, 349-tool registry, clean project catalog,
 credits). Evidence: `docs/evidence/phase-9/packaging-smoke.json`. The recorded
 artifact hashes are development-package hashes, not a stable release claim.
-At an earlier package checkpoint (before the additive doctor/benchmark tools),
-the separate installer smoke passed **58 assertions**, including
-manifest-listed VSIX auto-staging, optional VS Code extension installation into
-an isolated profile and removal on uninstall; the embedded-Unity-plugin smoke
-passed **39 assertions**. Those installer smokes have not been rerun against
-the current fresh package below.
+The separate installer smoke was rerun against the current fresh package below
+and passed **58 assertions**, including manifest-listed VSIX auto-staging,
+optional VS Code extension installation into an isolated profile and removal on
+uninstall (evidence `docs/evidence/phase-9/installer-smoke.json`). The embedded
+Unity-plugin installer smoke also passed **39 assertions** against the same
+fresh package (evidence
+`docs/evidence/phase-9/installer-unity-plugin-smoke.json`), including its
+managed worker plugin 2.42.0 READY/editor-state checks.
 
 ### Current package checkpoint (2026-12-24)
 

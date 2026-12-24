@@ -868,9 +868,28 @@ tests or benchmarks. Statuses are explicit.
   different VSIX hash; zip/VSIX metadata or binary build variance makes package
   bytes non-reproducible. The manifest/hashes identify the one validated
   development package, not a stable release.
-- Installer (58-assertion) and embedded-plugin (39-assertion) smokes were not
-  rerun against this fresh package; Phase 10 gate remains BLOCKED (matrix
-  304 verified / 58 blocked, plus non-matrix gaps).
+- Installer (58-assertion) and embedded-plugin (39-assertion) smokes were
+  rerun against this fresh package in D-045 and passed; Phase 10 gate remains
+  BLOCKED (matrix 304 verified / 58 blocked, plus non-matrix gaps).
+
+## D-045 — Installer and embedded-plugin smokes rerun on the fresh package
+- Status: verified (2026-12-24); no product code changes.
+- Against `.work/package-smoke-r69/dist` (server `3f410b0`/plugin `c199d8e`):
+  - `scripts/headless-installer-smoke.ps1` passed **58 assertions** (versioned
+    install/upgrade/rollback/uninstall, manifest-listed VSIX auto-staging,
+    optional VS Code extension install/removal in an isolated profile, clean
+    Node-free run, guards). Evidence
+    `docs/evidence/phase-9/installer-smoke.json`.
+  - `scripts/headless-installer-unity-plugin-smoke.ps1` passed **39
+    assertions** (manifest/lock guards, embedded plugin under Packages, worker
+    READY/plugin 2.42.0/editor_state, upgrade pairing, rollback plugin sync,
+    uninstall removal). Evidence
+    `docs/evidence/phase-9/installer-unity-plugin-smoke.json`.
+- Limits: both synthetic releases use plugin 2.42.0, so differing-version
+  rollback remains untested; installer smoke's VS Code CLI install uses
+  `code --install-extension` into isolated profile directories and does not
+  publish to the Marketplace. Package bytes remain non-reproducible (D-044).
+  Phase 10 gate remains BLOCKED (304 verified / 58 blocked plus gaps).
 
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local

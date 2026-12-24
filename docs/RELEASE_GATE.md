@@ -5,8 +5,9 @@ made. No final release version/tag has been created. Fresh development packages
 were rebuilt and validated at server `3f410b0` / plugin `c199d8e`
 (packaging-smoke 77 assertions; D-044), but they remain
 `releaseStage:"development-package"` / `releaseEligible:false` and their bytes
-are not byte-for-byte reproducible across builds. Installer smokes were not
-rerun against this fresh package.
+are not byte-for-byte reproducible across builds. Installer smoke (58
+assertions) and embedded-Unity-plugin installer smoke (39 assertions) were
+rerun against this fresh package and passed (D-045).
 
 Assessment date: 2026-12-24 (Asia/Bangkok) · Repositories on `mano/development`.
 
@@ -51,10 +52,9 @@ These remain open even after the matrix is fully accounted for:
   `clearStuck`, retention eviction/expiry and remaining filter types; forced
   build abort/timeout, additional build targets, build caching; package
   version-conflict/downgrade/duplicate/offline paths.
-- **Phase 9 workbench:** interactive player input/control; rerun
-  installer/embedded-plugin smokes against the fresh validated development
-  package (packaging smoke itself was rerun at server `3f410b0`/plugin
-  `c199d8e`, D-044).
+- **Phase 9 workbench:** interactive player input/control. Packaging smoke
+  (77), installer smoke (58) and embedded-plugin installer smoke (39) were
+  rerun at server `3f410b0`/plugin `c199d8e` (D-044/D-045).
 - **Phase 10 benchmark:** full Node mock-bridge/tool-call baseline (current
   Node-vs-Rust evidence is protocol-only), comparable GUI-mode/batch-vs-GUI RAM
   matrix, fuller queue-wait/adapter/GPU/CPU benchmark separation, repeated
