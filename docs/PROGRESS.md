@@ -28,7 +28,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and nine additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene/ui previews and runtime capture); compile-error/reload recovery verified; full action-error matrix still partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
-| 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs/profiler frame data, physics/particles, audio/globals, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas, core utilities, memory/agent/preview metadata and ProBuilder (14/14), Shader Graph (14/14), Input System (8/8), MPPM (10/10), terrain details/holes/grid (7/7) and package-manager operations (5/5) verified (407 assertions across listed smokes); 159 advanced tools plus 8 additive Mano management tools promoted (`verified` 287); lighting, UMA/Amplify/VFX, debugger-event and memory-snapshot families remain pending |
+| 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs/profiler frame data, physics/particles, audio/globals, URP lighting rig with before/after audit, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas, core utilities, memory/agent/preview metadata and ProBuilder (14/14), Shader Graph (14/14), Input System (8/8), MPPM (10/10), terrain details/holes/grid (7/7) and package-manager operations (5/5) verified (432 assertions across listed smokes); 165 advanced tools plus 8 additive Mano management tools promoted (`verified` 293); UMA/Amplify/VFX, debugger-event and memory-snapshot families remain pending |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); package search/add/remove verified with domain-reload polling (11 assertions); Play Mode play/pause/stop and latest-frame profiler readback verified (25 assertions); other targets/variants, interactive input, PlayMode step/long-running, package failures, multiplayer and test pagination/cancellation pending |
 | 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build/bench, release packaging and optional VS Code companion are implemented; companion passes 23 mocked-host assertions and a 21-assertion VSIX package/isolated-install/list/uninstall smoke; live extension-host activation, installer/clean-machine rollback remain pending |
 | 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness (mock legacy + 5 ms-poll queue, optional warm batch-gpu worker reads); 41-assertion smoke with actual P50/P95/P99/variance/RSS; Node/GUI/batch-cpu/private-memory/1080p-capture/50-capture matrices and full release gate pending |
@@ -1353,7 +1353,43 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
     clear-all, holes outside the origin/other resolutions, automatically wired
     grid neighbors, LOD seams/collision, malformed-region HTTP paths (server
     unit tests cover invalid rows).
-- Still pending in this family: `profiler_frame_data`,
+- URP lighting verification (golden-hour exterior): `scripts/new-urp-lighting-fixture.ps1`
+  prepared a disposable URP 17.6.0 fixture; the scene was authored with the
+  lighting tools plus editor APIs needed for physical units, exposure/tonemap
+  volume and URP shadow settings. Evidence:
+  `docs/evidence/phase-7/lighting-smoke.json` (25 artifact assertions),
+  `lighting-before-snapshot.json`, `lighting-after-snapshot.json`,
+  `lighting-tool-reads.json`, `lighting-audit-summary.json`; validator
+  `scripts/check-lighting-evidence.mjs`.
+  - Exposure plan: golden-hour, key 8,000 lux, key:fill 4:1, recommended EV100
+    11.84 / Unity exposure 2.273e-4, ACES tonemapping. Created Sun_Key_Golden
+    (Directional, 8,000 Lux, Soft shadows, rotation 35/-30/0) and
+    Fill_Practical_Golden (Point, 100,531 Lumen, range 25, no shadows), both
+    Realtime; set Skybox ambient intensity 1 and warm exponential-squared fog;
+    created a Realtime reflection probe and light-probe group (27 probes
+    populated via execute-code); created a global volume with Tonemapping ACES /
+    ColorAdjustments and enabled camera post-processing; assigned a
+    LightingSettings asset; set URP shadow cascades 4, soft shadows, distance 80.
+  - lighting_audit before edits: score 81, 2 errors (`no-lights`,
+    `no-tonemapping`), 3 warnings (`shadow-cascades-low`,
+    `no-lighting-settings`, `ssao-missing`). After edits: score **94, 0 errors,
+    2 warnings, 1 suggestion, 1 accepted exception**. Resolved:
+    no-lights, no-tonemapping, shadow-cascades-low, no-lighting-settings.
+    **Unresolved (reported, not claimed fixed):** `gi-no-static-geometry`
+    (Baked GI enabled, nothing marked Contribute GI), `ssao-missing` (no SSAO
+    renderer feature), `gi-not-baked` suggestion (no lightmap exists), and
+    `no-exposure-control` accepted exception (URP 17 install has no Exposure
+    override; postExposure left at 0). No bake/GI markup/SSAO work was done.
+  - Promoted 6 tools: `unity_lighting_info`, `unity_lighting_create`,
+    `unity_lighting_set_environment`, `unity_lighting_create_reflection_probe`,
+    `unity_lighting_create_light_probe_group`, `unity_graphics_lighting_summary`.
+    Final matrix: **verified 293, implemented_unverified 66, unverified 2,
+    blocked 1**.
+  - Limits: the lighting tools do not expose light units/bake type, lighting
+    settings, volumes, URP shadow fields or probe positions; those were set via
+    `unity_execute_code`. This is a disposable verification scene, not a
+    committed production look; no preview render was captured.
+- Still pending in this family:
   `playerprefs_delete_all` (intentionally not called to avoid wiping prefs),
   Play Mode live rendering profiler data, Frame Debugger event/event-detail
   routes after a rendered frame, memory snapshot (package installed in the
@@ -1363,9 +1399,9 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   clip/spatial-listener behavior, custom collision-layer pairs, and category
   testing of all other advanced families (raw8/texture heightmap variants,
   normal/mask terrain-layer maps, sprite-atlas
-  packing/variants, graphic previews/captures, lighting, deeper optional-package
-  operations (ProBuilder boolean subtract/intersect and advanced editing,
-  package add/remove/search) and UMA/Amplify/VFX families, MPPM live Play
+  packing/variants, graphic previews/captures, deeper optional-package
+  operations (ProBuilder boolean subtract/intersect and advanced editing) and
+  UMA/Amplify/VFX families, MPPM live Play
   Mode/virtual-editor behavior,
   deeper renderer/LOD/constraint behavior such as custom LOD levels/switching,
   aim/parent/lookat constraints and constraint removal, and navigation custom

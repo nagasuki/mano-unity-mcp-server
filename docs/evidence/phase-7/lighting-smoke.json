@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "lighting-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "renderPipeline": "URP 17.6.0 (built-in package) on a disposable fixture copy",
+    "qualityLevel": "Very Low",
+    "scene": "ManoLightingVerifyScene",
+    "workerMode": "batch-gpu managed worker"
+  },
+  "exposurePlan": {
+    "conditions": "golden-hour",
+    "keyLux": 8000,
+    "keyToFillRatio": 4,
+    "recommendedEV100": 11.84,
+    "recommendedUnityExposure": 0.0002273,
+    "tonemapping": "ACES",
+    "note": "URP 17 in this project has no Exposure volume override; exposure is represented by ColorAdjustments.postExposure (0 in this verification scene) and the audit lists no-exposure-control as an accepted plugin-config exception."
+  },
+  "assertions": [
+    "before/after snapshots are from the URP verification scene",
+    "URP pipeline is active in both snapshots",
+    "baseline scene had no lights, lighting settings, volumes or assigned sun",
+    "baseline probe counts are zero and no SSAO feature is present",
+    "tool-created key and fill lights are present",
+    "key light is a soft 8000 lux directional",
+    "fill/practical light is a non-shadowed 100531 lumen point light in range 25",
+    "both lights are realtime",
+    "sun is assigned and ambient mode/intensity are authored",
+    "environment tool settings applied fog and its mode/density",
+    "tool-created reflection probe and light probe group are present",
+    "a LightingSettings asset is assigned",
+    "global tier volume uses the authored profile",
+    "volume enables ACES tonemapping",
+    "volume includes ColorAdjustments exposure control (relative post-exposure)",
+    "URP camera enables post-processing and HDR",
+    "URP asset uses four cascades, soft shadows and distance 80",
+    "SSAO renderer feature remains absent (recorded unresolved warning)",
+    "lighting_info reports both authored lights",
+    "lighting_info reports the authored environment",
+    "graphics_lighting_summary reports both lights active",
+    "lighting_audit scores improved and errors were resolved",
+    "audit confirms lights and tonemapping were the resolved errors",
+    "audit warnings for GI static flags and SSAO remain unresolved",
+    "shadow cascade and lighting-settings warnings were resolved"
+  ],
+  "assertionsPassed": 25,
+  "artifacts": {
+    "beforeSnapshot": "docs/evidence/phase-7/lighting-before-snapshot.json",
+    "afterSnapshot": "docs/evidence/phase-7/lighting-after-snapshot.json",
+    "toolReads": "docs/evidence/phase-7/lighting-tool-reads.json",
+    "auditSummary": "docs/evidence/phase-7/lighting-audit-summary.json",
+    "fixtureSetupScript": "scripts/new-urp-lighting-fixture.ps1"
+  },
+  "lightingAudit": {
+    "before": {
+      "score": 81,
+      "errors": 2,
+      "warnings": 3,
+      "suggestions": 0,
+      "findings": [
+        "no-lights",
+        "no-tonemapping",
+        "shadow-cascades-low",
+        "no-lighting-settings",
+        "ssao-missing"
+      ]
+    },
+    "after": {
+      "score": 94,
+      "errors": 0,
+      "warnings": 2,
+      "suggestions": 1,
+      "acceptedExceptions": 1,
+      "warningsList": [
+        "gi-no-static-geometry",
+        "ssao-missing"
+      ],
+      "suggestionsList": [
+        "gi-not-baked"
+      ],
+      "acceptedExceptionsList": [
+        "no-exposure-control"
+      ],
+      "resolved": [
+        "no-lights",
+        "no-tonemapping",
+        "shadow-cascades-low",
+        "no-lighting-settings"
+      ],
+      "newFindings": [
+        "gi-no-static-geometry",
+        "gi-not-baked"
+      ]
+    },
+    "unresolved": [
+      "gi-no-static-geometry: Baked GI is on but nothing contributes GI",
+      "ssao-missing: no SSAO renderer feature on this quality level",
+      "gi-not-baked suggestion: no lightmap exists yet",
+      "no-exposure-control accepted exception: URP 17 install has no Exposure override; exposure left implicit"
+    ]
+  },
+  "toolsExercised": [
+    "unity_lighting_info",
+    "unity_lighting_create (Directional key + Point practical/fill)",
+    "unity_lighting_set_environment",
+    "unity_lighting_create_reflection_probe",
+    "unity_lighting_create_light_probe_group",
+    "unity_graphics_lighting_summary"
+  ],
+  "unresolvedFindings": [
+    "gi-no-static-geometry: Baked GI is enabled by the created LightingSettings but no renderer is marked Contribute GI; no bake was run.",
+    "ssao-missing: no Screen Space Ambient Occlusion renderer feature is present on the active renderer.",
+    "gi-not-baked (suggestion): no lightmap exists because Generate Lighting was not run; no bake statistics were collected.",
+    "no-exposure-control is an accepted exception in this URP 17 setup; ColorAdjustments.postExposure is present but left at 0, so the rendered exposure was not artistically calibrated."
+  ],
+  "limitations": [
+    "The verification scene, URP pipeline assets, volume profile, LightingSettings asset, materials and modified URP asset live in the disposable .work/urp-lighting-fixture; they are test evidence, not a committed production game look.",
+    "The plugin lighting tools do not expose light units, bake type, lighting settings, volume creation, URP shadow cascade/soft-shadow settings or LightProbeGroup positions. Those were completed through unity_execute_code and separate editor API calls after using the lighting tools.",
+    "Only one golden-hour exterior rig was exercised (8000-lux soft directional key, 100531-lumen non-shadowed point, skybox ambient at intensity 1, fog). Fill ratio was taken from the exposure plan, but actual in-scene illuminance/fill was not measured; no preview render was captured.",
+    "Lighting audit was run before and after the rig changes; the summary records score/finding counts and lists, not the full Markdown reports. No lighting bake, GI static markup, SSAO feature or lightmap UV work was performed.",
+    "Only Windows 11 x64, Unity 6000.6.0f1, URP 17.6.0 and quality level Very Low were tested."
+  ]
+}

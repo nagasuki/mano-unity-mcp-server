@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "lighting-audit-summary",
+  "scene": "ManoLightingVerifyScene",
+  "profile": "pc / ManoLightingURP / quality Very Low / Unity 6000.6.0f1",
+  "baseline": {
+    "score": 81,
+    "errors": 2,
+    "warnings": 3,
+    "suggestions": 0,
+    "findings": [
+      "no-lights",
+      "no-tonemapping",
+      "shadow-cascades-low",
+      "no-lighting-settings",
+      "ssao-missing"
+    ]
+  },
+  "after": {
+    "score": 94,
+    "errors": 0,
+    "warnings": 2,
+    "suggestions": 1,
+    "acceptedExceptions": 1,
+    "warningsList": [
+      "gi-no-static-geometry",
+      "ssao-missing"
+    ],
+    "suggestionsList": [
+      "gi-not-baked"
+    ],
+    "acceptedExceptionsList": [
+      "no-exposure-control"
+    ],
+    "resolved": [
+      "no-lights",
+      "no-tonemapping",
+      "shadow-cascades-low",
+      "no-lighting-settings"
+    ],
+    "newFindings": [
+      "gi-no-static-geometry",
+      "gi-not-baked"
+    ]
+  },
+  "unresolved": [
+    "gi-no-static-geometry: Baked GI is on but nothing contributes GI",
+    "ssao-missing: no SSAO renderer feature on this quality level",
+    "gi-not-baked suggestion: no lightmap exists yet",
+    "no-exposure-control accepted exception: URP 17 install has no Exposure override; exposure left implicit"
+  ],
+  "notes": [
+    "Baseline audit taken before lighting edits on the URP verification scene.",
+    "After audit taken after creating the golden-hour rig, environment, probes, volume/tonemapping, lighting settings and URP shadow settings.",
+    "Only the listed audit fields were captured from the lighting_audit tool outputs; full Markdown reports were not stored separately.",
+    "No production game scene or art look was authored; this was a disposable URP verification scene."
+  ]
+}

@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 72,
-    "verified": 287,
+    "implementedUnverified": 66,
+    "verified": 293,
     "blocked": 1
   },
   "entries": [
@@ -4892,16 +4892,22 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:getLightingInfo",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu",
+        "URP 17.6.0"
+      ],
+      "graphicsRequirement": "verified on a batch-gpu URP worker; audit warnings remain (SSAO missing, GI no static geometry/not baked)",
+      "requirements": "Verified on the URP verification scene: returned two lights (Sun_Key_Golden directional and Fill_Practical_Golden point) plus ambient mode/intensity, fog state/color/density and skybox; values matched the authored rig snapshots.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_lighting_info",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_lighting_info]"
-      ]
+      "nativeTestId": "native:phase7:lighting-smoke:unity_lighting_info",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_lighting_info]docs/evidence/phase-7/lighting-smoke.jsondocs/evidence/phase-7/lighting-before-snapshot.jsondocs/evidence/phase-7/lighting-after-snapshot.jsondocs/evidence/phase-7/lighting-audit-summary.jsonscripts/check-lighting-evidence.mjsscripts/new-urp-lighting-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, URP 17.6.0 on a disposable URP verification fixture (qualified but not a production lighting deliverable).",
+        "Read-back was verified for the authored two-light rig only; it does not include light units, bake types or shadow-cascade settings."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_lighting_create",
@@ -4912,16 +4918,22 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:fe8e8aa18718aafb57fb0cdbaccfc6d187d6be198437e6b02819b18bc4da34a4;handler:createLight",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu",
+        "URP 17.6.0"
+      ],
+      "graphicsRequirement": "verified on a batch-gpu URP worker; audit warnings remain (SSAO missing, GI no static geometry/not baked)",
+      "requirements": "Verified: created a warm directional Sun_Key_Golden (intensity 8000, soft shadows, rotation 35/-30/0) and a point Fill_Practical_Golden (100531, range 25, no shadows); both were Realtime and appeared in lighting_info/graphics summary and collector snapshots. Units (Lux/Lumen) and bake type were set afterward through editor API because the tool schema has no unit argument.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_lighting_create",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_lighting_create]"
-      ]
+      "nativeTestId": "native:phase7:lighting-smoke:unity_lighting_create",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_lighting_create]docs/evidence/phase-7/lighting-smoke.jsondocs/evidence/phase-7/lighting-before-snapshot.jsondocs/evidence/phase-7/lighting-after-snapshot.jsondocs/evidence/phase-7/lighting-audit-summary.jsonscripts/check-lighting-evidence.mjsscripts/new-urp-lighting-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, URP 17.6.0 on a disposable URP verification fixture (qualified but not a production lighting deliverable).",
+        "Tool-created lights initially defaulted to Candela in Unity 6; physical lightUnit/bake-type fields were not exposed by the tool and were corrected via unity_execute_code. Only one golden-hour exterior rig was exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_lighting_set_environment",
@@ -4932,16 +4944,22 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:4a0caeeaacd752bce6341de62562f8b7300b751e359ce85d9e2d310f68b2f9b0;handler:setEnvironment",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu",
+        "URP 17.6.0"
+      ],
+      "graphicsRequirement": "verified on a batch-gpu URP worker; audit warnings remain (SSAO missing, GI no static geometry/not baked)",
+      "requirements": "Verified: set ambient Skybox mode/intensity 1 and exponential-squared fog (warm color, density 0.003); lighting_info and the collector snapshot read back those values.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_lighting_set_environment",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_lighting_set_environment]"
-      ]
+      "nativeTestId": "native:phase7:lighting-smoke:unity_lighting_set_environment",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_lighting_set_environment]docs/evidence/phase-7/lighting-smoke.jsondocs/evidence/phase-7/lighting-before-snapshot.jsondocs/evidence/phase-7/lighting-after-snapshot.jsondocs/evidence/phase-7/lighting-audit-summary.jsonscripts/check-lighting-evidence.mjsscripts/new-urp-lighting-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, URP 17.6.0 on a disposable URP verification fixture (qualified but not a production lighting deliverable).",
+        "Only one environment combination was verified; skybox material changes, custom reflection and other fog modes were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_lighting_create_reflection_probe",
@@ -4952,16 +4970,22 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:67509c0b36f26a6ff53bfd323f2e35837e9b101e3bff16e630f6a64a2069ada6;handler:createReflectionProbe",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu",
+        "URP 17.6.0"
+      ],
+      "graphicsRequirement": "verified on a batch-gpu URP worker; audit warnings remain (SSAO missing, GI no static geometry/not baked)",
+      "requirements": "Verified: created a Realtime reflection probe (position 0,2,0; size 20; resolution 256); the collector snapshot reported reflectionProbes 1.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_lighting_create_reflection_probe",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_lighting_create_reflection_probe]"
-      ]
+      "nativeTestId": "native:phase7:lighting-smoke:unity_lighting_create_reflection_probe",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_lighting_create_reflection_probe]docs/evidence/phase-7/lighting-smoke.jsondocs/evidence/phase-7/lighting-before-snapshot.jsondocs/evidence/phase-7/lighting-after-snapshot.jsondocs/evidence/phase-7/lighting-audit-summary.jsonscripts/check-lighting-evidence.mjsscripts/new-urp-lighting-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, URP 17.6.0 on a disposable URP verification fixture (qualified but not a production lighting deliverable).",
+        "Only probe creation/count was verified; probe rendering/baking quality and baked cubemap capture were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_lighting_create_light_probe_group",
@@ -4972,16 +4996,22 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:70c559b5ee8eed8ed2169211c202ea797d527937f4e023f530a1b358baa33d2b;handler:createLightProbeGroup",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu",
+        "URP 17.6.0"
+      ],
+      "graphicsRequirement": "verified on a batch-gpu URP worker; audit warnings remain (SSAO missing, GI no static geometry/not baked)",
+      "requirements": "Verified: created a LightProbeGroup at 0,1,0; the collector snapshot reported lightProbeGroups 1. A 27-probe 3x3x3 grid was populated via unity_execute_code because the tool only creates an empty group.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_lighting_create_light_probe_group",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_lighting_create_light_probe_group]"
-      ]
+      "nativeTestId": "native:phase7:lighting-smoke:unity_lighting_create_light_probe_group",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_lighting_create_light_probe_group]docs/evidence/phase-7/lighting-smoke.jsondocs/evidence/phase-7/lighting-before-snapshot.jsondocs/evidence/phase-7/lighting-after-snapshot.jsondocs/evidence/phase-7/lighting-audit-summary.jsonscripts/check-lighting-evidence.mjsscripts/new-urp-lighting-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, URP 17.6.0 on a disposable URP verification fixture (qualified but not a production lighting deliverable).",
+        "Only group creation/presence was verified; populate positions required execute-code, and baked light-probe transfer/visibility was not verified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_audio_info",
@@ -7741,16 +7771,22 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:b84391822ab2a3df3d95472e896d56734ed6e1d4b8bd70ed8d1dd74de2d7ee01;handler:getLightingSummary",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu",
+        "URP 17.6.0"
+      ],
+      "graphicsRequirement": "verified on a batch-gpu URP worker; audit warnings remain (SSAO missing, GI no static geometry/not baked)",
+      "requirements": "Verified: returned both lights with type, color, intensity/range, enabled/gameObjectActive, shadows, shadowStrength, renderMode, cullingMask and bounceIntensity; both lights were active in the authored rig.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_graphics_lighting_summary",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_graphics_lighting_summary]"
-      ]
+      "nativeTestId": "native:phase7:lighting-smoke:unity_graphics_lighting_summary",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_graphics_lighting_summary]docs/evidence/phase-7/lighting-smoke.jsondocs/evidence/phase-7/lighting-before-snapshot.jsondocs/evidence/phase-7/lighting-after-snapshot.jsondocs/evidence/phase-7/lighting-audit-summary.jsonscripts/check-lighting-evidence.mjsscripts/new-urp-lighting-fixture.ps1",
+      "knownLimitations": [
+        "Verified on Windows 11 x64, Unity 6000.6.0f1, URP 17.6.0 on a disposable URP verification fixture (qualified but not a production lighting deliverable).",
+        "Summary was verified on two authored lights only; optional lightName filtering and broader scene inventories were not exercised."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_terrain_create",

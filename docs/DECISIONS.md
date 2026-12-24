@@ -348,6 +348,27 @@ tests or benchmarks. Statuses are explicit.
   Evidence: `docs/evidence/phase-8/playmode-profiler-smoke.json`,
   `scripts/headless-playmode-profiler-smoke.mjs`.
 
+## D-022 — Lighting verification uses a disposable URP golden-hour rig and records unresolved audit findings
+- Status: verified (2026-12-24); no product code changes in this round.
+- A disposable URP 17.6.0 fixture (`scripts/new-urp-lighting-fixture.ps1`) was
+  used for a golden-hour exterior verification rig. The exposure plan came from
+  `lighting_exposure` (key 8,000 lux, key:fill 4:1, EV100 11.84, ACES). The rig
+  was authored with the lighting tools plus `unity_execute_code` for fields the
+  tools do not expose (physical light unit, lighting settings, volume profile,
+  URP shadow settings, probe positions).
+- `lighting_audit` baseline: score 81, errors `no-lights` and `no-tonemapping`.
+  After: score 94, 0 errors, 2 warnings, 1 suggestion, 1 accepted exception.
+  Resolved: no-lights, no-tonemapping, shadow-cascades-low, no-lighting-settings.
+  Unresolved: `gi-no-static-geometry`, `ssao-missing`, `gi-not-baked` suggestion
+  and `no-exposure-control` accepted exception (URP 17 install has no Exposure
+  override; postExposure is 0 and not artistically calibrated).
+- 6 tools promoted. Matrix: verified 293, implemented_unverified 66, unverified
+  2, blocked 1. Evidence: `docs/evidence/phase-7/lighting-smoke.json` and the
+  before/after snapshots, tool reads and audit summary in the same directory;
+  validator `scripts/check-lighting-evidence.mjs`.
+- Not a committed production lighting look and not a clean lighting gate: the
+  audit warnings remain reported above, and no preview render/bake was run.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

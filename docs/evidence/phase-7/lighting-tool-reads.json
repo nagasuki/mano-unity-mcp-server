@@ -1,0 +1,26 @@
+{
+  "lightingInfo": {
+    "success": true,
+    "isError": false,
+    "tool": "unity_lighting_info",
+    "outcomeCertainty": "known",
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"success\":true,\"data\":{\"lightCount\":2,\"lights\":[{\"name\":\"Fill_Practical_Golden\",\"instanceId\":\"1099511657888\",\"type\":\"Point\",\"color\":{\"r\":1,\"g\":0.86,\"b\":0.72,\"a\":1},\"intensity\":100531,\"range\":25,\"spotAngle\":30,\"shadows\":\"None\",\"enabled\":true,\"renderMode\":\"Auto\"},{\"name\":\"Sun_Key_Golden\",\"instanceId\":\"1099511657882\",\"type\":\"Directional\",\"color\":{\"r\":1,\"g\":0.78,\"b\":0.56,\"a\":1},\"intensity\":8000,\"range\":10,\"spotAngle\":30,\"shadows\":\"Soft\",\"enabled\":true,\"renderMode\":\"Auto\"}],\"ambientMode\":\"Skybox\",\"ambientColor\":{\"r\":0.212,\"g\":0.227,\"b\":0.259,\"a\":1},\"ambientIntensity\":1,\"fogEnabled\":true,\"fogColor\":{\"r\":0.82,\"g\":0.72,\"b\":0.62,\"a\":1},\"fogDensity\":0.003,\"skybox\":\"Default-Skybox\"}}"
+      }
+    ]
+  },
+  "graphicsLightingSummary": {
+    "success": true,
+    "isError": false,
+    "tool": "unity_graphics_lighting_summary",
+    "outcomeCertainty": "known",
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"success\":true,\"data\":{\"lightCount\":2,\"lights\":[{\"name\":\"Fill_Practical_Golden\",\"type\":\"Point\",\"color\":{\"r\":1,\"g\":0.86,\"b\":0.72,\"a\":1},\"intensity\":100531,\"range\":25,\"enabled\":true,\"gameObjectActive\":true,\"shadows\":\"None\",\"shadowStrength\":1,\"renderMode\":\"Auto\",\"cullingMask\":-1,\"bounceIntensity\":1},{\"name\":\"Sun_Key_Golden\",\"type\":\"Directional\",\"color\":{\"r\":1,\"g\":0.78,\"b\":0.56,\"a\":1},\"intensity\":8000,\"range\":10,\"enabled\":true,\"gameObjectActive\":true,\"shadows\":\"Soft\",\"shadowStrength\":1,\"renderMode\":\"Auto\",\"cullingMask\":-1,\"bounceIntensity\":1}]}}"
+      }
+    ]
+  }
+}
