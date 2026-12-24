@@ -189,7 +189,9 @@ managed worker plugin 2.42.0 READY/editor-state checks.
 ### Current package checkpoint (2026-12-24)
 
 Fresh development packages were rebuilt after D-047 at server commit
-`17f73cf` and plugin commit `feae0b3` (D-049). `scripts/package-release-smoke.ps1
+`17f73cf` and plugin commit `feae0b3` (D-049); they predate the D-050 read-only
+Hub fallback code change and must be rebuilt again before final artifacts.
+`scripts/package-release-smoke.ps1
 -SkipBuild -IncludeVsCodeExtension` passed **77 assertions** on the package
 built under `.work/package-smoke-r76/dist` (evidence
 `docs/evidence/phase-9/packaging-smoke.json`):

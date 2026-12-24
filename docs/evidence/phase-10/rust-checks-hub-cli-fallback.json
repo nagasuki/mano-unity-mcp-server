@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "phase": 10,
+  "component": "rust-checks-hub-cli-fallback",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "rustc": "1.95.0",
+    "runner": "scripts/check.ps1"
+  },
+  "commands": [
+    { "command": "cargo fmt --all -- --check", "exitCode": 0 },
+    { "command": "cargo clippy --workspace --all-targets --all-features -- -D warnings", "exitCode": 0 },
+    { "command": "cargo test --workspace --all-features", "exitCode": 0 },
+    { "command": "cargo build --workspace --release", "exitCode": 0 }
+  ],
+  "testSuites": [
+    { "passed": 9, "failed": 0, "ignored": 0 },
+    { "passed": 17, "failed": 0, "ignored": 0 },
+    { "passed": 4, "failed": 0, "ignored": 0 },
+    { "passed": 20, "failed": 0, "ignored": 0 },
+    { "passed": 1, "failed": 0, "ignored": 0 },
+    { "passed": 1, "failed": 0, "ignored": 0 },
+    { "passed": 10, "failed": 0, "ignored": 0 },
+    { "passed": 7, "failed": 0, "ignored": 0 },
+    { "passed": 22, "failed": 0, "ignored": 0 }
+  ],
+  "tests": { "passed": 91, "failed": 0, "ignored": 0 },
+  "notes": [
+    "Full scripts/check.ps1 completed with exit code 0: fmt, clippy -D warnings with all features, workspace tests and workspace release build passed.",
+    "Tests increased from 89 to 91 with Hub client tests for standalone Unity CLI editors/install-path JSON parsing and fallback selection.",
+    "Native Hub fallback smoke separately passed 18 assertions in docs/evidence/phase-7/hub-standalone-cli-fallback.json.",
+    "Release binary now includes the D-050 read-only Hub fallback; packaging/installer artifacts were not rebuilt by this check."
+  ]
+}

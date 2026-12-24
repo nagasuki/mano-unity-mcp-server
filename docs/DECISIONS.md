@@ -985,8 +985,13 @@ tests or benchmarks. Statuses are explicit.
   1). Gate remains BLOCKED because those in-scope gaps and non-matrix gaps
   (benchmarks, remaining Phase 8 items, final artifact regression/repackage)
   persist. `releaseEligible:false`.
+- Superseded in part by D-050: the three read-only Hub tools
+  (`unity_hub_list_editors`, `unity_hub_available_releases`,
+  `unity_hub_get_install_path`) are now verified via a labeled standalone
+  Unity CLI fallback; matrix is verified 307, blocked 55 (41 excluded optional +
+  14 in-scope). The three mutating Hub tools remain blocked.
 - The earlier validated development package (server `3f410b0`/plugin `c199d8e`)
-  predated D-047 and was rebuilt under D-049.
+  predated D-047 and was rebuilt under D-049; D-049 itself predates D-050.
 
 ## D-049 — Fresh development package built after D-047 and installer validation
 - Status: fresh development package validated (2026-12-24); gate remains
@@ -1023,6 +1028,48 @@ tests or benchmarks. Statuses are explicit.
   worker-shutdown lockfile cleanup risk in Unity 6000.6.0f1/worker teardown that
   should be investigated before a scoped release; it is not counted as a pass
   on the first attempt.
+
+## D-050 — Read-only Unity Hub fallback to standalone Unity CLI verified
+- Status: implemented and natively verified (2026-12-24). Matrix now
+  **verified 307, blocked 55, unverified 0** (41 excluded optional entries +
+  14 in-scope blocked: mutating Hub 3, GUI 9 accepted, select_instance 1,
+  internal route 1). Gate remains **BLOCKED**; releaseEligible false.
+- Problem: Hub 4.0.4 (MSIX installed; alias `unityhub.exe`) rejects the legacy
+  upstream CLI commands used by the adapter; standalone Unity CLI v1.0.1 is
+  installed at `%LOCALAPPDATA%\Unity\bin\unity.exe` (env override
+  `UNITY_CLI_PATH`) and supports `editors --installed --json`,
+  `editors --releases --json`, `install-path --get --json`.
+- Implementation (D-050):
+  - `Config` exposes `unity_cli_path` (`UNITY_CLI_PATH` or Windows default
+    `%LOCALAPPDATA%\Unity\bin\unity.exe`); `manou doctor --json` reports
+    `unityCli`/`unityCliPresent`.
+  - `HubClient` (`crates/mano-transport/src/hub.rs`) uses the standalone CLI
+    only as a fallback when the legacy Hub executable is missing
+    (`ENOENT`) or its output says the legacy command is unsupported
+    (`Use the standalone Unity CLI`). It is never used when the legacy command
+    succeeds, and **never for mutating tools**. Fallback outputs are labeled
+    `source:"standalone-unity-cli"`.
+  - `unity_hub_list_editors` normalizes the CLI's JSON to
+    `{version,path}` editor objects; `unity_hub_available_releases` returns the
+    vendor JSON in `raw`; `unity_hub_get_install_path` normalizes `stdout` to
+    the path and also exposes `installPath`/`raw`. The other three mutating
+    Hub tools still go through the legacy Hub path and fail on Hub 4.0.4.
+  - `scripts/headless-hub-cli-smoke.mjs`: **18 assertions passed** on Windows
+    11 x64 / Hub 4.0.4 / standalone Unity CLI 1.0.1: doctor path detection,
+    missing-Hub fallback, Hub 4.0.4 unsupported-command fallback, installed
+    editors (6000.7.0f1, 6000.6.0f1, 6000.5.6f1), release JSON, normalized
+    install path, and mutating-tool guard (set_install_path remains a legacy
+    failure, `outcomeUnknown:true`, no CLI fallback). Evidence:
+    `docs/evidence/phase-7/hub-standalone-cli-fallback.json`.
+- Tests: added Unity CLI editors/install-path JSON parsing and fallback
+  selection unit tests. `scripts/check.ps1` passed fmt/clippy (all features),
+  **91/91 tests** and workspace release build; evidence
+  `docs/evidence/phase-10/rust-checks-hub-cli-fallback.json`.
+- Limits: only the three read-only Hub tools are adapted; mutation adapter
+  remains unimplemented/unverified and no EULA flags are auto-accepted.
+  Standalone CLI output is vendor JSON, labeled; only Windows 11 x64 tested.
+- The D-049 development package predates this D-050 code change and must be
+  rebuilt again before any final artifact claim. The gate remains blocked.
 
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local

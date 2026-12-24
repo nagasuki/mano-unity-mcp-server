@@ -6,15 +6,15 @@
   "gateStatus": "blocked",
   "releaseEligible": false,
   "fullParityClaim": false,
-  "packageArtifacts": "Fresh development packages were rebuilt after D-047 and validated at clean server commit 17f73cf4f096a367810dd24c5bf58303d474a621 and plugin commit feae0b3109cf6e20b074859ef56718d6c45e1c2b (D-049): packaging smoke 77, installer smoke 58, embedded-plugin installer smoke 39 on a clean-fixture retry. First embedded-plugin run failed when worker shutdown left Temp/UnityLockfile; installer refusal worked; flake recorded. releaseStage development-package, releaseEligible false, bytes not byte-reproducible; no stable release tag.",
+  "packageArtifacts": "Fresh development packages were rebuilt after D-047 and validated at clean server 17f73cf/plugin feae0b3 (D-049: packaging 77, installer 58, embedded-plugin installer 39 on clean-fixture retry; first run stale Temp/UnityLockfile flake recorded). They predate the D-050 read-only Hub fallback code change and must be rebuilt again before final artifacts. releaseStage development-package, releaseEligible false, bytes not byte-reproducible; no stable release tag.",
   "matrix": {
     "total": 362,
-    "verified": 304,
+    "verified": 307,
     "implementedUnverified": 0,
     "unverified": 0,
-    "blocked": 58,
+    "blocked": 55,
     "blockedOutOfScope": 41,
-    "blockedInScope": 17
+    "blockedInScope": 14
   },
   "exposedTools": {
     "total": 91,
@@ -78,12 +78,12 @@
       "scopeExcluded": true
     },
     {
-      "family": "Unity Hub tools",
-      "count": 6,
-      "reason": "Unity Hub 4.0.4 is installed as MSIX (package UnityTechnologies.UnityHub_4.0.4.65535_x64__2vrhnee42bhxm; app\\Unity Hub.exe; alias unityhub.exe), but its native CLI rejects legacy upstream commands (editors/install-path) and directs to the standalone Unity CLI. Standalone Unity CLI v1.0.1 exists at %LOCALAPPDATA%\\Unity\\bin\\unity.exe with different syntax/output; the current adapter was not silently changed. Hub tools remain blocked for native contract verification.",
+      "family": "Unity Hub mutating tools",
+      "count": 3,
+      "reason": "Hub 4.0.4 legacy CLI rejects the mutating upstream commands. Read-only list/release/get-path now use the standalone Unity CLI v1.0.1 with explicit source labels and are verified (D-050, 18 assertions). Mutating standalone operations (install/install-modules/install-path --set) are not implemented/tested and are never silently substituted.",
       "evidence": [
-        "docs/evidence/phase-7/remaining-core-utilities-smoke.json",
-        "docs/evidence/phase-7/unity-hub-location.json"
+        "docs/evidence/phase-7/unity-hub-location.json",
+        "docs/evidence/phase-7/hub-standalone-cli-fallback.json"
       ]
     },
     {
@@ -128,7 +128,9 @@
     "docs/evidence/phase-8/test-cancel-smoke.json (10 assertions: active-run refusal, clearStuck, Force-cleared failure, recovery)",
     "docs/evidence/phase-6/player-input-smoke.json (24 assertions: Space keydown changes baseline magenta to green + marker in CLI and MCP)",
     "docs/evidence/phase-6/player-input-smoke.json (24 assertions: real Space keydown changes camera from magenta to green and writes a marker in CLI+MCP; invalid-input rejection)",
-    "docs/evidence/phase-7/unity-hub-location.json (Hub 4.0.4 MSIX + standalone Unity CLI v1.0.1 located; legacy CLI incompatibility recorded)"
+    "docs/evidence/phase-7/unity-hub-location.json (Hub 4.0.4 MSIX + standalone Unity CLI v1.0.1 located; legacy CLI incompatibility recorded)",
+    "docs/evidence/phase-7/hub-standalone-cli-fallback.json (18 assertions: read-only Hub fallback via standalone Unity CLI, missing Hub + Hub 4.0.4 unsupported error, mutating guard)",
+    "docs/evidence/phase-10/rust-checks-hub-cli-fallback.json (91/91 tests, fmt/clippy/release, D-050)"
   ],
   "scopeDecisions": {
     "userDecisionsDate": "2026-12-24",
@@ -154,16 +156,20 @@
       "evidence": "docs/evidence/phase-6/player-input-smoke.json"
     },
     "unityHubLocated": {
-      "status": "found but legacy CLI unsupported",
+      "status": "Hub 4.0.4 installed; legacy CLI unsupported; read-only list/release/get-path verified via standalone Unity CLI fallback; mutating 3 remain blocked",
       "hub": "Unity Hub 4.0.4 MSIX (app\\Unity Hub.exe)",
       "standaloneUnityCli": "1.0.1 at %LOCALAPPDATA%\\Unity\\bin\\unity.exe",
-      "toolsStillBlocked": 6,
-      "evidence": "docs/evidence/phase-7/unity-hub-location.json"
+      "toolsStillBlocked": 3,
+      "evidence": "docs/evidence/phase-7/unity-hub-location.json; docs/evidence/phase-7/hub-standalone-cli-fallback.json",
+      "readOnlyToolsVerified": 3,
+      "mutatingToolsStillBlocked": 3,
+      "readOnlyFallbackDecision": "D-050",
+      "readOnlyFallbackEvidence": "docs/evidence/phase-7/hub-standalone-cli-fallback.json (18 assertions)"
     }
   },
   "inScopeBlockedSummary": {
-    "total": 17,
-    "unityHubLegacyCli": 6,
+    "total": 14,
+    "unityHubLegacyCli": 3,
     "guiOnlyUserAccepted": 9,
     "unitySelectInstance": 1,
     "internalMetaRoutes": 1

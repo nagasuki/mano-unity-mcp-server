@@ -32,10 +32,10 @@
     "total": 362,
     "unverified": 0,
     "implementedUnverified": 0,
-    "verified": 304,
-    "blocked": 58,
+    "verified": 307,
+    "blocked": 55,
     "blockedOutOfScope": 41,
-    "blockedInScope": 17
+    "blockedInScope": 14
   },
   "entries": [
     {
@@ -102,27 +102,34 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:none",
       "aliases": [],
-      "nativeModes": [],
+      "nativeModes": [
+        "host:Unity Hub 4.0.4 legacy CLI (rejects legacy commands)",
+        "host:standalone Unity CLI v1.0.1 read-only fallback",
+        "MCP stdio",
+        "manou call"
+      ],
       "graphicsRequirement": "unknown",
-      "requirements": "Blocked for full parity: Unity Hub was found installed (MSIX 4.0.4) and tested; legacy CLI commands used by this adapter exit 1 as unsupported. Standalone Unity CLI v1.0.1 is also installed but not wired to the upstream Hub tool contract.",
-      "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
+      "requirements": "Verified read-only fallback: when legacy Hub is missing or Hub 4.0.4 rejects editors/install-path, the tool invokes the standalone Unity CLI v1.x with --json, normalizes the result with source=standalone-unity-cli, and leaves mutating tools legacy-only. Native smoke (18 assertions) covers installed editor discovery, release JSON, install path and the mutating guard; requires Unity Hub 4.0.4 + standalone Unity CLI 1.0.1 on the host.",
+      "expectedContract": "Implemented and verified in its declared phase",
       "contractTestId": "oracle:differential:unity_hub_list_editors",
-      "nativeTestId": null,
-      "status": "blocked",
+      "nativeTestId": "native:phase7:hub-standalone-cli-fallback:unity_hub_list_editors",
+      "status": "verified",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_list_editors]",
-        "docs/evidence/phase-7/unity-hub-location.json"
+        "docs/evidence/phase-7/unity-hub-location.json",
+        "docs/evidence/phase-7/hub-standalone-cli-fallback.json",
+        "scripts/headless-hub-cli-smoke.mjs",
+        "crates/mano-transport/src/hub.rs",
+        "crates/mano-transport/src/config.rs"
       ],
       "knownLimitations": [
-        "Hub 4.0.4 native CLI no longer implements the legacy editors/install-path commands expected by the upstream unity_hub_* tools; commands return a clear native error and an instruction to use the standalone Unity CLI.",
-        "Standalone Unity CLI v1.0.1 is installed at %LOCALAPPDATA%\\Unity\\bin\\unity.exe and lists editors, but the current adapter has not been mapped to its different syntax/output; no fallback was silently substituted and no Hub tool success is claimed.",
-        "Host-level tooling is outside the Unity-worker headless path; installer mutation flows were not exercised."
+        "Read-only fallback to standalone Unity CLI v1.0.1; legacy Unity Hub 4.0.4 rejects its legacy CLI commands. Available only when the standalone CLI is installed (UNITY_CLI_PATH or %LOCALAPPDATA%\\Unity\\bin\\unity.exe); only Windows 11 x64 tested.",
+        "Result formatting is normalized for the three read-only tools and includes source=standalone-unity-cli; repository output raw is the standalone CLI JSON, not legacy Hub text."
       ],
       "requiredModes": [
         "host:Unity Hub 4.0.4 (legacy CLI unsupported)",
         "host:Unity CLI v1.0.1 (different contract)"
       ],
-      "blockedReason": "Unity Hub 4.0.4 is installed as MSIX (UnityTechnologies.UnityHub_4.0.4.65535_x64__2vrhnee42bhxm; app\\Unity Hub.exe; alias unityhub.exe), but its native CLI rejects the legacy upstream Hub commands (editors/install-path) and points to the standalone Unity CLI. Standalone Unity CLI 1.0.1 exists at %LOCALAPPDATA%\\Unity\\bin\\unity.exe and can manage editors, but its syntax/output differs from the pinned legacy Hub adapter contract. The six Hub tools therefore remain blocked for native upstream-contract verification.",
       "blockedPhase": 7
     },
     {
@@ -134,27 +141,34 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:none",
       "aliases": [],
-      "nativeModes": [],
+      "nativeModes": [
+        "host:Unity Hub 4.0.4 legacy CLI (rejects legacy commands)",
+        "host:standalone Unity CLI v1.0.1 read-only fallback",
+        "MCP stdio",
+        "manou call"
+      ],
       "graphicsRequirement": "unknown",
-      "requirements": "Blocked for full parity: Unity Hub was found installed (MSIX 4.0.4) and tested; legacy CLI commands used by this adapter exit 1 as unsupported. Standalone Unity CLI v1.0.1 is also installed but not wired to the upstream Hub tool contract.",
-      "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
+      "requirements": "Verified read-only fallback: when legacy Hub is missing or Hub 4.0.4 rejects editors/install-path, the tool invokes the standalone Unity CLI v1.x with --json, normalizes the result with source=standalone-unity-cli, and leaves mutating tools legacy-only. Native smoke (18 assertions) covers installed editor discovery, release JSON, install path and the mutating guard; requires Unity Hub 4.0.4 + standalone Unity CLI 1.0.1 on the host.",
+      "expectedContract": "Implemented and verified in its declared phase",
       "contractTestId": "oracle:differential:unity_hub_available_releases",
-      "nativeTestId": null,
-      "status": "blocked",
+      "nativeTestId": "native:phase7:hub-standalone-cli-fallback:unity_hub_available_releases",
+      "status": "verified",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_available_releases]",
-        "docs/evidence/phase-7/unity-hub-location.json"
+        "docs/evidence/phase-7/unity-hub-location.json",
+        "docs/evidence/phase-7/hub-standalone-cli-fallback.json",
+        "scripts/headless-hub-cli-smoke.mjs",
+        "crates/mano-transport/src/hub.rs",
+        "crates/mano-transport/src/config.rs"
       ],
       "knownLimitations": [
-        "Hub 4.0.4 native CLI no longer implements the legacy editors/install-path commands expected by the upstream unity_hub_* tools; commands return a clear native error and an instruction to use the standalone Unity CLI.",
-        "Standalone Unity CLI v1.0.1 is installed at %LOCALAPPDATA%\\Unity\\bin\\unity.exe and lists editors, but the current adapter has not been mapped to its different syntax/output; no fallback was silently substituted and no Hub tool success is claimed.",
-        "Host-level tooling is outside the Unity-worker headless path; installer mutation flows were not exercised."
+        "Read-only fallback to standalone Unity CLI v1.0.1; legacy Unity Hub 4.0.4 rejects its legacy CLI commands. Available only when the standalone CLI is installed (UNITY_CLI_PATH or %LOCALAPPDATA%\\Unity\\bin\\unity.exe); only Windows 11 x64 tested.",
+        "Result formatting is normalized for the three read-only tools and includes source=standalone-unity-cli; repository output raw is the standalone CLI JSON, not legacy Hub text."
       ],
       "requiredModes": [
         "host:Unity Hub 4.0.4 (legacy CLI unsupported)",
         "host:Unity CLI v1.0.1 (different contract)"
       ],
-      "blockedReason": "Unity Hub 4.0.4 is installed as MSIX (UnityTechnologies.UnityHub_4.0.4.65535_x64__2vrhnee42bhxm; app\\Unity Hub.exe; alias unityhub.exe), but its native CLI rejects the legacy upstream Hub commands (editors/install-path) and points to the standalone Unity CLI. Standalone Unity CLI 1.0.1 exists at %LOCALAPPDATA%\\Unity\\bin\\unity.exe and can manage editors, but its syntax/output differs from the pinned legacy Hub adapter contract. The six Hub tools therefore remain blocked for native upstream-contract verification.",
       "blockedPhase": 7
     },
     {
@@ -168,25 +182,26 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "Blocked for full parity: Unity Hub was found installed (MSIX 4.0.4) and tested; legacy CLI commands used by this adapter exit 1 as unsupported. Standalone Unity CLI v1.0.1 is also installed but not wired to the upstream Hub tool contract.",
+      "requirements": "Blocked: the mutating upstream Hub contract is not available on Hub 4.0.4, and the standalone Unity CLI mutating adapter (install/install-modules/install-path --set) was not implemented or natively verified. Read-only fallback for list/release/get-path is verified separately (D-050).",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_hub_install_editor",
       "nativeTestId": null,
       "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_install_editor]",
-        "docs/evidence/phase-7/unity-hub-location.json"
+        "docs/evidence/phase-7/unity-hub-location.json",
+        "docs/evidence/phase-7/hub-standalone-cli-fallback.json"
       ],
       "knownLimitations": [
-        "Hub 4.0.4 native CLI no longer implements the legacy editors/install-path commands expected by the upstream unity_hub_* tools; commands return a clear native error and an instruction to use the standalone Unity CLI.",
-        "Standalone Unity CLI v1.0.1 is installed at %LOCALAPPDATA%\\Unity\\bin\\unity.exe and lists editors, but the current adapter has not been mapped to its different syntax/output; no fallback was silently substituted and no Hub tool success is claimed.",
-        "Host-level tooling is outside the Unity-worker headless path; installer mutation flows were not exercised."
+        "The tool still targets the legacy Hub CLI and therefore fails on Hub 4.0.4 (native error points to the standalone Unity CLI).",
+        "A standalone Unity CLI v1.0.1 is installed, but only the three read-only Hub tools were adapted and natively verified; install_editor, install_modules and set_install_path require a separate mutation-safe adapter and native tests before promotion.",
+        "No EULA acceptance flags are added automatically; changed install path/module semantics must be reviewed before enabling mutations."
       ],
       "requiredModes": [
-        "host:Unity Hub 4.0.4 (legacy CLI unsupported)",
-        "host:Unity CLI v1.0.1 (different contract)"
+        "host:Unity Hub 4.0.4 legacy CLI (unsupported mutations)",
+        "host:standalone Unity CLI v1.0.1 (mutating adapter not implemented)"
       ],
-      "blockedReason": "Unity Hub 4.0.4 is installed as MSIX (UnityTechnologies.UnityHub_4.0.4.65535_x64__2vrhnee42bhxm; app\\Unity Hub.exe; alias unityhub.exe), but its native CLI rejects the legacy upstream Hub commands (editors/install-path) and points to the standalone Unity CLI. Standalone Unity CLI 1.0.1 exists at %LOCALAPPDATA%\\Unity\\bin\\unity.exe and can manage editors, but its syntax/output differs from the pinned legacy Hub adapter contract. The six Hub tools therefore remain blocked for native upstream-contract verification.",
+      "blockedReason": "Hub 4.0.4 legacy CLI rejects install/install-modules/install-path. Read-only Hub fallback to the standalone Unity CLI is implemented and verified (D-050), but mutating standalone CLI operations are not implemented/tested: the modern CLI uses positional editor versions, --editor-version for modules, different module naming and explicit mutation semantics. No silent fallback is allowed for these mutations.",
       "blockedPhase": 7
     },
     {
@@ -200,25 +215,26 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "Blocked for full parity: Unity Hub was found installed (MSIX 4.0.4) and tested; legacy CLI commands used by this adapter exit 1 as unsupported. Standalone Unity CLI v1.0.1 is also installed but not wired to the upstream Hub tool contract.",
+      "requirements": "Blocked: the mutating upstream Hub contract is not available on Hub 4.0.4, and the standalone Unity CLI mutating adapter (install/install-modules/install-path --set) was not implemented or natively verified. Read-only fallback for list/release/get-path is verified separately (D-050).",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_hub_install_modules",
       "nativeTestId": null,
       "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_install_modules]",
-        "docs/evidence/phase-7/unity-hub-location.json"
+        "docs/evidence/phase-7/unity-hub-location.json",
+        "docs/evidence/phase-7/hub-standalone-cli-fallback.json"
       ],
       "knownLimitations": [
-        "Hub 4.0.4 native CLI no longer implements the legacy editors/install-path commands expected by the upstream unity_hub_* tools; commands return a clear native error and an instruction to use the standalone Unity CLI.",
-        "Standalone Unity CLI v1.0.1 is installed at %LOCALAPPDATA%\\Unity\\bin\\unity.exe and lists editors, but the current adapter has not been mapped to its different syntax/output; no fallback was silently substituted and no Hub tool success is claimed.",
-        "Host-level tooling is outside the Unity-worker headless path; installer mutation flows were not exercised."
+        "The tool still targets the legacy Hub CLI and therefore fails on Hub 4.0.4 (native error points to the standalone Unity CLI).",
+        "A standalone Unity CLI v1.0.1 is installed, but only the three read-only Hub tools were adapted and natively verified; install_editor, install_modules and set_install_path require a separate mutation-safe adapter and native tests before promotion.",
+        "No EULA acceptance flags are added automatically; changed install path/module semantics must be reviewed before enabling mutations."
       ],
       "requiredModes": [
-        "host:Unity Hub 4.0.4 (legacy CLI unsupported)",
-        "host:Unity CLI v1.0.1 (different contract)"
+        "host:Unity Hub 4.0.4 legacy CLI (unsupported mutations)",
+        "host:standalone Unity CLI v1.0.1 (mutating adapter not implemented)"
       ],
-      "blockedReason": "Unity Hub 4.0.4 is installed as MSIX (UnityTechnologies.UnityHub_4.0.4.65535_x64__2vrhnee42bhxm; app\\Unity Hub.exe; alias unityhub.exe), but its native CLI rejects the legacy upstream Hub commands (editors/install-path) and points to the standalone Unity CLI. Standalone Unity CLI 1.0.1 exists at %LOCALAPPDATA%\\Unity\\bin\\unity.exe and can manage editors, but its syntax/output differs from the pinned legacy Hub adapter contract. The six Hub tools therefore remain blocked for native upstream-contract verification.",
+      "blockedReason": "Hub 4.0.4 legacy CLI rejects install/install-modules/install-path. Read-only Hub fallback to the standalone Unity CLI is implemented and verified (D-050), but mutating standalone CLI operations are not implemented/tested: the modern CLI uses positional editor versions, --editor-version for modules, different module naming and explicit mutation semantics. No silent fallback is allowed for these mutations.",
       "blockedPhase": 7
     },
     {
@@ -230,27 +246,34 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:none",
       "aliases": [],
-      "nativeModes": [],
+      "nativeModes": [
+        "host:Unity Hub 4.0.4 legacy CLI (rejects legacy commands)",
+        "host:standalone Unity CLI v1.0.1 read-only fallback",
+        "MCP stdio",
+        "manou call"
+      ],
       "graphicsRequirement": "unknown",
-      "requirements": "Blocked for full parity: Unity Hub was found installed (MSIX 4.0.4) and tested; legacy CLI commands used by this adapter exit 1 as unsupported. Standalone Unity CLI v1.0.1 is also installed but not wired to the upstream Hub tool contract.",
-      "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
+      "requirements": "Verified read-only fallback: when legacy Hub is missing or Hub 4.0.4 rejects editors/install-path, the tool invokes the standalone Unity CLI v1.x with --json, normalizes the result with source=standalone-unity-cli, and leaves mutating tools legacy-only. Native smoke (18 assertions) covers installed editor discovery, release JSON, install path and the mutating guard; requires Unity Hub 4.0.4 + standalone Unity CLI 1.0.1 on the host.",
+      "expectedContract": "Implemented and verified in its declared phase",
       "contractTestId": "oracle:differential:unity_hub_get_install_path",
-      "nativeTestId": null,
-      "status": "blocked",
+      "nativeTestId": "native:phase7:hub-standalone-cli-fallback:unity_hub_get_install_path",
+      "status": "verified",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_get_install_path]",
-        "docs/evidence/phase-7/unity-hub-location.json"
+        "docs/evidence/phase-7/unity-hub-location.json",
+        "docs/evidence/phase-7/hub-standalone-cli-fallback.json",
+        "scripts/headless-hub-cli-smoke.mjs",
+        "crates/mano-transport/src/hub.rs",
+        "crates/mano-transport/src/config.rs"
       ],
       "knownLimitations": [
-        "Hub 4.0.4 native CLI no longer implements the legacy editors/install-path commands expected by the upstream unity_hub_* tools; commands return a clear native error and an instruction to use the standalone Unity CLI.",
-        "Standalone Unity CLI v1.0.1 is installed at %LOCALAPPDATA%\\Unity\\bin\\unity.exe and lists editors, but the current adapter has not been mapped to its different syntax/output; no fallback was silently substituted and no Hub tool success is claimed.",
-        "Host-level tooling is outside the Unity-worker headless path; installer mutation flows were not exercised."
+        "Read-only fallback to standalone Unity CLI v1.0.1; legacy Unity Hub 4.0.4 rejects its legacy CLI commands. Available only when the standalone CLI is installed (UNITY_CLI_PATH or %LOCALAPPDATA%\\Unity\\bin\\unity.exe); only Windows 11 x64 tested.",
+        "Result formatting is normalized for the three read-only tools and includes source=standalone-unity-cli; repository output raw is the standalone CLI JSON, not legacy Hub text."
       ],
       "requiredModes": [
         "host:Unity Hub 4.0.4 (legacy CLI unsupported)",
         "host:Unity CLI v1.0.1 (different contract)"
       ],
-      "blockedReason": "Unity Hub 4.0.4 is installed as MSIX (UnityTechnologies.UnityHub_4.0.4.65535_x64__2vrhnee42bhxm; app\\Unity Hub.exe; alias unityhub.exe), but its native CLI rejects the legacy upstream Hub commands (editors/install-path) and points to the standalone Unity CLI. Standalone Unity CLI 1.0.1 exists at %LOCALAPPDATA%\\Unity\\bin\\unity.exe and can manage editors, but its syntax/output differs from the pinned legacy Hub adapter contract. The six Hub tools therefore remain blocked for native upstream-contract verification.",
       "blockedPhase": 7
     },
     {
@@ -264,25 +287,26 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "Blocked for full parity: Unity Hub was found installed (MSIX 4.0.4) and tested; legacy CLI commands used by this adapter exit 1 as unsupported. Standalone Unity CLI v1.0.1 is also installed but not wired to the upstream Hub tool contract.",
+      "requirements": "Blocked: the mutating upstream Hub contract is not available on Hub 4.0.4, and the standalone Unity CLI mutating adapter (install/install-modules/install-path --set) was not implemented or natively verified. Read-only fallback for list/release/get-path is verified separately (D-050).",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_hub_set_install_path",
       "nativeTestId": null,
       "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_set_install_path]",
-        "docs/evidence/phase-7/unity-hub-location.json"
+        "docs/evidence/phase-7/unity-hub-location.json",
+        "docs/evidence/phase-7/hub-standalone-cli-fallback.json"
       ],
       "knownLimitations": [
-        "Hub 4.0.4 native CLI no longer implements the legacy editors/install-path commands expected by the upstream unity_hub_* tools; commands return a clear native error and an instruction to use the standalone Unity CLI.",
-        "Standalone Unity CLI v1.0.1 is installed at %LOCALAPPDATA%\\Unity\\bin\\unity.exe and lists editors, but the current adapter has not been mapped to its different syntax/output; no fallback was silently substituted and no Hub tool success is claimed.",
-        "Host-level tooling is outside the Unity-worker headless path; installer mutation flows were not exercised."
+        "The tool still targets the legacy Hub CLI and therefore fails on Hub 4.0.4 (native error points to the standalone Unity CLI).",
+        "A standalone Unity CLI v1.0.1 is installed, but only the three read-only Hub tools were adapted and natively verified; install_editor, install_modules and set_install_path require a separate mutation-safe adapter and native tests before promotion.",
+        "No EULA acceptance flags are added automatically; changed install path/module semantics must be reviewed before enabling mutations."
       ],
       "requiredModes": [
-        "host:Unity Hub 4.0.4 (legacy CLI unsupported)",
-        "host:Unity CLI v1.0.1 (different contract)"
+        "host:Unity Hub 4.0.4 legacy CLI (unsupported mutations)",
+        "host:standalone Unity CLI v1.0.1 (mutating adapter not implemented)"
       ],
-      "blockedReason": "Unity Hub 4.0.4 is installed as MSIX (UnityTechnologies.UnityHub_4.0.4.65535_x64__2vrhnee42bhxm; app\\Unity Hub.exe; alias unityhub.exe), but its native CLI rejects the legacy upstream Hub commands (editors/install-path) and points to the standalone Unity CLI. Standalone Unity CLI 1.0.1 exists at %LOCALAPPDATA%\\Unity\\bin\\unity.exe and can manage editors, but its syntax/output differs from the pinned legacy Hub adapter contract. The six Hub tools therefore remain blocked for native upstream-contract verification.",
+      "blockedReason": "Hub 4.0.4 legacy CLI rejects install/install-modules/install-path. Read-only Hub fallback to the standalone Unity CLI is implemented and verified (D-050), but mutating standalone CLI operations are not implemented/tested: the modern CLI uses positional editor versions, --editor-version for modules, different module naming and explicit mutation semantics. No silent fallback is allowed for these mutations.",
       "blockedPhase": 7
     },
     {

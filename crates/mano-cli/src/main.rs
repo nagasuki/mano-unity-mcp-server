@@ -3337,6 +3337,14 @@ async fn run_doctor(args: DoctorArgs) -> Result<i32, ManoError> {
     let ping = runtime.ping_default_bridge().await;
     let instances = runtime.discover_live_instances().await;
     let hub_present = config.unity_hub_path.exists();
+    let unity_cli_present = config
+        .unity_cli_path
+        .as_ref()
+        .is_some_and(|path| path.is_file());
+    let unity_cli_display = config
+        .unity_cli_path
+        .as_ref()
+        .map(|path| path.display().to_string());
     let registry_present = config.instance_registry_path.exists();
     let declared_tools = runtime.registry().len();
     let exposed = runtime.registry().exposed_tools().count();
@@ -3366,6 +3374,8 @@ async fn run_doctor(args: DoctorArgs) -> Result<i32, ManoError> {
             "instanceRegistryPresent": registry_present,
             "unityHub": config.unity_hub_path.display().to_string(),
             "unityHubPresent": hub_present,
+            "unityCli": unity_cli_display,
+            "unityCliPresent": unity_cli_present,
         },
         "bridge": {
             "defaultPortConnected": bridge_connected,

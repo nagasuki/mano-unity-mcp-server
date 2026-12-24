@@ -23,6 +23,10 @@ pub struct Config {
     pub instance_registry_path: PathBuf,
     pub registry_staleness_timeout: Duration,
     pub unity_hub_path: PathBuf,
+    /// New-style standalone Unity CLI (v1.x). Used only as a documented
+    /// read-only fallback when the legacy Unity Hub CLI is unavailable or no
+    /// longer supports the legacy commands.
+    pub unity_cli_path: Option<PathBuf>,
     pub agent_state_limit: usize,
     pub agent_state_bytes: usize,
     pub response_soft_limit_bytes: usize,
@@ -82,6 +86,9 @@ impl Config {
         let unity_hub_path = env_string("UNITY_HUB_PATH")
             .map(PathBuf::from)
             .unwrap_or(default_hub);
+        let unity_cli_path = env_string("UNITY_CLI_PATH")
+            .map(PathBuf::from)
+            .or_else(default_unity_cli_path);
 
         Self {
             editor_bridge_host,
@@ -105,6 +112,7 @@ impl Config {
                 300_000,
             )),
             unity_hub_path,
+            unity_cli_path,
             agent_state_limit: bounded_usize(
                 "UNITY_MCP_AGENT_STATE_LIMIT",
                 DEFAULT_AGENT_STATE_LIMIT,
@@ -212,6 +220,17 @@ fn default_hub_path() -> PathBuf {
         PathBuf::from("/Applications/Unity Hub.app/Contents/MacOS/Unity Hub")
     } else {
         PathBuf::from("unityhub")
+    }
+}
+
+fn default_unity_cli_path() -> Option<PathBuf> {
+    if cfg!(target_os = "windows") {
+        let local = env_string("LOCALAPPDATA")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| home_dir().join("AppData").join("Local"));
+        Some(local.join("Unity").join("bin").join("unity.exe"))
+    } else {
+        None
     }
 }
 

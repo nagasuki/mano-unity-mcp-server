@@ -35,7 +35,7 @@ for (const [surface, entries] of bySurface) {
 lines.push("");
 lines.push(`Total: **${matrix.summary.total}** entries — ${matrix.summary.unverified} unverified, ${matrix.summary.implementedUnverified} implemented-unverified, ${matrix.summary.verified} verified, ${matrix.summary.blocked} blocked.`);
 if (matrix.summary.blockedOutOfScope !== undefined) {
-  lines.push(`Blocked breakdown: ${matrix.summary.blockedOutOfScope} entries are excluded optional-package scope (user decision 2026-12-24); ${matrix.summary.blockedInScope} entries remain in-scope blocked (6 Unity Hub legacy-CLI incompatible, 9 GUI-only user-accepted blocked, 1 instance selection, 1 internal route).`);
+  lines.push(`Blocked breakdown: ${matrix.summary.blockedOutOfScope} entries are excluded optional-package scope (user decision 2026-12-24); ${matrix.summary.blockedInScope} entries remain in-scope blocked (3 Unity Hub mutating legacy-CLI incompatible, 9 GUI-only user-accepted blocked, 1 instance selection, 1 internal route).`);
 }
 lines.push("");
 lines.push("## Verification rules");

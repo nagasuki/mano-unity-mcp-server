@@ -70,7 +70,10 @@ impl Runtime {
             BridgeClient::new(Arc::clone(&config))
                 .map_err(|error| ManoError::Transport(error.message))?,
         );
-        let hub = Arc::new(HubClient::new(config.unity_hub_path.clone()));
+        let hub = Arc::new(
+            HubClient::new(config.unity_hub_path.clone())
+                .with_unity_cli(config.unity_cli_path.clone()),
+        );
         let suffix = Uuid::new_v4().simple().to_string();
         let process_agent_id = format!("agent-{}-{}", std::process::id(), &suffix[..6]);
         let agents = Arc::new(AgentStateStore::with_limits(

@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "unity-hub-standalone-cli-fallback-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "server": "manou 0.1.0",
+    "standaloneUnityCli": "C:\\Users\\YY\\AppData\\Local\\Unity\\bin\\unity.exe",
+    "legacyHubAlias": "C:\\Users\\YY\\AppData\\Local\\Microsoft\\WindowsApps\\unityhub.exe",
+    "legacyHubPresent": true,
+    "frontend": "manou call unity_hub_* --json"
+  },
+  "assertions": [
+    "doctor detects the standalone Unity CLI",
+    "doctor reports the default standalone Unity CLI path",
+    "hub_list_editors succeeds when legacy Hub is missing",
+    "hub_list_editors labels the standalone CLI source",
+    "hub_list_editors returns installed editor 6000.6.0f1",
+    "hub_list_editors returns normalized version/path objects",
+    "hub_available_releases succeeds when legacy Hub is missing",
+    "hub_available_releases labels the standalone CLI source",
+    "hub_available_releases returns standalone CLI release JSON",
+    "hub_get_install_path succeeds when legacy Hub is missing",
+    "hub_get_install_path labels the standalone CLI source",
+    "hub_get_install_path normalizes stdout to the current install path",
+    "hub_get_install_path exposes the same normalized path",
+    "hub_set_install_path does not fall back to the standalone CLI",
+    "hub_set_install_path reports its legacy Hub failure",
+    "hub_list_editors falls back when Hub 4.0.4 rejects legacy editors",
+    "Hub 4.0.4 rejection path also labels standalone CLI",
+    "hub_set_install_path stays legacy-only with Hub 4.0.4 installed"
+  ],
+  "assertionsPassed": 18,
+  "results": {
+    "doctor": {
+      "unityHub": "C:\\Program Files\\Unity Hub\\Unity Hub.exe",
+      "unityHubPresent": false,
+      "unityCli": "C:\\Users\\YY\\AppData\\Local\\Unity\\bin\\unity.exe",
+      "unityCliPresent": true
+    },
+    "listEditors": {
+      "source": "standalone-unity-cli",
+      "versions": [
+        "6000.7.0f1",
+        "6000.6.0f1",
+        "6000.5.6f1"
+      ],
+      "editors": [
+        {
+          "version": "6000.7.0f1",
+          "path": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.7.0f1\\Editor\\Unity.exe"
+        },
+        {
+          "version": "6000.6.0f1",
+          "path": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.6.0f1\\Editor\\Unity.exe"
+        },
+        {
+          "version": "6000.5.6f1",
+          "path": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.5.6f1\\Editor\\Unity.exe"
+        }
+      ]
+    },
+    "availableReleases": {
+      "source": "standalone-unity-cli",
+      "rawSuccess": true,
+      "releaseCount": 4,
+      "firstVersions": [
+        "7000.0.0b2",
+        "6000.7.1f1",
+        "6000.3.31f1"
+      ]
+    },
+    "installPath": {
+      "source": "standalone-unity-cli",
+      "installPath": "C:\\Program Files\\Unity\\Hub\\Editor"
+    },
+    "mutatingGuard": {
+      "exitCode": 1,
+      "isError": true,
+      "error": "Unity Hub command failed: The system cannot find the path specified. (os error 3) Unity Hub not found at \"C:\\Users\\YY\\AppData\\Local\\Temp\\definitely-missing-unity-hub\\Unity Hub.exe\". Set UNITY_HUB_PATH to the executable path."
+    },
+    "installedHub": {
+      "alias": "C:\\Users\\YY\\AppData\\Local\\Microsoft\\WindowsApps\\unityhub.exe",
+      "present": true,
+      "versionOutput": "Unity Hub 4.0.4 (fafa115)",
+      "fallback": {
+        "listEditorsSource": "standalone-unity-cli",
+        "listEditorsVersions": [
+          "6000.7.0f1",
+          "6000.6.0f1",
+          "6000.5.6f1"
+        ],
+        "setPathIsError": true,
+        "setPathOutcomeUnknown": true
+      }
+    }
+  },
+  "knownLimitations": [
+    "Only the three read-only Hub tools fall back to the standalone Unity CLI (editors --installed --json, editors --releases --json, install-path --get --json). Mutating tools unity_hub_install_editor, unity_hub_install_modules and unity_hub_set_install_path still target the legacy Hub CLI and remain blocked on Hub 4.0.4.",
+    "Standalone CLI output is JSON where available; hub_available_releases exposes the vendor JSON in raw and hub_get_install_path normalizes stdout to the install path. Legacy Hub formatting is not reproduced byte-for-byte.",
+    "Requires standalone Unity CLI v1.x (UNITY_CLI_PATH override or .NET default %LOCALAPPDATA%\\Unity\\bin\\unity.exe); tested only on Windows 11 x64 with Unity CLI 1.0.1.",
+    "The fallback is additive and labeled with source=standalone-unity-cli; it is not used when the legacy Hub command succeeds and it is never used for mutating tools."
+  ]
+}
