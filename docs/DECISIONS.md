@@ -787,6 +787,24 @@ tests or benchmarks. Statuses are explicit.
   remain as in D-027/D-039: protocol-level only, no full Node mock-bridge tool
   call baseline, no GUI baseline or release gate.
 
+## D-041 — Deterministic malformed-input MCP stdio fuzz smoke
+- Status: verified (2026-12-24); no product code changes.
+- Added `scripts/headless-mcp-fuzz-smoke.mjs`: 17 malformed/edge frames were
+  sent over real MCP stdio to the release binary, each followed by a ping
+  liveness probe. Frames included invalid JSON, JSON array/batch, unknown
+  method, wrong-type/missing method, notification ping, tools/call missing
+  name / numeric name / array arguments / unknown tool, missing additive action,
+  200-deep nesting, trailing garbage, 64KiB method name, duplicate method keys
+  and Unicode method names. A rapid 200-ping burst returned all 200 replies;
+  tools/list still returned 91 tools; `mano_capabilities` still succeeded; stdout
+  contained only JSON-RPC frames and the server remained alive. **28 assertions**
+  passed; evidence `docs/evidence/phase-10/mcp-fuzz-smoke.json`.
+- Limits: deterministic malformed-input smoke, not coverage-guided fuzzing
+  (`cargo-fuzz`/libFuzzer not installed); MCP stdio/local handler paths only, no
+  Unity worker/bridge, queue, filesystem/HTTP/resource fuzzing, ASAN or soak.
+  Existing Rust stdio tests already cover invalid JSON recovery, unknown tools
+  and oversized responses.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

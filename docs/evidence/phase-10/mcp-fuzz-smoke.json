@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 1,
+  "phase": 10,
+  "component": "mcp-fuzz-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "runtime": "manou release binary",
+    "transport": "raw MCP stdio newline-delimited JSON-RPC",
+    "unityRequired": false,
+    "nodeRequiredByServer": false
+  },
+  "assertions": [
+    "server initializes over MCP stdio",
+    "invalid-json leaves the server responsive to ping",
+    "json-array-not-object leaves the server responsive to ping",
+    "unknown-method receives a JSON-RPC result or error without crashing",
+    "unknown-method leaves the server responsive to ping",
+    "method-wrong-type leaves the server responsive to ping",
+    "missing-method leaves the server responsive to ping",
+    "notification-ping leaves the server responsive to ping",
+    "tools-call-missing-name receives a JSON-RPC result or error without crashing",
+    "tools-call-missing-name leaves the server responsive to ping",
+    "tools-call-name-number leaves the server responsive to ping",
+    "unknown-tool receives a JSON-RPC result or error without crashing",
+    "unknown-tool leaves the server responsive to ping",
+    "tools-call-arguments-array leaves the server responsive to ping",
+    "mano-project-missing-action receives a JSON-RPC result or error without crashing",
+    "mano-project-missing-action leaves the server responsive to ping",
+    "deep-nesting leaves the server responsive to ping",
+    "trailing-garbage leaves the server responsive to ping",
+    "huge-method-name leaves the server responsive to ping",
+    "duplicate-method-key leaves the server responsive to ping",
+    "unicode-method leaves the server responsive to ping",
+    "batch-array leaves the server responsive to ping",
+    "a 200-request rapid ping burst receives all responses",
+    "every burst ping returns a successful result",
+    "tools/list still returns 91 tools after malformed traffic",
+    "mano_capabilities still answers correctly after malformed traffic",
+    "stdout contains only JSON-RPC frames (no parser/debug noise)",
+    "server process remains alive after fuzz traffic"
+  ],
+  "assertionsPassed": 28,
+  "results": {
+    "malformedCases": [
+      {
+        "name": "invalid-json",
+        "kind": "no-response-expected"
+      },
+      {
+        "name": "json-array-not-object",
+        "kind": "no-response-expected"
+      },
+      {
+        "name": "unknown-method",
+        "kind": "error"
+      },
+      {
+        "name": "method-wrong-type",
+        "kind": "no-response-expected"
+      },
+      {
+        "name": "missing-method",
+        "kind": "no-response-expected"
+      },
+      {
+        "name": "notification-ping",
+        "kind": "no-response-expected"
+      },
+      {
+        "name": "tools-call-missing-name",
+        "kind": "error"
+      },
+      {
+        "name": "tools-call-name-number",
+        "kind": "no-response-expected"
+      },
+      {
+        "name": "unknown-tool",
+        "kind": "result"
+      },
+      {
+        "name": "tools-call-arguments-array",
+        "kind": "no-response-expected"
+      },
+      {
+        "name": "mano-project-missing-action",
+        "kind": "result"
+      },
+      {
+        "name": "deep-nesting",
+        "kind": "no-response-expected"
+      },
+      {
+        "name": "trailing-garbage",
+        "kind": "no-response-expected"
+      },
+      {
+        "name": "huge-method-name",
+        "kind": "no-response-expected"
+      },
+      {
+        "name": "duplicate-method-key",
+        "kind": "no-response-expected"
+      },
+      {
+        "name": "unicode-method",
+        "kind": "no-response-expected"
+      },
+      {
+        "name": "batch-array",
+        "kind": "no-response-expected"
+      }
+    ],
+    "malformedResponseKinds": [
+      {
+        "name": "invalid-json",
+        "kind": "no-response-expected"
+      },
+      {
+        "name": "json-array-not-object",
+        "kind": "no-response-expected"
+      },
+      {
+        "name": "unknown-method",
+        "kind": "error"
+      },
+      {
+        "name": "method-wrong-type",
+        "kind": "no-response-expected"
+      },
+      {
+        "name": "missing-method",
+        "kind": "no-response-expected"
+      },
+      {
+        "name": "notification-ping",
+        "kind": "no-response-expected"
+      },
+      {
+        "name": "tools-call-missing-name",
+        "kind": "error"
+      },
+      {
+        "name": "tools-call-name-number",
+        "kind": "no-response-expected"
+      },
+      {
+        "name": "unknown-tool",
+        "kind": "result"
+      },
+      {
+        "name": "tools-call-arguments-array",
+        "kind": "no-response-expected"
+      },
+      {
+        "name": "mano-project-missing-action",
+        "kind": "result"
+      },
+      {
+        "name": "deep-nesting",
+        "kind": "no-response-expected"
+      },
+      {
+        "name": "trailing-garbage",
+        "kind": "no-response-expected"
+      },
+      {
+        "name": "huge-method-name",
+        "kind": "no-response-expected"
+      },
+      {
+        "name": "duplicate-method-key",
+        "kind": "no-response-expected"
+      },
+      {
+        "name": "unicode-method",
+        "kind": "no-response-expected"
+      },
+      {
+        "name": "batch-array",
+        "kind": "no-response-expected"
+      }
+    ],
+    "livenessProbes": 17,
+    "rapidBurst": {
+      "requests": 200,
+      "responses": 200
+    },
+    "toolsListAfterFuzz": 91,
+    "capabilitiesAfterFuzz": {
+      "manoImplemented": 11,
+      "manoReserved": 0
+    },
+    "stdoutNoiseFrames": 0
+  },
+  "limitations": [
+    "This is a deterministic malformed-input/framing smoke, not a coverage-guided fuzzer (no cargo-fuzz/libFuzzer). It covers 17 malformed/edge frames plus a 200-request burst and liveness probes.",
+    "It exercises MCP stdio framing/tool validation and local-handler paths only; no Unity worker/bridge, queue protocol, filesystem path traversal, HTTP request bodies or resource reads were fuzzed here.",
+    "Only Windows 11 x64 and the current release binary were tested; no memory sanitizer/ASAN run or long-duration soak was performed."
+  ]
+}
