@@ -80,6 +80,34 @@ try {
     Assert-True (Test-Path -LiteralPath $dataFolder -PathType Container) 'the built player Data folder exists'
     Assert-True ((Get-Item -LiteralPath $expectedExe).Length -gt 100000) 'the built executable has a plausible non-trivial size'
 
+    $variantRoot = Join-Path $stateRoot 'build-variants'
+    $devExe = Join-Path $variantRoot 'dev\ManoDevPlayer.exe'
+    $debugExe = Join-Path $variantRoot 'debug\ManoDebugPlayer.exe'
+    $devWatch = [System.Diagnostics.Stopwatch]::StartNew()
+    $devBuild = Invoke-Cli @('build', '--project', $projectName, '--platform', 'windows', '--scene', $Scene, '--development', '--output', $devExe, '--json')
+    $devWatch.Stop()
+    $devJson = Get-JsonLine $devBuild.Text
+    Assert-True ($devBuild.ExitCode -eq 0 -and $null -ne $devJson) 'development variant build exits 0 with JSON'
+    Assert-True ($devJson.success -eq $true -and $devJson.result -eq 'Succeeded' -and [int]$devJson.totalErrors -eq 0) 'development variant succeeds with zero errors'
+    Assert-True ($devJson.developmentBuild -eq $true) 'development build reports developmentBuild true'
+    Assert-True ($devJson.managedCodeVariant -eq 'Checked') 'development build reports the Checked managed-code variant'
+    Assert-True ($devJson.outputPath -eq $devExe.Replace('\', '/')) 'development build reports the explicit output path'
+    Assert-True (Test-Path -LiteralPath $devExe -PathType Leaf) 'development build executable exists at the explicit path'
+    $devData = Join-Path (Split-Path $devExe -Parent) 'ManoDevPlayer_Data'
+    Assert-True (Test-Path -LiteralPath $devData -PathType Container) 'development build Data folder exists'
+
+    $debugWatch = [System.Diagnostics.Stopwatch]::StartNew()
+    $debugBuild = Invoke-Cli @('build', '--project', $projectName, '--platform', 'windows', '--scene', $Scene, '--managed-code-variant', 'Debug', '--output', $debugExe, '--json')
+    $debugWatch.Stop()
+    $debugJson = Get-JsonLine $debugBuild.Text
+    Assert-True ($debugBuild.ExitCode -eq 0 -and $null -ne $debugJson) 'Debug managed-code variant build exits 0 with JSON'
+    Assert-True ($debugJson.success -eq $true -and $debugJson.result -eq 'Succeeded' -and [int]$debugJson.totalErrors -eq 0) 'Debug managed-code variant succeeds with zero errors'
+    Assert-True ($debugJson.developmentBuild -eq $false -and $debugJson.managedCodeVariant -eq 'Debug') 'Debug variant reports developmentBuild false and managedCodeVariant Debug'
+    Assert-True ($debugJson.outputPath -eq $debugExe.Replace('\', '/')) 'Debug variant reports the explicit output path'
+    Assert-True (Test-Path -LiteralPath $debugExe -PathType Leaf) 'Debug variant executable exists at the explicit path'
+    $debugData = Join-Path (Split-Path $debugExe -Parent) 'ManoDebugPlayer_Data'
+    Assert-True (Test-Path -LiteralPath $debugData -PathType Container) 'Debug variant Data folder exists'
+
     $report = [ordered]@{
         schemaVersion = 1
         phase = 9
@@ -108,10 +136,28 @@ try {
             platformExit = $invalidPlatform.ExitCode
             managedCodeVariantExit = $invalidVariant.ExitCode
         }
+        variants = [ordered]@{
+            development = [ordered]@{
+                developmentBuild = $devJson.developmentBuild
+                managedCodeVariant = $devJson.managedCodeVariant
+                outputRelative = "build-variants/dev/ManoDevPlayer.exe (under isolated state)"
+                executableExists = (Test-Path -LiteralPath $devExe -PathType Leaf)
+                dataFolderPresent = (Test-Path -LiteralPath $devData -PathType Container)
+                elapsedSeconds = [math]::Round($devWatch.Elapsed.TotalSeconds, 2)
+            }
+            debugManagedCode = [ordered]@{
+                developmentBuild = $debugJson.developmentBuild
+                managedCodeVariant = $debugJson.managedCodeVariant
+                outputRelative = "build-variants/debug/ManoDebugPlayer.exe (under isolated state)"
+                executableExists = (Test-Path -LiteralPath $debugExe -PathType Leaf)
+                dataFolderPresent = (Test-Path -LiteralPath $debugData -PathType Container)
+                elapsedSeconds = [math]::Round($debugWatch.Elapsed.TotalSeconds, 2)
+            }
+        }
         doctorCliBuild = $doctorJson.capabilities.cliBuild
         knownLimitations = @(
-            'This smoke exercised a Windows StandaloneWindows64 Release build with an explicit scene and the built-in default output path; macOS/Linux/Android/iOS/WebGL targets, explicit --output paths, Development builds, custom managed-code variants, build failures/aborts and build caching remain unverified.',
-            'The worker was auto-started by the build CLI on a cold isolated supervisor state; no existing worker was pre-started in this smoke.'
+            'This smoke exercised Windows StandaloneWindows64 Release, Development and Debug-managed-code-variant builds with an explicit scene. Release used the built-in default output path; Development and Debug used explicit --output paths. macOS/Linux/Android/iOS/WebGL targets, build failures/aborts, other managed-code variants (Instrumented/Release with development), build caching and built-player runtime execution for these new variants remain unverified.',
+            'The worker was auto-started by the build CLI on a cold isolated supervisor state; later variant builds reused it. No built player was launched by this smoke.'
         )
     }
     $reportDir = Split-Path ([System.IO.Path]::GetFullPath($ReportPath)) -Parent

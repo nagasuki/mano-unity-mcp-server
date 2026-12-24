@@ -29,7 +29,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
 | 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs/profiler frame data, physics/particles, audio/globals, URP lighting rig with before/after audit, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas, core utilities, shader inventory/properties, advanced-tool gateway, execute-menu-item, object-reference assignment, PlayerPrefs delete-all, decoded game capture, Memory Profiler package snapshot capture, memory/agent/preview metadata and ProBuilder (14/14), Shader Graph (14/14), Input System (8/8), MPPM (10/10), terrain details/holes/grid (7/7) and package-manager operations (5/5) verified (463 assertions across listed smokes); 172 advanced tools plus 8 additive Mano management tools promoted (`verified` 301); UMA/Amplify/VFX, debugger-event and Hub-backed families remain pending; six GUI-only scene-view/screenshot routes are blocked with structured headless mode_required responses |
-| 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); package search/add/remove verified with domain-reload polling (11 assertions); Play Mode play/pause/stop and latest-frame profiler readback verified (25 assertions); other targets/variants, interactive input, PlayMode step/long-running, package failures, multiplayer and test pagination/cancellation pending |
+| 8 — Execution parity | IN_PROGRESS | `unity_build` verified for Windows Release, Development and Debug managed-code variants (build CLI smoke 27 assertions); built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); package search/add/remove verified with domain-reload polling (11 assertions); Play Mode play/pause/stop and latest-frame profiler readback verified (25 assertions); other build targets, failure/abort/cache, interactive input, PlayMode step/long-running, package failures, multiplayer and test pagination/cancellation pending |
 | 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build/bench, release packaging and optional VS Code companion are implemented; companion passes 23 mocked-host assertions and a 21-assertion VSIX package/isolated-install/list/uninstall smoke; packaging+installer passes 77+58 assertions (installer/VSIX in manifest, clean versioned install without Node, manifest-listed VSIX auto-staging, optional VS Code extension profile install and uninstall removal, upgrade/rollback, uninstall preserving unrelated files, hash/unowned guards); an embedded-Unity-plugin installer smoke passes 39 assertions (manifest/lock conflict guard, embedded package under Packages, worker READY/plugin 2.42.0/editor-state, upgrade pairing guard, rollback plugin sync, uninstall removal); a live VS Code 1.151.1 extension-host smoke passes 10 assertions (extension activated, six commands registered, doctor invokes its CLI through isolated settings); interactive player input/control remains pending |
 | 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness (mock legacy + 5 ms-poll queue, optional warm batch-gpu worker reads) verified with 41 assertions; a 19-assertion real-worker matrix adds idle daemon private memory, batch-gpu/batch-cpu cold starts, 1080p preview latency, 50 warmed captures and process/private memory; a 17-assertion protocol baseline compares pinned Node oracle vs Rust MCP stdio (initialize P95 44.468 vs 496.443 ms, ping P95 0.152 vs 0.466 ms, tools/list P95 1.575 vs 1.417 ms for 89 vs 80 tools, private memory 4.723 vs 51.348 MiB after initialize); full Node mock-bridge/tool-call baseline, GUI/batch-vs-GUI RAM, fuller memory/queue matrix and release gate pending |
 
@@ -1462,8 +1462,10 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   is produced by the main headless MCP smoke before this build test.
 - Capability matrix: `unity_build` is now **verified** for the exercised
   StandaloneWindows64 batch-gpu path (`verified` 117, `implemented_unverified`
-  242, `unverified` 2, `blocked` 1); other targets, development builds and
-  alternate managed-code variants are recorded as unverified.
+  242, `unverified` 2, `blocked` 1). Later runs extended this to Development
+  (Checked) and Debug managed-code variant builds with explicit output paths
+  (build CLI smoke now 27 assertions; D-033); other targets and the Instrumented
+  variant remain unverified.
 - A real built player was launched by the player-frame harness
   (`scripts/headless-player-frame-smoke.mjs`, **10 assertions**): the player
   build succeeded, the process exited on its own, and its runtime script
@@ -1637,7 +1639,7 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   `docs/evidence/phase-9/packaging-smoke.json`,
   `docs/evidence/phase-9/installer-smoke.json`; notes in
   `docs/PACKAGING.md`.
-- Added `manou build` CLI alias (14 assertions):
+- Added `manou build` CLI alias (now 27 assertions):
   - Auto-starts/acquires a managed worker and maps `--platform windows` (or
     macos/linux/android/ios/webgl/raw BuildTarget) to `unity_build`, with
     repeatable `--scene`, `--output`, `--development`,
@@ -1645,8 +1647,12 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   - Verified from a cold isolated supervisor state: a clean
     StandaloneWindows64 Release player built with 0 errors; the default output
     path was the sibling `ManoBuilds/<project>/StandaloneWindows64/`, exe
-    667,136 bytes and Data folder present; elapsed 19.23s. Invalid platform and
-    invalid managed-code variant exit 2. Evidence:
+    667,136 bytes and Data folder present; elapsed 25.97s. Invalid platform and
+    invalid managed-code variant exit 2. Later in the same smoke, Development
+    (`developmentBuild:true`, managedCodeVariant Checked) and Debug
+    (`developmentBuild:false`, managedCodeVariant Debug) builds to explicit
+    output paths succeeded with 0 errors, executable files and Data folders
+    (11.33s/11.14s); evidence:
     `docs/evidence/phase-9/build-cli-smoke.json`;
     `docs/evidence/phase-9/rust-checks-build-cli.json` (fmt/Clippy, **82/82
     tests**, release re-verified).
@@ -1657,8 +1663,9 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
     15s after plugin registration because the registry entry can precede the
     HTTP listener (daemon unit test added). `manou doctor --json` reports
     `cliBuild:true`.
-  - Decisions: D-015. Remaining build targets/options, failures/aborts and
-    build-cache behavior remain pending for Phase 8.
+  - Decisions: D-015 and D-033. Other build targets, failures/aborts,
+    Instrumented managed-code variant and build-cache behavior remain pending
+    for Phase 8.
 - Added the optional VS Code companion source under `editors/vscode/`
   (plain JavaScript, no webviews): Select Project (QuickPick plus `project
   add` flow), Show Hierarchy, Inspect Object, Show Console, Preview Scene and

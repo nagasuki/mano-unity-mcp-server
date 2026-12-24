@@ -223,8 +223,10 @@ tests or benchmarks. Statuses are explicit.
   the sibling `ManoBuilds` directory. Evidence:
   `docs/evidence/phase-9/build-cli-smoke.json` and
   `docs/evidence/phase-9/rust-checks-build-cli.json`.
-- Other targets, Development builds, custom managed-code variants, explicit
-  custom output paths, build failures/aborts and build caching remain pending.
+- Initially verified with 14 assertions (19.23s). The smoke was later extended to
+  27 assertions with Development and Debug-managed-code variants (D-033). Other
+  targets, the Instrumented managed-code variant, build failures/aborts and build
+  caching remain pending.
 
 ## D-016 — Initial benchmark harness exposes scope instead of claiming the full matrix
 - Status: implemented and verified (2026-12-24).
@@ -603,6 +605,28 @@ tests or benchmarks. Statuses are explicit.
   separately; this test uses a deterministic fake CLI for argv observation. One
   Windows 11 x64 machine and VS Code 1.151.1. The smoke did not open the Unity
   Editor GUI.
+
+## D-033 — Build variants verified: Development (Checked) and Debug managed code to explicit outputs
+- Status: implemented and verified (2026-12-24).
+- Extended `scripts/headless-build-cli-smoke.ps1` from 14 to **27 assertions**
+  and reran on Unity 6000.6.0f1, `phase5-upm-fixture`, scene
+  `Assets/ManoMcpHeadlessScene.unity`, with a cold isolated supervisor state.
+  Release StandaloneWindows64 still built to the default sibling output (25.97s,
+  0 errors, exe + Data folder). Two additional builds used explicit `--output`
+  paths under the isolated state:
+  - `--development`: JSON `developmentBuild:true`, `managedCodeVariant:"Checked"`,
+    0 errors, 11.33s, explicit exe and `ManoDevPlayer_Data` present.
+  - `--managed-code-variant Debug` (without `--development`): JSON
+    `developmentBuild:false`, `managedCodeVariant:"Debug"`, 0 errors, 11.14s,
+    explicit exe and `ManoDebugPlayer_Data` present.
+- Existing invalid-platform and invalid-variant exit-2 checks still pass. The
+  evidence file is sanitized and contains no absolute build paths. Evidence:
+  `docs/evidence/phase-9/build-cli-smoke.json`; decision D-015; Phase 8 row.
+- Remaining: macOS/Linux/Android/iOS/WebGL targets, the Instrumented managed-code
+  variant, Release managed variant with development, build failure/abort, build
+  caching, and launching these newly built players (they were built but not
+  executed). The Phase 10 release gate is still blocked by missing optional
+  packages/Hub/benchmark/regression items and is not claimed complete.
 
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local

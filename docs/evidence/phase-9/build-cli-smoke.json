@@ -23,9 +23,22 @@
     "manou build returned the default sibling ManoBuilds output path",
     "the default-location built executable exists",
     "the built player Data folder exists",
-    "the built executable has a plausible non-trivial size"
+    "the built executable has a plausible non-trivial size",
+    "development variant build exits 0 with JSON",
+    "development variant succeeds with zero errors",
+    "development build reports developmentBuild true",
+    "development build reports the Checked managed-code variant",
+    "development build reports the explicit output path",
+    "development build executable exists at the explicit path",
+    "development build Data folder exists",
+    "Debug managed-code variant build exits 0 with JSON",
+    "Debug managed-code variant succeeds with zero errors",
+    "Debug variant reports developmentBuild false and managedCodeVariant Debug",
+    "Debug variant reports the explicit output path",
+    "Debug variant executable exists at the explicit path",
+    "Debug variant Data folder exists"
   ],
-  "assertionsPassed": 14,
+  "assertionsPassed": 27,
   "build": {
     "platform": "StandaloneWindows64",
     "result": "Succeeded",
@@ -34,16 +47,34 @@
     "outputRelative": "ManoBuilds/phase5-upm-fixture/StandaloneWindows64/phase5-upm-fixture.exe (sibling of project)",
     "executableBytes": 667136,
     "dataFolderPresent": true,
-    "elapsedSeconds": 19.23,
+    "elapsedSeconds": 25.97,
     "coldWorkerAutoStarted": true
   },
   "invalidInputs": {
     "platformExit": 2,
     "managedCodeVariantExit": 2
   },
+  "variants": {
+    "development": {
+      "developmentBuild": true,
+      "managedCodeVariant": "Checked",
+      "outputRelative": "build-variants/dev/ManoDevPlayer.exe (under isolated state)",
+      "executableExists": true,
+      "dataFolderPresent": true,
+      "elapsedSeconds": 11.33
+    },
+    "debugManagedCode": {
+      "developmentBuild": false,
+      "managedCodeVariant": "Debug",
+      "outputRelative": "build-variants/debug/ManoDebugPlayer.exe (under isolated state)",
+      "executableExists": true,
+      "dataFolderPresent": true,
+      "elapsedSeconds": 11.14
+    }
+  },
   "doctorCliBuild": true,
   "knownLimitations": [
-    "This smoke exercised a Windows StandaloneWindows64 Release build with an explicit scene and the built-in default output path; macOS/Linux/Android/iOS/WebGL targets, explicit --output paths, Development builds, custom managed-code variants, build failures/aborts and build caching remain unverified.",
-    "The worker was auto-started by the build CLI on a cold isolated supervisor state; no existing worker was pre-started in this smoke."
+    "This smoke exercised Windows StandaloneWindows64 Release, Development and Debug-managed-code-variant builds with an explicit scene. Release used the built-in default output path; Development and Debug used explicit --output paths. macOS/Linux/Android/iOS/WebGL targets, build failures/aborts, other managed-code variants (Instrumented/Release with development), build caching and built-player runtime execution for these new variants remain unverified.",
+    "The worker was auto-started by the build CLI on a cold isolated supervisor state; later variant builds reused it. No built player was launched by this smoke."
   ]
 }
