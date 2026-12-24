@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "gui-mode-required-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu managed worker, warm policy",
+    "frontend": "manou CLI generic call (native Rust routing)"
+  },
+  "assertions": [
+    "unity_sceneview_info returns structured mode_required/gui with a safe alternative in a headless batch worker",
+    "unity_sceneview_set_camera returns structured mode_required/gui with a safe alternative in a headless batch worker",
+    "unity_screenshot_game returns structured mode_required/gui with a safe alternative in a headless batch worker",
+    "unity_screenshot_scene returns structured mode_required/gui with a safe alternative in a headless batch worker",
+    "unity_screenshot_editor_window returns structured mode_required/gui with a safe alternative in a headless batch worker",
+    "unity_graphics_scene_capture returns structured mode_required/gui with a safe alternative in a headless batch worker",
+    "unity_screenshot_game creates no screenshot file in headless mode",
+    "unity_screenshot_scene creates no screenshot file in headless mode",
+    "unity_screenshot_editor_window creates no screenshot file in headless mode",
+    "scene-view routes return no image payloads in the headless worker"
+  ],
+  "assertionsPassed": 10,
+  "results": {
+    "unity_sceneview_info": {
+      "exitCode": 4,
+      "hasModeRequired": true,
+      "hasRequiredGui": true,
+      "images": 0,
+      "resultBytes": 384
+    },
+    "unity_sceneview_set_camera": {
+      "exitCode": 4,
+      "hasModeRequired": true,
+      "hasRequiredGui": true,
+      "images": 0,
+      "resultBytes": 384
+    },
+    "unity_screenshot_game": {
+      "exitCode": 4,
+      "hasModeRequired": true,
+      "hasRequiredGui": true,
+      "images": 0,
+      "resultBytes": 491,
+      "fileCreated": false
+    },
+    "unity_screenshot_scene": {
+      "exitCode": 4,
+      "hasModeRequired": true,
+      "hasRequiredGui": true,
+      "images": 0,
+      "resultBytes": 404,
+      "fileCreated": false
+    },
+    "unity_screenshot_editor_window": {
+      "exitCode": 4,
+      "hasModeRequired": true,
+      "hasRequiredGui": true,
+      "images": 0,
+      "resultBytes": 385,
+      "fileCreated": false
+    },
+    "unity_graphics_scene_capture": {
+      "exitCode": 4,
+      "hasModeRequired": true,
+      "hasRequiredGui": true,
+      "images": 0,
+      "resultBytes": 439
+    }
+  },
+  "steps": [
+    {
+      "tool": "unity_sceneview_info",
+      "exitCode": 4,
+      "isError": true,
+      "resultBytes": 384,
+      "images": 0
+    },
+    {
+      "tool": "unity_sceneview_set_camera",
+      "exitCode": 4,
+      "isError": true,
+      "resultBytes": 384,
+      "images": 0
+    },
+    {
+      "tool": "unity_screenshot_game",
+      "exitCode": 4,
+      "isError": true,
+      "resultBytes": 491,
+      "images": 0
+    },
+    {
+      "tool": "unity_screenshot_scene",
+      "exitCode": 4,
+      "isError": true,
+      "resultBytes": 404,
+      "images": 0
+    },
+    {
+      "tool": "unity_screenshot_editor_window",
+      "exitCode": 4,
+      "isError": true,
+      "resultBytes": 385,
+      "images": 0
+    },
+    {
+      "tool": "unity_graphics_scene_capture",
+      "exitCode": 4,
+      "isError": true,
+      "resultBytes": 439,
+      "images": 0
+    }
+  ],
+  "limitations": [
+    "These tools are GUI-only visual routes; this smoke verifies the structured headless mode_required response and safe alternative, not GUI-mode success. GUI mode was not opened and success in an interactive Unity Editor remains unverified.",
+    "The routes now return code mode_required / requiredMode gui instead of unstructured 'No active Scene View' errors or a scheduled Game View screenshot that never writes in batch mode. A GUI Editor test is still required before promoting success/full parity.",
+    "The safe alternative for scene-view capture is unity_graphics_game_capture, which is separately verified in docs/evidence/phase-7/remaining-core-utilities-smoke.json."
+  ]
+}

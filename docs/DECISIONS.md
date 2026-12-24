@@ -555,6 +555,30 @@ tests or benchmarks. Statuses are explicit.
   `docs/evidence/phase-9/installer-smoke.json`,
   `docs/evidence/phase-9/packaging-smoke.json`.
 
+## D-031 — GUI-only screenshot/SceneView routes return structured headless mode_required
+- Status: implemented and verified for the structured headless response; GUI
+  success remains unverified (2026-12-24).
+- Per the user's headless workflow, the six GUI-only scene-view/screenshot
+  routes now return structured `mode_required` (`requiredMode: gui`, reason and
+  safe alternative) instead of bare "No active Scene View"/window strings.
+  `unity_screenshot_game` now explicitly refuses in batch mode rather than
+  claiming a scheduled screenshot that no Game View ever writes. The CLI maps
+  these failures to exit code 4.
+- Changed plugin routes: sceneview/info, sceneview/set-camera, screenshot/game,
+  screenshot/scene, screenshot/editor-window and graphics/scene-capture. The
+  graphics scene-capture response is only reached after the existing
+  `gpu_required` batch-cpu guard, so batch-cpu retains that first check.
+- `scripts/headless-gui-mode-required-smoke.mjs` — **10 assertions passed**,
+  evidence `docs/evidence/phase-7/gui-mode-required-smoke.json`: all six routes
+  had mode_required/gui/safeAlternative fields, zero image payloads, and no
+  screenshot files were created. The tools moved to matrix **blocked** (GUI
+  success unverified; headless alternative `unity_graphics_game_capture`
+  remains verified). Matrix: verified 301, implemented_unverified 52,
+  unverified 2, blocked 7.
+- Not done: GUI Editor-mode success tests (not authorized/required for this
+  headless workflow); `unity_selection_focus_scene_view` already had the same
+  structured mode_required behavior from the earlier Phase 5 headless routing work.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

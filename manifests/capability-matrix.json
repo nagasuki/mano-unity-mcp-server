@@ -31,9 +31,9 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 58,
+    "implementedUnverified": 52,
     "verified": 301,
-    "blocked": 1
+    "blocked": 7
   },
   "entries": [
     {
@@ -2460,9 +2460,14 @@
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_screenshot_game",
       "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_screenshot_game]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
-      "knownLimitations": "Headless probe 2026-12-24: screenshot_game accepted and scheduled a screenshot, but no PNG was written in the batch worker; delivery remains unverified in headless mode."
+      "status": "blocked",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_screenshot_game]docs/evidence/phase-7/remaining-core-utilities-smoke.json docs/evidence/phase-7/gui-mode-required-smoke.json scripts/headless-gui-mode-required-smoke.mjs",
+      "knownLimitations": "Headless probe 2026-12-24: screenshot_game accepted and scheduled a screenshot, but no PNG was written in the batch worker; delivery remains unverified in headless mode. Structured headless mode_required/gui response verified; GUI-mode success remains unverified.",
+      "requiredModes": [
+        "gui"
+      ],
+      "blockedReason": "Headless visual-route gap: Game View screenshots require an interactive Game View and are written on a later rendered frame. Batch/headless workers now return structured mode_required/gui instead of a scheduled success that writes no file; GUI-mode success is not verified.",
+      "blockedPhase": 7
     },
     {
       "id": "unity_screenshot_scene",
@@ -2479,9 +2484,14 @@
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_screenshot_scene",
       "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_screenshot_scene]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
-      "knownLimitations": "Headless probe 2026-12-24: batch-gpu worker had no active Scene View/EditorWindow; scene-view and window screenshots/captures returned structured errors and were not promoted."
+      "status": "blocked",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_screenshot_scene]docs/evidence/phase-7/remaining-core-utilities-smoke.json docs/evidence/phase-7/gui-mode-required-smoke.json scripts/headless-gui-mode-required-smoke.mjs",
+      "knownLimitations": "Headless probe 2026-12-24: batch-gpu worker had no active Scene View/EditorWindow; scene-view and window screenshots/captures returned structured errors and were not promoted. Structured headless mode_required/gui response verified; GUI-mode success remains unverified.",
+      "requiredModes": [
+        "gui"
+      ],
+      "blockedReason": "Headless visual-route gap: Scene View screenshots require an interactive Unity Editor window with an active SceneView. Batch/headless workers return structured mode_required/gui with a safe alternative; GUI-mode success is not verified and is not required for headless workflows.",
+      "blockedPhase": 7
     },
     {
       "id": "unity_screenshot_editor_window",
@@ -2498,9 +2508,14 @@
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_screenshot_editor_window",
       "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_screenshot_editor_window]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
-      "knownLimitations": "Headless probe 2026-12-24: batch-gpu worker had no active Scene View/EditorWindow; scene-view and window screenshots/captures returned structured errors and were not promoted."
+      "status": "blocked",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_screenshot_editor_window]docs/evidence/phase-7/remaining-core-utilities-smoke.json docs/evidence/phase-7/gui-mode-required-smoke.json scripts/headless-gui-mode-required-smoke.mjs",
+      "knownLimitations": "Headless probe 2026-12-24: batch-gpu worker had no active Scene View/EditorWindow; scene-view and window screenshots/captures returned structured errors and were not promoted. Structured headless mode_required/gui response verified; GUI-mode success remains unverified.",
+      "requiredModes": [
+        "gui"
+      ],
+      "blockedReason": "Headless visual-route gap: EditorWindow screenshots require an interactive Unity Editor window. Batch/headless workers with no matching window return structured mode_required/gui with a safe alternative; GUI-mode success is not verified and is not required for headless workflows.",
+      "blockedPhase": 7
     },
     {
       "id": "unity_graphics_scene_capture",
@@ -2517,9 +2532,14 @@
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_graphics_scene_capture",
       "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_graphics_scene_capture]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
-      "knownLimitations": "Headless probe 2026-12-24: batch-gpu worker had no active Scene View/EditorWindow; scene-view and window screenshots/captures returned structured errors and were not promoted."
+      "status": "blocked",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_graphics_scene_capture]docs/evidence/phase-7/remaining-core-utilities-smoke.json docs/evidence/phase-7/gui-mode-required-smoke.json scripts/headless-gui-mode-required-smoke.mjs",
+      "knownLimitations": "Headless probe 2026-12-24: batch-gpu worker had no active Scene View/EditorWindow; scene-view and window screenshots/captures returned structured errors and were not promoted. Structured headless mode_required/gui response verified; GUI-mode success remains unverified.",
+      "requiredModes": [
+        "gui"
+      ],
+      "blockedReason": "Headless visual-route gap: Scene View capture requires an interactive Unity Editor window with an active SceneView. Batch/headless workers return structured mode_required/gui with the offscreen unity_graphics_game_capture alternative; GUI-mode success is not verified.",
+      "blockedPhase": 7
     },
     {
       "id": "unity_graphics_game_capture",
@@ -7614,9 +7634,14 @@
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_sceneview_info",
       "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_sceneview_info]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
-      "knownLimitations": "Headless probe 2026-12-24: batch-gpu worker had no active Scene View/EditorWindow; scene-view and window screenshots/captures returned structured errors and were not promoted."
+      "status": "blocked",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_sceneview_info]docs/evidence/phase-7/remaining-core-utilities-smoke.json docs/evidence/phase-7/gui-mode-required-smoke.json scripts/headless-gui-mode-required-smoke.mjs",
+      "knownLimitations": "Headless probe 2026-12-24: batch-gpu worker had no active Scene View/EditorWindow; scene-view and window screenshots/captures returned structured errors and were not promoted. Structured headless mode_required/gui response verified; GUI-mode success remains unverified.",
+      "requiredModes": [
+        "gui"
+      ],
+      "blockedReason": "Headless visual-route gap: Scene View info requires an interactive Unity Editor window with an active SceneView. Batch/headless workers return structured mode_required/gui with a safe alternative; GUI-mode success is not verified and is not required for headless scene/prefab/test workflows.",
+      "blockedPhase": 7
     },
     {
       "id": "unity_sceneview_set_camera",
@@ -7633,9 +7658,14 @@
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_sceneview_set_camera",
       "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_sceneview_set_camera]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
-      "knownLimitations": "Headless probe 2026-12-24: batch-gpu worker had no active Scene View/EditorWindow; scene-view and window screenshots/captures returned structured errors and were not promoted."
+      "status": "blocked",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_sceneview_set_camera]docs/evidence/phase-7/remaining-core-utilities-smoke.json docs/evidence/phase-7/gui-mode-required-smoke.json scripts/headless-gui-mode-required-smoke.mjs",
+      "knownLimitations": "Headless probe 2026-12-24: batch-gpu worker had no active Scene View/EditorWindow; scene-view and window screenshots/captures returned structured errors and were not promoted. Structured headless mode_required/gui response verified; GUI-mode success remains unverified.",
+      "requiredModes": [
+        "gui"
+      ],
+      "blockedReason": "Headless visual-route gap: Scene View camera control requires an interactive Unity Editor window with an active SceneView. Batch/headless workers return structured mode_required/gui with a safe alternative; GUI-mode success is not verified and is not required for headless scene/prefab/test workflows.",
+      "blockedPhase": 7
     },
     {
       "id": "unity_graphics_asset_preview",
