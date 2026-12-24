@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 66,
-    "verified": 293,
+    "implementedUnverified": 59,
+    "verified": 300,
     "blocked": 1
   },
   "entries": [
@@ -96,9 +96,8 @@
       "contractTestId": "oracle:differential:unity_hub_list_editors",
       "nativeTestId": null,
       "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_list_editors]"
-      ]
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_list_editors]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
+      "knownLimitations": "Headless probe 2026-12-24: Unity Hub executable was not found at the configured/default path (UNITY_HUB_PATH unset); read-only hub probes returned structured ENOENT errors. Hub-backed success paths were not verified."
     },
     {
       "id": "unity_hub_available_releases",
@@ -116,9 +115,8 @@
       "contractTestId": "oracle:differential:unity_hub_available_releases",
       "nativeTestId": null,
       "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_available_releases]"
-      ]
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_available_releases]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
+      "knownLimitations": "Headless probe 2026-12-24: Unity Hub executable was not found at the configured/default path (UNITY_HUB_PATH unset); read-only hub probes returned structured ENOENT errors. Hub-backed success paths were not verified."
     },
     {
       "id": "unity_hub_install_editor",
@@ -136,9 +134,8 @@
       "contractTestId": "oracle:differential:unity_hub_install_editor",
       "nativeTestId": null,
       "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_install_editor]"
-      ]
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_install_editor]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
+      "knownLimitations": "Headless probe 2026-12-24: Unity Hub executable was not found at the configured/default path (UNITY_HUB_PATH unset); read-only hub probes returned structured ENOENT errors. Hub-backed success paths were not verified."
     },
     {
       "id": "unity_hub_install_modules",
@@ -156,9 +153,8 @@
       "contractTestId": "oracle:differential:unity_hub_install_modules",
       "nativeTestId": null,
       "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_install_modules]"
-      ]
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_install_modules]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
+      "knownLimitations": "Headless probe 2026-12-24: Unity Hub executable was not found at the configured/default path (UNITY_HUB_PATH unset); read-only hub probes returned structured ENOENT errors. Hub-backed success paths were not verified."
     },
     {
       "id": "unity_hub_get_install_path",
@@ -176,9 +172,8 @@
       "contractTestId": "oracle:differential:unity_hub_get_install_path",
       "nativeTestId": null,
       "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_get_install_path]"
-      ]
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_get_install_path]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
+      "knownLimitations": "Headless probe 2026-12-24: Unity Hub executable was not found at the configured/default path (UNITY_HUB_PATH unset); read-only hub probes returned structured ENOENT errors. Hub-backed success paths were not verified."
     },
     {
       "id": "unity_hub_set_install_path",
@@ -196,9 +191,8 @@
       "contractTestId": "oracle:differential:unity_hub_set_install_path",
       "nativeTestId": null,
       "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_set_install_path]"
-      ]
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_set_install_path]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
+      "knownLimitations": "Headless probe 2026-12-24: Unity Hub executable was not found at the configured/default path (UNITY_HUB_PATH unset); read-only hub probes returned structured ENOENT errors. Hub-backed success paths were not verified."
     },
     {
       "id": "unity_editor_ping",
@@ -1591,16 +1585,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:2cd722fa36f9133becdc697011b67d93270848a0f97b813f16b921a47231622b;handler:executeMenuItem",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "verified on a batch-gpu worker",
+      "requirements": "Verified: executing the plugin menu Window/AB Unity MCP/Action History reported success:true; a deliberately missing menu item reported success:false with an error.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_execute_menu_item",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_execute_menu_item]"
-      ]
+      "nativeTestId": "native:phase7:remaining-core-utilities-smoke:unity_execute_menu_item",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_execute_menu_item]docs/evidence/phase-7/remaining-core-utilities-smoke.jsonscripts/headless-remaining-core-utilities-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 in a batch-gpu worker on the fixture.",
+        "Only one existing plugin menu and one missing-menu path were verified; other menu items, parameterized items and GUI/window side effects were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_project_info",
@@ -1679,16 +1678,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:0ed9d6071a2e37aabd51247cbefd96c5b4ff163ef312c75924a192f0d6db0ca2;handler:setObjectReference",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "verified on a batch-gpu worker",
+      "requirements": "Verified: assigning a Mesh asset to a cube MeshFilter m_Mesh via componentType/propertyName/referencePath returned success and a Mesh reference; component property readback reported the same asset path and name.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_set_object_reference",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_set_object_reference]"
-      ]
+      "nativeTestId": "native:phase7:remaining-core-utilities-smoke:unity_set_object_reference",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_set_object_reference]docs/evidence/phase-7/remaining-core-utilities-smoke.jsonscripts/headless-remaining-core-utilities-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 in a batch-gpu worker on the fixture.",
+        "Only MeshFilter m_Mesh from an asset path was verified; scene-object references, component auto-search, arrays and other property types were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_gameobject_duplicate",
@@ -2457,9 +2461,8 @@
       "contractTestId": "oracle:differential:unity_screenshot_game",
       "nativeTestId": null,
       "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_screenshot_game]"
-      ]
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_screenshot_game]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
+      "knownLimitations": "Headless probe 2026-12-24: screenshot_game accepted and scheduled a screenshot, but no PNG was written in the batch worker; delivery remains unverified in headless mode."
     },
     {
       "id": "unity_screenshot_scene",
@@ -2477,9 +2480,8 @@
       "contractTestId": "oracle:differential:unity_screenshot_scene",
       "nativeTestId": null,
       "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_screenshot_scene]"
-      ]
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_screenshot_scene]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
+      "knownLimitations": "Headless probe 2026-12-24: batch-gpu worker had no active Scene View/EditorWindow; scene-view and window screenshots/captures returned structured errors and were not promoted."
     },
     {
       "id": "unity_screenshot_editor_window",
@@ -2497,9 +2499,8 @@
       "contractTestId": "oracle:differential:unity_screenshot_editor_window",
       "nativeTestId": null,
       "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_screenshot_editor_window]"
-      ]
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_screenshot_editor_window]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
+      "knownLimitations": "Headless probe 2026-12-24: batch-gpu worker had no active Scene View/EditorWindow; scene-view and window screenshots/captures returned structured errors and were not promoted."
     },
     {
       "id": "unity_graphics_scene_capture",
@@ -2517,9 +2518,8 @@
       "contractTestId": "oracle:differential:unity_graphics_scene_capture",
       "nativeTestId": null,
       "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_graphics_scene_capture]"
-      ]
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_graphics_scene_capture]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
+      "knownLimitations": "Headless probe 2026-12-24: batch-gpu worker had no active Scene View/EditorWindow; scene-view and window screenshots/captures returned structured errors and were not promoted."
     },
     {
       "id": "unity_graphics_game_capture",
@@ -2530,16 +2530,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:739655e54004d0c7c757a234ae03c068362abc37a5f200d1e8e6b4392f5df14f;handler:captureGameViewGraphics",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "verified on a batch-gpu worker",
+      "requirements": "Verified with a camera and cube in the scene: the call returned an image block whose PNG decoded at 128x128 with non-transparent pixels (6,166 bytes, 1,146 sampled unique colors).",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_graphics_game_capture",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_graphics_game_capture]"
-      ]
+      "nativeTestId": "native:phase7:remaining-core-utilities-smoke:unity_graphics_game_capture",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_graphics_game_capture]docs/evidence/phase-7/remaining-core-utilities-smoke.jsonscripts/headless-remaining-core-utilities-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 in a batch-gpu worker on the fixture.",
+        "Only 128x128 capture through Camera.main was verified; other sizes, explicit cameraName, missing-camera errors and rendering across pipelines were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_packages_list",
@@ -2772,16 +2777,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:abe611ace9d92f8689a35b636416b5ba2bc083a4d7ea5aaba8b8c5de1d58f7e8;handler:none",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "verified on a batch-gpu worker",
+      "requirements": "Verified: calling the gateway with tool unity_profiler_analyze and empty params returned memory analysis, scene complexity (4 game objects) and suggestions, matching a direct advanced target call.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_advanced_tool",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_advanced_tool]"
-      ]
+      "nativeTestId": "native:phase7:remaining-core-utilities-smoke:unity_advanced_tool",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_advanced_tool]docs/evidence/phase-7/remaining-core-utilities-smoke.jsonscripts/headless-remaining-core-utilities-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 in a batch-gpu worker on the fixture.",
+        "Only unity_profiler_analyze was verified through the gateway; other advanced targets, params-forwarding edge cases and rejection/redirect of core-tier targets were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_get_project_context",
@@ -6208,16 +6218,21 @@
           "dispatchable": false
         }
       ],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "verified on a batch-gpu worker",
+      "requirements": "Verified: includeBuiltin:false with maxResults:5 returned five project shaders with name/assetPath/isShaderGraph/propertyCount/isSupported/renderQueue/passCount; filter TextMeshPro returned three matching shaders.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_shader_list",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_shader_list]"
-      ]
+      "nativeTestId": "native:phase7:remaining-core-utilities-smoke:unity_shader_list",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_shader_list]docs/evidence/phase-7/remaining-core-utilities-smoke.jsonscripts/headless-remaining-core-utilities-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 in a batch-gpu worker on the fixture.",
+        "Only project shaders (TMP) and one filter were verified; includeBuiltin:true, maxResults limits beyond 5 and non-shader assets were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_shadergraph_list",
@@ -6284,16 +6299,21 @@
           "dispatchable": false
         }
       ],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "verified on a batch-gpu worker",
+      "requirements": "Verified by asset path: returned the shader name, propertyCount 16 and typed property metadata (name/description/type/isHidden, textures include textureDimension) matching the shader-list entry.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_shader_get_properties",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_shader_get_properties]"
-      ]
+      "nativeTestId": "native:phase7:remaining-core-utilities-smoke:unity_shader_get_properties",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_shader_get_properties]docs/evidence/phase-7/remaining-core-utilities-smoke.jsonscripts/headless-remaining-core-utilities-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 in a batch-gpu worker on the fixture.",
+        "Only one shader by path was verified; shaderName lookup, missing shaders, range/texture property edge cases and shader variants were not."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_shadergraph_create",
@@ -7588,9 +7608,8 @@
       "contractTestId": "oracle:differential:unity_sceneview_info",
       "nativeTestId": null,
       "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_sceneview_info]"
-      ]
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_sceneview_info]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
+      "knownLimitations": "Headless probe 2026-12-24: batch-gpu worker had no active Scene View/EditorWindow; scene-view and window screenshots/captures returned structured errors and were not promoted."
     },
     {
       "id": "unity_sceneview_set_camera",
@@ -7608,9 +7627,8 @@
       "contractTestId": "oracle:differential:unity_sceneview_set_camera",
       "nativeTestId": null,
       "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_sceneview_set_camera]"
-      ]
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_sceneview_set_camera]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
+      "knownLimitations": "Headless probe 2026-12-24: batch-gpu worker had no active Scene View/EditorWindow; scene-view and window screenshots/captures returned structured errors and were not promoted."
     },
     {
       "id": "unity_graphics_asset_preview",
@@ -9706,16 +9724,21 @@
       "sourceRef": "https://github.com/AnkleBreaker-Studio/unity-mcp-server@a669788cd367de7f0b7bfd657a66807a9156628a",
       "handlerSchemaFingerprint": "schema:efddc7bd8bbcef73a14eb1ace1ffdaec81e518ef1e13c1e9271d0b8acb694a49;handler:deleteAllPlayerPrefs",
       "aliases": [],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "verified on a batch-gpu worker",
+      "requirements": "Verified: after setting a unique string PlayerPrefs key and reading it back, delete-all reported success and a subsequent read returned exists:false.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_playerprefs_delete_all",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_playerprefs_delete_all]"
-      ]
+      "nativeTestId": "native:phase7:remaining-core-utilities-smoke:unity_playerprefs_delete_all",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_playerprefs_delete_all]docs/evidence/phase-7/remaining-core-utilities-smoke.jsonscripts/headless-remaining-core-utilities-smoke.mjs",
+      "knownLimitations": [
+        "Verified on Windows 11 x64 with Unity 6000.6.0f1 in a batch-gpu worker on the fixture.",
+        "The smoke intentionally wiped all PlayerPrefs in the disposable fixture; no pre-existing keys were backed up/restored. Only key disappearance, not preference-type variants, was checked."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_queue_ticket_status",
@@ -9739,9 +9762,8 @@
       "contractTestId": "oracle:differential:unity_queue_ticket_status",
       "nativeTestId": null,
       "status": "implemented_unverified",
-      "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_queue_ticket_status]"
-      ]
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_queue_ticket_status]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
+      "knownLimitations": "Headless probe 2026-12-24: ticketId 0 returned a structured HTTP 404 not-found; no live queued-ticket success path was exercised."
     },
     {
       "id": "unity_mppm_list_scenarios",

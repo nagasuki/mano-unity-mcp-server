@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "remaining-core-utilities-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu managed worker, warm policy",
+    "frontend": "manou CLI generic call (native Rust routing)"
+  },
+  "assertions": [
+    "probe camera and cube are created",
+    "shader-list returns the requested five project shaders",
+    "shader-list entries include name, path, property count and support",
+    "shader-list filter matches case-insensitive shader names/paths",
+    "shader-get-properties matches the listed shader name and property count",
+    "shader-get-properties returns typed property metadata",
+    "advanced-tool gateway returns memory analysis for an advanced target",
+    "advanced-tool gateway returns scene complexity and suggestions",
+    "execute-menu-item invokes an existing plugin menu item",
+    "execute-menu-item reports false/error for a missing menu item",
+    "playerprefs-set writes the marker",
+    "playerprefs-get reads the marker before delete-all",
+    "playerprefs-delete-all reports success",
+    "playerprefs marker is absent after delete-all",
+    "mesh reference asset is created",
+    "set-object-reference assigns the mesh reference",
+    "component property readback confirms the assigned mesh reference",
+    "graphics game-capture returns an image block",
+    "game-capture PNG decodes at 128x128",
+    "game-capture contains rendered non-transparent content"
+  ],
+  "assertionsPassed": 20,
+  "results": {
+    "shader": {
+      "totalFound": 5,
+      "filterFound": 3,
+      "shaderPath": "Assets/TextMesh Pro/Shaders/TMP_Bitmap-Custom-Atlas.shader",
+      "shaderName": "TextMeshPro/Bitmap Custom Atlas",
+      "propertyCount": 16,
+      "sampleProperties": [
+        {
+          "name": "_MainTex",
+          "type": "Texture"
+        },
+        {
+          "name": "_FaceTex",
+          "type": "Texture"
+        },
+        {
+          "name": "_FaceColor",
+          "type": "Color"
+        },
+        {
+          "name": "_VertexOffsetX",
+          "type": "Float"
+        },
+        {
+          "name": "_VertexOffsetY",
+          "type": "Float"
+        }
+      ]
+    },
+    "advancedTool": {
+      "tool": "unity_profiler_analyze",
+      "totalAllocatedMB": 398,
+      "gameObjectCount": 4,
+      "suggestionCount": 1
+    },
+    "menuItem": {
+      "existing": true,
+      "missingReported": true
+    },
+    "playerPrefs": {
+      "markerKey": "ManoRound49Marker-1798071379956",
+      "existedBefore": true,
+      "existedAfter": false,
+      "note": "All PlayerPrefs of the disposable fixture were deleted."
+    },
+    "objectReference": {
+      "component": "MeshFilter",
+      "property": "m_Mesh",
+      "referenceType": "Mesh",
+      "readbackPath": "Assets/ManoRound49RefMesh-1798071379956.asset"
+    },
+    "gameCapture": {
+      "width": 128,
+      "height": 128,
+      "bytes": 6166,
+      "nonTransparentRatio": 1,
+      "sampledUniqueColors": 1146
+    }
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_new",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 50,
+      "images": 0
+    },
+    {
+      "tool": "unity_scene_save",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 144,
+      "images": 0
+    },
+    {
+      "tool": "unity_execute_code",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 73,
+      "images": 0
+    },
+    {
+      "tool": "unity_shader_list",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 1088,
+      "images": 0
+    },
+    {
+      "tool": "unity_shader_list",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 679,
+      "images": 0
+    },
+    {
+      "tool": "unity_shader_get_properties",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 1525,
+      "images": 0
+    },
+    {
+      "tool": "unity_advanced_tool",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 570,
+      "images": 0
+    },
+    {
+      "tool": "unity_execute_menu_item",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 88,
+      "images": 0
+    },
+    {
+      "tool": "unity_execute_menu_item",
+      "exitCode": 1,
+      "isError": true,
+      "resultBytes": 94,
+      "images": 0
+    },
+    {
+      "tool": "unity_playerprefs_set",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 128,
+      "images": 0
+    },
+    {
+      "tool": "unity_playerprefs_get",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 127,
+      "images": 0
+    },
+    {
+      "tool": "unity_playerprefs_delete_all",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 76,
+      "images": 0
+    },
+    {
+      "tool": "unity_playerprefs_get",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 109,
+      "images": 0
+    },
+    {
+      "tool": "unity_execute_code",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 70,
+      "images": 0
+    },
+    {
+      "tool": "unity_gameobject_create",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 156,
+      "images": 0
+    },
+    {
+      "tool": "unity_set_object_reference",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 201,
+      "images": 0
+    },
+    {
+      "tool": "unity_component_get_properties",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 346,
+      "images": 0
+    },
+    {
+      "tool": "unity_graphics_game_capture",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 92,
+      "images": 1
+    }
+  ],
+  "limitations": [
+    "Shader listing/properties was verified for TMP project shaders; built-in shaders, shader compilation variants and shaders with range/texture-edge properties beyond the sampled set were not exhaustively checked.",
+    "advanced-tool was verified with unity_profiler_analyze; other gateway targets, parameter forwarding edge cases and rejection of core-tier targets were not part of this smoke.",
+    "PlayerPrefs delete-all was intentionally run on the disposable fixture; all fixture PlayerPrefs were wiped. Marker verification is by key presence only; no pre-existing preference keys were backed up or restored.",
+    "execute-menu-item was verified by opening the plugin Action History window and by an invalid-menu negative check; no other menu items or their side effects were tested.",
+    "set-object-reference was verified with a MeshFilter m_Mesh assignment and component property readback; scene-object references, component-type search fallback and other property types were not.",
+    "graphics game-capture was verified through a decoded 128x128 PNG with rendered content; scene capture, screenshots of Game/Scene/editor windows, scene-view tools and queue-ticket success paths were probed separately and are not claimed verified here.",
+    "Only Windows 11 x64 and Unity 6000.6.0f1 were tested."
+  ],
+  "headlessLimitationsObserved": [
+    "unity_sceneview_info / unity_screenshot_scene / unity_graphics_scene_capture: No active Scene View found in the batch worker.",
+    "unity_screenshot_editor_window: no matching EditorWindow (probe used Console).",
+    "unity_screenshot_game: accepted and scheduled a screenshot, but no PNG was written in the batch worker before the probe ended.",
+    "unity_queue_ticket_status(ticketId=0): structured HTTP 404 ticket not found; no live queued ticket was exercised.",
+    "unity_hub_* read-only probes: Unity Hub executable not found at the configured/default path (UNITY_HUB_PATH unset)."
+  ]
+}

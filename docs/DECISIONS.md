@@ -369,6 +369,27 @@ tests or benchmarks. Statuses are explicit.
 - Not a committed production lighting look and not a clean lighting gate: the
   audit warnings remain reported above, and no preview render/bake was run.
 
+## D-023 — Remaining core utilities verified; headless GUI/Hub/queue limits stay explicit
+- Status: verified 2026-12-24.
+- 20-assertion smoke verified shader listing/properties, the advanced-tool
+  gateway (`unity_profiler_analyze`), plugin menu invocation (existing plus a
+  missing-menu negative), object-reference assignment with property readback,
+  PlayerPrefs delete-all on the disposable fixture, and a decoded 128x128 game
+  capture image. Tools promoted: `unity_shader_list`,
+  `unity_shader_get_properties`, `unity_advanced_tool`,
+  `unity_playerprefs_delete_all`, `unity_execute_menu_item`,
+  `unity_set_object_reference`, `unity_graphics_game_capture`.
+- Matrix: verified 300, implemented_unverified 59, unverified 2, blocked 1.
+- Not promoted, with probes recorded: scene-view/window screenshots and
+  graphics scene capture have no active Scene View/EditorWindow in the
+  batch-gpu worker; `unity_screenshot_game` scheduled but wrote no PNG in the
+  batch worker; `unity_queue_ticket_status(0)` returned HTTP 404 not found; all
+  Unity Hub probes failed because no Hub executable is installed/configured
+  (`UNITY_HUB_PATH` unset). These limitations are recorded on the matrix entries
+  rather than counted as verified.
+- Evidence: `docs/evidence/phase-7/remaining-core-utilities-smoke.json`,
+  `scripts/headless-remaining-core-utilities-smoke.mjs`.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

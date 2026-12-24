@@ -28,7 +28,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and nine additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene/ui previews and runtime capture); compile-error/reload recovery verified; full action-error matrix still partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
-| 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs/profiler frame data, physics/particles, audio/globals, URP lighting rig with before/after audit, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas, core utilities, memory/agent/preview metadata and ProBuilder (14/14), Shader Graph (14/14), Input System (8/8), MPPM (10/10), terrain details/holes/grid (7/7) and package-manager operations (5/5) verified (432 assertions across listed smokes); 165 advanced tools plus 8 additive Mano management tools promoted (`verified` 293); UMA/Amplify/VFX, debugger-event and memory-snapshot families remain pending |
+| 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs/profiler frame data, physics/particles, audio/globals, URP lighting rig with before/after audit, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas, core utilities, shader inventory/properties, advanced-tool gateway, execute-menu-item, object-reference assignment, PlayerPrefs delete-all, decoded game capture, memory/agent/preview metadata and ProBuilder (14/14), Shader Graph (14/14), Input System (8/8), MPPM (10/10), terrain details/holes/grid (7/7) and package-manager operations (5/5) verified (452 assertions across listed smokes); 172 advanced tools plus 8 additive Mano management tools promoted (`verified` 300); UMA/Amplify/VFX, debugger-event, memory-snapshot, Hub-backed and GUI-only capture families remain pending |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); package search/add/remove verified with domain-reload polling (11 assertions); Play Mode play/pause/stop and latest-frame profiler readback verified (25 assertions); other targets/variants, interactive input, PlayMode step/long-running, package failures, multiplayer and test pagination/cancellation pending |
 | 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build/bench, release packaging and optional VS Code companion are implemented; companion passes 23 mocked-host assertions and a 21-assertion VSIX package/isolated-install/list/uninstall smoke; live extension-host activation, installer/clean-machine rollback remain pending |
 | 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness (mock legacy + 5 ms-poll queue, optional warm batch-gpu worker reads); 41-assertion smoke with actual P50/P95/P99/variance/RSS; Node/GUI/batch-cpu/private-memory/1080p-capture/50-capture matrices and full release gate pending |
@@ -1389,23 +1389,48 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
     settings, volumes, URP shadow fields or probe positions; those were set via
     `unity_execute_code`. This is a disposable verification scene, not a
     committed production look; no preview render was captured.
-- Still pending in this family:
-  `playerprefs_delete_all` (intentionally not called to avoid wiping prefs),
-  Play Mode live rendering profiler data, Frame Debugger event/event-detail
-  routes after a rendered frame, memory snapshot (package installed in the
-  optional fixture but the Memory Profiler experimental API is not found in
-  Unity 6000.6.0f1), layer-mask/trigger/
-  non-box physics cases, particle/audio Play Mode playback and rendering, audio
-  clip/spatial-listener behavior, custom collision-layer pairs, and category
-  testing of all other advanced families (raw8/texture heightmap variants,
-  normal/mask terrain-layer maps, sprite-atlas
-  packing/variants, graphic previews/captures, deeper optional-package
-  operations (ProBuilder boolean subtract/intersect and advanced editing) and
-  UMA/Amplify/VFX families, MPPM live Play
-  Mode/virtual-editor behavior,
-  deeper renderer/LOD/constraint behavior such as custom LOD levels/switching,
-  aim/parent/lookat constraints and constraint removal, and navigation custom
-  agent types/off-mesh links/NavMeshSurface/Play Mode movement).
+- Remaining core utilities smoke:
+  `scripts/headless-remaining-core-utilities-smoke.mjs` — **20 assertions
+  passed**, evidence
+  `docs/evidence/phase-7/remaining-core-utilities-smoke.json`.
+  - `unity_shader_list` returned five project shaders (and three filtered
+    TextMeshPro results); `unity_shader_get_properties` returned 16 typed
+    properties for the first listed shader (TMP Bitmap Custom Atlas).
+  - `unity_advanced_tool` proxied `unity_profiler_analyze` (memory analysis,
+    four game objects, one suggestion); `unity_execute_menu_item` invoked
+    Window/AB Unity MCP/Action History and reported false for a missing menu
+    item; `unity_set_object_reference` assigned a Mesh asset to a MeshFilter
+    `m_Mesh` field and component-property readback matched the asset path.
+  - `unity_playerprefs_delete_all` was intentionally exercised on the
+    disposable fixture: a marker written/read before the call was absent after
+    it (all fixture PlayerPrefs were wiped).
+  - `unity_graphics_game_capture` returned a 128x128 PNG decoded from the image
+    block (6,166 bytes, 1,146 sampled unique colors, non-transparent content).
+  - Promoted 7 tools: `unity_shader_list`, `unity_shader_get_properties`,
+    `unity_advanced_tool`, `unity_playerprefs_delete_all`,
+    `unity_execute_menu_item`, `unity_set_object_reference`,
+    `unity_graphics_game_capture`. Final matrix: **verified 300,
+    implemented_unverified 59, unverified 2, blocked 1**.
+  - Headless probes also recorded (not promoted): no active Scene View or
+    EditorWindow for scene/window screenshots and graphics scene capture;
+    `unity_screenshot_game` scheduled but wrote no PNG in the batch worker;
+    `unity_queue_ticket_status(ticketId=0)` returned structured HTTP 404;
+    Unity Hub read-only calls failed because no Hub executable was found.
+- Remaining headless-limited tools (recorded, not promoted): GUI-only scene-view
+  info/camera, Scene View and EditorWindow screenshots, graphics scene capture,
+  Game screenshot delivery, Unity Hub-backed tools (Hub executable absent;
+  UNITY_HUB_PATH unset), queue-ticket success paths, instance selection and
+  route-level checks. Probes on 2026-12-24 returned structured no-Scene-View,
+  no-EditorWindow, scheduled-but-unwritten screenshot and missing-Hub errors.
+- Remaining deeper behavior: Frame Debugger event/event-detail routes after a
+  rendered Game view; memory snapshot (package installed in optional fixture but
+  the experimental API is missing in Unity 6000.6.0f1); layer-mask/trigger and
+  non-box physics; particle/audio Play Mode rendering; spatial-listener/custom
+  collision-layer behavior; raw8/texture heightmap variants; normal/mask
+  terrain-layer maps; sprite-atlas packing/variants; ProBuilder boolean
+  subtract/intersect and advanced editing; UMA/Amplify/VFX integrations; MPPM
+  live Play Mode/virtual-editor behavior; deeper renderer/LOD/constraint and
+  navigation behavior.
 - Note: the disposable fixture required clearing a stale
   `Library/PackageManager/projectResolution.json`/`ProjectCache` cache (old
   upstream package identity) before Unity re-resolved the local package; no
