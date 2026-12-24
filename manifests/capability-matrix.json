@@ -31,9 +31,9 @@
   "summary": {
     "total": 362,
     "unverified": 0,
-    "implementedUnverified": 49,
+    "implementedUnverified": 0,
     "verified": 304,
-    "blocked": 9
+    "blocked": 58
   },
   "entries": [
     {
@@ -71,13 +71,24 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full upstream parity in the headless workflow: a READY managed worker was not discoverable (unity_list_instances totalCount=0); selecting by worker port or projectName returned success=false. Project-routed MCP calls select managed workers via daemon lease and do not use this tool.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_select_instance",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
+      "nativeTestId": "native:phase7:instance-selection-headless-probe:unity_select_instance",
+      "status": "blocked",
       "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_select_instance]"
+        "docs/evidence/phase-2/differential-report.json#tools[name=unity_select_instance]",
+        "docs/evidence/phase-7/instance-selection-headless-probe.json",
+        "scripts/headless-instance-selection-probe.mjs"
+      ],
+      "requiredModes": [
+        "interactive-editor-instance"
+      ],
+      "blockedReason": "Blocked for the headless workflow: managed batch-gpu workers are leased and selected by the shared supervisor via MCP _meta.project and are absent from the interactive instance registry. With a READY worker, unity_list_instances returned totalCount 0 and unity_select_instance refused the port and project name. No interactive Unity Editor GUI is used.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "Headless managed workers intentionally are not in the interactive Editor instance registry; selecting interactive instances requires an opt-in GUI Unity Editor session that is outside this headless objective.",
+        "Only one READY managed worker on Windows 11 x64 / Unity 6000.6.0f1 was probed; GUI-mode multi-instance selection remains unverified."
       ]
     },
     {
@@ -91,13 +102,23 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Unity Hub executable absent; read-only Hub calls fail with a missing-Hub error, and no native Hub install/list/install/mutation flow can be exercised.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_hub_list_editors",
       "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_list_editors]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
-      "knownLimitations": "Headless probe 2026-12-24: Unity Hub executable was not found at the configured/default path (UNITY_HUB_PATH unset); read-only hub probes returned structured ENOENT errors. Hub-backed success paths were not verified."
+      "status": "blocked",
+      "evidence": [
+        "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_list_editors]"
+      ],
+      "knownLimitations": [
+        "Unity Hub is not installed; only absence handling is verified. Editor install/update/read-only flows were not exercised natively.",
+        "Host-level tooling is outside the Unity-worker headless path and remains blocked for full parity."
+      ],
+      "requiredModes": [
+        "host:Unity Hub"
+      ],
+      "blockedReason": "Blocked for full parity: Unity Hub is not installed (doctor unityHubPresent=false; remaining-core-utilities smoke recorded missing Hub executable with UNITY_HUB_PATH unset). Hub-backed operations cannot be verified natively.",
+      "blockedPhase": 7
     },
     {
       "id": "unity_hub_available_releases",
@@ -110,13 +131,23 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Unity Hub executable absent; read-only Hub calls fail with a missing-Hub error, and no native Hub install/list/install/mutation flow can be exercised.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_hub_available_releases",
       "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_available_releases]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
-      "knownLimitations": "Headless probe 2026-12-24: Unity Hub executable was not found at the configured/default path (UNITY_HUB_PATH unset); read-only hub probes returned structured ENOENT errors. Hub-backed success paths were not verified."
+      "status": "blocked",
+      "evidence": [
+        "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_available_releases]"
+      ],
+      "knownLimitations": [
+        "Unity Hub is not installed; only absence handling is verified. Editor install/update/read-only flows were not exercised natively.",
+        "Host-level tooling is outside the Unity-worker headless path and remains blocked for full parity."
+      ],
+      "requiredModes": [
+        "host:Unity Hub"
+      ],
+      "blockedReason": "Blocked for full parity: Unity Hub is not installed (doctor unityHubPresent=false; remaining-core-utilities smoke recorded missing Hub executable with UNITY_HUB_PATH unset). Hub-backed operations cannot be verified natively.",
+      "blockedPhase": 7
     },
     {
       "id": "unity_hub_install_editor",
@@ -129,13 +160,23 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Unity Hub executable absent; read-only Hub calls fail with a missing-Hub error, and no native Hub install/list/install/mutation flow can be exercised.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_hub_install_editor",
       "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_install_editor]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
-      "knownLimitations": "Headless probe 2026-12-24: Unity Hub executable was not found at the configured/default path (UNITY_HUB_PATH unset); read-only hub probes returned structured ENOENT errors. Hub-backed success paths were not verified."
+      "status": "blocked",
+      "evidence": [
+        "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_install_editor]"
+      ],
+      "knownLimitations": [
+        "Unity Hub is not installed; only absence handling is verified. Editor install/update/read-only flows were not exercised natively.",
+        "Host-level tooling is outside the Unity-worker headless path and remains blocked for full parity."
+      ],
+      "requiredModes": [
+        "host:Unity Hub"
+      ],
+      "blockedReason": "Blocked for full parity: Unity Hub is not installed (doctor unityHubPresent=false; remaining-core-utilities smoke recorded missing Hub executable with UNITY_HUB_PATH unset). Hub-backed operations cannot be verified natively.",
+      "blockedPhase": 7
     },
     {
       "id": "unity_hub_install_modules",
@@ -148,13 +189,23 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Unity Hub executable absent; read-only Hub calls fail with a missing-Hub error, and no native Hub install/list/install/mutation flow can be exercised.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_hub_install_modules",
       "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_install_modules]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
-      "knownLimitations": "Headless probe 2026-12-24: Unity Hub executable was not found at the configured/default path (UNITY_HUB_PATH unset); read-only hub probes returned structured ENOENT errors. Hub-backed success paths were not verified."
+      "status": "blocked",
+      "evidence": [
+        "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_install_modules]"
+      ],
+      "knownLimitations": [
+        "Unity Hub is not installed; only absence handling is verified. Editor install/update/read-only flows were not exercised natively.",
+        "Host-level tooling is outside the Unity-worker headless path and remains blocked for full parity."
+      ],
+      "requiredModes": [
+        "host:Unity Hub"
+      ],
+      "blockedReason": "Blocked for full parity: Unity Hub is not installed (doctor unityHubPresent=false; remaining-core-utilities smoke recorded missing Hub executable with UNITY_HUB_PATH unset). Hub-backed operations cannot be verified natively.",
+      "blockedPhase": 7
     },
     {
       "id": "unity_hub_get_install_path",
@@ -167,13 +218,23 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Unity Hub executable absent; read-only Hub calls fail with a missing-Hub error, and no native Hub install/list/install/mutation flow can be exercised.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_hub_get_install_path",
       "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_get_install_path]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
-      "knownLimitations": "Headless probe 2026-12-24: Unity Hub executable was not found at the configured/default path (UNITY_HUB_PATH unset); read-only hub probes returned structured ENOENT errors. Hub-backed success paths were not verified."
+      "status": "blocked",
+      "evidence": [
+        "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_get_install_path]"
+      ],
+      "knownLimitations": [
+        "Unity Hub is not installed; only absence handling is verified. Editor install/update/read-only flows were not exercised natively.",
+        "Host-level tooling is outside the Unity-worker headless path and remains blocked for full parity."
+      ],
+      "requiredModes": [
+        "host:Unity Hub"
+      ],
+      "blockedReason": "Blocked for full parity: Unity Hub is not installed (doctor unityHubPresent=false; remaining-core-utilities smoke recorded missing Hub executable with UNITY_HUB_PATH unset). Hub-backed operations cannot be verified natively.",
+      "blockedPhase": 7
     },
     {
       "id": "unity_hub_set_install_path",
@@ -186,13 +247,23 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Unity Hub executable absent; read-only Hub calls fail with a missing-Hub error, and no native Hub install/list/install/mutation flow can be exercised.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_hub_set_install_path",
       "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_set_install_path]docs/evidence/phase-7/remaining-core-utilities-smoke.json",
-      "knownLimitations": "Headless probe 2026-12-24: Unity Hub executable was not found at the configured/default path (UNITY_HUB_PATH unset); read-only hub probes returned structured ENOENT errors. Hub-backed success paths were not verified."
+      "status": "blocked",
+      "evidence": [
+        "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_set_install_path]"
+      ],
+      "knownLimitations": [
+        "Unity Hub is not installed; only absence handling is verified. Editor install/update/read-only flows were not exercised natively.",
+        "Host-level tooling is outside the Unity-worker headless path and remains blocked for full parity."
+      ],
+      "requiredModes": [
+        "host:Unity Hub"
+      ],
+      "blockedReason": "Blocked for full parity: Unity Hub is not installed (doctor unityHubPresent=false; remaining-core-utilities smoke recorded missing Hub executable with UNITY_HUB_PATH unset). Hub-backed operations cannot be verified natively.",
+      "blockedPhase": 7
     },
     {
       "id": "unity_editor_ping",
@@ -6444,13 +6515,22 @@
       ],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: optional fixture lacked com.unity.visualeffectgraph; VFX Graph list/open success paths remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_vfx_list",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_vfx_list]"
+      ],
+      "requiredModes": [
+        "package:com.unity.visualeffectgraph"
+      ],
+      "blockedReason": "Blocked for full parity: com.unity.visualeffectgraph is not installed (optional smoke reported vfxGraphInstalled=false); VFX Graph routes cannot be verified natively.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "VFX Graph package is absent; unity_vfx_list/unity_vfx_open were not executed natively (open also requires a GUI editor window).",
+        "Contract/package-absence evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -6470,13 +6550,22 @@
       ],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: optional fixture lacked com.unity.visualeffectgraph; VFX Graph list/open success paths remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_vfx_open",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_vfx_open]"
+      ],
+      "requiredModes": [
+        "package:com.unity.visualeffectgraph"
+      ],
+      "blockedReason": "Blocked for full parity: com.unity.visualeffectgraph is not installed (optional smoke reported vfxGraphInstalled=false); VFX Graph routes cannot be verified natively.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "VFX Graph package is absent; unity_vfx_list/unity_vfx_open were not executed natively (open also requires a GUI editor window).",
+        "Contract/package-absence evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -6690,13 +6779,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Amplify Shader Editor package is absent/unlicensed in this environment; the route contract and package guards exist, but native success paths remain unverified. Missing licensed fixture is a documented blocker, not success.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_amplify_status",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_amplify_status]"
+      ],
+      "requiredModes": [
+        "asset-store-package:Amplify Shader Editor"
+      ],
+      "blockedReason": "Blocked for full parity: Amplify Shader Editor is a commercial Asset Store package that is not installed or licensed in this environment. No native success path can be exercised; package guards and contract tests are not parity.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -6710,13 +6808,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Amplify Shader Editor package is absent/unlicensed in this environment; the route contract and package guards exist, but native success paths remain unverified. Missing licensed fixture is a documented blocker, not success.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_amplify_list",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_amplify_list]"
+      ],
+      "requiredModes": [
+        "asset-store-package:Amplify Shader Editor"
+      ],
+      "blockedReason": "Blocked for full parity: Amplify Shader Editor is a commercial Asset Store package that is not installed or licensed in this environment. No native success path can be exercised; package guards and contract tests are not parity.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -6730,13 +6837,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Amplify Shader Editor package is absent/unlicensed in this environment; the route contract and package guards exist, but native success paths remain unverified. Missing licensed fixture is a documented blocker, not success.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_amplify_info",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_amplify_info]"
+      ],
+      "requiredModes": [
+        "asset-store-package:Amplify Shader Editor"
+      ],
+      "blockedReason": "Blocked for full parity: Amplify Shader Editor is a commercial Asset Store package that is not installed or licensed in this environment. No native success path can be exercised; package guards and contract tests are not parity.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -6750,13 +6866,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Amplify Shader Editor package is absent/unlicensed in this environment; the route contract and package guards exist, but native success paths remain unverified. Missing licensed fixture is a documented blocker, not success.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_amplify_open",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_amplify_open]"
+      ],
+      "requiredModes": [
+        "asset-store-package:Amplify Shader Editor"
+      ],
+      "blockedReason": "Blocked for full parity: Amplify Shader Editor is a commercial Asset Store package that is not installed or licensed in this environment. No native success path can be exercised; package guards and contract tests are not parity.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -6770,13 +6895,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Amplify Shader Editor package is absent/unlicensed in this environment; the route contract and package guards exist, but native success paths remain unverified. Missing licensed fixture is a documented blocker, not success.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_amplify_list_functions",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_amplify_list_functions]"
+      ],
+      "requiredModes": [
+        "asset-store-package:Amplify Shader Editor"
+      ],
+      "blockedReason": "Blocked for full parity: Amplify Shader Editor is a commercial Asset Store package that is not installed or licensed in this environment. No native success path can be exercised; package guards and contract tests are not parity.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -6790,13 +6924,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Amplify Shader Editor package is absent/unlicensed in this environment; the route contract and package guards exist, but native success paths remain unverified. Missing licensed fixture is a documented blocker, not success.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_amplify_get_node_types",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_amplify_get_node_types]"
+      ],
+      "requiredModes": [
+        "asset-store-package:Amplify Shader Editor"
+      ],
+      "blockedReason": "Blocked for full parity: Amplify Shader Editor is a commercial Asset Store package that is not installed or licensed in this environment. No native success path can be exercised; package guards and contract tests are not parity.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -6810,13 +6953,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Amplify Shader Editor package is absent/unlicensed in this environment; the route contract and package guards exist, but native success paths remain unverified. Missing licensed fixture is a documented blocker, not success.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_amplify_get_nodes",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_amplify_get_nodes]"
+      ],
+      "requiredModes": [
+        "asset-store-package:Amplify Shader Editor"
+      ],
+      "blockedReason": "Blocked for full parity: Amplify Shader Editor is a commercial Asset Store package that is not installed or licensed in this environment. No native success path can be exercised; package guards and contract tests are not parity.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -6830,13 +6982,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Amplify Shader Editor package is absent/unlicensed in this environment; the route contract and package guards exist, but native success paths remain unverified. Missing licensed fixture is a documented blocker, not success.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_amplify_get_connections",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_amplify_get_connections]"
+      ],
+      "requiredModes": [
+        "asset-store-package:Amplify Shader Editor"
+      ],
+      "blockedReason": "Blocked for full parity: Amplify Shader Editor is a commercial Asset Store package that is not installed or licensed in this environment. No native success path can be exercised; package guards and contract tests are not parity.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -6850,13 +7011,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Amplify Shader Editor package is absent/unlicensed in this environment; the route contract and package guards exist, but native success paths remain unverified. Missing licensed fixture is a documented blocker, not success.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_amplify_create_shader",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_amplify_create_shader]"
+      ],
+      "requiredModes": [
+        "asset-store-package:Amplify Shader Editor"
+      ],
+      "blockedReason": "Blocked for full parity: Amplify Shader Editor is a commercial Asset Store package that is not installed or licensed in this environment. No native success path can be exercised; package guards and contract tests are not parity.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -6870,13 +7040,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Amplify Shader Editor package is absent/unlicensed in this environment; the route contract and package guards exist, but native success paths remain unverified. Missing licensed fixture is a documented blocker, not success.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_amplify_add_node",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_amplify_add_node]"
+      ],
+      "requiredModes": [
+        "asset-store-package:Amplify Shader Editor"
+      ],
+      "blockedReason": "Blocked for full parity: Amplify Shader Editor is a commercial Asset Store package that is not installed or licensed in this environment. No native success path can be exercised; package guards and contract tests are not parity.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -6890,13 +7069,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Amplify Shader Editor package is absent/unlicensed in this environment; the route contract and package guards exist, but native success paths remain unverified. Missing licensed fixture is a documented blocker, not success.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_amplify_remove_node",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_amplify_remove_node]"
+      ],
+      "requiredModes": [
+        "asset-store-package:Amplify Shader Editor"
+      ],
+      "blockedReason": "Blocked for full parity: Amplify Shader Editor is a commercial Asset Store package that is not installed or licensed in this environment. No native success path can be exercised; package guards and contract tests are not parity.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -6910,13 +7098,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Amplify Shader Editor package is absent/unlicensed in this environment; the route contract and package guards exist, but native success paths remain unverified. Missing licensed fixture is a documented blocker, not success.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_amplify_connect",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_amplify_connect]"
+      ],
+      "requiredModes": [
+        "asset-store-package:Amplify Shader Editor"
+      ],
+      "blockedReason": "Blocked for full parity: Amplify Shader Editor is a commercial Asset Store package that is not installed or licensed in this environment. No native success path can be exercised; package guards and contract tests are not parity.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -6930,13 +7127,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Amplify Shader Editor package is absent/unlicensed in this environment; the route contract and package guards exist, but native success paths remain unverified. Missing licensed fixture is a documented blocker, not success.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_amplify_disconnect",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_amplify_disconnect]"
+      ],
+      "requiredModes": [
+        "asset-store-package:Amplify Shader Editor"
+      ],
+      "blockedReason": "Blocked for full parity: Amplify Shader Editor is a commercial Asset Store package that is not installed or licensed in this environment. No native success path can be exercised; package guards and contract tests are not parity.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -6950,13 +7156,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Amplify Shader Editor package is absent/unlicensed in this environment; the route contract and package guards exist, but native success paths remain unverified. Missing licensed fixture is a documented blocker, not success.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_amplify_node_info",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_amplify_node_info]"
+      ],
+      "requiredModes": [
+        "asset-store-package:Amplify Shader Editor"
+      ],
+      "blockedReason": "Blocked for full parity: Amplify Shader Editor is a commercial Asset Store package that is not installed or licensed in this environment. No native success path can be exercised; package guards and contract tests are not parity.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -6970,13 +7185,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Amplify Shader Editor package is absent/unlicensed in this environment; the route contract and package guards exist, but native success paths remain unverified. Missing licensed fixture is a documented blocker, not success.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_amplify_set_node_property",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_amplify_set_node_property]"
+      ],
+      "requiredModes": [
+        "asset-store-package:Amplify Shader Editor"
+      ],
+      "blockedReason": "Blocked for full parity: Amplify Shader Editor is a commercial Asset Store package that is not installed or licensed in this environment. No native success path can be exercised; package guards and contract tests are not parity.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -6990,13 +7214,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Amplify Shader Editor package is absent/unlicensed in this environment; the route contract and package guards exist, but native success paths remain unverified. Missing licensed fixture is a documented blocker, not success.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_amplify_move_node",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_amplify_move_node]"
+      ],
+      "requiredModes": [
+        "asset-store-package:Amplify Shader Editor"
+      ],
+      "blockedReason": "Blocked for full parity: Amplify Shader Editor is a commercial Asset Store package that is not installed or licensed in this environment. No native success path can be exercised; package guards and contract tests are not parity.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -7010,13 +7243,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Amplify Shader Editor package is absent/unlicensed in this environment; the route contract and package guards exist, but native success paths remain unverified. Missing licensed fixture is a documented blocker, not success.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_amplify_save",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_amplify_save]"
+      ],
+      "requiredModes": [
+        "asset-store-package:Amplify Shader Editor"
+      ],
+      "blockedReason": "Blocked for full parity: Amplify Shader Editor is a commercial Asset Store package that is not installed or licensed in this environment. No native success path can be exercised; package guards and contract tests are not parity.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -7030,13 +7272,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Amplify Shader Editor package is absent/unlicensed in this environment; the route contract and package guards exist, but native success paths remain unverified. Missing licensed fixture is a documented blocker, not success.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_amplify_close",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_amplify_close]"
+      ],
+      "requiredModes": [
+        "asset-store-package:Amplify Shader Editor"
+      ],
+      "blockedReason": "Blocked for full parity: Amplify Shader Editor is a commercial Asset Store package that is not installed or licensed in this environment. No native success path can be exercised; package guards and contract tests are not parity.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -7050,13 +7301,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Amplify Shader Editor package is absent/unlicensed in this environment; the route contract and package guards exist, but native success paths remain unverified. Missing licensed fixture is a documented blocker, not success.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_amplify_create_from_template",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_amplify_create_from_template]"
+      ],
+      "requiredModes": [
+        "asset-store-package:Amplify Shader Editor"
+      ],
+      "blockedReason": "Blocked for full parity: Amplify Shader Editor is a commercial Asset Store package that is not installed or licensed in this environment. No native success path can be exercised; package guards and contract tests are not parity.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -7070,13 +7330,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Amplify Shader Editor package is absent/unlicensed in this environment; the route contract and package guards exist, but native success paths remain unverified. Missing licensed fixture is a documented blocker, not success.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_amplify_focus_node",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_amplify_focus_node]"
+      ],
+      "requiredModes": [
+        "asset-store-package:Amplify Shader Editor"
+      ],
+      "blockedReason": "Blocked for full parity: Amplify Shader Editor is a commercial Asset Store package that is not installed or licensed in this environment. No native success path can be exercised; package guards and contract tests are not parity.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -7090,13 +7359,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Amplify Shader Editor package is absent/unlicensed in this environment; the route contract and package guards exist, but native success paths remain unverified. Missing licensed fixture is a documented blocker, not success.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_amplify_master_node_info",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_amplify_master_node_info]"
+      ],
+      "requiredModes": [
+        "asset-store-package:Amplify Shader Editor"
+      ],
+      "blockedReason": "Blocked for full parity: Amplify Shader Editor is a commercial Asset Store package that is not installed or licensed in this environment. No native success path can be exercised; package guards and contract tests are not parity.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -7110,13 +7388,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Amplify Shader Editor package is absent/unlicensed in this environment; the route contract and package guards exist, but native success paths remain unverified. Missing licensed fixture is a documented blocker, not success.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_amplify_disconnect_all",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_amplify_disconnect_all]"
+      ],
+      "requiredModes": [
+        "asset-store-package:Amplify Shader Editor"
+      ],
+      "blockedReason": "Blocked for full parity: Amplify Shader Editor is a commercial Asset Store package that is not installed or licensed in this environment. No native success path can be exercised; package guards and contract tests are not parity.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -7130,13 +7417,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: Amplify Shader Editor package is absent/unlicensed in this environment; the route contract and package guards exist, but native success paths remain unverified. Missing licensed fixture is a documented blocker, not success.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_amplify_duplicate_node",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_amplify_duplicate_node]"
+      ],
+      "requiredModes": [
+        "asset-store-package:Amplify Shader Editor"
+      ],
+      "blockedReason": "Blocked for full parity: Amplify Shader Editor is a commercial Asset Store package that is not installed or licensed in this environment. No native success path can be exercised; package guards and contract tests are not parity.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -10336,13 +10632,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: optional-package smoke listed 54 packages without UMA; UMA tools were not exercisable. Guards/contracts exist, but native success paths remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_uma_inspect_fbx",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_uma_inspect_fbx]"
+      ],
+      "requiredModes": [
+        "external-package:UMA"
+      ],
+      "blockedReason": "Blocked for full parity: the UMA package is not installed in any disposable fixture and no UMA license/asset setup is available here. Package-absence guards and contracts exist; native UMA operations remain unverified.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -10356,13 +10661,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: optional-package smoke listed 54 packages without UMA; UMA tools were not exercisable. Guards/contracts exist, but native success paths remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_uma_create_slot",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_uma_create_slot]"
+      ],
+      "requiredModes": [
+        "external-package:UMA"
+      ],
+      "blockedReason": "Blocked for full parity: the UMA package is not installed in any disposable fixture and no UMA license/asset setup is available here. Package-absence guards and contracts exist; native UMA operations remain unverified.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -10376,13 +10690,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: optional-package smoke listed 54 packages without UMA; UMA tools were not exercisable. Guards/contracts exist, but native success paths remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_uma_create_overlay",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_uma_create_overlay]"
+      ],
+      "requiredModes": [
+        "external-package:UMA"
+      ],
+      "blockedReason": "Blocked for full parity: the UMA package is not installed in any disposable fixture and no UMA license/asset setup is available here. Package-absence guards and contracts exist; native UMA operations remain unverified.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -10396,13 +10719,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: optional-package smoke listed 54 packages without UMA; UMA tools were not exercisable. Guards/contracts exist, but native success paths remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_uma_create_wardrobe_recipe",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_uma_create_wardrobe_recipe]"
+      ],
+      "requiredModes": [
+        "external-package:UMA"
+      ],
+      "blockedReason": "Blocked for full parity: the UMA package is not installed in any disposable fixture and no UMA license/asset setup is available here. Package-absence guards and contracts exist; native UMA operations remain unverified.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -10416,13 +10748,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: optional-package smoke listed 54 packages without UMA; UMA tools were not exercisable. Guards/contracts exist, but native success paths remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_uma_register_assets",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_uma_register_assets]"
+      ],
+      "requiredModes": [
+        "external-package:UMA"
+      ],
+      "blockedReason": "Blocked for full parity: the UMA package is not installed in any disposable fixture and no UMA license/asset setup is available here. Package-absence guards and contracts exist; native UMA operations remain unverified.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -10436,13 +10777,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: optional-package smoke listed 54 packages without UMA; UMA tools were not exercisable. Guards/contracts exist, but native success paths remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_uma_list_global_library",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_uma_list_global_library]"
+      ],
+      "requiredModes": [
+        "external-package:UMA"
+      ],
+      "blockedReason": "Blocked for full parity: the UMA package is not installed in any disposable fixture and no UMA license/asset setup is available here. Package-absence guards and contracts exist; native UMA operations remain unverified.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -10456,13 +10806,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: optional-package smoke listed 54 packages without UMA; UMA tools were not exercisable. Guards/contracts exist, but native success paths remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_uma_list_wardrobe_slots",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_uma_list_wardrobe_slots]"
+      ],
+      "requiredModes": [
+        "external-package:UMA"
+      ],
+      "blockedReason": "Blocked for full parity: the UMA package is not installed in any disposable fixture and no UMA license/asset setup is available here. Package-absence guards and contracts exist; native UMA operations remain unverified.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -10476,13 +10835,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: optional-package smoke listed 54 packages without UMA; UMA tools were not exercisable. Guards/contracts exist, but native success paths remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_uma_list_uma_materials",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_uma_list_uma_materials]"
+      ],
+      "requiredModes": [
+        "external-package:UMA"
+      ],
+      "blockedReason": "Blocked for full parity: the UMA package is not installed in any disposable fixture and no UMA license/asset setup is available here. Package-absence guards and contracts exist; native UMA operations remain unverified.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -10496,13 +10864,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: optional-package smoke listed 54 packages without UMA; UMA tools were not exercisable. Guards/contracts exist, but native success paths remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_uma_get_project_config",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_uma_get_project_config]"
+      ],
+      "requiredModes": [
+        "external-package:UMA"
+      ],
+      "blockedReason": "Blocked for full parity: the UMA package is not installed in any disposable fixture and no UMA license/asset setup is available here. Package-absence guards and contracts exist; native UMA operations remain unverified.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -10516,13 +10893,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: optional-package smoke listed 54 packages without UMA; UMA tools were not exercisable. Guards/contracts exist, but native success paths remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_uma_verify_recipe",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_uma_verify_recipe]"
+      ],
+      "requiredModes": [
+        "external-package:UMA"
+      ],
+      "blockedReason": "Blocked for full parity: the UMA package is not installed in any disposable fixture and no UMA license/asset setup is available here. Package-absence guards and contracts exist; native UMA operations remain unverified.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -10536,13 +10922,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: optional-package smoke listed 54 packages without UMA; UMA tools were not exercisable. Guards/contracts exist, but native success paths remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_uma_rebuild_global_library",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_uma_rebuild_global_library]"
+      ],
+      "requiredModes": [
+        "external-package:UMA"
+      ],
+      "blockedReason": "Blocked for full parity: the UMA package is not installed in any disposable fixture and no UMA license/asset setup is available here. Package-absence guards and contracts exist; native UMA operations remain unverified.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -10556,13 +10951,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: optional-package smoke listed 54 packages without UMA; UMA tools were not exercisable. Guards/contracts exist, but native success paths remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_uma_create_wardrobe_from_fbx",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_uma_create_wardrobe_from_fbx]"
+      ],
+      "requiredModes": [
+        "external-package:UMA"
+      ],
+      "blockedReason": "Blocked for full parity: the UMA package is not installed in any disposable fixture and no UMA license/asset setup is available here. Package-absence guards and contracts exist; native UMA operations remain unverified.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -10576,13 +10980,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: optional-package smoke listed 54 packages without UMA; UMA tools were not exercisable. Guards/contracts exist, but native success paths remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_uma_wardrobe_equip",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_uma_wardrobe_equip]"
+      ],
+      "requiredModes": [
+        "external-package:UMA"
+      ],
+      "blockedReason": "Blocked for full parity: the UMA package is not installed in any disposable fixture and no UMA license/asset setup is available here. Package-absence guards and contracts exist; native UMA operations remain unverified.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -10596,13 +11009,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: optional-package smoke listed 54 packages without UMA; UMA tools were not exercisable. Guards/contracts exist, but native success paths remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_uma_edit_race",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_uma_edit_race]"
+      ],
+      "requiredModes": [
+        "external-package:UMA"
+      ],
+      "blockedReason": "Blocked for full parity: the UMA package is not installed in any disposable fixture and no UMA license/asset setup is available here. Package-absence guards and contracts exist; native UMA operations remain unverified.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -10616,13 +11038,22 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "requirements": "Blocked for full parity: optional-package smoke listed 54 packages without UMA; UMA tools were not exercisable. Guards/contracts exist, but native success paths remain unverified.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_uma_create_race",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
         "docs/evidence/phase-2/differential-report.json#tools[name=unity_uma_create_race]"
+      ],
+      "requiredModes": [
+        "external-package:UMA"
+      ],
+      "blockedReason": "Blocked for full parity: the UMA package is not installed in any disposable fixture and no UMA license/asset setup is available here. Package-absence guards and contracts exist; native UMA operations remain unverified.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
+        "Contract/package-guard evidence does not substitute for native success-path verification."
       ]
     },
     {
@@ -10986,13 +11417,24 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "route contract verified through dynamic gateway/catalog; native fixture verification pending",
+      "requirements": "Blocked for full parity: internal _meta/routes route is not exposed as a callable tool; no supported-surface native verification exists. Direct bridge access is intentionally prohibited for agent operations.",
       "expectedContract": "Controlled by generated route registry and native fixture tests",
       "contractTestId": "oracle:differential:catalog-dynamic-only-tool",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
-        "docs/evidence/phase-2/differential-report.json#extraCases[id=catalog-dynamic-only-tool]"
+        "docs/evidence/phase-2/differential-report.json#extraCases[id=catalog-dynamic-only-tool]",
+        "manifests/capability-matrix.json",
+        "docs/HEADLESS.md"
+      ],
+      "requiredModes": [
+        "internal-route"
+      ],
+      "blockedReason": "Blocked for full parity on the supported surface: _meta/routes is an internal-tier route with no callable MCP/CLI tool. Exercising it would require direct Unity HTTP bridge calls, which are prohibited; its route contract is covered only by dynamic catalog tests.",
+      "blockedPhase": 2,
+      "knownLimitations": [
+        "Internal route not reachable through the supported MCP/CLI surface; calling the Unity HTTP bridge directly is prohibited.",
+        "Dynamic catalog contract evidence is not native invocation evidence."
       ]
     },
     {
@@ -11006,13 +11448,24 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "route contract verified through dynamic gateway/catalog; native fixture verification pending",
+      "requirements": "Blocked for full parity: UMA package absent from the optional fixture; route-level native success remains unverified.",
       "expectedContract": "Controlled by generated route registry and native fixture tests",
       "contractTestId": "oracle:differential:gateway-dynamic-only-route",
       "nativeTestId": null,
-      "status": "implemented_unverified",
+      "status": "blocked",
       "evidence": [
-        "docs/evidence/phase-2/differential-report.json#extraCases[id=gateway-dynamic-only-route]"
+        "docs/evidence/phase-7/optional-packages-smoke.json",
+        "scripts/headless-optional-packages-smoke.mjs",
+        "manifests/capability-matrix.json"
+      ],
+      "requiredModes": [
+        "external-package:UMA"
+      ],
+      "blockedReason": "Blocked for full parity: UMA is not installed in any disposable fixture and its route is unavailable; no native success path can be exercised.",
+      "blockedPhase": 7,
+      "knownLimitations": [
+        "UMA package is not installed; native success path was not executed.",
+        "Contract/dynamic route evidence does not substitute for native success-path verification."
       ]
     },
     {

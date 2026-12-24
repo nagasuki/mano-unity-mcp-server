@@ -821,6 +821,32 @@ tests or benchmarks. Statuses are explicit.
   contents, OS/toolchain components; no SBOM/license scan or continuous
   monitoring. Only Windows 11 x64/current lockfile.
 
+## D-043 — All remaining tool/route gaps classified; release gate blocked
+- Status: classification and assessment complete (2026-12-24); no product code
+  changes; gate NOT passed.
+- Moved the 49 remaining `implemented_unverified` entries to **blocked** with
+  category reasons/evidence: Amplify 23 (paid Asset Store package absent/
+  unlicensed), UMA 16 (external package absent), VFX Graph 2 (package not
+  installed), Unity Hub 6 (host executable absent), GUI/visual-only 9 (existing
+  `mode_required` families), `unity_select_instance` 1 (headless probe: READY
+  managed worker not in interactive registry; list totalCount 0; select refused
+  by port/projectName), `_meta/routes` 1 (internal route not exposed as a
+  callable tool; direct bridge calls prohibited). Optional/guard/contract
+  evidence is not treated as native success.
+- Added `scripts/headless-instance-selection-probe.mjs` and evidence
+  `docs/evidence/phase-7/instance-selection-headless-probe.json` (status
+  blocked, 8 probes matched).
+- Final matrix: total 362, verified 304, implemented_unverified 0, unverified 0,
+  blocked 58. Gate assessment in `docs/RELEASE_GATE.md` and
+  `docs/evidence/phase-10/release-gate-blocked.json`: gate blocked,
+  releaseEligible false, no full-parity claim, no release version/tag; current
+  development package artifacts are stale relative to current binaries.
+- Pending beyond the matrix: interactive input/control, test cancellation/
+  retention/filter variants, forced build abort/timeout/targets/cache, package
+  conflict/downgrade/offline paths, full Node mock-bridge/tool-call benchmark,
+  GUI/comparable RAM benchmarks, complete final-artifact regression and
+  packaging refresh.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

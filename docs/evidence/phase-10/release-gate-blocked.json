@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "phase": 10,
+  "component": "release-gate-assessment",
+  "assessmentDate": "2026-12-24",
+  "gateStatus": "blocked",
+  "releaseEligible": false,
+  "fullParityClaim": false,
+  "packageArtifacts": "development-stage and stale relative to current binaries; no stable release tag/version created",
+  "matrix": {
+    "total": 362,
+    "verified": 304,
+    "implementedUnverified": 0,
+    "unverified": 0,
+    "blocked": 58
+  },
+  "exposedTools": {
+    "total": 91,
+    "upstream": 80,
+    "additiveMano": 11
+  },
+  "blockedFamilies": [
+    {
+      "family": "GUI/visual-only capture and Frame Debugger event routes",
+      "count": 9,
+      "members": [
+        "unity_selection_focus_scene_view",
+        "unity_sceneview_info",
+        "unity_sceneview_set_camera",
+        "unity_screenshot_game",
+        "unity_screenshot_scene",
+        "unity_screenshot_editor_window",
+        "unity_graphics_scene_capture",
+        "unity_debugger_events",
+        "unity_debugger_event_details"
+      ],
+      "reason": "Require an active interactive Unity Editor view/window; headless workers return structured mode_required rather than fabricating artifacts.",
+      "evidence": [
+        "docs/evidence/phase-7/gui-mode-required-smoke.json",
+        "docs/evidence/phase-7/remaining-core-utilities-smoke.json",
+        "docs/DECISIONS.md#D-035"
+      ]
+    },
+    {
+      "family": "Amplify Shader Editor",
+      "count": 23,
+      "reason": "Commercial Asset Store package not installed or licensed in this environment; only contracts and package guards exist.",
+      "evidence": ["docs/evidence/phase-7/optional-packages-smoke.json", "manifests/capability-matrix.json"]
+    },
+    {
+      "family": "UMA (tools plus route:uma/rename-asset)",
+      "count": 16,
+      "reason": "External UMA package/asset setup not installed in any disposable fixture; native success paths unverified.",
+      "evidence": ["docs/evidence/phase-7/optional-packages-smoke.json", "manifests/capability-matrix.json"]
+    },
+    {
+      "family": "VFX Graph",
+      "count": 2,
+      "members": ["unity_vfx_list", "unity_vfx_open"],
+      "reason": "com.unity.visualeffectgraph package not installed (vfxGraphInstalled=false); open also requires a GUI editor window.",
+      "evidence": ["docs/evidence/phase-7/optional-packages-smoke.json"]
+    },
+    {
+      "family": "Unity Hub tools",
+      "count": 6,
+      "reason": "Unity Hub executable absent (UNITY_HUB_PATH unset; doctor unityHubPresent=false); only missing-host handling verified.",
+      "evidence": ["docs/evidence/phase-7/remaining-core-utilities-smoke.json"]
+    },
+    {
+      "family": "unity_select_instance",
+      "count": 1,
+      "reason": "Headless managed workers are selected by supervisor lease via MCP _meta.project, not the interactive instance registry; probe with READY worker returned zero discoverable instances and refused selection.",
+      "evidence": ["docs/evidence/phase-7/instance-selection-headless-probe.json"]
+    },
+    {
+      "family": "route:_meta/routes",
+      "count": 1,
+      "reason": "Internal-tier route with no callable MCP/CLI tool; direct Unity HTTP bridge calls are prohibited. Only dynamic catalog contract evidence exists.",
+      "evidence": ["docs/evidence/phase-2/differential-report.json", "manifests/capability-matrix.json"]
+    }
+  ],
+  "pendingNonMatrixGaps": [
+    "Phase 8: interactive player input/control; Play Mode step/long-running jobs; real multiplayer/MPPM workflows; test cancellation/clearStuck, retention eviction/expiry and remaining filter types; forced build abort/timeout, additional targets and build caching; package conflict/downgrade/duplicate/offline paths.",
+    "Phase 9: interactive player input/control; regeneration and revalidation of release packaging/artifacts from current binaries.",
+    "Phase 10: full Node mock-bridge/tool-call baseline; comparable GUI-mode and batch-vs-GUI RAM matrices; fuller queue-wait/adapter/GPU/CPU benchmark separation; repeated startup/capture distributions; project switch/compile/import/build/multiplayer benchmarks; target evaluation.",
+    "Regression/security: complete cross-suite regression and plugin/Unity reruns on final artifacts; coverage-guided fuzzing/ASAN/soak; npm dev tooling/Unity package/OS dependency audits; release version/tag and notices only after gate passes."
+  ],
+  "retainedStrongEvidence": [
+    "docs/evidence/phase-10/mcp-additive-tools-smoke.json (25 assertions)",
+    "docs/evidence/phase-10/bench-node-rust-mcp.json (17 assertions; 91 Rust vs 80 Node tools)",
+    "docs/evidence/phase-10/mcp-fuzz-smoke.json (28 assertions)",
+    "docs/evidence/phase-10/dependency-audit.json (212 deps, 0 vulnerabilities, 0 warnings)",
+    "docs/evidence/phase-10/rust-checks-additive-tools.json (85/85 tests, fmt/clippy/release)",
+    "docs/evidence/phase-7/gui-mode-required-smoke.json (12 assertions)",
+    "docs/evidence/phase-7/instance-selection-headless-probe.json (8 probes, blocked limitation)",
+    "docs/evidence/phase-8/package-operations-smoke.json (16 assertions)",
+    "docs/evidence/phase-9/build-cli-smoke.json (33 assertions)",
+    "docs/evidence/phase-8/test-cli-smoke.json (30 assertions)"
+  ]
+}
+

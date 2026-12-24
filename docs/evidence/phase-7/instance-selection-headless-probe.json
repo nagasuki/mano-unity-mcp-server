@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "instance-selection-headless-probe",
+  "status": "blocked",
+  "blockedTool": "unity_select_instance",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "workerMode": "batch-gpu managed worker, warm policy, READY",
+    "runtime": "manou release binary"
+  },
+  "probes": [
+    "managed batch-gpu worker is READY before MCP instance probing",
+    "managed worker port is available",
+    "worker.status confirms READY after starting the MCP session",
+    "MCP initialize identifies mano-unity",
+    "MCP tools/list exposes instance tools among 91 tools",
+    "unity_list_instances returns no discoverable Editor instances while the managed worker is READY",
+    "unity_select_instance by the managed worker port refuses selection (no interactive registry entry)",
+    "unity_select_instance by projectName refuses selection (no interactive registry entry)"
+  ],
+  "probesPassed": 8,
+  "results": {
+    "managedWorker": {
+      "project": "phase5-upm-fixture",
+      "port": 7895,
+      "state": "READY"
+    },
+    "listInstances": {
+      "totalCount": 0,
+      "instances": [],
+      "message": "No Unity Editor instances found. Make sure Unity is running with the MCP plugin enabled."
+    },
+    "selectByPort": {
+      "success": false,
+      "error": "No Unity instance found on port 7895. Use unity_list_instances to see available instances."
+    },
+    "selectByProjectName": {
+      "success": false,
+      "error": "No running instance named \"phase5-upm-fixture\". Available: none."
+    }
+  },
+  "reason": "Headless managed batch workers are leased and selected by the shared supervisor via MCP _meta.project; they are intentionally addressed through daemon routing rather than the interactive Editor instance registry used by unity_list_instances/unity_select_instance. No interactive Unity Editor GUI is permitted in this headless workflow.",
+  "limitations": [
+    "No interactive Unity Editor was launched (headless-only objective). The probe records that managed workers are not selectable through unity_select_instance; GUI-mode success would require a separate opt-in interactive Editor session.",
+    "Only one managed worker on Windows 11 x64 / Unity 6000.6.0f1 was probed; multi-editor selection in GUI mode remains unverified."
+  ]
+}
