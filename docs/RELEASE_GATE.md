@@ -97,7 +97,10 @@ These remain open even after the matrix is fully accounted for:
   retention cleanup (30-min expiry, 128-job count pressure, 32-MiB byte
   pressure) is verified with synthetic jobs via the real cleanup routine
   (D-054, 12 assertions; real-time wait/editor-restart persistence not
-  exercised). Remaining: Play Mode step/long-running jobs, real multiplayer/MPPM
+  exercised); a ~15-second long-running PlayMode job was observed Running for
+  >8s and completed successfully with the worker READY (D-056, 10 assertions).
+  Manual Play Mode step control remains a GUI/editor-debugger action outside
+  the headless batch workflow (not run). Remaining: real multiplayer/MPPM
   workflows, forced build abort/timeout, additional build targets, build
   caching, package version-conflict/downgrade/duplicate/offline paths. (Test
   cancellation/`clearStuck` and recovery are verified in D-046.)

@@ -1207,6 +1207,30 @@ tests or benchmarks. Statuses are explicit.
   is not byte-for-byte reproducible. Evidence updated under
   `docs/evidence/phase-9/`; D-051/D-049 package records remain historical.
 
+## D-056 — Long-running PlayMode test job verified (sustained polling)
+- Status: verification-only progress (2026-12-24); product code/matrix
+  unchanged; gate remains BLOCKED.
+- `scripts/headless-playmode-long-smoke.mjs` writes a temporary PlayMode
+  `[UnityTest]` (`ManoSlowPlayModeTests.PlayMode_LongRunningJobSurvivesPolling`)
+  yielding for ~15s, starts it via `unity_testing_run_tests`, polls
+  `unity_testing_get_job` each second, then fetches final details.
+- **10 assertions passed** on Windows 11 x64 / Unity 6000.6.0f1 / batch-gpu:
+  - worker READY with temporary test compiled; PlayMode test discovered;
+  - job accepted; observed Running 9 times spanning 13,538 ms (≥5 observations
+    and ≥8s required);
+  - final status succeeded, summary `{total:1, passed:1, failed:0, duration:15.11}`,
+    detailed result includes the test;
+  - worker remains READY after completion.
+- First run failed only the final test-detail assertion because default
+  `unity_testing_get_job` omitted details; fetching with `includeDetails:true`
+  and rerunning passed all 10. The temporary test file was removed after both
+  runs (finally after daemon stop); fixture tests untouched.
+- Limits: one ~15s job in one worker; no stacked/multi-hour jobs and no manual
+  Play Mode step/pause control (manual step remains an interactive editor/
+  debugger action outside the headless batch workflow). D-055 package predates
+  this verification-only script/evidence; no product code changed.
+- Evidence: `docs/evidence/phase-8/playmode-long-smoke.json`.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "phase": 8,
+  "component": "playmode-long-job-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "PlayMode batch-gpu managed worker",
+    "frontend": "manou call unity_testing_run_tests / unity_testing_get_job"
+  },
+  "assertions": [
+    "managed batch-gpu worker is READY with temporary long PlayMode test compiled",
+    "fixture test scene opened",
+    "slow PlayMode UnityTest is discovered in the PlayMode test list",
+    "long-running PlayMode job accepted with jobId",
+    "long-running job observed in Running state at least 5 times (got 9)",
+    "Running state sustained at least 8 seconds (got 13538 ms)",
+    "long-running PlayMode job succeeds",
+    "long-running PlayMode job summary reports 1 passed test",
+    "final job payload includes the long-running test result",
+    "worker remains READY after long PlayMode job"
+  ],
+  "assertionsPassed": 10,
+  "results": {
+    "jobId": "18faa07d4786",
+    "totalElapsedMs": 16510,
+    "runningObservations": 9,
+    "runningSpanMs": 13538,
+    "firstObservations": [
+      {
+        "elapsedMs": 469,
+        "status": "running",
+        "jobStatus": "running"
+      },
+      {
+        "elapsedMs": 2248,
+        "status": "running",
+        "jobStatus": "running"
+      },
+      {
+        "elapsedMs": 3790,
+        "status": "running",
+        "jobStatus": "running"
+      },
+      {
+        "elapsedMs": 5760,
+        "status": "running",
+        "jobStatus": "running"
+      }
+    ],
+    "finalStatus": "succeeded",
+    "finalSummary": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "duration": 15.11
+    }
+  },
+  "steps": [
+    {
+      "tool": "unity_scene_open",
+      "ms": 2744,
+      "exitCode": 0,
+      "isError": false,
+      "textBytes": 117
+    },
+    {
+      "tool": "unity_testing_run_tests",
+      "ms": 2976,
+      "exitCode": 0,
+      "isError": false,
+      "textBytes": 569
+    },
+    {
+      "tool": "unity_testing_get_job",
+      "ms": 468,
+      "exitCode": 0,
+      "isError": false,
+      "textBytes": 571
+    },
+    {
+      "tool": "unity_testing_get_job",
+      "ms": 772,
+      "exitCode": 0,
+      "isError": false,
+      "textBytes": 571
+    },
+    {
+      "tool": "unity_testing_get_job",
+      "ms": 529,
+      "exitCode": 0,
+      "isError": false,
+      "textBytes": 569
+    },
+    {
+      "tool": "unity_testing_get_job",
+      "ms": 958,
+      "exitCode": 0,
+      "isError": false,
+      "textBytes": 571
+    },
+    {
+      "tool": "unity_testing_get_job",
+      "ms": 462,
+      "exitCode": 0,
+      "isError": false,
+      "textBytes": 571
+    },
+    {
+      "tool": "unity_testing_get_job",
+      "ms": 737,
+      "exitCode": 0,
+      "isError": false,
+      "textBytes": 572
+    },
+    {
+      "tool": "unity_testing_get_job",
+      "ms": 609,
+      "exitCode": 0,
+      "isError": false,
+      "textBytes": 572
+    },
+    {
+      "tool": "unity_testing_get_job",
+      "ms": 732,
+      "exitCode": 0,
+      "isError": false,
+      "textBytes": 572
+    },
+    {
+      "tool": "unity_testing_get_job",
+      "ms": 661,
+      "exitCode": 0,
+      "isError": false,
+      "textBytes": 570
+    },
+    {
+      "tool": "unity_testing_get_job",
+      "ms": 502,
+      "exitCode": 0,
+      "isError": false,
+      "textBytes": 519
+    },
+    {
+      "tool": "unity_testing_get_job",
+      "ms": 620,
+      "exitCode": 0,
+      "isError": false,
+      "textBytes": 718
+    }
+  ],
+  "knownLimitations": [
+    "This verifies a ~15-second PlayMode job that yields frames while polled; it does not implement manual Play Mode step/pause control. Manual step execution remains a GUI/editor-debugger action outside the headless batch workflow.",
+    "Only one long-running PlayMode test in one batch-gpu worker was exercised; multiple stacked long jobs and multi-hour jobs were not tested.",
+    "Temporary PlayMode test file was removed after the worker stopped; fixture scene and existing tests are unchanged in content."
+  ]
+}

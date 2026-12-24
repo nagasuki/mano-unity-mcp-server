@@ -135,6 +135,7 @@ contract tests are not counted as native success.
 | Test cancellation / clearStuck / recovery | **10** | `docs/evidence/phase-8/test-cancel-smoke.json` |
 | EditMode test filters (assembly/category/testNames) | **13** | `docs/evidence/phase-8/test-filters-smoke.json` |
 | Test retention cleanup (expiry/count/byte pressure; synthetic jobs) | **12** | `docs/evidence/phase-8/test-retention-smoke.json` |
+| Long-running PlayMode test job (~15s, sustained Running polling) | **10** | `docs/evidence/phase-8/playmode-long-smoke.json` |
 | Build CLI (variants + failure path) | **33** | `docs/evidence/phase-9/build-cli-smoke.json` |
 | Packaging smoke (D-055 package, post-D-052/D-054) | **77** | `docs/evidence/phase-9/packaging-smoke.json` |
 | Server installer smoke (D-055 package) | **58** | `docs/evidence/phase-9/installer-smoke.json` |
@@ -220,14 +221,17 @@ flake did not recur on D-051 or D-055 but remains a residual risk.
    source labeling (D-050/D-052). The two editor/module install Hub tools still
    need an approved install adapter (or legacy Hub CLI) with native tests.
    Interactive player input/control is implemented and verified (D-047).
-4. Implement remaining feasible Phase 8 items: Play Mode step/long-running
-   jobs, real multiplayer/MPPM workflows, forced build abort/timeout,
-   additional targets/cache, package version-conflict/downgrade/duplicate/
-   offline paths. EditMode assembly, category and exact testNames filters are
-   verified (D-053, 13 assertions; class/group alias already covered by test CLI
-   smoke); retention cleanup for 30-min expiry, 128-job and 32-MiB pressure is
-   verified via the real cleanup routine with synthetic jobs (D-054, 12
-   assertions; real-time wait/editor-restart persistence not exercised).
+4. Implement remaining feasible Phase 8 items: real multiplayer/MPPM
+   workflows, forced build abort/timeout, additional targets/cache, package
+   version-conflict/downgrade/duplicate/offline paths. EditMode assembly,
+   category and exact testNames filters are verified (D-053, 13 assertions;
+   class/group alias already covered by test CLI smoke); retention cleanup for
+   30-min expiry, 128-job and 32-MiB pressure is verified via the real cleanup
+   routine with synthetic jobs (D-054, 12 assertions; real-time wait/editor-
+   restart persistence not exercised); a ~15s long-running PlayMode job was
+   observed Running for >8s and succeeded with the worker READY (D-056, 10
+   assertions). Manual Play Mode step control remains GUI/editor-only and was
+   not run headless.
 5. Complete Phase 10: full Node mock-bridge/tool-call baseline, comparable
    GUI and batch-vs-GUI RAM measurements, fuller queue/memory separation,
    repeated startup/capture distributions, project-switch/compile/import/build/

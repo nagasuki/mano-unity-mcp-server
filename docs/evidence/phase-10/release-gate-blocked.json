@@ -105,7 +105,7 @@
     }
   ],
   "pendingNonMatrixGaps": [
-    "Phase 8: Play Mode step/long-running jobs; real multiplayer/MPPM workflows; forced build abort/timeout, additional targets and build caching; package conflict/downgrade/duplicate/offline paths. Verified: interactive windowed-player keyboard input (D-047), cancellation/clearStuck/recovery (D-046), filters assembly/category/exact testNames (D-053), test retention cleanup expiry/128-job/32-MiB pressure via synthetic jobs/reflection (D-054; real-time wait/editor-restart persistence not exercised).",
+    "Phase 8: real multiplayer/MPPM workflows; forced build abort/timeout, additional targets and build caching; package conflict/downgrade/duplicate/offline paths. Verified: interactive windowed-player keyboard input (D-047), cancellation/clearStuck/recovery (D-046), filters assembly/category/exact testNames (D-053), test retention cleanup expiry/128-job/32-MiB pressure via synthetic jobs/reflection (D-054; real-time wait/editor-restart persistence not exercised), long-running ~15s PlayMode job with 9 Running polls over 13.5s and worker READY (D-056). Manual Play Mode step control remains GUI/editor-only, not run headless.",
     "Phase 9: interactive windowed-player input is verified (D-047); Hub read-only tools and set_install_path fallback verified (D-050/D-052). Packaging smoke (77), installer smoke (58) and embedded-plugin installer smoke (39) passed on the first attempt for the D-055 package at server 4321b5a/plugin feae0b3, which includes D-052 and D-054 docs. Test filters D-053 and retention cleanup D-054 verified separately.",
     "Phase 10: full Node mock-bridge/tool-call baseline; comparable GUI-mode and batch-vs-GUI RAM matrices; fuller queue-wait/adapter/GPU/CPU benchmark separation; repeated startup/capture distributions; project switch/compile/import/build/multiplayer benchmarks; target evaluation.",
     "Regression/security: complete cross-suite regression and plugin/Unity reruns on final artifacts; coverage-guided fuzzing/ASAN/soak; npm dev tooling/Unity package/OS dependency audits; release version/tag and notices only after gate passes."
@@ -133,7 +133,8 @@
     "docs/evidence/phase-10/rust-checks-hub-cli-fallback.json (91/91 tests, fmt/clippy/release, D-050)",
     "docs/evidence/phase-10/rust-checks-hub-set-install-path.json (91/91 tests, fmt/clippy/release, D-052)",
     "docs/evidence/phase-8/test-filters-smoke.json (13 assertions: EditMode assembly/category/exact testNames filters, temporary test assembly cleanup; D-053)",
-    "docs/evidence/phase-8/test-retention-smoke.json (12 assertions: synthetic-job expiry, 128-job count pressure, 33-MiB byte pressure, newest retention, cleanup; D-054)"
+    "docs/evidence/phase-8/test-retention-smoke.json (12 assertions: synthetic-job expiry, 128-job count pressure, 33-MiB byte pressure, newest retention, cleanup; D-054)",
+    "docs/evidence/phase-8/playmode-long-smoke.json (10 assertions: ~15s PlayMode job, Running observed 9 times over 13.5s, succeeded 1/1, worker READY; D-056)"
   ],
   "scopeDecisions": {
     "userDecisionsDate": "2026-12-24",
