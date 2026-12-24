@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "phase": 10,
+  "component": "dependency-audit",
+  "status": "pass",
+  "generatedAtUtc": "2026-12-24T03:38:05.8852776Z",
+  "environment": {
+    "os": "Windows 11 x64",
+    "tool": "cargo-audit 0.23.0",
+    "rustc": "1.95.0",
+    "lockfile": "Cargo.lock (Rust workspace)"
+  },
+  "command": "cargo-audit audit --json",
+  "audit": {
+    "exitCode": 0,
+    "dependencyCount": 212,
+    "vulnerabilitiesFound": false,
+    "vulnerabilityCount": 0,
+    "warningCount": 0,
+    "advisoryDatabase": {
+      "advisoryCount": 1691,
+      "lastCommit": "b935532369496f94343cd356147c9516516e0f42",
+      "lastUpdated": "2026-12-24T03:49:44+01:00"
+    },
+    "warningCategories": []
+  },
+  "scope": [
+    "All Rust workspace dependencies resolved in Cargo.lock (production, dev and optional feature dependencies).",
+    "Target filters were empty, so all target architectures/OS advisories apply; informational warnings (unmaintained/unsound/notice) were enabled."
+  ],
+  "limitations": [
+    "Rust workspace only: the pinned Node oracle npm dependencies, VS Code extension/vsce tooling, Unity packages and OS/toolchain components were not audited here.",
+    "cargo-audit 0.23.0 was run from a local disposable tool install under .work; the RustSec advisory database is a snapshot fetched at run time. No continuous monitoring or SBOM/license scan is included.",
+    "Only Windows 11 x64 and the current lockfile were checked; other platforms are unverified."
+  ]
+}

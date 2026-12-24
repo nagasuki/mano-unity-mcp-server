@@ -805,6 +805,22 @@ tests or benchmarks. Statuses are explicit.
   Existing Rust stdio tests already cover invalid JSON recovery, unknown tools
   and oversized responses.
 
+## D-042 — Rust workspace dependency audit reports no advisories
+- Status: verified (2026-12-24); no product code changes.
+- Installed cargo-audit 0.23.0 only under disposable `.work/tools/cargo-audit`
+  (not committed) and ran `cargo-audit audit --json` against the workspace
+  `Cargo.lock`. Result: **212 dependencies**, **0 vulnerabilities**, **0
+  warnings**, exit 0; RustSec snapshot 1,691 advisories, last commit
+  `b935532369496f94343cd356147c9516516e0f42`.
+- Added wrapper `scripts/run-dependency-audit.ps1` (explicit cargo-audit path;
+  no auto-install) that regenerates sanitized evidence
+  `docs/evidence/phase-10/dependency-audit.json`.
+- Scope: all Rust workspace dependencies including dev/optional, no target
+  filters, informational warnings (unmaintained/unsound/notice) enabled. Not
+  covered: Node oracle npm deps, VS Code extension/vsce tooling, Unity package
+  contents, OS/toolchain components; no SBOM/license scan or continuous
+  monitoring. Only Windows 11 x64/current lockfile.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.
