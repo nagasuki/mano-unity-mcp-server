@@ -94,11 +94,14 @@ These remain open even after the matrix is fully accounted for:
 
 - **Phase 8 execution:** interactive windowed-player input is verified
   (D-047); EditMode test filters by assembly, category and exact testNames are
-  verified (D-053, 13 assertions; class/group alias in the CLI smoke). Remaining:
-  Play Mode step/long-running jobs, real multiplayer/MPPM workflows, test
-  retention eviction/expiry, forced build abort/timeout, additional build
-  targets, build caching, package version-conflict/downgrade/duplicate/offline
-  paths. (Test cancellation/`clearStuck` and recovery are verified in D-046.)
+  verified (D-053, 13 assertions; class/group alias in the CLI smoke); test
+  retention cleanup (30-min expiry, 128-job count pressure, 32-MiB byte
+  pressure) is verified with synthetic jobs via the real cleanup routine
+  (D-054, 12 assertions; real-time wait/editor-restart persistence not
+  exercised). Remaining: Play Mode step/long-running jobs, real multiplayer/MPPM
+  workflows, forced build abort/timeout, additional build targets, build
+  caching, package version-conflict/downgrade/duplicate/offline paths. (Test
+  cancellation/`clearStuck` and recovery are verified in D-046.)
 - **Phase 9 workbench:** interactive windowed-player input is verified (D-047)
   and Hub fallback (read-only plus set_install_path) is verified (D-050/D-052).
   Packaging smoke (77), installer smoke (58) and embedded-plugin installer

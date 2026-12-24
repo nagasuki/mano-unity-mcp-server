@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "phase": 8,
+  "component": "test-retention-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "mode": "batch-gpu managed worker, EditMode plugin assembly loaded",
+    "frontend": "manou call unity_execute_code --project ... --json"
+  },
+  "assertions": [
+    "project registered",
+    "managed batch-gpu worker is READY",
+    "retention reflection probe executed in Unity worker",
+    "test job history starts empty in fresh worker",
+    "expired completed job is evicted and fresh job retained",
+    "expiry eviction increments history eviction count",
+    "count pressure evicts oldest jobs down to 128 while retaining newest",
+    "150-job pressure evicts 22 jobs and counts evictions",
+    "byte budget pressure evicts oversized non-newest job",
+    "byte-pressure eviction increments history eviction count",
+    "retention metadata reports 128 jobs, 30 minutes and 32 MiB budget",
+    "synthetic jobs removed and job history restored empty"
+  ],
+  "assertionsPassed": 12,
+  "probe": {
+    "success": true,
+    "initialJobs": 0,
+    "initialEvictions": 0,
+    "finalJobs": 0,
+    "expiry": {
+      "changed": true,
+      "removed": true,
+      "freshRetained": true,
+      "evictionsDelta": 1
+    },
+    "maxJobs": {
+      "changed": true,
+      "countAfter": 128,
+      "oldestRemoved": true,
+      "newestRetained": true,
+      "evictionsDelta": 22
+    },
+    "byteBudget": {
+      "changed": true,
+      "bigRemoved": true,
+      "newestRetained": true,
+      "evictionsDelta": 1
+    },
+    "retention": {
+      "retainedJobs": 0,
+      "maxJobs": 128,
+      "expiryMinutes": 30,
+      "snapshotBudgetBytes": 33554432
+    }
+  },
+  "steps": [
+    {
+      "tool": "unity_execute_code",
+      "exitCode": 0,
+      "isError": false,
+      "textBytes": 489
+    }
+  ],
+  "knownLimitations": [
+    "Retention cleanup was exercised by invoking the real private MCPTestRunnerCommands.CleanupExpiredJobs routine via reflection in a native Unity worker with synthetic completed TestJobs and synthetic timestamps/bytes. It does not wait a real 30 minutes.",
+    "The synthetic jobs were removed and the eviction counter restored; fresh-worker history started empty and ended empty. Real SessionState persistence across an editor process restart was not exercised here.",
+    "This verifies cleanup/eviction mechanics and historyRetention config, not concurrent test execution or real long-running historical jobs."
+  ]
+}

@@ -1156,6 +1156,30 @@ tests or benchmarks. Statuses are explicit.
   filter combinations were not repeated.
 - Evidence: `docs/evidence/phase-8/test-filters-smoke.json`.
 
+## D-054 — Test-retention cleanup verified with synthetic jobs (expiry/count/byte pressure)
+- Status: verification-only progress (2026-12-24); matrix unchanged; gate
+  remains BLOCKED.
+- `scripts/headless-test-retention-smoke.mjs` starts a fresh managed batch-gpu
+  worker and invokes the real private
+  `MCPTestRunnerCommands.CleanupExpiredJobs` / `SerializeHistoryRetention`
+  routine via reflection from `unity_execute_code`, with synthetic completed
+  `TestJob` objects:
+  - expired job (StartedAt −32 min, CompletedAt −31 min) evicted while fresh
+    completed job retained; eviction delta 1.
+  - 150 fresh jobs added: count pressure evicts oldest 22 jobs, leaving 128;
+    newest (`batch-149`) retained; eviction delta 22.
+  - oversized job (SnapshotBytes 33 MiB) plus fresh newest job: byte-budget
+    pressure evicts the oversized non-newest job; eviction delta 1.
+  - `SerializeHistoryRetention` reports maxJobs 128, expiryMinutes 30,
+    snapshotBudgetBytes 33,554,432; synthetic jobs removed; eviction counter
+    restored; starting/final job history 0.
+- **12 assertions passed**. Evidence:
+  `docs/evidence/phase-8/test-retention-smoke.json`.
+- Limits: synthetic timestamps/bytes through a reflection probe in a native
+  worker (no real 30-minute wait); real SessionState persistence across an
+  editor process restart and concurrent real jobs were not exercised.
+  Job-history filter and cancellation coverage are in D-046/D-053.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.
