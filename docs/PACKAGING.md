@@ -55,9 +55,14 @@ runtime dependencies. `scripts/headless-vscode-vsix-smoke.ps1` builds the VSIX,
 checks its manifest/content, then installs, lists and uninstalls it with `code`
 using isolated `--extensions-dir` and `--user-data-dir` directories. It passes
 **21 assertions**; evidence is `docs/evidence/phase-9/vscode-vsix-smoke.json`.
-Marketplace publishing and a live extension-host activation are not performed.
-VS Code CLI offline uninstall may leave the on-disk extension folder behind
-after removing the extension from its registry.
+A separate live extension-host smoke launches VS Code 1.151.1 with
+`--extensionDevelopmentPath`/`--extensionTestsPath` against isolated
+user-data/extensions directories; it activates the extension, finds all six
+commands and observes `manoUnityMCP.doctor` invoking a fake CLI configured
+through isolated settings. It passes **10 assertions** (evidence
+`docs/evidence/phase-9/vscode-extension-host-smoke.json`). Marketplace
+publishing is not performed. VS Code CLI offline uninstall may leave the
+on-disk extension folder behind after removing the extension from its registry.
 
 ## Installation / uninstall / rollback notes
 
@@ -125,10 +130,13 @@ pwsh -File install-manou.ps1 -InstallRoot .\MyInstall -Uninstall
   refused, a synthetic upgrade with the flag plus rollback (plugin re-sync) and
   uninstall (embedded package removed) passed. Evidence:
   `docs/evidence/phase-9/installer-unity-plugin-smoke.json`.
-- Limits: the VS Code extension is not activated in a live extension host;
-  server rollback does not manage extension versions; both synthetic releases use
-  plugin 2.42.0, so rollback across differing plugin versions was not exercised;
-  the package under test is development-stage (`releaseEligible:false`).
+- Limits: the live extension-host smoke verifies activation, command
+  registration and the doctor command's CLI invocation with a fake CLI; it does
+  not drive project-picker/quick-pick UI or worker-backed hierarchy/inspector/
+  console/preview commands live. Server rollback does not manage extension
+  versions; both synthetic releases use plugin 2.42.0, so rollback across
+  differing plugin versions was not exercised; the package under test is
+  development-stage (`releaseEligible:false`).
 
 - Manual server/CLI path: extract the server archive to a stable directory and run
   `manou.exe` from there (optionally add that directory to `PATH`). Stop your

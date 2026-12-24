@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "phase": 9,
+  "component": "vscode-extension-host-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "vscodeVersion": "1.151.1",
+    "launcher": "code CLI --extensionDevelopmentPath/--extensionTestsPath",
+    "userData": "isolated user-data-dir",
+    "extensionsDir": "isolated extensions-dir",
+    "workspace": "none (empty window test host)",
+    "cli": "fake-manou.exe built locally for deterministic doctor invocation"
+  },
+  "assertions": [
+    "fake CLI executable is built for the live-host command check",
+    "isolated user-data settings point the extension at the fake CLI",
+    "live extension host test module reports pass",
+    "extension is discoverable and activates in the real VS Code extension host",
+    "activated extension identity matches the package",
+    "all six Mano commands are registered in the live extension host",
+    "manoUnityMCP.doctor invokes the configured CLI with doctor --json in the live host",
+    "VS Code CLI launch command exits zero",
+    "host report records the VS Code version",
+    "host VS Code version matches the CLI version"
+  ],
+  "assertionsPassed": 10,
+  "results": {
+    "extension": {
+      "found": true,
+      "active": true,
+      "package": {
+        "name": "mano-unity-mcp",
+        "version": "0.1.0",
+        "publisher": "mano-studio"
+      },
+      "commands": [
+        "manoUnityMCP.doctor",
+        "manoUnityMCP.inspectObject",
+        "manoUnityMCP.previewScene",
+        "manoUnityMCP.selectProject",
+        "manoUnityMCP.showConsole",
+        "manoUnityMCP.showHierarchy"
+      ]
+    },
+    "commandInvocation": {
+      "command": "manoUnityMCP.doctor",
+      "cliArgs": [
+        "doctor\u001f--json"
+      ],
+      "configuredExecutable": "fake-manou.exe",
+      "invocationObserved": true
+    },
+    "hostReport": {
+      "status": "pass",
+      "startedAtUtc": "2026-12-24T02:05:09.785Z",
+      "finishedAtUtc": "2026-12-24T02:05:10.215Z",
+      "vsCodeVersion": "1.151.1"
+    },
+    "launch": {
+      "codeCliExit": 0,
+      "extensionHostReportAppeared": true
+    }
+  },
+  "artifacts": {
+    "testModule": "editors/vscode/test/extensionHostSmoke.js",
+    "launcherLog": "work directory only (not committed)"
+  },
+  "limitations": [
+    "Activation, command registration and the doctor command-to-CLI invocation were exercised in a real extension host with an empty window and isolated user-data/extensions dirs. Project picker UI, hierarchy/inspector/console/preview commands, real Unity worker calls and real VS Code notifications/quick-picks were not driven live.",
+    "The doctor invocation used a locally built fake-manou.exe through the extension setting manoUnityMCP.executablePath so CLI argv could be observed deterministically. The real native manou doctor command is verified separately in the CLI/installer evidence.",
+    "One Windows 11 x64 machine and VS Code 1.151.1 (CLI-reported version) were tested; no Marketplace publish or user-profile extension install occurred.",
+    "This required launching a local VS Code extension host window with isolated profile dirs; it did not open the Unity Editor GUI."
+  ]
+}

@@ -30,7 +30,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
 | 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs/profiler frame data, physics/particles, audio/globals, URP lighting rig with before/after audit, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas, core utilities, shader inventory/properties, advanced-tool gateway, execute-menu-item, object-reference assignment, PlayerPrefs delete-all, decoded game capture, Memory Profiler package snapshot capture, memory/agent/preview metadata and ProBuilder (14/14), Shader Graph (14/14), Input System (8/8), MPPM (10/10), terrain details/holes/grid (7/7) and package-manager operations (5/5) verified (463 assertions across listed smokes); 172 advanced tools plus 8 additive Mano management tools promoted (`verified` 301); UMA/Amplify/VFX, debugger-event and Hub-backed families remain pending; six GUI-only scene-view/screenshot routes are blocked with structured headless mode_required responses |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); package search/add/remove verified with domain-reload polling (11 assertions); Play Mode play/pause/stop and latest-frame profiler readback verified (25 assertions); other targets/variants, interactive input, PlayMode step/long-running, package failures, multiplayer and test pagination/cancellation pending |
-| 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build/bench, release packaging and optional VS Code companion are implemented; companion passes 23 mocked-host assertions and a 21-assertion VSIX package/isolated-install/list/uninstall smoke; packaging+installer passes 77+58 assertions (installer/VSIX in manifest, clean versioned install without Node, manifest-listed VSIX auto-staging, optional VS Code extension profile install and uninstall removal, upgrade/rollback, uninstall preserving unrelated files, hash/unowned guards); an embedded-Unity-plugin installer smoke passes 39 assertions (manifest/lock conflict guard, embedded package under Packages, worker READY/plugin 2.42.0/editor-state, upgrade pairing guard, rollback plugin sync, uninstall removal); live extension-host activation remains pending |
+| 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build/bench, release packaging and optional VS Code companion are implemented; companion passes 23 mocked-host assertions and a 21-assertion VSIX package/isolated-install/list/uninstall smoke; packaging+installer passes 77+58 assertions (installer/VSIX in manifest, clean versioned install without Node, manifest-listed VSIX auto-staging, optional VS Code extension profile install and uninstall removal, upgrade/rollback, uninstall preserving unrelated files, hash/unowned guards); an embedded-Unity-plugin installer smoke passes 39 assertions (manifest/lock conflict guard, embedded package under Packages, worker READY/plugin 2.42.0/editor-state, upgrade pairing guard, rollback plugin sync, uninstall removal); a live VS Code 1.151.1 extension-host smoke passes 10 assertions (extension activated, six commands registered, doctor invokes its CLI through isolated settings); interactive player input/control remains pending |
 | 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness (mock legacy + 5 ms-poll queue, optional warm batch-gpu worker reads) verified with 41 assertions; a 19-assertion real-worker matrix adds idle daemon private memory, batch-gpu/batch-cpu cold starts, 1080p preview latency, 50 warmed captures and process/private memory; a 17-assertion protocol baseline compares pinned Node oracle vs Rust MCP stdio (initialize P95 44.468 vs 496.443 ms, ping P95 0.152 vs 0.466 ms, tools/list P95 1.575 vs 1.417 ms for 89 vs 80 tools, private memory 4.723 vs 51.348 MiB after initialize); full Node mock-bridge/tool-call baseline, GUI/batch-vs-GUI RAM, fuller memory/queue matrix and release gate pending |
 
 ## Phase 0 — Fork, baseline, license and inventory
@@ -1681,9 +1681,22 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   `code --list-extensions` shows `mano-studio.mano-unity-mcp@0.1.0`, and
   uninstall removes it from the listing and isolated registry. The CLI leaves
   the on-disk extension folder behind after offline uninstall pending normal
-  VS Code cleanup. No Marketplace publish or live extension-host activation
-  was run. Evidence:
+  VS Code cleanup. No Marketplace publish was performed; live extension-host
+  activation is covered by the smoke below. Evidence:
   `docs/evidence/phase-9/vscode-vsix-smoke.json`.
+- Live VS Code extension-host activation: `scripts/headless-vscode-extension-host-smoke.ps1`
+  with `editors/vscode/test/extensionHostSmoke.js` — **10 assertions passed**,
+  evidence `docs/evidence/phase-9/vscode-extension-host-smoke.json`. VS Code
+  1.151.1 was launched through the `code` CLI with
+  `--extensionDevelopmentPath` / `--extensionTestsPath`, isolated user-data and
+  extensions directories, and an empty window. The extension
+  `mano-studio.mano-unity-mcp@0.1.0` was discoverable and active; all six
+  commands (`selectProject`, `showHierarchy`, `inspectObject`, `showConsole`,
+  `previewScene`, `doctor`) were registered; `manoUnityMCP.doctor` invoked the
+  configured (fake, argv-observing) CLI with `doctor --json`. The smoke uses a
+  locally built fake native executable via isolated settings so invocation is
+  deterministic; it did not drive project-picker UI or worker-backed commands.
+  Real native CLI doctor behavior is covered by the CLI/installer evidence.
 - Server CLI installer (`scripts/install-manou.ps1`) — **58 assertions passed**,
   evidence `docs/evidence/phase-9/installer-smoke.json`, script
   `scripts/headless-installer-smoke.ps1`.
@@ -1732,10 +1745,10 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   - Limitations: development-package stage, synthetic upgrade fixture (both
     releases use plugin 2.42.0, so differing plugin-version rollback was not
     exercised), no MCP stdio session driven from the installed binary in this
-    smoke (covered separately), and no live VS Code extension-host activation;
-    Windows 11 x64/PowerShell 7 only.
-- Still pending for Phase 9: live VS Code extension-host activation,
-  interactive player input/control, and the release gate.
+    smoke (covered separately); live extension-host activation is covered by
+    the 10-assertion smoke above. Windows 11 x64/PowerShell 7 only.
+- Still pending for Phase 9: interactive player input/control, and the release
+  gate.
  
 
 ### Phase 4 checkpoint — server

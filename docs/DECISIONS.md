@@ -251,7 +251,8 @@ tests or benchmarks. Statuses are explicit.
 ## D-017 — VS Code companion stays a thin CLI workbench
 - Status: source extension implemented, harness-tested, packaged as a VSIX and
   CLI-installed/uninstalled in isolated VS Code directories (2026-12-24); a
-  live extension-host activation remains pending.
+  live extension-host activation was later verified in D-032, while worker-backed
+  extension command runs remain unverified.
 - `editors/vscode/` is plain JavaScript with no npm runtime dependencies and
   contributes six commands: Select Project, Show Hierarchy, Inspect Object,
   Show Console, Preview Scene and Doctor. It uses a status bar item and the
@@ -264,13 +265,15 @@ tests or benchmarks. Statuses are explicit.
 - Its Node test drives activation and all commands with a mocked VS Code API
   and deterministic fake CLI: 23 assertions cover command registration,
   pick/add project, tool routing/args, output formatting, preview opening,
-  doctor and error handling. A live VS Code extension-host activation and an
-  actual worker-backed extension command run remain unverified.
+  doctor and error handling. Live VS Code extension-host activation was later
+  verified in D-032; an actual worker-backed extension command run remains
+  unverified.
 - The VSIX is built with `scripts/package-vscode-extension.ps1` (vsce 4.1.1,
   developer-only npm tooling) and validated by
   `scripts/headless-vscode-vsix-smoke.ps1` (21 assertions): manifest/content
   checks and isolated VS Code 1.151.1 CLI install/list/uninstall. No
-  Marketplace publish or live extension-host activation was run.
+  Marketplace publish was performed; live extension-host activation is covered
+  by D-032.
 - Evidence: `docs/evidence/phase-9/vscode-extension-smoke.json`,
   `docs/evidence/phase-9/vscode-vsix-smoke.json`,
   `editors/vscode/test/run-tests.js`, `editors/vscode/README.md`,
@@ -428,9 +431,9 @@ tests or benchmarks. Statuses are explicit.
   `docs/evidence/phase-9/packaging-smoke.json`,
   `docs/evidence/phase-9/installer-smoke.json`; usage in
   `docs/PACKAGING.md`. Embedded Unity plugin installation is recorded in D-030.
-- Remaining limits: VS Code extension installation is optional (D-028), no
-  live extension-host activation, no clean-machine/Phase 10 release gate, no
-  official tags; both packages are development artifacts.
+- Remaining limits: VS Code extension installation is optional (D-028); live
+  extension-host activation is covered by D-032; no clean-machine/Phase 10
+  release gate, no official tags; both packages are development artifacts.
 
 ## D-026 — Real-worker benchmark matrix: daemon/worker memory, cold starts, CLI reads, 1080p capture and 50-capture growth
 - Status: partial Phase 10 measurements (2026-12-24); not a release gate.
@@ -494,10 +497,10 @@ tests or benchmarks. Statuses are explicit.
   uninstall removed it from the isolated profile. Installer+package evidence:
   `docs/evidence/phase-9/installer-smoke.json`,
   `docs/evidence/phase-9/packaging-smoke.json`.
-- Limits: this is VS Code CLI installation, not a live extension-host activation;
-  the VS Code CLI requires Node.js (the core server still does not). Embedded
-  Unity plugin installation was added in D-030; the package remains
-  `releaseEligible:false`.
+- Limits: this is VS Code CLI installation; live extension-host activation is
+  covered separately by D-032. The VS Code CLI requires Node.js (the core server
+  still does not). Embedded Unity plugin installation was added in D-030; the
+  package remains `releaseEligible:false`.
 
 ## D-029 — Memory Profiler snapshot uses the Unity 6 UnityEngine.CoreModule API
 - Status: implemented and verified (2026-12-24).
@@ -549,8 +552,9 @@ tests or benchmarks. Statuses are explicit.
   plugin re-sync, and uninstall/cleanup assertions passed.
 - Limits: only plugin 2.42.0 / Unity 6000.6.0f1 on a warmed Library copy; both
   releases in the synthetic upgrade use plugin 2.42.0, so rollback across
-  differing plugin versions is untested; project manifest is not modified; no
-  live extension-host activation or Phase 10 release gate. Evidence:
+  differing plugin versions is untested; project manifest is not modified; live
+  extension-host activation is covered by D-032, but the Phase 10 release gate
+  is not passed. Evidence:
   `docs/evidence/phase-9/installer-unity-plugin-smoke.json`,
   `docs/evidence/phase-9/installer-smoke.json`,
   `docs/evidence/phase-9/packaging-smoke.json`.
@@ -578,6 +582,27 @@ tests or benchmarks. Statuses are explicit.
 - Not done: GUI Editor-mode success tests (not authorized/required for this
   headless workflow); `unity_selection_focus_scene_view` already had the same
   structured mode_required behavior from the earlier Phase 5 headless routing work.
+
+## D-032 — Live VS Code extension-host activation and doctor invocation verified
+- Status: implemented and verified (2026-12-24); no extension product code
+  changes.
+- `scripts/headless-vscode-extension-host-smoke.ps1` launches the local VS Code
+  CLI with `--extensionDevelopmentPath=editors/vscode` and
+  `--extensionTestsPath=editors/vscode/test/extensionHostSmoke.js` against
+  isolated `--user-data-dir`/`--extensions-dir` directories and an empty window.
+  The smoke builds a small argv-observing fake manou executable with the local
+  csc and points `manoUnityMCP.executablePath` at it via isolated user settings.
+- VS Code 1.151.1 extension host results: extension
+  `mano-studio.mano-unity-mcp@0.1.0` found and active; all six commands
+  registered; `manoUnityMCP.doctor` invoked the configured CLI with
+  `doctor --json`; 10 smoke assertions passed. Evidence:
+  `docs/evidence/phase-9/vscode-extension-host-smoke.json`.
+- Limits: empty window only; no project-picker quick-pick UI, hierarchy/
+  inspector/console/preview worker-backed commands, real Unity tools or
+  Marketplace/user-profile installation. Native CLI doctor is verified
+  separately; this test uses a deterministic fake CLI for argv observation. One
+  Windows 11 x64 machine and VS Code 1.151.1. The smoke did not open the Unity
+  Editor GUI.
 
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
