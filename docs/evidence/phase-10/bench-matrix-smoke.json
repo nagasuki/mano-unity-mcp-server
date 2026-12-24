@@ -1,0 +1,257 @@
+{
+  "schemaVersion": 1,
+  "phase": 10,
+  "component": "bench-matrix-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "powershell": "7.7.1",
+    "unity": "6000.6.0f1",
+    "executable": "manou release binary",
+    "fixture": "phase5-upm-fixture (warmed Library, disposable fixture)",
+    "runId": "20261224-074746",
+    "parameters": {
+      "captureCount": 50,
+      "warmupCaptures": 2,
+      "readSamples": 50
+    },
+    "workerPolicy": "warm",
+    "captureSize": "1080p (1920x1080)"
+  },
+  "assertions": [
+    "idle supervisor daemon starts",
+    "idle daemon process memory is measurable",
+    "batch-gpu worker starts from stopped state",
+    "batch-gpu worker reaches READY",
+    "epoch scene is created",
+    "benchmark scene camera/lights/geometry are created through Unity API",
+    "benchmark scene is saved",
+    "batch-gpu editor_state reads succeed",
+    "batch-gpu scene_info reads succeed",
+    "batch-gpu warm-up capture 1 succeeds",
+    "batch-gpu warm-up capture 2 succeeds",
+    "all measured 1080p preview captures succeed",
+    "capture directory contains warm-up plus measured PNGs",
+    "all captured PNGs have valid signatures and 1920x1080 dimensions",
+    "batch-gpu worker stops after the capture run",
+    "batch-cpu worker starts from stopped state",
+    "batch-cpu worker reaches READY",
+    "batch-cpu editor_state reads succeed",
+    "batch-cpu worker stops after the read run"
+  ],
+  "assertionsPassed": 19,
+  "results": {
+    "daemon": {
+      "startupMs": 196.552,
+      "pid": 41148,
+      "maxWorkers": 1,
+      "defaultMode": "batch-gpu",
+      "defaultPolicy": "warm",
+      "idleMemory": {
+        "available": true,
+        "label": "daemon",
+        "privateMiB": 2.68,
+        "workingSetMiB": 9.55,
+        "virtualMiB": 4237.39
+      },
+      "idleAfterGpuStop": {
+        "running": true,
+        "pid": 41148,
+        "memory": {
+          "available": true,
+          "label": "daemon",
+          "privateMiB": 3.21,
+          "workingSetMiB": 11.71,
+          "virtualMiB": 4234.83
+        }
+      },
+      "idleAfterAllWorkersStopped": {
+        "running": true,
+        "pid": 41148,
+        "memory": {
+          "available": true,
+          "label": "daemon",
+          "privateMiB": 3.2,
+          "workingSetMiB": 11.73,
+          "virtualMiB": 4236.83
+        }
+      },
+      "runningAfterWorkersStopped": true
+    },
+    "batchGpu": {
+      "startupMs": 14430.838,
+      "readyMemoryBeforeReads": {
+        "mode": "batch-gpu",
+        "state": "READY",
+        "processCount": 17,
+        "supervisorRssMiB": 3394.89,
+        "processTreePrivateMiB": 4154.87,
+        "missingPrivateSamples": 0,
+        "activeLeases": 0
+      },
+      "editorStateReads": {
+        "tool": "unity_editor_state",
+        "endpoint": "CLI process invocation including IPC, worker lease and Unity bridge",
+        "stats": {
+          "n": 50,
+          "errors": 0,
+          "unit": "ms",
+          "median": 245.065,
+          "p95": 364.949,
+          "p99": 531.191,
+          "mean": 259.195,
+          "variance": 3540.219,
+          "min": 186.851,
+          "max": 531.191
+        }
+      },
+      "sceneInfoReads": {
+        "tool": "unity_scene_info",
+        "endpoint": "CLI process invocation including IPC, worker lease and Unity bridge",
+        "stats": {
+          "n": 50,
+          "errors": 0,
+          "unit": "ms",
+          "median": 215.965,
+          "p95": 338.26,
+          "p99": 363.305,
+          "mean": 224.62,
+          "variance": 2081.564,
+          "min": 164.327,
+          "max": 363.305
+        }
+      },
+      "capture": {
+        "attempts": 50,
+        "warmup": 2,
+        "files": 52,
+        "invalidPngs": 0,
+        "stats": {
+          "n": 50,
+          "errors": 0,
+          "unit": "ms",
+          "median": 371.526,
+          "p95": 452.379,
+          "p99": 516.14,
+          "mean": 374.747,
+          "variance": 1649.475,
+          "min": 313.5,
+          "max": 516.14
+        },
+        "memory": {
+          "before": {
+            "mode": "batch-gpu",
+            "state": "READY",
+            "processCount": 23,
+            "supervisorRssMiB": 4431.1,
+            "processTreePrivateMiB": 5651.94,
+            "missingPrivateSamples": 0,
+            "activeLeases": 0
+          },
+          "after10": {
+            "mode": "batch-gpu",
+            "state": "READY",
+            "processCount": 23,
+            "supervisorRssMiB": 4430.38,
+            "processTreePrivateMiB": 5812.09,
+            "missingPrivateSamples": 0,
+            "activeLeases": 0
+          },
+          "after25": {
+            "mode": "batch-gpu",
+            "state": "READY",
+            "processCount": 23,
+            "supervisorRssMiB": 4433.09,
+            "processTreePrivateMiB": 5815.61,
+            "missingPrivateSamples": 0,
+            "activeLeases": 0
+          },
+          "after50": {
+            "mode": "batch-gpu",
+            "state": "READY",
+            "processCount": 23,
+            "supervisorRssMiB": 4430.94,
+            "processTreePrivateMiB": 5812.47,
+            "missingPrivateSamples": 0,
+            "activeLeases": 0
+          }
+        }
+      },
+      "stopMs": 5510.094
+    },
+    "batchCpu": {
+      "startupMs": 12703.211,
+      "readyMemory": {
+        "mode": "batch-cpu",
+        "state": "READY",
+        "processCount": 16,
+        "supervisorRssMiB": 2413.91,
+        "processTreePrivateMiB": 2714.19,
+        "missingPrivateSamples": 0,
+        "activeLeases": 0
+      },
+      "editorStateReads": {
+        "tool": "unity_editor_state",
+        "endpoint": "CLI process invocation including IPC, worker lease and Unity bridge",
+        "stats": {
+          "n": 50,
+          "errors": 0,
+          "unit": "ms",
+          "median": 206.911,
+          "p95": 269.435,
+          "p99": 290.31,
+          "mean": 209.091,
+          "variance": 967.983,
+          "min": 157.28,
+          "max": 290.31
+        }
+      },
+      "previewCapture": {
+        "exitCode": 1,
+        "elapsedMs": 358.654,
+        "outcome": "not available/not equivalent: exit 1; {\"success\":false,\"isError\":true,\"exitCode\":1,\"content\":[{\"type\":\"text\",\"text\":\"{\\\"success\\\":false,\\\"data\\\":{\\\"success\\\":false,\\\"error\\\":\\\"Native offscreen capture (graphics/game-capture) requires a graphics device; this managed worker is running without one (batch-cpu/-nographics).\\\",\\\"code\\\":\\\"gpu_required\\\",\\\"requiredMode\\\":\\\"batch-gpu\\\",\\\"safeAlternative\\\":\\\"Switch the project worker to batch-gpu (mano_worker action switch with mode batch-gpu, or manou worker switch --mode batch-gpu), then retry the preview.\\\"},\\\"error\\\":\\\"Game capture returned no image data\\\"}\"}]}"
+      },
+      "stopMs": 4752.251
+    },
+    "captures": {
+      "gpuDirectory": "captures-gpu",
+      "gpuFiles": 52,
+      "gpuRenderedAt": "1080p",
+      "gpuMemoryBefore": {
+        "mode": "batch-gpu",
+        "state": "READY",
+        "processCount": 23,
+        "supervisorRssMiB": 4431.1,
+        "processTreePrivateMiB": 5651.94,
+        "missingPrivateSamples": 0,
+        "activeLeases": 0
+      },
+      "gpuMemoryAfter": {
+        "mode": "batch-gpu",
+        "state": "READY",
+        "processCount": 23,
+        "supervisorRssMiB": 4430.94,
+        "processTreePrivateMiB": 5812.47,
+        "missingPrivateSamples": 0,
+        "activeLeases": 0
+      },
+      "daemonMemoryDuringIdle": {
+        "available": true,
+        "label": "daemon",
+        "privateMiB": 2.68,
+        "workingSetMiB": 9.55,
+        "virtualMiB": 4237.39
+      }
+    }
+  },
+  "limitations": [
+    "Single Windows 11 x64 machine, one simple fixture/scene, warm Library cache, and a simple cube/plane/camera/sun scene; results are not a complete Phase 10 methodology.",
+    "Worker startup is a cold worker start with an idle supervisor daemon already running; daemon startup is measured separately. Repeated distributions, GUI mode, Node oracle baseline, hardware variation and project switching were not measured.",
+    "CLI tool timings are end-to-end process invocations including IPC, worker lease and Unity bridge; they are not the in-process Runtime::call_tool timings in docs/evidence/phase-10/bench-smoke.json.",
+    "Worker processTreePrivateMiB is the sum of private memory snapshots of the PIDs reported by supervisor worker.status at one point in time; missing samples are counted. SupervisorRssMiB is the sum of status RSS values and is not a shared-memory-safe working-set measurement. GPU memory, CPU idle/usage and queue-wait separation were not captured.",
+    "Batch-cpu mode was measured for startup and simple reads only; its 1080p preview attempt outcome is recorded and is not treated as equivalent if GPU capture is unavailable.",
+    "The 50-capture memory comparison uses 50 consecutive preview scene captures after two warm-up captures; the simple scene is not a texture-heavy production workload. No pass/fail memory target is asserted.",
+    "The mock-bridge and worker read benchmarks previously recorded in docs/evidence/phase-10/bench-smoke.json are separate and not merged into these numbers.",
+    "No GUI normal-editor or Node baseline exists in this run; the Phase 10 release gate remains blocked/not passed."
+  ]
+}

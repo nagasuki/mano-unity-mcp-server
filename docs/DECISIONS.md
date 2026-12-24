@@ -431,6 +431,31 @@ tests or benchmarks. Statuses are explicit.
   installation, no live extension-host activation, no clean-machine/Phase 10
   release gate, no official tags; both packages are development artifacts.
 
+## D-026 — Real-worker benchmark matrix: daemon/worker memory, cold starts, CLI reads, 1080p capture and 50-capture growth
+- Status: partial Phase 10 measurements (2026-12-24); not a release gate.
+- `scripts/headless-bench-matrix-smoke.ps1` uses the existing CLI/runtime
+  (no target changes) to measure idle daemon private memory, cold batch-gpu and
+  batch-cpu worker starts, end-to-end CLI read latency, 50 measured 1080p scene
+  previews (2 warm-up captures) and process/RSS/private memory at 0/10/25/50
+  captures. 19 assertions passed; evidence
+  `docs/evidence/phase-10/bench-matrix-smoke.json`.
+- Measurements: daemon cold start 196.6 ms; idle private 2.68 MiB (working set
+  9.55 MiB), 3.20 MiB private after workers stopped; maxWorkers=1. Cold worker
+  starts 14,430.8 ms (GPU) / 12,703.2 ms (CPU); READY sums: GPU 17 processes,
+  RSS 3,394.89 MiB / private 4,154.87 MiB; CPU 16 processes, RSS 2,413.91 MiB /
+  private 2,714.19 MiB. CLI n=50, 0 errors: GPU editor_state P95 364.949 ms,
+  GPU scene_info P95 338.260 ms, 1080p preview P95 452.379 ms, CPU
+  editor_state P95 269.435 ms. Fifty warmed captures produced 52 valid
+  1920x1080 PNGs; process count and sum RSS stayed flat; private memory grew
+  +160.53 MiB from before captures to after 50, nearly all in the first 10
+  (+160.15 MiB; last 40 +0.38 MiB).
+- Deliberate limits: single simple fixture/scene, single runs, no Node oracle,
+  no GUI mode, no batch-vs-GUI RAM comparison, CLI timings include process
+  spawn/IPC, no GPU memory/CPU-idle/queue-separated metrics, batch-cpu preview
+  is gpu_required and not treated as equivalent. The 50-capture plateau is
+  observed for this scene only and needs profiling; no target pass/fail or
+  bounded-memory claim for all workloads.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

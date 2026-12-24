@@ -60,6 +60,77 @@ Evidence: `docs/evidence/phase-10/bench-smoke.json` (41 assertions) and
 `docs/evidence/phase-10/rust-checks-bench.json` (fmt/Clippy, 84/84 tests, release
 build). Smoke script: `scripts/headless-bench-smoke.ps1`.
 
+## Real-worker matrix v2 (2026-12-24)
+
+A new 19-assertion matrix smoke (`scripts/headless-bench-matrix-smoke.ps1`)
+measures the idle supervisor daemon, cold worker starts in both graphics modes,
+end-to-end CLI reads, 1080p scene previews and memory over 50 warmed captures.
+Environment: Windows 11 x64, release `manou 0.1.0`, Unity 6000.6.0f1,
+`phase5-upm-fixture` with a warmed Library, warm policy, a simple cube/plane/
+directional-light/MainCamera scene, 50 read samples per operation, 2 warm-up
+captures and 50 measured 1080p captures (all 52 PNGs decoded at 1920x1080,
+zero errors). Evidence: `docs/evidence/phase-10/bench-matrix-smoke.json`.
+
+### Supervisor and worker startup/memory
+
+| Metric | Measured |
+|---|---:|
+| Daemon cold start | 196.6 ms |
+| Idle daemon private / working set | 2.68 / 9.55 MiB |
+| Idle daemon private after all workers stopped | 3.20 MiB |
+| Default max workers | 1 |
+| Batch-gpu cold worker start | 14,430.8 ms |
+| Batch-cpu cold worker start | 12,703.2 ms |
+| Batch-gpu worker at READY (17 processes): sum RSS / private | 3,394.89 / 4,154.87 MiB |
+| Batch-cpu worker at READY (16 processes): sum RSS / private | 2,413.91 / 2,714.19 MiB |
+| Batch-gpu worker stop | 5,510.1 ms |
+| Batch-cpu worker stop | 4,752.3 ms |
+
+RSS is the supervisor-reported sum of process RSS; private memory is a live
+sum over PIDs in the reported process tree. Neither is a shared-memory-safe
+working-set figure. The batch-cpu worker was not compared with a GUI editor;
+batch-vs-GUI RAM reduction remains unmeasured.
+
+### End-to-end CLI latency (includes process spawn, IPC and lease)
+
+| Operation | n | Median ms | P95 ms | P99 ms | Errors |
+|---|---:|---:|---:|---:|---:|
+| Batch-gpu `unity_editor_state` | 50 | 245.065 | 364.949 | 531.191 | 0 |
+| Batch-gpu `unity_scene_info` | 50 | 215.965 | 338.260 | 363.305 | 0 |
+| Batch-gpu 1080p `preview scene` | 50 | 371.526 | 452.379 | 516.140 | 0 |
+| Batch-cpu `unity_editor_state` | 50 | 206.911 | 269.435 | 290.310 | 0 |
+
+These are CLI-level latencies, not the in-process `Runtime::call_tool`
+latencies reported above. The batch-cpu preview attempt returned the expected
+structured `gpu_required` refusal; it is not treated as an equivalent capture
+operation. Batch-gpu worker private memory at READY was 4,154.87 MiB and its
+sum RSS was 3,394.89 MiB.
+
+### Fifty warmed 1080p captures
+
+| Point | Processes | Sum RSS MiB | Sum private MiB |
+|---|---:|---:|---:|
+| Before measured captures (after 2 warm-ups) | 23 | 4431.10 | 5651.94 |
+| After 10 | 23 | 4430.38 | 5812.09 |
+| After 25 | 23 | 4433.09 | 5815.61 |
+| After 50 | 23 | 4430.94 | 5812.47 |
+
+All 52 capture files were valid 1920x1080 PNGs. The batch-gpu process tree grew
+from 17 processes at READY to 23 by the first capture memory sample (during
+read/capture setup) and stayed at 23 through capture 50; the extra processes
+were not individually profiled. Sum RSS and process count stayed flat across
+the 50 measured captures. Private memory rose 160.53 MiB from the pre-measure
+point to capture 50, almost all of it by capture 10 (+160.15 MiB); the last 40
+captures changed it by +0.38 MiB. This simple-scene run showed a plateau after
+that one-time jump, but is not proof of bounded memory for heavier scenes and
+the jump deserves profiling. No pass/fail target is asserted here.
+
+Hypothesis check for this partial matrix (hypotheses are not treated as
+results from elsewhere): idle daemon private 2.68 MiB vs the ≤80 MiB
+hypothesis; CLI simple-read P95 364.949 ms vs the ≤500 ms hypothesis; 1080p
+preview P95 452.379 ms vs the ≤2 s hypothesis; max one managed worker default
+confirmed. These do not satisfy the full Phase 10 methodology or release gate.
+
 ## Planned methodology still required (from the master prompt)
 
 1. Mock bridge: pinned Node server vs native Rust server with identical
@@ -80,13 +151,14 @@ build). Smoke script: `scripts/headless-bench-smoke.ps1`.
 ## Not yet measured
 
 - Original Node oracle baseline and Node-vs-Rust comparison.
-- Normal GUI editor mode, batch-cpu mode, and fully stopped-worker startup
-  distributions (acquisition here was a single observation on a prestarted
-  worker).
-- Private/working-set memory for daemon + adapter, GPU memory, CPU idle/usage,
-  queue wait separated from engine time, throughput, and error-rate stress.
-- Simple 1080p capture latency, 50-capture memory-growth check, project switch,
-  compile/import workloads, shutdown, multiplayer, build and test workloads.
+- Normal GUI editor mode, repeated startup distributions, a fully stopped cold
+  daemon-plus-worker workspace, and repeated runs with variance across the
+  startup/capture measurements.
+- Private/working-set memory for the CLI adapter and complete daemon + worker
+  accounting, GPU memory, CPU idle/usage, queue wait separated from engine time,
+  throughput, and error-rate stress.
+- Batch-vs-GUI RAM reduction, project switch, compile/import workloads,
+  multiplayer, and build/test workloads.
 - Target pass/fail evaluation for the complete suite. The mock legacy mode was
   below the 5 ms P95 hypothesis in this run, but queue mode was 5.375 ms and no
-  Node baseline/comparable matrix exists yet; this is not a release-gate result.
+  Node baseline/comparable GUI matrix exists yet; this is not a release-gate result.

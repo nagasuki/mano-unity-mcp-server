@@ -31,7 +31,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs/profiler frame data, physics/particles, audio/globals, URP lighting rig with before/after audit, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas, core utilities, shader inventory/properties, advanced-tool gateway, execute-menu-item, object-reference assignment, PlayerPrefs delete-all, decoded game capture, memory/agent/preview metadata and ProBuilder (14/14), Shader Graph (14/14), Input System (8/8), MPPM (10/10), terrain details/holes/grid (7/7) and package-manager operations (5/5) verified (452 assertions across listed smokes); 172 advanced tools plus 8 additive Mano management tools promoted (`verified` 300); UMA/Amplify/VFX, debugger-event, memory-snapshot, Hub-backed and GUI-only capture families remain pending |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); package search/add/remove verified with domain-reload polling (11 assertions); Play Mode play/pause/stop and latest-frame profiler readback verified (25 assertions); other targets/variants, interactive input, PlayMode step/long-running, package failures, multiplayer and test pagination/cancellation pending |
 | 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build/bench, release packaging and optional VS Code companion are implemented; companion passes 23 mocked-host assertions and a 21-assertion VSIX package/isolated-install/list/uninstall smoke; packaging+installer passes 77+50 assertions (installer/VSIX in manifest, clean versioned install without Node, manifest-listed VSIX auto-staging, upgrade/rollback, uninstall preserving unrelated files, hash/unowned guards); automatic UPM/VSIX installation and live extension-host activation remain pending |
-| 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness (mock legacy + 5 ms-poll queue, optional warm batch-gpu worker reads); 41-assertion smoke with actual P50/P95/P99/variance/RSS; Node/GUI/batch-cpu/private-memory/1080p-capture/50-capture matrices and full release gate pending |
+| 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness (mock legacy + 5 ms-poll queue, optional warm batch-gpu worker reads) verified with 41 assertions; a 19-assertion real-worker matrix adds idle daemon private memory, batch-gpu/batch-cpu cold starts, 1080p preview latency, 50 warmed captures and process/private memory; Node oracle, GUI/batch-vs-GUI RAM, fuller memory/queue matrix and release gate pending |
 
 ## Phase 0 — Fork, baseline, license and inventory
 
@@ -1708,7 +1708,7 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
 
 ### Phase 4 checkpoint — server
 
-## Phase 10 — Full regression, optimization and release (in progress: initial benchmark harness)
+## Phase 10 — Full regression, optimization and release (in progress: benchmark harness + real-worker matrix)
 
 - Added native `manou bench` command (without Node):
   - `--rounds` default 5, `--samples` default 10 per round, `--warmup` default 1
@@ -1741,7 +1741,40 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
     bytes, no GPU/daemon-private memory, no 1080p capture timing, no
     50-capture growth check, no multiplayer/build/test benchmarks. Phase 10
     gate remains open.
+- Real-worker benchmark matrix (`scripts/headless-bench-matrix-smoke.ps1`) —
+  **19 assertions passed**, evidence
+  `docs/evidence/phase-10/bench-matrix-smoke.json`. Environment: Windows 11
+  x64, release `manou 0.1.0`, Unity 6000.6.0f1, `phase5-upm-fixture` with warmed
+  Library, simple cube/plane/directional-light/MainCamera scene, warm policy, 50
+  read samples, 2 warm-up captures + 50 measured 1080p captures.
+  - Idle daemon: cold start 196.6 ms; private 2.68 MiB / working set 9.55 MiB;
+    private 3.20 MiB after all workers stopped; maxWorkers=1 default.
+  - Cold worker starts: batch-gpu 14,430.8 ms, batch-cpu 12,703.2 ms; stops
+    5,510.1 ms / 4,752.3 ms. At READY, batch-gpu was 17 processes with sum RSS
+    3,394.89 MiB / private 4,154.87 MiB; batch-cpu was 16 processes with sum RSS
+    2,413.91 MiB / private 2,714.19 MiB. The batch-cpu comparison is not a GUI
+    comparison and does not measure the batch-vs-GUI RAM hypothesis.
+  - End-to-end CLI latency (process spawn + IPC + lease; n=50, 0 errors):
+    batch-gpu `unity_editor_state` median 245.065 / P95 364.949 / P99 531.191
+    ms; `unity_scene_info` 215.965 / 338.260 / 363.305 ms; 1080p scene preview
+    371.526 / 452.379 / 516.140 ms; batch-cpu `unity_editor_state` 206.911 /
+    269.435 / 290.310 ms. These are not the in-process harness numbers above.
+    A batch-cpu preview attempt returned the expected `gpu_required` refusal.
+  - Fifty warmed captures: 52 PNGs (2 warm-up + 50 measured) all valid
+    1920x1080. Process count stayed at 23 and sum RSS stayed about 4,431 MiB;
+    sum private memory was 5,651.94 MiB before, 5,812.09 after 10, 5,815.61
+    after 25 and 5,812.47 MiB after 50. The +160.53 MiB total from before to
+    after 50 was almost all within the first 10 measured captures (+160.15 MiB);
+    the final 40 changed +0.38 MiB. This simple-scene plateau needs profiling
+    and is not a bounded-memory proof for heavier scenes.
+  - Hypothesis check in this partial matrix: idle daemon private 2.68 MiB vs
+    ≤80 MiB; CLI simple-read P95 364.949 ms vs ≤500 ms; 1080p preview P95
+    452.379 ms vs ≤2 s; max one worker default confirmed. Not a full release
+    gate. Details and remaining measurements: `docs/BENCHMARK.md`; decision
+    D-026.
 - Still pending for Phase 10: complete regression/security suite, Node oracle
-  baseline, GUI/batch-cpu/warm/cold matrix, process/GPU memory metrics, capture
-  performance and growth, compile/import/build benchmarks, target evaluation,
-  release gate, immutable paired version/tag (only after gate), notices.
+  baseline, normal GUI matrix, repeated-run startup/capture distributions, cold
+  daemon+worker timing, adapter/GPU/CPU memory and queue-wait separation,
+  batch-vs-GUI RAM comparison, project switch/compile/import/build/multiplayer
+  benchmarks, target evaluation, release gate, immutable paired version/tag
+  (only after gate), notices.
