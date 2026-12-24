@@ -10,7 +10,8 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
 > and [`manifests/capability-matrix.json`](manifests/capability-matrix.json).
 > Mock/contract tests are not counted as native Unity verification.
 > **Current release gate: BLOCKED (not passed)** — see
-> [`docs/RELEASE_GATE.md`](docs/RELEASE_GATE.md). No stable full-parity release
+> [`docs/RELEASE_GATE.md`](docs/RELEASE_GATE.md) and the complete
+> [`docs/FINAL_REPORT.md`](docs/FINAL_REPORT.md). No stable full-parity release
 > claim or release tag has been created.
 >
 > **Headless goal:** no interactive Unity Editor window is required for scene or
