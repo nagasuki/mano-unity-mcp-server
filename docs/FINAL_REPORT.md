@@ -29,8 +29,8 @@ claim that every requirement in `Mano_Unity_MCP_Master_Prompt.md` is met.
 
 | Repository | Local branch / HEAD | Upstream baseline | Local state |
 |---|---|---|---|
-| `D:\ManoUnityMCP\mano-unity-mcp-server` | `mano/development` @ `c8fd793` | server v2.36.0 @ `a669788cd367de7f0b7bfd657a66807a9156628a` | clean |
-| `D:\ManoUnityMCP\mano-unity-mcp-plugin` | `mano/development` @ `c199d8e` | plugin v2.41.5 @ `44f072f8f27042ce4f1d6642d8db7e5b11762247` | clean |
+| `D:\ManoUnityMCP\mano-unity-mcp-server` | `mano/development` @ `952af33` (implementation commit; report follow-up on top) | server v2.36.0 @ `a669788cd367de7f0b7bfd657a66807a9156628a` | clean |
+| `D:\ManoUnityMCP\mano-unity-mcp-plugin` | `mano/development` @ `feae0b3` | plugin v2.41.5 @ `44f072f8f27042ce4f1d6642d8db7e5b11762247` | clean |
 
 Both repositories retain an `upstream` remote only; no public fork/`origin` was
 created. Upstream license/copyright and attribution are preserved

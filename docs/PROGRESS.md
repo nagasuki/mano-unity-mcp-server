@@ -2009,10 +2009,13 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   The helper now supports `-manoCaptureTrigger`/`-manoCaptureReady`; input
   scripts are key/wait steps (A-Z, 0-9, Space, Enter, Escape, Tab, Backspace,
   Shift, Control, Alt, F1-F12, arrows), delivered after focus with a
-  minimize/restore fallback for Windows foreground lock. Limits: scripted
-  keyboard only (no mouse/text/continuous sessions/multiple captures), requires
-  an unlocked interactive desktop and the current helper; player must be
-  rebuilt. Project-only Editor Play Mode interactive input remains GUI-blocked.
+  minimize/restore fallback for Windows foreground lock. Only Space keydown was
+  exercised end-to-end; other mappings and extended-key flags have unit tests.
+  Limits: scripted keyboard only (no mouse/text/continuous sessions/multiple
+  captures), requires an unlocked interactive desktop and the current helper;
+  player must be rebuilt. Project-only Editor Play Mode interactive input
+  remains GUI-blocked. Rust checks: 89/89 tests pass
+  (`docs/evidence/phase-10/rust-checks-interactive-input.json`).
 - Still pending for Phase 10: complete regression/security suite, full Node
   mock-bridge/tool-call baseline, normal GUI matrix, repeated-run
   startup/capture distributions, cold daemon+worker timing, adapter/GPU/CPU

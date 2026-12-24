@@ -113,6 +113,12 @@ ticket status with a real ticket, MCP stdio routing and additive tools, VS Code
 VSIX packaging/installation and live extension-host activation (D-032), and the
 archived evidence under `docs/evidence/`.
 
+Latest checks: `scripts/check.ps1` — fmt/clippy clean, **89/89 Rust tests**,
+workspace release build (`docs/evidence/phase-10/rust-checks-interactive-input.json`);
+runtime preview smoke 34 assertions refreshed (`docs/evidence/phase-6/runtime-preview-smoke.json`);
+interactive player input smoke 24 assertions (`docs/evidence/phase-6/player-input-smoke.json`).
+The validated development package predates D-047 and must be rebuilt.
+
 Security/dependency evidence: `docs/evidence/phase-10/dependency-audit.json`
 (Rust workspace: 212 dependencies, 0 vulnerabilities, 0 warnings) and
 `docs/evidence/phase-10/mcp-fuzz-smoke.json` (28 assertions).
