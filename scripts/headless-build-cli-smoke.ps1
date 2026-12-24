@@ -43,6 +43,22 @@ function Get-JsonLine {
     }
     return $null
 }
+function Get-ToolJson {
+    param([string]$Text)
+    $outer = Get-JsonLine $Text
+    if ($null -eq $outer) { return $null }
+    if ($outer.PSObject.Properties.Name -contains 'content') {
+        $innerText = (@($outer.content | Where-Object { $_.type -eq 'text' } | ForEach-Object { [string]$_.text }) -join "`n").Trim()
+        if ($innerText) {
+            try {
+                $inner = $innerText | ConvertFrom-Json
+                if ($inner.PSObject.Properties.Name -contains 'data' -and $null -ne $inner.data) { return $inner.data }
+                return $inner
+            } catch { }
+        }
+    }
+    return $outer
+}
 
 try {
     if (Test-Path -LiteralPath $stateRoot) { Remove-Item -LiteralPath $stateRoot -Recurse -Force }
@@ -108,6 +124,23 @@ try {
     $debugData = Join-Path (Split-Path $debugExe -Parent) 'ManoDebugPlayer_Data'
     Assert-True (Test-Path -LiteralPath $debugData -PathType Container) 'Debug variant Data folder exists'
 
+    $failureExe = Join-Path $variantRoot 'failure\ManoFailPlayer.exe'
+    $failureWatch = [System.Diagnostics.Stopwatch]::StartNew()
+    $failBuild = Invoke-Cli @('build', '--project', $projectName, '--platform', 'windows', '--scene', 'Assets/DoesNotExist_ManoFailedBuild.unity', '--output', $failureExe, '--json')
+    $failureWatch.Stop()
+    $failOuter = Get-JsonLine $failBuild.Text
+    $failJson = Get-ToolJson $failBuild.Text
+    Assert-True ($failBuild.ExitCode -ne 0 -and $failOuter.isError -eq $true) 'missing-scene build fails with nonzero exit and structured error envelope'
+    Assert-True ($null -ne $failJson -and $failJson.success -eq $false -and $failJson.result -eq 'Failed') 'missing-scene build reports result Failed'
+    Assert-True ([int]$failJson.totalErrors -ge 1) 'missing-scene build reports at least one build error'
+    Assert-True ([int]$failJson.totalSize -eq 0 -and -not (Test-Path -LiteralPath $failureExe)) 'failed build writes no player executable'
+    $healthAfterFailure = Invoke-Cli @('call', 'unity_editor_state', '--project', $projectName, '--args', '{}', '--json')
+    $healthAfterFailureJson = Get-ToolJson $healthAfterFailure.Text
+    Assert-True ($healthAfterFailure.ExitCode -eq 0 -and $healthAfterFailureJson.isPlaying -eq $false -and $healthAfterFailureJson.unityVersion -eq '6000.6.0f1') 'managed worker still answers editor_state after the failed build'
+    $statusAfterFailure = Invoke-Cli @('worker', 'status', '--project', $projectName, '--json')
+    $statusAfterFailureJson = Get-JsonLine $statusAfterFailure.Text
+    Assert-True ($statusAfterFailure.ExitCode -eq 0 -and $statusAfterFailureJson.worker.state -eq 'READY') 'managed worker remains READY after the failed build'
+
     $report = [ordered]@{
         schemaVersion = 1
         phase = 9
@@ -154,10 +187,23 @@ try {
                 elapsedSeconds = [math]::Round($debugWatch.Elapsed.TotalSeconds, 2)
             }
         }
+        failurePath = [ordered]@{
+            scenario = 'explicit missing scene Assets/DoesNotExist_ManoFailedBuild.unity'
+            cliExit = $failBuild.ExitCode
+            outerIsError = $failOuter.isError
+            result = $failJson.result
+            totalErrors = [int]$failJson.totalErrors
+            totalSize = [int]$failJson.totalSize
+            outputRelative = 'build-variants/failure/ManoFailPlayer.exe (not created)'
+            executableExists = (Test-Path -LiteralPath $failureExe -PathType Leaf)
+            workerStateAfterFailure = $statusAfterFailureJson.worker.state
+            editorStateAfterFailure = [ordered]@{ isPlaying = $healthAfterFailureJson.isPlaying; unityVersion = $healthAfterFailureJson.unityVersion }
+            elapsedSeconds = [math]::Round($failureWatch.Elapsed.TotalSeconds, 2)
+        }
         doctorCliBuild = $doctorJson.capabilities.cliBuild
         knownLimitations = @(
-            'This smoke exercised Windows StandaloneWindows64 Release, Development and Debug-managed-code-variant builds with an explicit scene. Release used the built-in default output path; Development and Debug used explicit --output paths. macOS/Linux/Android/iOS/WebGL targets, build failures/aborts, other managed-code variants (Instrumented/Release with development), build caching and built-player runtime execution for these new variants remain unverified.',
-            'The worker was auto-started by the build CLI on a cold isolated supervisor state; later variant builds reused it. No built player was launched by this smoke.'
+            'This smoke exercised Windows StandaloneWindows64 Release, Development and Debug-managed-code-variant builds with an explicit scene. Release used the built-in default output path; Development and Debug used explicit --output paths. A missing-scene build failure returned Failed with errors, wrote no executable, and left the worker healthy/READY. macOS/Linux/Android/iOS/WebGL targets, forced abort/timeout or cancellation during a build, other managed-code variants (Instrumented/Release with development), build caching and built-player runtime execution for these new variants remain unverified.',
+            'The worker was auto-started by the build CLI on a cold isolated supervisor state; later variant builds and the failure path reused it. No built player was launched by this smoke.'
         )
     }
     $reportDir = Split-Path ([System.IO.Path]::GetFullPath($ReportPath)) -Parent

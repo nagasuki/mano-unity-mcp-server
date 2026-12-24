@@ -36,9 +36,15 @@
     "Debug variant reports developmentBuild false and managedCodeVariant Debug",
     "Debug variant reports the explicit output path",
     "Debug variant executable exists at the explicit path",
-    "Debug variant Data folder exists"
+    "Debug variant Data folder exists",
+    "missing-scene build fails with nonzero exit and structured error envelope",
+    "missing-scene build reports result Failed",
+    "missing-scene build reports at least one build error",
+    "failed build writes no player executable",
+    "managed worker still answers editor_state after the failed build",
+    "managed worker remains READY after the failed build"
   ],
-  "assertionsPassed": 27,
+  "assertionsPassed": 33,
   "build": {
     "platform": "StandaloneWindows64",
     "result": "Succeeded",
@@ -47,7 +53,7 @@
     "outputRelative": "ManoBuilds/phase5-upm-fixture/StandaloneWindows64/phase5-upm-fixture.exe (sibling of project)",
     "executableBytes": 667136,
     "dataFolderPresent": true,
-    "elapsedSeconds": 25.97,
+    "elapsedSeconds": 24.45,
     "coldWorkerAutoStarted": true
   },
   "invalidInputs": {
@@ -61,7 +67,7 @@
       "outputRelative": "build-variants/dev/ManoDevPlayer.exe (under isolated state)",
       "executableExists": true,
       "dataFolderPresent": true,
-      "elapsedSeconds": 11.33
+      "elapsedSeconds": 10.8
     },
     "debugManagedCode": {
       "developmentBuild": false,
@@ -69,12 +75,28 @@
       "outputRelative": "build-variants/debug/ManoDebugPlayer.exe (under isolated state)",
       "executableExists": true,
       "dataFolderPresent": true,
-      "elapsedSeconds": 11.14
+      "elapsedSeconds": 11.86
     }
+  },
+  "failurePath": {
+    "scenario": "explicit missing scene Assets/DoesNotExist_ManoFailedBuild.unity",
+    "cliExit": 1,
+    "outerIsError": true,
+    "result": "Failed",
+    "totalErrors": 1,
+    "totalSize": 0,
+    "outputRelative": "build-variants/failure/ManoFailPlayer.exe (not created)",
+    "executableExists": false,
+    "workerStateAfterFailure": "READY",
+    "editorStateAfterFailure": {
+      "isPlaying": false,
+      "unityVersion": "6000.6.0f1"
+    },
+    "elapsedSeconds": 3.68
   },
   "doctorCliBuild": true,
   "knownLimitations": [
-    "This smoke exercised Windows StandaloneWindows64 Release, Development and Debug-managed-code-variant builds with an explicit scene. Release used the built-in default output path; Development and Debug used explicit --output paths. macOS/Linux/Android/iOS/WebGL targets, build failures/aborts, other managed-code variants (Instrumented/Release with development), build caching and built-player runtime execution for these new variants remain unverified.",
-    "The worker was auto-started by the build CLI on a cold isolated supervisor state; later variant builds reused it. No built player was launched by this smoke."
+    "This smoke exercised Windows StandaloneWindows64 Release, Development and Debug-managed-code-variant builds with an explicit scene. Release used the built-in default output path; Development and Debug used explicit --output paths. A missing-scene build failure returned Failed with errors, wrote no executable, and left the worker healthy/READY. macOS/Linux/Android/iOS/WebGL targets, forced abort/timeout or cancellation during a build, other managed-code variants (Instrumented/Release with development), build caching and built-player runtime execution for these new variants remain unverified.",
+    "The worker was auto-started by the build CLI on a cold isolated supervisor state; later variant builds and the failure path reused it. No built player was launched by this smoke."
   ]
 }

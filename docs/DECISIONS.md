@@ -224,9 +224,10 @@ tests or benchmarks. Statuses are explicit.
   `docs/evidence/phase-9/build-cli-smoke.json` and
   `docs/evidence/phase-9/rust-checks-build-cli.json`.
 - Initially verified with 14 assertions (19.23s). The smoke was later extended to
-  27 assertions with Development and Debug-managed-code variants (D-033). Other
-  targets, the Instrumented managed-code variant, build failures/aborts and build
-  caching remain pending.
+  27 assertions with Development and Debug-managed-code variants (D-033) and to
+  33 assertions with a missing-scene build failure (D-036). Other targets, the
+  Instrumented managed-code variant, forced abort/timeout and build caching
+  remain pending.
 
 ## D-016 — Initial benchmark harness exposes scope instead of claiming the full matrix
 - Status: implemented and verified (2026-12-24).
@@ -623,9 +624,10 @@ tests or benchmarks. Statuses are explicit.
   evidence file is sanitized and contains no absolute build paths. Evidence:
   `docs/evidence/phase-9/build-cli-smoke.json`; decision D-015; Phase 8 row.
 - Remaining: macOS/Linux/Android/iOS/WebGL targets, the Instrumented managed-code
-  variant, Release managed variant with development, build failure/abort, build
-  caching, and launching these newly built players (they were built but not
-  executed). The Phase 10 release gate is still blocked by missing optional
+  variant, Release managed variant with development, forced abort/timeout,
+  build caching, and launching these newly built players (they were built but
+  not executed). A missing-scene failure path was later verified in D-036. The
+  Phase 10 release gate is still blocked by missing optional
   packages/Hub/benchmark/regression items and is not claimed complete.
 
 ## D-034 — Queue ticket status verified with a real completed ticket
@@ -668,6 +670,23 @@ tests or benchmarks. Statuses are explicit.
   unverified 2, blocked 9.
 - Evidence: `docs/evidence/phase-7/gui-mode-required-smoke.json`; plugin
   decision P-017.
+
+## D-036 — Build failure path returns a failed result and leaves the worker healthy
+- Status: implemented and verified (2026-12-24); no product code changes.
+- Extended `scripts/headless-build-cli-smoke.ps1` from 27 to **33 assertions**.
+  After Release/Development/Debug builds, an explicit missing scene
+  (`Assets/DoesNotExist_ManoFailedBuild.unity`) with an explicit output path was
+  built on the same managed batch-gpu worker.
+- Result: CLI exit 1 with structured `isError:true` envelope; inner build result
+  `success:false`, `result:"Failed"`, `totalErrors:1`, `totalSize:0`, no
+  output executable (3.68s). A following `unity_editor_state` succeeded
+  (`isPlaying:false`, Unity 6000.6.0f1) and `worker.status` remained `READY`.
+- Evidence: `docs/evidence/phase-9/build-cli-smoke.json` (sanitized);
+  decisions D-015/D-033; Phase 8 row.
+- Limits: only a missing explicit scene was exercised. Forced cancellation,
+  timeout/abort in the middle of a build, invalid/unwritable outputs,
+  compile/domain-reload failures, build caching and built-player execution
+  remain unverified. The overall Phase 10 release gate is still blocked.
 
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
