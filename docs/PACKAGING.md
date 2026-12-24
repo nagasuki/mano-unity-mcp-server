@@ -77,6 +77,9 @@ pwsh -File install-manou.ps1 -ReleaseDir . -InstallRoot .\MyInstall -InstallVsCo
   -CodeCli code -VsCodeExtensionsDir .\vscode-extensions -VsCodeUserDataDir .\vscode-user-data
 # optional VS Code extension payload when not already listed in the manifest
 pwsh -File install-manou.ps1 -ReleaseDir . -InstallRoot .\MyInstall -VsCodeVsix .\mano-unity-mcp-0.1.0.vsix
+# separately install the plugin as an embedded Unity project package
+pwsh -File install-manou.ps1 -ReleaseDir . -InstallRoot .\MyInstall `
+  -InstallUnityPlugin -UnityProjectPath .\MyUnityProject
 # rollback / uninstall
 pwsh -File install-manou.ps1 -InstallRoot .\MyInstall -Rollback
 pwsh -File install-manou.ps1 -InstallRoot .\MyInstall -Uninstall
@@ -93,6 +96,16 @@ pwsh -File install-manou.ps1 -InstallRoot .\MyInstall -Uninstall
   records the extension identity, CLI and VS Code profile directories. Uninstall
   removes that tracked extension before deleting installer-owned files. Server
   rollback does not switch the extension version.
+- `-InstallUnityPlugin -UnityProjectPath <project>` embeds the verified plugin
+  zip under `<project>/Packages/<pluginName>/` and records the project/embedded
+  path in the marker. Close Unity and its worker first: the installer refuses to
+  run while `Temp/UnityLockfile` exists. It also refuses a project manifest that
+  already depends on the plugin (or legacy `com.anklebreaker.unity-mcp`), an
+  unowned embedded package, or an unmanaged legacy package folder. Uninstall
+  removes the embedded package; rollback re-extracts the target version's plugin
+  payload from `payloads/<version>/` to keep the server/plugin pair together.
+  Server installs/rollbacks without this flag are refused once an integration is
+  recorded.
 - Refuses unowned Mano-shaped install roots and hash mismatches. Uninstall
   removes installer-owned files and leaves unrelated files in place. PATH is
   not modified; add `<InstallRoot>\bin` manually if desired.
@@ -103,10 +116,19 @@ pwsh -File install-manou.ps1 -InstallRoot .\MyInstall -Uninstall
   VSIX install into an isolated VS Code profile, extension preservation across
   upgrade and removal on uninstall, tamper and unowned-root refusal. Evidence:
   `docs/evidence/phase-9/installer-smoke.json`.
-- Limits: automatic UPM plugin import into a Unity project remains an explicit
-  step; the VS Code extension is not activated in a live extension host; server
-  rollback does not manage extension versions; the package under test is
-  development-stage (`releaseEligible:false`).
+- Plugin smoke: `scripts/headless-installer-unity-plugin-smoke.ps1` —
+  **39 assertions** on a disposable project copy with the existing manifest/lock
+  dependency and stale compiled plugin assemblies removed. The embedded package
+  loaded in Unity 6000.6.0f1: the batch-gpu worker reached READY in 87.2 s with
+  pluginVersion 2.42.0 and served `unity_editor_state`. The manifest-conflict
+  guard refused an existing dependency, upgrade without the plugin flag was
+  refused, a synthetic upgrade with the flag plus rollback (plugin re-sync) and
+  uninstall (embedded package removed) passed. Evidence:
+  `docs/evidence/phase-9/installer-unity-plugin-smoke.json`.
+- Limits: the VS Code extension is not activated in a live extension host;
+  server rollback does not manage extension versions; both synthetic releases use
+  plugin 2.42.0, so rollback across differing plugin versions was not exercised;
+  the package under test is development-stage (`releaseEligible:false`).
 
 - Manual server/CLI path: extract the server archive to a stable directory and run
   `manou.exe` from there (optionally add that directory to `PATH`). Stop your

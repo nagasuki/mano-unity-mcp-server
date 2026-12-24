@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "phase": 9,
+  "component": "installer-unity-plugin-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "powershell": "7.7.1",
+    "unity": "6000.6.0f1",
+    "releaseStage": "development-package",
+    "releaseEligible": false,
+    "serverVersion": "0.1.0",
+    "plugin": "com.manostudio.unity-mcp@2.42.0",
+    "fixtureCopy": "phase5-upm-fixture copy with plugin dependency/lock removed and stale plugin assemblies deleted",
+    "installRootPath": "temporary path containing spaces"
+  },
+  "assertions": [
+    "release manifest identifies the product and plugin",
+    "release manifest contains server and plugin artifacts",
+    "release plugin archive matches its manifest hash",
+    "disposable Unity project copy was prepared",
+    "fixture preparation removed the existing manifest plugin dependency",
+    "fixture preparation removed stale compiled plugin assemblies",
+    "disposable Unity project is not locked at test start",
+    "disposable project starts with no embedded plugin package",
+    "installer refuses a project manifest that already depends on the plugin",
+    "refused plugin conflict installation did not create server state",
+    "install of 0.1.0 with embedded plugin exits 0",
+    "install output reports the embedded Unity plugin",
+    "embedded plugin package.json exists in the project Packages folder",
+    "embedded plugin identity matches the release manifest",
+    "embedded plugin preserves its imported .meta files",
+    "embedded installer leaves no duplicate manifest dependency for the plugin",
+    "install marker records the embedded Unity plugin identity",
+    "install marker records the Unity project and embedded path",
+    "installer cleans its plugin staging/backup directories",
+    "installed wrapper is available for worker verification",
+    "installed CLI registers the plugin-installed Unity project",
+    "managed Unity worker starts with the embedded plugin installed",
+    "managed worker reaches READY in batch-gpu mode",
+    "managed worker reports plugin version 2.42.0 from the embedded package",
+    "embedded-package bridge serves unity_editor_state",
+    "managed worker stops cleanly after embedded plugin verification",
+    "upgrade without the Unity plugin flag is refused to avoid a mismatched pair",
+    "upgrade with the Unity plugin flag exits 0",
+    "upgrade keeps the embedded Unity plugin package in place",
+    "upgrade switches the server current pointer",
+    "rollback exits 0 with an embedded Unity plugin",
+    "rollback reports synchronizing the embedded plugin to the target version",
+    "rollback leaves a valid embedded plugin package",
+    "rollback restores the original server version",
+    "uninstall exits 0 with an embedded Unity plugin",
+    "uninstall output reports removing the embedded Unity plugin",
+    "uninstall removes the embedded Unity plugin package",
+    "uninstall leaves no plugin dependency in the project manifest",
+    "uninstall leaves no plugin staging/backup directories"
+  ],
+  "assertionsPassed": 39,
+  "results": {
+    "conflictGuard": {
+      "refused": true,
+      "noServerState": true
+    },
+    "install": {
+      "serverVersion": "0.1.0",
+      "plugin": "com.manostudio.unity-mcp@2.42.0",
+      "embeddedPath": "Packages/com.manostudio.unity-mcp",
+      "manifestDependencyRemoved": true,
+      "removedCompiledAssemblies": 8
+    },
+    "workerVerification": {
+      "projectName": "unity-plugin-project",
+      "startupMs": 87205.609,
+      "state": "READY",
+      "pluginVersion": "2.42.0",
+      "editorStateSucceeded": true
+    },
+    "rollback": {
+      "syntheticUpgradeVersion": "9.9.9-installer-test",
+      "withoutFlagRefused": true,
+      "rollbackSyncedPlugin": true,
+      "current": "0.1.0",
+      "note": "Both releases use plugin 2.42.0; version-switch of differing plugin payloads was not exercised."
+    },
+    "uninstall": {
+      "embeddedRemoved": true,
+      "manifestClean": true,
+      "strayDirectories": 0
+    }
+  },
+  "limitations": [
+    "The fixture copy inherits a warmed Unity Library; the installer smoke deliberately removes existing manifest/lock plugin entries and compiled plugin assemblies to prove the embedded package is loaded, but this is not a cold Unity install.",
+    "Only Unity 6000.6.0f1 and plugin 2.42.0 were used. The synthetic upgrade reuses the same plugin 2.42.0 payload, so rollback sync of differing plugin versions is not proven; rollback refusal/synchronization mechanics were exercised.",
+    "The installer does not modify Packages/manifest.json for the embedded package and refuses projects that already have a manifest dependency or legacy embedded package; users must migrate/remove those manually.",
+    "The Unity project remains on disk in the work directory after the test; the server install root is uninstalled. No user project was touched.",
+    "The installer does not verify that a Unity Editor process is closed except by refusing when Temp/UnityLockfile exists; the worker used here was stopped before uninstall."
+  ]
+}

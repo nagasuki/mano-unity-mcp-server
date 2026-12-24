@@ -397,8 +397,8 @@ tests or benchmarks. Statuses are explicit.
   extracts the server to `<InstallRoot>/versions/<version>/`, writes
   `bin/manou.cmd` + `current.txt`/`previous.txt`, records ownership in
   `install.json`, and stages the UPM plugin zip plus an optional VSIX under
-  `payloads/<version>/`. It does not edit PATH or add the UPM plugin to a Unity
-  project. Optional VS Code extension installation was added later in D-028.
+  `payloads/<version>/`. It does not edit PATH. Later optional VS Code extension
+  and embedded Unity plugin installation are recorded in D-028 and D-030.
 - Upgrade keeps the previous version and updates the wrapper target; `-Rollback`
   swaps pointers; `-Uninstall` removes only installer-owned paths and preserves
   unrelated files. Unowned layouts without the marker and manifest-hash
@@ -424,14 +424,13 @@ tests or benchmarks. Statuses are explicit.
   accepting an explicit `-VsCodeVsix` path; its marker records the VSIX SHA-256.
 - Packaging smoke with `-IncludeVsCodeExtension`: **77 assertions**; installer
   smoke against the same clean release directory: **58 assertions**. Clean
-  build commit `95a6790`. Evidence:
+  build commit `1a17193`. Evidence:
   `docs/evidence/phase-9/packaging-smoke.json`,
   `docs/evidence/phase-9/installer-smoke.json`; usage in
-  `docs/PACKAGING.md`.
-- Remaining limits: no automatic Unity package import; VS Code extension
-  installation is optional (D-028), no live extension-host activation, no
-  clean-machine/Phase 10 release gate, no official tags; both packages are
-  development artifacts.
+  `docs/PACKAGING.md`. Embedded Unity plugin installation is recorded in D-030.
+- Remaining limits: VS Code extension installation is optional (D-028), no
+  live extension-host activation, no clean-machine/Phase 10 release gate, no
+  official tags; both packages are development artifacts.
 
 ## D-026 — Real-worker benchmark matrix: daemon/worker memory, cold starts, CLI reads, 1080p capture and 50-capture growth
 - Status: partial Phase 10 measurements (2026-12-24); not a release gate.
@@ -488,16 +487,16 @@ tests or benchmarks. Statuses are explicit.
   CLI and profile dirs in `install.json`. Uninstall removes the tracked
   extension before deleting installer-owned files. Server rollback does not
   switch the installed extension version.
-- Verified by the 58-assertion installer smoke against the clean packaged release
-  at `95a6790`: clean install into isolated extensions/user-data dirs with
+- Verified by the 58-assertion installer smoke (initially at `95a6790`; latest
+  clean packaging at `1a17193`): clean install into isolated extensions/user-data dirs with
   VS Code CLI 1.151.1 showed `mano-studio.mano-unity-mcp@0.1.0` and the
   extension directory; a subsequent upgrade without the flag preserved it;
   uninstall removed it from the isolated profile. Installer+package evidence:
   `docs/evidence/phase-9/installer-smoke.json`,
   `docs/evidence/phase-9/packaging-smoke.json`.
 - Limits: this is VS Code CLI installation, not a live extension-host activation;
-  the VS Code CLI requires Node.js (the core server still does not); automatic
-  UPM plugin import into Unity projects remains pending; package remains
+  the VS Code CLI requires Node.js (the core server still does not). Embedded
+  Unity plugin installation was added in D-030; the package remains
   `releaseEligible:false`.
 
 ## D-029 — Memory Profiler snapshot uses the Unity 6 UnityEngine.CoreModule API
@@ -521,6 +520,40 @@ tests or benchmarks. Statuses are explicit.
   implemented_unverified 58, unverified 2, blocked 1.
 - Evidence: `docs/evidence/phase-7/optional-packages-smoke.json`; plugin decision
   P-015 and `Editor/MCPMemoryProfilerCommands.cs`.
+
+## D-030 — Installer embeds the UPM plugin into a Unity project as an owned package
+- Status: implemented and verified (2026-12-24).
+- New installer flags `-InstallUnityPlugin -UnityProjectPath <project>` (plus the
+  same flag on a later install/upgrade to preserve pairing). The installer
+  verifies the project has `Packages/manifest.json` and
+  `ProjectSettings/ProjectVersion.txt`, refuses while `Temp/UnityLockfile`
+  exists, refuses a manifest dependency on `com.manostudio.unity-mcp` or legacy
+  `com.anklebreaker.unity-mcp`, refuses legacy/unowned embedded folders, extracts
+  the verified UPM zip to `<project>/Packages/<pluginName>/`, validates
+  `package.json` name/version, preserves `.meta` files and cleans
+  staging/backup directories. It leaves the project manifest unchanged and
+  records project/embedded path plus plugin version/hash in `install.json`.
+- Rollback re-extracts the target version's plugin payload from
+  `payloads/<version>/` before swapping pointers (so the server/plugin pair stays
+  together); an install/rollback without `-InstallUnityPlugin` is refused once
+  an integration is recorded. Uninstall removes the embedded package if its
+  package.json still matches the installer record, then removes server state.
+- Verification: new `headless-installer-unity-plugin-smoke.ps1`, **39 assertions
+  passed**, evidence
+  `docs/evidence/phase-9/installer-unity-plugin-smoke.json`. It used a disposable
+  phase5 fixture copy with the existing manifest/lock plugin entry and eight
+  stale compiled plugin assemblies removed. The installer embedded the plugin;
+  Unity 6000.6.0f1 started a batch-gpu worker in 87.2 s at READY with
+  pluginVersion 2.42.0 and served `unity_editor_state`; the manifest-conflict
+  guard, upgrade-without-flag refusal, synthetic upgrade with flag plus rollback
+  plugin re-sync, and uninstall/cleanup assertions passed.
+- Limits: only plugin 2.42.0 / Unity 6000.6.0f1 on a warmed Library copy; both
+  releases in the synthetic upgrade use plugin 2.42.0, so rollback across
+  differing plugin versions is untested; project manifest is not modified; no
+  live extension-host activation or Phase 10 release gate. Evidence:
+  `docs/evidence/phase-9/installer-unity-plugin-smoke.json`,
+  `docs/evidence/phase-9/installer-smoke.json`,
+  `docs/evidence/phase-9/packaging-smoke.json`.
 
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
