@@ -53,7 +53,38 @@ extension from its registry.
 
 ## Installation / uninstall / rollback notes
 
-- Server/CLI: extract the server archive to a stable directory and run
+### Server CLI installer
+
+`scripts/install-manou.ps1` provides a versioned user install from a release
+directory containing `RELEASE-MANIFEST.json` and the packaged archives:
+
+```powershell
+pwsh -File scripts/install-manou.ps1 -ReleaseDir .\dist -InstallRoot .\MyInstall
+# optional VS Code extension payload staging
+pwsh -File scripts/install-manou.ps1 -ReleaseDir .\dist -InstallRoot .\MyInstall -VsCodeVsix .\dist\mano-unity-mcp-0.1.0.vsix
+# rollback / uninstall
+pwsh -File scripts/install-manou.ps1 -InstallRoot .\MyInstall -Rollback
+pwsh -File scripts/install-manou.ps1 -InstallRoot .\MyInstall -Uninstall
+```
+
+- Verifies the server/plugin artifact SHA-256 values from the manifest and
+  refuses unsafe archive entries.
+- Installs runtime files under `versions/<version>/`, creates
+  `bin/manou.cmd`, tracks `current.txt`/`previous.txt`, and stages the UPM zip
+  plus an optional VSIX under `payloads/<version>/`.
+- Refuses unowned Mano-shaped install roots and hash mismatches. Uninstall
+  removes installer-owned files and leaves unrelated files in place. PATH is
+  not modified; add `<InstallRoot>\bin` manually if desired.
+- Installer smoke: `scripts/headless-installer-smoke.ps1` — 45 assertions with
+  a path containing spaces, clean run with Node/npm removed from PATH,
+  versioned upgrade/rollback (synthetic manifest version reusing the real
+  archives), uninstall preservation, tamper and unowned-root refusal, and
+  payload staging. Evidence: `docs/evidence/phase-9/installer-smoke.json`.
+- Limits: UPM/VSIX installation into Unity/VS Code remains a separate explicit
+  step; the installer is not yet folded into the release manifest/zips; the
+  package under test is development-stage (`releaseEligible:false`).
+
+- Manual server/CLI path: extract the server archive to a stable directory and run
   `manou.exe` from there (optionally add that directory to `PATH`). Stop your
   owned workers/daemon with `manou worker stop` / `manou daemon stop` before
   removing the directory during uninstall. User-scoped project catalogs and
@@ -69,8 +100,10 @@ extension from its registry.
   and restore the recorded server/plugin Git pair. Do not mix an unverified
   server/plugin pair in one project.
 - This packaging path is pre-release. It does **not** claim full parity or make
-  a stable release; the Phase 10 release gate, version tags and clean-machine
-  installer/uninstall exercise remain required before a release claim.
+  a stable release; the Phase 10 release gate, version tags, live VS Code
+  extension-host validation and final release artifact regeneration remain
+  required before a release claim. The installer smoke cited above validates the
+  0.1.0 installer mechanics; it does not make the package release-eligible.
 
 ## Verification
 

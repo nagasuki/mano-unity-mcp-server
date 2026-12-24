@@ -390,6 +390,26 @@ tests or benchmarks. Statuses are explicit.
 - Evidence: `docs/evidence/phase-7/remaining-core-utilities-smoke.json`,
   `scripts/headless-remaining-core-utilities-smoke.mjs`.
 
+## D-024 — Server CLI installer is versioned, hash-checked and reversible; UPM/VSIX stay explicit payload steps
+- Status: implemented and verified (2026-12-24).
+- `scripts/install-manou.ps1` consumes a `RELEASE-MANIFEST.json` release
+  directory, verifies server/plugin archive SHA-256 and safe entry paths,
+  extracts the server to `<InstallRoot>/versions/<version>/`, writes
+  `bin/manou.cmd` + `current.txt`/`previous.txt`, records ownership in
+  `install.json`, and stages the UPM plugin zip plus an optional VSIX under
+  `payloads/<version>/`. It does not edit PATH or install into Unity/VS Code.
+- Upgrade keeps the previous version and updates the wrapper target; `-Rollback`
+  swaps pointers; `-Uninstall` removes only installer-owned paths and preserves
+  unrelated files. Unowned layouts without the marker and manifest-hash
+  mismatches are refused. A wrapper run with PATH reduced to
+  System32/Windows + NODE_PATH cleared reported native runtime,
+  nodeRequired:false and 349 tools.
+- 45-assertion installer smoke passed; upgrade/rollback used a synthetic
+  manifest version reusing the real archives (installer-mechanics fixture, not a
+  product release). The package remains releaseEligible:false.
+- Evidence: `docs/evidence/phase-9/installer-smoke.json`,
+  `scripts/headless-installer-smoke.ps1`, `scripts/install-manou.ps1`.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

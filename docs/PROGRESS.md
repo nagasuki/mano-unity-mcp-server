@@ -30,7 +30,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
 | 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs/profiler frame data, physics/particles, audio/globals, URP lighting rig with before/after audit, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas, core utilities, shader inventory/properties, advanced-tool gateway, execute-menu-item, object-reference assignment, PlayerPrefs delete-all, decoded game capture, memory/agent/preview metadata and ProBuilder (14/14), Shader Graph (14/14), Input System (8/8), MPPM (10/10), terrain details/holes/grid (7/7) and package-manager operations (5/5) verified (452 assertions across listed smokes); 172 advanced tools plus 8 additive Mano management tools promoted (`verified` 300); UMA/Amplify/VFX, debugger-event, memory-snapshot, Hub-backed and GUI-only capture families remain pending |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); package search/add/remove verified with domain-reload polling (11 assertions); Play Mode play/pause/stop and latest-frame profiler readback verified (25 assertions); other targets/variants, interactive input, PlayMode step/long-running, package failures, multiplayer and test pagination/cancellation pending |
-| 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build/bench, release packaging and optional VS Code companion are implemented; companion passes 23 mocked-host assertions and a 21-assertion VSIX package/isolated-install/list/uninstall smoke; live extension-host activation, installer/clean-machine rollback remain pending |
+| 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build/bench, release packaging and optional VS Code companion are implemented; companion passes 23 mocked-host assertions and a 21-assertion VSIX package/isolated-install/list/uninstall smoke; server CLI installer passes 45 assertions (clean versioned install without Node, upgrade/rollback, uninstall preserving unrelated files, hash/unowned guards, UPM/VSIX payload staging); automatic UPM/VSIX installation and live extension-host activation remain pending |
 | 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness (mock legacy + 5 ms-poll queue, optional warm batch-gpu worker reads); 41-assertion smoke with actual P50/P95/P99/variance/RSS; Node/GUI/batch-cpu/private-memory/1080p-capture/50-capture matrices and full release gate pending |
 
 ## Phase 0 — Fork, baseline, license and inventory
@@ -1666,9 +1666,35 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   VS Code cleanup. No Marketplace publish or live extension-host activation
   was run. Evidence:
   `docs/evidence/phase-9/vscode-vsix-smoke.json`.
+- Server CLI installer (`scripts/install-manou.ps1`) — **45 assertions passed**,
+  evidence `docs/evidence/phase-9/installer-smoke.json`, script
+  `scripts/headless-installer-smoke.ps1`.
+  - Installer reads `RELEASE-MANIFEST.json`, verifies server/plugin SHA-256 and
+    archive safety, extracts versioned server payloads to
+    `<InstallRoot>/versions/<version>/`, writes `bin/manou.cmd` and
+    `current.txt`/`previous.txt`, and records ownership in `install.json`.
+  - Clean install verified into a temporary path containing spaces; the wrapper
+    ran `--version` and `doctor --json` with PATH reduced to System32/Windows and
+    NODE_PATH cleared. Doctor reported native runtime, nodeRequired:false,
+    executable path under the selected version directory, and 349 declared tools.
+  - Upgrade/rollback was exercised with a synthetic second manifest version
+    (`9.9.9-installer-test`) reusing the real archives: current/previous pointers
+    switched both ways and `doctor.runtime.executable` followed the selected
+    version. This is an installer-mechanics fixture, not a product release.
+  - Uninstall removed installer-owned files and preserved an unrelated file in
+    the root. The installer also refused an unowned Mano-shaped directory and a
+    server archive whose SHA-256 did not match the manifest.
+  - `payloads/<version>/` stages the UPM plugin zip (SHA-256 checked) and an
+    optional VSIX (SHA-256 recorded); the installer does not add either to a
+    Unity project/VS Code or modify PATH.
+  - Limitations: development-package stage, synthetic upgrade fixture, no MCP
+    stdio session driven from the installed binary in this smoke (covered
+    separately), no automatic UPM/VSIX installation; Windows 11 x64/PowerShell 7
+    only.
 - Still pending for Phase 9: live VS Code extension-host activation,
-  interactive player input/control, clean-machine installer/uninstall/rollback
-  exercise, and the release gate.
+  interactive player input/control, automatic UPM/VSIX installation from the
+  installer/payloads, integration of the installer into the release package
+  output, and the release gate.
  
 
 ### Phase 4 checkpoint — server
