@@ -6,6 +6,8 @@ param(
     [string]$CodeCli = 'code',
     [string]$VsCodeExtensionsDir = '',
     [string]$VsCodeUserDataDir = '',
+    [switch]$InstallUnityPlugin,
+    [string]$UnityProjectPath = '',
     [switch]$Rollback,
     [switch]$Uninstall,
     [switch]$Force
@@ -103,6 +105,44 @@ function Get-VsixIdentity {
         $archive.Dispose()
     }
 }
+function Install-UnityPluginPackage {
+    param([string]$ProjectDir, [string]$PluginName, [string]$PluginVersion, [string]$ZipPath)
+    $packagesDir = Join-Path $ProjectDir 'Packages'
+    $embeddedDir = Join-Path $packagesDir $PluginName
+    $stagingDir = Join-Path $packagesDir ('.mano-stage-' + [guid]::NewGuid().ToString('N'))
+    $backupDir = $null
+    New-Item -ItemType Directory -Path $stagingDir -Force | Out-Null
+    try {
+        Assert-ZipSafe $ZipPath
+        [System.IO.Compression.ZipFile]::ExtractToDirectory($ZipPath, $stagingDir)
+        $packageRoot = Get-ZipRootDirectory $stagingDir
+        $packageJsonPath = Join-Path $packageRoot 'package.json'
+        if (-not (Test-Path -LiteralPath $packageJsonPath -PathType Leaf)) {
+            throw "Plugin archive does not contain package.json at its root: $ZipPath"
+        }
+        $package = Get-Content -LiteralPath $packageJsonPath -Raw | ConvertFrom-Json
+        if ([string]$package.name -ne $PluginName -or [string]$package.version -ne $PluginVersion) {
+            throw "Plugin archive identity $($package.name)@$($package.version) does not match expected $PluginName@$PluginVersion."
+        }
+        if (Test-Path -LiteralPath $embeddedDir) {
+            $backupDir = Join-Path $packagesDir ('.mano-backup-' + [guid]::NewGuid().ToString('N'))
+            Move-Item -LiteralPath $embeddedDir -Destination $backupDir
+        }
+        try {
+            Move-Item -LiteralPath $packageRoot -Destination $embeddedDir
+        } catch {
+            if ($null -ne $backupDir -and (Test-Path -LiteralPath $backupDir) -and -not (Test-Path -LiteralPath $embeddedDir)) {
+                Move-Item -LiteralPath $backupDir -Destination $embeddedDir
+            }
+            throw
+        }
+        if ($null -ne $backupDir -and (Test-Path -LiteralPath $backupDir)) {
+            Remove-Item -LiteralPath $backupDir -Recurse -Force
+        }
+    } finally {
+        if (Test-Path -LiteralPath $stagingDir) { Remove-Item -LiteralPath $stagingDir -Recurse -Force }
+    }
+}
 function Resolve-CodeCli {
     $command = Get-Command $CodeCli -ErrorAction SilentlyContinue
     if ($null -eq $command) { throw "VS Code CLI not found: $CodeCli" }
@@ -157,6 +197,30 @@ if ($Uninstall -and $Rollback) {
 
 if ($Uninstall) {
     $marker = Assert-Marker
+    if ($marker.PSObject.Properties.Name -contains 'unityPlugin' -and $null -ne $marker.unityPlugin) {
+        $unityState = $marker.unityPlugin
+        $projectForUninstall = [string]$unityState.projectPath
+        if (Test-Path -LiteralPath $projectForUninstall -PathType Container) {
+            if (Test-Path -LiteralPath (Join-Path $projectForUninstall 'Temp\UnityLockfile')) {
+                throw "Unity project appears open (Temp/UnityLockfile exists): $projectForUninstall. Close Unity and stop its worker before uninstalling."
+            }
+            $embeddedForUninstall = Join-Path $projectForUninstall (Join-Path 'Packages' ([string]$unityState.name))
+            if (Test-Path -LiteralPath $embeddedForUninstall -PathType Container) {
+                $embeddedPackageJson = Join-Path $embeddedForUninstall 'package.json'
+                if (-not (Test-Path -LiteralPath $embeddedPackageJson -PathType Leaf)) {
+                    throw "Embedded Unity plugin folder has no package.json: $embeddedForUninstall"
+                }
+                $embeddedPackage = Get-Content -LiteralPath $embeddedPackageJson -Raw | ConvertFrom-Json
+                if ([string]$embeddedPackage.name -ne [string]$unityState.name -or [string]$embeddedPackage.version -ne [string]$unityState.version) {
+                    throw "Embedded plugin identity $($embeddedPackage.name)@$($embeddedPackage.version) does not match installer record $($unityState.name)@$($unityState.version); remove it manually before uninstalling."
+                }
+                Remove-Item -LiteralPath $embeddedForUninstall -Recurse -Force
+                Write-Host "Removed embedded Unity plugin $($unityState.name)@$($unityState.version) from $embeddedForUninstall"
+            }
+        } else {
+            Write-Warning "Recorded Unity project no longer exists; skipped embedded plugin removal: $projectForUninstall"
+        }
+    }
     if ($marker.PSObject.Properties.Name -contains 'vscodeExtension' -and $null -ne $marker.vscodeExtension) {
         $vsCodeState = $marker.vscodeExtension
         $storedCodeCli = [string]$vsCodeState.codeCli
@@ -217,6 +281,28 @@ if ($Rollback) {
     if (-not (Test-Path -LiteralPath $currentVersionDir -PathType Container)) {
         throw "Current version is missing: $currentVersionDir"
     }
+    if ($marker.PSObject.Properties.Name -contains 'unityPlugin' -and $null -ne $marker.unityPlugin) {
+        $rollbackTargetRecord = @($marker.versions) | Where-Object { $_.version -eq $previous } | Select-Object -First 1
+        if ($null -eq $rollbackTargetRecord -or [string]::IsNullOrWhiteSpace([string]$rollbackTargetRecord.pluginZip) -or [string]::IsNullOrWhiteSpace([string]$rollbackTargetRecord.pluginVersion)) {
+            throw "Rollback target $previous has no recorded embedded Unity plugin payload; refusing to leave a mismatched server/plugin pair."
+        }
+        $rollbackProject = [string]$marker.unityPlugin.projectPath
+        if (-not (Test-Path -LiteralPath $rollbackProject -PathType Container)) {
+            throw "Rollback requires the recorded Unity project, but it was not found: $rollbackProject"
+        }
+        if (Test-Path -LiteralPath (Join-Path $rollbackProject 'Temp\UnityLockfile')) {
+            throw "Unity project appears open (Temp/UnityLockfile exists): $rollbackProject. Close Unity and stop its worker before rollback."
+        }
+        $rollbackPluginZip = Join-Path (Join-Path $payloadDir $previous) ([string]$rollbackTargetRecord.pluginZip)
+        if (-not (Test-Path -LiteralPath $rollbackPluginZip -PathType Leaf)) {
+            throw "Rollback plugin payload not found: $rollbackPluginZip"
+        }
+        Install-UnityPluginPackage -ProjectDir $rollbackProject -PluginName ([string]$marker.unityPlugin.name) -PluginVersion ([string]$rollbackTargetRecord.pluginVersion) -ZipPath $rollbackPluginZip
+        $marker.unityPlugin.version = [string]$rollbackTargetRecord.pluginVersion
+        $marker.unityPlugin.pluginZip = [string]$rollbackTargetRecord.pluginZip
+        $marker.unityPlugin.zipSha256 = Get-Sha256 $rollbackPluginZip
+        Write-Host "Synchronized embedded Unity plugin to $($marker.unityPlugin.name)@$($marker.unityPlugin.version)"
+    }
     Write-Utf8NoBom -Path $currentFile -Content $previous
     Write-Utf8NoBom -Path $previousFile -Content $current
     if ($marker.PSObject.Properties.Name -contains 'current') { $marker.current = $previous }
@@ -240,6 +326,11 @@ if ($manifest.product -ne 'Mano Unity MCP') { throw 'Release manifest product is
 $serverVersion = [string]$manifest.server.version
 if ([string]::IsNullOrWhiteSpace($serverVersion) -or $serverVersion -notmatch '^[A-Za-z0-9._+-]+$' -or $serverVersion -in @('.', '..')) {
     throw "Invalid server version in manifest: '$serverVersion'"
+}
+$pluginName = [string]$manifest.plugin.name
+$pluginVersion = [string]$manifest.plugin.version
+if ([string]::IsNullOrWhiteSpace($pluginName) -or [string]::IsNullOrWhiteSpace($pluginVersion)) {
+    throw 'Release manifest is missing plugin name/version.'
 }
 if ($manifest.releaseEligible -ne $true) {
     Write-Warning 'This release manifest is marked releaseEligible:false; installing a development/pre-release package, not a stable release.'
@@ -309,6 +400,53 @@ if ($null -ne $oldMarker -and $oldMarker.product -ne $markerProduct) {
 }
 if ($null -ne $oldMarker -and $null -ne $oldCurrent -and $oldCurrent -notmatch '^[A-Za-z0-9._+-]+$') {
     throw "Existing current pointer is invalid: '$oldCurrent'"
+}
+$installUnity = [bool]$InstallUnityPlugin
+$existingUnity = $null
+if ($null -ne $oldMarker -and $oldMarker.PSObject.Properties.Name -contains 'unityPlugin' -and $null -ne $oldMarker.unityPlugin) {
+    $existingUnity = $oldMarker.unityPlugin
+}
+$unityProjectRoot = $null
+$unityEmbeddedDir = $null
+if ($installUnity) {
+    if ([string]::IsNullOrWhiteSpace($UnityProjectPath)) { throw '-InstallUnityPlugin requires -UnityProjectPath.' }
+    if ($null -eq $pluginArtifact) { throw '-InstallUnityPlugin requires a plugin archive in the release manifest.' }
+    $unityProjectRoot = [System.IO.Path]::GetFullPath($UnityProjectPath)
+    if (-not (Test-Path -LiteralPath $unityProjectRoot -PathType Container)) { throw "Unity project path not found: $unityProjectRoot" }
+    $projectManifestPath = Join-Path $unityProjectRoot 'Packages\manifest.json'
+    if (-not (Test-Path -LiteralPath $projectManifestPath -PathType Leaf)) { throw "Unity project manifest not found: $projectManifestPath" }
+    if (-not (Test-Path -LiteralPath (Join-Path $unityProjectRoot 'ProjectSettings\ProjectVersion.txt') -PathType Leaf)) {
+        throw "Unity project version file not found under: $unityProjectRoot"
+    }
+    if (Test-Path -LiteralPath (Join-Path $unityProjectRoot 'Temp\UnityLockfile')) {
+        throw "Unity project appears open (Temp/UnityLockfile exists): $unityProjectRoot. Close Unity and stop its worker before installing the plugin."
+    }
+    $projectManifest = Get-Content -LiteralPath $projectManifestPath -Raw | ConvertFrom-Json
+    $projectDependencies = $projectManifest.dependencies
+    if ($null -ne $projectDependencies) {
+        $dependencyNames = @($projectDependencies.PSObject.Properties.Name)
+        if ($dependencyNames -contains $pluginName) {
+            throw "Unity project manifest already depends on $pluginName. Remove that dependency before using the embedded-package installer."
+        }
+        if ($dependencyNames -contains 'com.anklebreaker.unity-mcp') {
+            throw "Unity project manifest still references legacy com.anklebreaker.unity-mcp. Migrate/remove it before installing; do not leave duplicate bridge packages."
+        }
+    }
+    $legacyEmbeddedDir = Join-Path (Join-Path $unityProjectRoot 'Packages') 'com.anklebreaker.unity-mcp'
+    if (Test-Path -LiteralPath $legacyEmbeddedDir) {
+        throw "Unity project already contains embedded legacy package com.anklebreaker.unity-mcp. Remove it before installing."
+    }
+    $unityEmbeddedDir = Join-Path (Join-Path $unityProjectRoot 'Packages') $pluginName
+    if ($null -ne $existingUnity) {
+        $recordedProject = [System.IO.Path]::GetFullPath([string]$existingUnity.projectPath)
+        if (-not [string]::Equals($recordedProject, $unityProjectRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+            throw "InstallRoot already manages the embedded Unity plugin for '$recordedProject'. Use that project or uninstall the existing integration first."
+        }
+    } elseif (Test-Path -LiteralPath $unityEmbeddedDir) {
+        throw "Unity project already contains an embedded package at $unityEmbeddedDir that was not installed by this installer. Resolve it manually before installing."
+    }
+} elseif ($null -ne $existingUnity) {
+    throw "InstallRoot manages an embedded Unity plugin. Pass -InstallUnityPlugin -UnityProjectPath <same project> to keep server/plugin versions paired, or uninstall first."
 }
 $versionDir = Join-Path $versionsDir $serverVersion
 if ($oldCurrent -eq $serverVersion -and -not $Force) {
@@ -390,6 +528,26 @@ if ($installVsCode) {
     }
 }
 
+$installedUnity = $false
+if ($installUnity) {
+    try {
+        Install-UnityPluginPackage -ProjectDir $unityProjectRoot -PluginName $pluginName -PluginVersion $pluginVersion -ZipPath $pluginZip
+        $installedUnity = $true
+    } catch {
+        if ($installedVsCode) {
+            try {
+                $rollbackArgs = @()
+                if (-not [string]::IsNullOrWhiteSpace($VsCodeExtensionsDir)) { $rollbackArgs += @('--extensions-dir', $VsCodeExtensionsDir) }
+                if (-not [string]::IsNullOrWhiteSpace($VsCodeUserDataDir)) { $rollbackArgs += @('--user-data-dir', $VsCodeUserDataDir) }
+                Invoke-CodeCli -Executable $codeExecutable -Arguments ($rollbackArgs + @('--uninstall-extension', [string]$vsixIdentity.id)) | Out-Null
+            } catch { }
+        }
+        if (Test-Path -LiteralPath $versionDir) { Remove-Item -LiteralPath $versionDir -Recurse -Force }
+        if (Test-Path -LiteralPath $versionPayloadDir) { Remove-Item -LiteralPath $versionPayloadDir -Recurse -Force }
+        throw
+    }
+}
+
 $marker = if ($null -ne $oldMarker) { $oldMarker } else { [pscustomobject]@{ schemaVersion = 1; product = $markerProduct; versions = @(); current = $null; previous = $null } }
 $versions = @($marker.versions)
 $existing = $versions | Where-Object { $_.version -eq $serverVersion } | Select-Object -First 1
@@ -430,6 +588,17 @@ if ($installedVsCode) {
         installedAtUtc = [DateTime]::UtcNow.ToString('o')
     }) -Force
 }
+if ($installedUnity) {
+    $marker | Add-Member -NotePropertyName 'unityPlugin' -NotePropertyValue ([pscustomobject]@{
+        name = $pluginName
+        version = $pluginVersion
+        projectPath = $unityProjectRoot
+        embeddedPath = $unityEmbeddedDir
+        pluginZip = [string]$pluginArtifact.name
+        zipSha256 = [string]$pluginArtifact.sha256
+        installedAtUtc = [DateTime]::UtcNow.ToString('o')
+    }) -Force
+}
 Write-Marker $marker
 
 New-Item -ItemType Directory -Path $binDir -Force | Out-Null
@@ -455,6 +624,7 @@ Write-Host "  Server:  $(Join-Path $versionDir 'manou.exe')"
 if ($null -ne $pluginArtifact) { Write-Host "  Plugin payload: $(Join-Path $versionPayloadDir ([string]$pluginArtifact.name)) (UPM $pluginVersionText)" }
 if (-not [string]::IsNullOrWhiteSpace($VsCodeVsix)) { Write-Host "  VSIX payload: $(Join-Path $versionPayloadDir ([System.IO.Path]::GetFileName($VsCodeVsix)))" }
 if ($installedVsCode) { Write-Host "  VS Code extension: $($vsixIdentity.id)@$($vsixIdentity.version) installed" }
+if ($installedUnity) { Write-Host "  Unity plugin: $pluginName@$pluginVersion embedded at $unityEmbeddedDir" }
 Write-Host "  Wrapper: $wrapperFile"
 if ($oldCurrent -and $oldCurrent -ne $serverVersion) { Write-Host "  Previous version retained for rollback: $oldCurrent" }
 elseif (-not $oldCurrent) { Write-Host 'No previous version recorded yet.' }
