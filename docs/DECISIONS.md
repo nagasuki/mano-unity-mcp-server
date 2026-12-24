@@ -1068,8 +1068,34 @@ tests or benchmarks. Statuses are explicit.
 - Limits: only the three read-only Hub tools are adapted; mutation adapter
   remains unimplemented/unverified and no EULA flags are auto-accepted.
   Standalone CLI output is vendor JSON, labeled; only Windows 11 x64 tested.
-- The D-049 development package predates this D-050 code change and must be
-  rebuilt again before any final artifact claim. The gate remains blocked.
+- The D-049 development package predates this D-050 code change; it was rebuilt
+  afterward under D-051. The gate remains blocked.
+
+## D-051 — Development package rebuilt after D-050 Hub fallback
+- Status: fresh development package validated on the first run (2026-12-24);
+  gate still **BLOCKED**, `releaseEligible:false`, no release tag.
+- Built from clean server commit `f5f0b9b776e2caf362382112c5bb5b01d90d8d43`
+  (D-050) and plugin commit
+  `feae0b3109cf6e20b074859ef56718d6c45e1c2b`; includes both D-047 interactive
+  player input and D-050 read-only Hub fallback.
+- Validation: packaging smoke **77 assertions**, installer smoke **58**,
+  embedded-Unity-plugin installer smoke **39** on the first attempt. The
+  stale-`Temp/UnityLockfile` flake seen in D-049 did not recur, but remains a
+  documented residual risk until worker shutdown cleanup is investigated.
+- Artifact hashes (this build only):
+  - server zip 17,796,666 B —
+    `9ae84c260fcd4ddc680aab916799661d547dde278f7d2b35e110b1b86e40bc9f`
+  - plugin zip 14,650,209 B —
+    `7fdfadbd9a17712d6e77e4cdcfbf25d99e7b46a50693400d15964d7246bb0b99`
+  - installer 35,678 B —
+    `75724dc04df5c32dc3ce09629ed8a908d4de7edb6450f3b285ae5cd593c62626`
+  - VSIX 10,789 B —
+    `ed007e20995665f29ccebdb0064da2af37cf33d5d8bfbaf352e61fe9acb4478c`
+  - manifest 1,939 B —
+    `26658b1f22fd38137a418a21557d40a11734a774939da7b540e2213034175926`
+- Independent builds still produce different zip/VSIX bytes (VSIX hash changed
+  from the previous 10,789 B build), so packaging is not byte-reproducible.
+  Evidence updated under `docs/evidence/phase-9/`.
 
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local

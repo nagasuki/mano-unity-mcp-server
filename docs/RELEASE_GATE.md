@@ -2,12 +2,11 @@
 
 **Gate status: BLOCKED (not passed).** No stable full-parity release claim is
 made. No final release version/tag has been created. Fresh development packages
-were rebuilt after D-047 at server `17f73cf` / plugin `feae0b3` (D-049) and
-validated: packaging-smoke 77 assertions; installer smoke 58; embedded-Unity-
-plugin installer smoke 39 on a clean-fixture retry after an intermittent
-post-worker-shutdown `Temp/UnityLockfile` caused the installer to refuse the
-first upgrade (correctly; see D-049). Those artifacts predate D-050 (read-only
-Hub fallback) and must be rebuilt. They remain
+were rebuilt after D-050 at server `f5f0b9b` / plugin `feae0b3` (D-051) and
+validated on the first run: packaging-smoke 77 assertions; installer smoke 58;
+embedded-Unity-plugin installer smoke 39. The earlier D-049
+post-worker-shutdown `Temp/UnityLockfile` flake did not recur but remains a
+documented residual risk. These artifacts remain
 `releaseStage:"development-package"` / `releaseEligible:false`, bytes are not
 byte-for-byte reproducible across builds, and no release tag exists.
 
@@ -95,11 +94,10 @@ These remain open even after the matrix is fully accounted for:
   `clearStuck` and recovery are verified in D-046.)
 - **Phase 9 workbench:** interactive windowed-player input is verified (D-047)
   and read-only Hub fallback is verified (D-050). Packaging smoke (77),
-  installer smoke (58) and embedded-plugin installer smoke (39, clean-fixture
-  retry) passed on the post-D-047 development package at server
-  `17f73cf`/plugin `feae0b3` (D-049), which predates D-050. First embedded-plugin
-  run hit a stale `Temp/UnityLockfile` after worker shutdown; installer refusal
-  worked and the flake is recorded, not hidden.
+  installer smoke (58) and embedded-plugin installer smoke (39) passed on the
+  first run for the post-D-050 development package at server
+  `f5f0b9b`/plugin `feae0b3` (D-051). The earlier D-049 stale-`Temp/UnityLockfile`
+  flake did not recur; it remains recorded as a residual risk, not hidden.
 - **Phase 10 benchmark:** full Node mock-bridge/tool-call baseline (current
   Node-vs-Rust evidence is protocol-only), comparable GUI-mode/batch-vs-GUI RAM
   matrix, fuller queue-wait/adapter/GPU/CPU benchmark separation, repeated
@@ -127,9 +125,9 @@ Latest checks: `scripts/check.ps1` — fmt/clippy clean, **89/89 Rust tests**,
 workspace release build (`docs/evidence/phase-10/rust-checks-interactive-input.json`);
 runtime preview smoke 34 assertions refreshed (`docs/evidence/phase-6/runtime-preview-smoke.json`);
 interactive player input smoke 24 assertions (`docs/evidence/phase-6/player-input-smoke.json`).
-Fresh development package D-049 includes the D-047 changes and passed 77/58/39
-packaging/installer assertions; it predates D-050 (read-only Hub fallback) and
-must be rebuilt. It remains non-release-eligible.
+Fresh development package D-051 includes the D-047 interactive-player and
+D-050 read-only Hub fallback changes, passed 77/58/39 packaging/installer
+assertions on the first attempt, and remains non-release-eligible.
 
 Security/dependency evidence: `docs/evidence/phase-10/dependency-audit.json`
 (Rust workspace: 212 dependencies, 0 vulnerabilities, 0 warnings) and

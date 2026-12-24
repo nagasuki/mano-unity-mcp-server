@@ -188,33 +188,31 @@ managed worker plugin 2.42.0 READY/editor-state checks.
 
 ### Current package checkpoint (2026-12-24)
 
-Fresh development packages were rebuilt after D-047 at server commit
-`17f73cf` and plugin commit `feae0b3` (D-049); they predate the D-050 read-only
-Hub fallback code change and must be rebuilt again before final artifacts.
-`scripts/package-release-smoke.ps1
+Fresh development packages were rebuilt after D-050 at server commit
+`f5f0b9b` and plugin commit `feae0b3` (D-051), including both the D-047
+interactive-player input and D-050 read-only Hub fallback. `scripts/package-release-smoke.ps1
 -SkipBuild -IncludeVsCodeExtension` passed **77 assertions** on the package
-built under `.work/package-smoke-r76/dist` (evidence
+built under `.work/package-smoke-r77/dist` (evidence
 `docs/evidence/phase-9/packaging-smoke.json`):
 
 | Artifact | Bytes | SHA-256 |
 |---|---:|---|
-| `mano-unity-mcp-server-0.1.0-win64.zip` | 17,771,657 | `ddd9284a47c0397d7c4d0c2a8489a8d7531e49cdcf5916191c3012dfdaf33388` |
+| `mano-unity-mcp-server-0.1.0-win64.zip` | 17,796,666 | `9ae84c260fcd4ddc680aab916799661d547dde278f7d2b35e110b1b86e40bc9f` |
 | `com.manostudio.unity-mcp-2.42.0.zip` | 14,650,209 | `7fdfadbd9a17712d6e77e4cdcfbf25d99e7b46a50693400d15964d7246bb0b99` |
 | `install-manou.ps1` | 35,678 | `75724dc04df5c32dc3ce09629ed8a908d4de7edb6450f3b285ae5cd593c62626` |
-| `mano-unity-mcp-0.1.0.vsix` | 10,789 | `c79e8643247622ad9f52c2d419916c0a0bc04c3651b1cd2dd19d5e74ce8283a1` |
-| `RELEASE-MANIFEST.json` | 1,939 | `55201be15ff4435eaba8458270db97efa8b4cc4cc5e2eb732906a62b9a9ecd09` |
+| `mano-unity-mcp-0.1.0.vsix` | 10,789 | `ed007e20995665f29ccebdb0064da2af37cf33d5d8bfbaf352e61fe9acb4478c` |
+| `RELEASE-MANIFEST.json` | 1,939 | `26658b1f22fd38137a418a21557d40a11734a774939da7b540e2213034175926` |
 
 Installer smoke passed **58 assertions** and embedded-Unity-plugin installer
-smoke passed **39 assertions on a clean-fixture retry** against the same
-package. The first embedded-plugin run failed at its synthetic upgrade because
-worker shutdown left `Temp/UnityLockfile` in the fixture; the installer correctly
-refused. That flake is recorded in D-049 and must be investigated before a
-scoped release.
+smoke passed **39 assertions on the first attempt** against this package. The
+earlier D-049 stale-`Temp/UnityLockfile` flake did not recur here but remains a
+documented residual worker-shutdown cleanup risk (D-049); installer refusal on
+an open project is intentional safety behavior.
 
 `releaseStage` remains `development-package`, `releaseEligible:false`; no
 release tag or full-parity claim exists. Independent builds produce different
-archive/VSIX bytes (earlier builds of these commits produced different server
-zip hashes and VSIX bytes), so packaging is **not byte-for-byte reproducible**
+archive/VSIX bytes (the VSIX hash changed across previous builds even with the
+same byte size), so packaging is **not byte-for-byte reproducible**
 (zip/VSIX metadata/timestamps or binary build variance). The hashes above
 identify only the validated checkpoint package under `.work`; the package
 smoke, not a stable release, is the evidence.

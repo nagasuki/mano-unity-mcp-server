@@ -2046,8 +2046,18 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   Rust checks: fmt/clippy clean, **91/91 tests** and workspace release build
   (`docs/evidence/phase-10/rust-checks-hub-cli-fallback.json`). Limits:
   read-only only; standalone CLI JSON formatting; no EULA auto-acceptance;
-  Windows 11 x64 / Unity CLI 1.0.1 tested. The D-049 package predates D-050
-  and must be rebuilt before final artifacts.
+  Windows 11 x64 / Unity CLI 1.0.1 tested. The D-049 package predated D-050.
+- Fresh development package after D-050 (D-051): rebuilt from clean server
+  `f5f0b9b` / plugin `feae0b3` under `.work/package-smoke-r77/dist` (development
+  package, `releaseEligible:false`). Packaging smoke **77**, installer smoke
+  **58** and embedded-Unity-plugin installer smoke **39** passed on the first
+  run (the D-049 stale-lockfile flake did not recur). Server zip 17,796,666 B
+  sha256 `9ae84c260fcd4ddc680aab916799661d547dde278f7d2b35e110b1b86e40bc9f`;
+  VSIX 10,789 B sha256
+  `ed007e20995665f29ccebdb0064da2af37cf33d5d8bfbaf352e61fe9acb4478c`;
+  manifest 1,939 B sha256
+  `26658b1f22fd38137a418a21557d40a11734a774939da7b540e2213034175926`; evidence updated under
+  `docs/evidence/phase-9/`. Still not byte-reproducible.
 - Still pending for Phase 10: complete regression/security suite, full Node
   mock-bridge/tool-call baseline, normal GUI matrix, repeated-run
   startup/capture distributions, cold daemon+worker timing, adapter/GPU/CPU
