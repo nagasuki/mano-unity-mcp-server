@@ -912,6 +912,83 @@ tests or benchmarks. Statuses are explicit.
   timeout/multi-run semantics remain unverified. Gate remains BLOCKED
   (304 verified / 58 blocked plus remaining non-matrix gaps).
 
+## D-047 — Interactive windowed-player keyboard input and triggered capture verified
+- Status: implemented and verified (2026-12-24). Matrix entry
+  `mano_preview_runtime` updated; tool count unchanged (91).
+- Implementation:
+  - `crates/mano-transport/src/player_input.rs` validates additive `inputs`
+    scripts (max 64 key/wait steps; keys A-Z, 0-9, Space, Enter, Escape, Tab,
+    Backspace, Shift, Control, Alt, F1-F12, arrows; `press`/`down`/`up` with
+    hold 0-10000ms default 80; `wait` 0-10000ms) and `inputSettleMs` (0-10000,
+    default 150).
+  - On Windows the host waits for helper readiness plus a visible player
+    window, focuses it (AttachThreadInput+SetForegroundWindow, with
+    minimize/restore fallback for foreground-lock denial), sends real keyboard
+    events via `SendInput` after verifying foreground, and writes a trigger
+    file. It aborts before input if the window cannot be focused.
+  - `manifests/mano-tools.json` adds `inputs`/`inputSettleMs` to
+    `mano_preview_runtime`; MCP and `manou player capture` accept the same
+    script (`--interactive --inputs <json>` or `--input-file`). MCP returns an
+    image block with `manoPreview.interactive:true` and the normalized inputs.
+  - Plugin Runtime helper (`Runtime/ManoPlayerCapture.cs`) consumes
+    `-manoCaptureTrigger`/`-manoCaptureReady`, writes the ready file after
+    initial frames, waits for the trigger, then captures and quits. Non-
+    interactive helper behavior is unchanged.
+- Verification: `scripts/headless-player-input-smoke.mjs` **24 assertions
+  passed** on Windows 11 x64 / Unity 6000.6.0f1: baseline (no input) stayed
+  magenta with no marker; CLI and MCP interactive runs produced a green camera
+  background `(0,255,0)` after a real Space keydown, kept the blue uGUI center,
+  wrote SPACE_KEYDOWN markers, and returned interactive metadata with two input
+  steps. Missing-input requests were rejected (CLI exit 2; MCP invalid-input
+  message). Evidence: `docs/evidence/phase-6/player-input-smoke.json`.
+- Rust tests: `player_input` unit tests cover script parsing/limits and
+  extended-key flags. `scripts/check.ps1` passed fmt, clippy (`-D warnings`,
+  all features), **89/89 tests** and workspace release build; evidence
+  `docs/evidence/phase-10/rust-checks-interactive-input.json`.
+- Limits: keyboard + wait script only (no mouse, text entry, continuous manual
+  sessions or multiple captures per launch); only a Space keydown was exercised
+  end-to-end in the runtime smoke (remaining key mappings and extended-key flags
+  are covered by unit tests); requires an unlocked interactive desktop, a
+  focused window and a player rebuilt with the current helper; only Windows
+  11 x64 verified. Project-only interactive Editor Play Mode (no `playerExe`)
+  still returns mode_required/interactive_player because a batch worker has no
+  Game view. This does not remove the GUI-only route blockers.
+
+## D-048 — User scope decisions: optional packages excluded, GUI accepted blocked, Hub located but legacy-CLI incompatible
+- Status: scope decisions applied (2026-12-24); gate remains BLOCKED for
+  in-scope gaps. No matrix status was promoted without evidence.
+- Per user decision (2026-12-24):
+  - **Amplify (23), UMA (16), VFX Graph (2)** = 41 entries are excluded from
+    the current release scope (`scopeExcluded:true` in the matrix). Their
+    status remains blocked/unverified for native success; guards/contracts are
+    not treated as verified features.
+  - **GUI-only/nine visual routes** are user-accepted as blocked (selection
+    focus, scene-view/capture routes, Frame Debugger events/details). They
+    remain blocked in the matrix and outside the headless release claim.
+  - **Interactive windowed-player keyboard input** was requested; implemented
+    and verified in D-047 (24 assertions, CLI+MCP).
+  - **Unity Hub investigation:** Hub 4.0.4 is installed as MSIX
+    (`UnityTechnologies.UnityHub_4.0.4.65535_x64__2vrhnee42bhxm` at
+    `C:\Program Files\WindowsApps\...\app\Unity Hub.exe`; alias `unityhub.exe`).
+    `unityhub.exe --version` returns `Unity Hub 4.0.4 (fafa115)`. The server's
+    legacy Hub tool path (`-- --headless editors --installed` etc.) exits 1:
+    `'editors' is not supported by the native Unity Hub. Use the standalone
+    Unity CLI instead: unity editors`. A standalone Unity CLI v1.0.1 is installed
+    at `C:\Users\YY\AppData\Local\Unity\bin\unity.exe` and lists installed
+    editors (6000.7.0f1, 6000.6.0f1, 6000.5.6f1), but its syntax/output differs
+    from the legacy Hub contract. No adapter was silently substituted; the six
+    Hub tools remain blocked for native upstream-contract verification.
+    Evidence: `docs/evidence/phase-7/unity-hub-location.json`.
+- Matrix now: verified 304, implemented_unverified 0, unverified 0, blocked 58,
+  with **41 blocked excluded optional-package entries** and **17 in-scope
+  blocked** (Hub 6, GUI 9 accepted, unity_select_instance 1, route:_meta/routes
+  1). Gate remains BLOCKED because those in-scope gaps and non-matrix gaps
+  (benchmarks, remaining Phase 8 items, final artifact regression/repackage)
+  persist. `releaseEligible:false`.
+- Current validated development package (server `3f410b0`/plugin `c199d8e`)
+  predates D-047 code changes and must be rebuilt before any final artifact
+  claim.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

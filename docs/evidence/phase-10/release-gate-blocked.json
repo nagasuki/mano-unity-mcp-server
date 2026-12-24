@@ -6,13 +6,15 @@
   "gateStatus": "blocked",
   "releaseEligible": false,
   "fullParityClaim": false,
-  "packageArtifacts": "Fresh development packages rebuilt and validated at server 3f410b0 / plugin c199d8e (packaging smoke 77 assertions; D-044); releaseStage development-package, releaseEligible false, bytes not byte-reproducible across independent builds; no stable release tag/version created",
+  "packageArtifacts": "Fresh development packages validated at server 3f410b0 / plugin c199d8e (packaging/installer smokes 77/58/39; D-044/D-045) predate the D-047 interactive-player input code changes in both repositories and must be rebuilt; releaseStage development-package, releaseEligible false, bytes not byte-reproducible; no stable release tag.",
   "matrix": {
     "total": 362,
     "verified": 304,
     "implementedUnverified": 0,
     "unverified": 0,
-    "blocked": 58
+    "blocked": 58,
+    "blockedOutOfScope": 41,
+    "blockedInScope": 17
   },
   "exposedTools": {
     "total": 91,
@@ -39,49 +41,72 @@
         "docs/evidence/phase-7/gui-mode-required-smoke.json",
         "docs/evidence/phase-7/remaining-core-utilities-smoke.json",
         "docs/DECISIONS.md#D-035"
-      ]
+      ],
+      "userAcceptedBlocked": true
     },
     {
       "family": "Amplify Shader Editor",
       "count": 23,
-      "reason": "Commercial Asset Store package not installed or licensed in this environment; only contracts and package guards exist.",
-      "evidence": ["docs/evidence/phase-7/optional-packages-smoke.json", "manifests/capability-matrix.json"]
+      "reason": "Commercial Asset Store package not installed or licensed in this environment; excluded from the current release scope by user decision D-048. Native success remains unverified (only contracts/package guards exist).",
+      "evidence": [
+        "docs/evidence/phase-7/optional-packages-smoke.json",
+        "manifests/capability-matrix.json"
+      ],
+      "scopeExcluded": true
     },
     {
       "family": "UMA (tools plus route:uma/rename-asset)",
       "count": 16,
-      "reason": "External UMA package/asset setup not installed in any disposable fixture; native success paths unverified.",
-      "evidence": ["docs/evidence/phase-7/optional-packages-smoke.json", "manifests/capability-matrix.json"]
+      "reason": "External UMA package/asset setup not installed; excluded from current release scope by user decision D-048. Native success remains unverified.",
+      "evidence": [
+        "docs/evidence/phase-7/optional-packages-smoke.json",
+        "manifests/capability-matrix.json"
+      ],
+      "scopeExcluded": true
     },
     {
       "family": "VFX Graph",
       "count": 2,
-      "members": ["unity_vfx_list", "unity_vfx_open"],
-      "reason": "com.unity.visualeffectgraph package not installed (vfxGraphInstalled=false); open also requires a GUI editor window.",
-      "evidence": ["docs/evidence/phase-7/optional-packages-smoke.json"]
+      "members": [
+        "unity_vfx_list",
+        "unity_vfx_open"
+      ],
+      "reason": "com.unity.visualeffectgraph package not installed; excluded from current release scope by user decision D-048. Native success remains unverified.",
+      "evidence": [
+        "docs/evidence/phase-7/optional-packages-smoke.json"
+      ],
+      "scopeExcluded": true
     },
     {
       "family": "Unity Hub tools",
       "count": 6,
-      "reason": "Unity Hub executable absent (UNITY_HUB_PATH unset; doctor unityHubPresent=false); only missing-host handling verified.",
-      "evidence": ["docs/evidence/phase-7/remaining-core-utilities-smoke.json"]
+      "reason": "Unity Hub 4.0.4 is installed as MSIX (package UnityTechnologies.UnityHub_4.0.4.65535_x64__2vrhnee42bhxm; app\\Unity Hub.exe; alias unityhub.exe), but its native CLI rejects legacy upstream commands (editors/install-path) and directs to the standalone Unity CLI. Standalone Unity CLI v1.0.1 exists at %LOCALAPPDATA%\\Unity\\bin\\unity.exe with different syntax/output; the current adapter was not silently changed. Hub tools remain blocked for native contract verification.",
+      "evidence": [
+        "docs/evidence/phase-7/remaining-core-utilities-smoke.json",
+        "docs/evidence/phase-7/unity-hub-location.json"
+      ]
     },
     {
       "family": "unity_select_instance",
       "count": 1,
       "reason": "Headless managed workers are selected by supervisor lease via MCP _meta.project, not the interactive instance registry; probe with READY worker returned zero discoverable instances and refused selection.",
-      "evidence": ["docs/evidence/phase-7/instance-selection-headless-probe.json"]
+      "evidence": [
+        "docs/evidence/phase-7/instance-selection-headless-probe.json"
+      ]
     },
     {
       "family": "route:_meta/routes",
       "count": 1,
       "reason": "Internal-tier route with no callable MCP/CLI tool; direct Unity HTTP bridge calls are prohibited. Only dynamic catalog contract evidence exists.",
-      "evidence": ["docs/evidence/phase-2/differential-report.json", "manifests/capability-matrix.json"]
+      "evidence": [
+        "docs/evidence/phase-2/differential-report.json",
+        "manifests/capability-matrix.json"
+      ]
     }
   ],
   "pendingNonMatrixGaps": [
-    "Phase 8: interactive player input/control; Play Mode step/long-running jobs; real multiplayer/MPPM workflows; test retention eviction/expiry and remaining filter types; forced build abort/timeout, additional targets and build caching; package conflict/downgrade/duplicate/offline paths. Test cancellation/clearStuck and recovery are verified (D-046).",
-    "Phase 9: interactive player input/control. Packaging smoke (77), installer smoke (58) and embedded-plugin installer smoke (39) were rerun at server 3f410b0/plugin c199d8e.",
+    "Phase 8: Play Mode step/long-running jobs; real multiplayer/MPPM workflows; test retention eviction/expiry and remaining filter types; forced build abort/timeout, additional targets and build caching; package conflict/downgrade/duplicate/offline paths. Interactive windowed-player keyboard input is verified (D-047); test cancellation/clearStuck and recovery are verified (D-046).",
+    "Phase 9: interactive windowed-player input is verified (D-047). Packaging smoke (77), installer smoke (58) and embedded-plugin installer smoke (39) were rerun at server 3f410b0/plugin c199d8e.",
     "Phase 10: full Node mock-bridge/tool-call baseline; comparable GUI-mode and batch-vs-GUI RAM matrices; fuller queue-wait/adapter/GPU/CPU benchmark separation; repeated startup/capture distributions; project switch/compile/import/build/multiplayer benchmarks; target evaluation.",
     "Regression/security: complete cross-suite regression and plugin/Unity reruns on final artifacts; coverage-guided fuzzing/ASAN/soak; npm dev tooling/Unity package/OS dependency audits; release version/tag and notices only after gate passes."
   ],
@@ -90,7 +115,8 @@
     "docs/evidence/phase-10/bench-node-rust-mcp.json (17 assertions; 91 Rust vs 80 Node tools)",
     "docs/evidence/phase-10/mcp-fuzz-smoke.json (28 assertions)",
     "docs/evidence/phase-10/dependency-audit.json (212 deps, 0 vulnerabilities, 0 warnings)",
-    "docs/evidence/phase-10/rust-checks-additive-tools.json (85/85 tests, fmt/clippy/release)",
+    "docs/evidence/phase-10/rust-checks-additive-tools.json (85/85 tests, fmt/clippy/release, D-039)",
+    "docs/evidence/phase-10/rust-checks-interactive-input.json (89/89 tests, fmt/clippy/release, D-047)",
     "docs/evidence/phase-7/gui-mode-required-smoke.json (12 assertions)",
     "docs/evidence/phase-7/instance-selection-headless-probe.json (8 probes, blocked limitation)",
     "docs/evidence/phase-8/package-operations-smoke.json (16 assertions)",
@@ -99,7 +125,47 @@
     "docs/evidence/phase-9/installer-smoke.json (58 assertions on the fresh package)",
     "docs/evidence/phase-9/installer-unity-plugin-smoke.json (39 assertions on the fresh package)",
     "docs/evidence/phase-8/test-cli-smoke.json (30 assertions)",
-    "docs/evidence/phase-8/test-cancel-smoke.json (10 assertions: active-run refusal, clearStuck, Force-cleared failure, recovery)"
-  ]
+    "docs/evidence/phase-8/test-cancel-smoke.json (10 assertions: active-run refusal, clearStuck, Force-cleared failure, recovery)",
+    "docs/evidence/phase-6/player-input-smoke.json (24 assertions: Space keydown changes baseline magenta to green + marker in CLI and MCP)",
+    "docs/evidence/phase-6/player-input-smoke.json (24 assertions: real Space keydown changes camera from magenta to green and writes a marker in CLI+MCP; invalid-input rejection)",
+    "docs/evidence/phase-7/unity-hub-location.json (Hub 4.0.4 MSIX + standalone Unity CLI v1.0.1 located; legacy CLI incompatibility recorded)"
+  ],
+  "scopeDecisions": {
+    "userDecisionsDate": "2026-12-24",
+    "optionalPackagesExcluded": {
+      "count": 41,
+      "families": [
+        "Amplify 23",
+        "UMA 16",
+        "VFX Graph 2"
+      ],
+      "decision": "D-048",
+      "note": "Excluded from current release scope by user; status remains blocked/unverified for native success, not promoted."
+    },
+    "guiOnlyRoutesBlockedAccepted": {
+      "count": 9,
+      "decision": "D-048",
+      "note": "User confirmed GUI-only routes remain blocked; not part of headless release claim."
+    },
+    "interactivePlayerInput": {
+      "status": "verified",
+      "assertions": 24,
+      "decision": "D-047",
+      "evidence": "docs/evidence/phase-6/player-input-smoke.json"
+    },
+    "unityHubLocated": {
+      "status": "found but legacy CLI unsupported",
+      "hub": "Unity Hub 4.0.4 MSIX (app\\Unity Hub.exe)",
+      "standaloneUnityCli": "1.0.1 at %LOCALAPPDATA%\\Unity\\bin\\unity.exe",
+      "toolsStillBlocked": 6,
+      "evidence": "docs/evidence/phase-7/unity-hub-location.json"
+    }
+  },
+  "inScopeBlockedSummary": {
+    "total": 17,
+    "unityHubLegacyCli": 6,
+    "guiOnlyUserAccepted": 9,
+    "unitySelectInstance": 1,
+    "internalMetaRoutes": 1
+  }
 }
-

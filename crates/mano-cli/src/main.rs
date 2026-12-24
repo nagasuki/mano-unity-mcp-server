@@ -10,7 +10,9 @@ use mano_mcp::{Runtime, ToolResponse, run_stdio};
 use mano_mock_bridge::{MockBridge, MockMode, MockReply};
 use mano_registry::Registry;
 use mano_supervisor::{IpcClient, ProjectCatalog, ensure_daemon, serve_daemon, try_connect};
-use mano_transport::{Config, same_project};
+use mano_transport::{
+    Config, inject_player_input, parse_input_steps, parse_settle_ms, same_project, summarize_steps,
+};
 use rmcp::model::ContentBlock;
 use serde_json::{Map, Value, json};
 
@@ -458,6 +460,18 @@ struct PreviewPlayerCaptureArgs {
     /// Maximum time to wait for the player to exit and write the PNG
     #[arg(long = "timeout-ms", default_value_t = 60000)]
     timeout_ms: u64,
+    /// Enable interactive input-triggered capture (requires inputs or input-file)
+    #[arg(long)]
+    interactive: bool,
+    /// JSON array of key/wait input steps, for example '[{"type":"key","key":"Space"}]'
+    #[arg(long)]
+    inputs: Option<String>,
+    /// Read the inputs JSON array from a file instead of --inputs
+    #[arg(long = "input-file")]
+    input_file: Option<PathBuf>,
+    /// Milliseconds between the final input and the capture trigger
+    #[arg(long = "input-settle-ms", default_value_t = 150)]
+    input_settle_ms: u64,
     /// Print a JSON summary (path, dimensions, launch metadata)
     #[arg(long)]
     json: bool,
@@ -468,7 +482,7 @@ struct PreviewRuntimeArgs {
     /// Project name from the catalog. Requires a managed worker lease.
     #[arg(long)]
     project: String,
-    /// Request interactive player/input control (currently returns an explicit mode handoff)
+    /// Request interactive Editor Play Mode input (GUI-only; returns an explicit mode handoff; use `manou player capture --interactive` for windowed-player input)
     #[arg(long)]
     interactive: bool,
     /// WIDTHxHEIGHT or 720p/1080p/1440p/4k/ultrawide
@@ -2734,6 +2748,38 @@ async fn run_player_capture(args: PreviewPlayerCaptureArgs) -> Result<i32, ManoE
             args.exe.display()
         )));
     }
+    if args.inputs.is_some() && args.input_file.is_some() {
+        return Err(ManoError::InvalidInput(
+            "use either --inputs or --input-file, not both".into(),
+        ));
+    }
+    let input_value: Option<Value> = if let Some(path) = &args.input_file {
+        let text = std::fs::read_to_string(path).map_err(|error| {
+            ManoError::InvalidInput(format!(
+                "could not read input file {}: {error}",
+                path.display()
+            ))
+        })?;
+        Some(serde_json::from_str(&text).map_err(|error| {
+            ManoError::InvalidInput(format!("input file must contain a JSON array: {error}"))
+        })?)
+    } else if let Some(text) = &args.inputs {
+        Some(serde_json::from_str(text).map_err(|error| {
+            ManoError::InvalidInput(format!("--inputs must be a JSON array: {error}"))
+        })?)
+    } else {
+        None
+    };
+    let input_steps = parse_input_steps(input_value.as_ref()).map_err(ManoError::InvalidInput)?;
+    let interactive = args.interactive || !input_steps.is_empty();
+    if args.interactive && input_steps.is_empty() {
+        return Err(ManoError::InvalidInput(
+            "interactive player capture requires at least one step in --inputs or --input-file"
+                .into(),
+        ));
+    }
+    let input_settle_ms =
+        parse_settle_ms(Some(&json!(args.input_settle_ms))).map_err(ManoError::InvalidInput)?;
     let directory = preview_output_directory(args.out.clone())?;
     let stamp = preview_stamp();
     let player_stem = args
@@ -2753,8 +2799,26 @@ async fn run_player_capture(args: PreviewPlayerCaptureArgs) -> Result<i32, ManoE
     ));
     let _ = std::fs::remove_file(&capture_path);
     let _ = std::fs::remove_file(&log_path);
+    let trigger_path = interactive.then(|| {
+        std::env::temp_dir().join(format!(
+            "manou-player-capture-{stamp}-{}-trigger.txt",
+            std::process::id()
+        ))
+    });
+    let ready_path = interactive.then(|| {
+        std::env::temp_dir().join(format!(
+            "manou-player-capture-{stamp}-{}-ready.txt",
+            std::process::id()
+        ))
+    });
+    for path in [&trigger_path, &ready_path].into_iter().flatten() {
+        let _ = std::fs::remove_file(path);
+    }
+    if let Some(path) = &ready_path {
+        let _ = std::fs::remove_file(path);
+    }
 
-    let launch_args = vec![
+    let mut launch_args = vec![
         "-force-d3d11".to_string(),
         "-screen-fullscreen".to_string(),
         "0".to_string(),
@@ -2769,6 +2833,14 @@ async fn run_player_capture(args: PreviewPlayerCaptureArgs) -> Result<i32, ManoE
         "-logFile".to_string(),
         log_path.to_string_lossy().into_owned(),
     ];
+    if let Some(trigger) = &trigger_path {
+        launch_args.push("-manoCaptureTrigger".to_string());
+        launch_args.push(trigger.to_string_lossy().into_owned());
+    }
+    if let Some(ready) = &ready_path {
+        launch_args.push("-manoCaptureReady".to_string());
+        launch_args.push(ready.to_string_lossy().into_owned());
+    }
     let child = tokio::process::Command::new(&args.exe)
         .args(&launch_args)
         .stdin(Stdio::null())
@@ -2783,8 +2855,72 @@ async fn run_player_capture(args: PreviewPlayerCaptureArgs) -> Result<i32, ManoE
             ))
         })?;
     let mut child = child;
-    let wait_result =
-        tokio::time::timeout(Duration::from_millis(args.timeout_ms), child.wait()).await;
+    let deadline = Instant::now() + Duration::from_millis(args.timeout_ms);
+    if interactive {
+        let trigger = trigger_path
+            .clone()
+            .expect("trigger path exists when interactive capture is requested");
+        let ready = ready_path
+            .clone()
+            .expect("ready path exists when interactive capture is requested");
+        let Some(pid) = child.id() else {
+            let _ = child.kill().await;
+            let _ = child.wait().await;
+            let _ = std::fs::remove_file(&log_path);
+            return Err(ManoError::OperationFailed(
+                "the launched player process has no process id for window matching".into(),
+            ));
+        };
+        let steps_owned = input_steps.clone();
+        let window_timeout_ms = args.timeout_ms.min(30_000);
+        let injection = tokio::task::spawn_blocking(move || {
+            inject_player_input(
+                pid,
+                &steps_owned,
+                input_settle_ms,
+                &trigger,
+                &ready,
+                window_timeout_ms,
+            )
+        })
+        .await;
+        let injection_error = match injection {
+            Ok(Ok(())) => None,
+            Ok(Err(message)) => Some(message),
+            Err(error) => Some(format!("input injection task failed: {error}")),
+        };
+        if let Some(message) = injection_error {
+            let _ = child.kill().await;
+            let _ = child.wait().await;
+            let log_text = std::fs::read_to_string(&log_path)
+                .map(|text| tail_chars(&text, 1200))
+                .unwrap_or_default();
+            if let Some(path) = &trigger_path {
+                let _ = std::fs::remove_file(path);
+            }
+            let _ = std::fs::remove_file(&log_path);
+            return Err(ManoError::OperationFailed(format!(
+                "interactive player input failed: {message}. Ensure the player is built with the current Mano runtime capture helper and the desktop session can focus its window. Log tail: {log_text}"
+            )));
+        }
+    }
+    let wait_result = if interactive {
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        if remaining.is_zero() {
+            let _ = child.kill().await;
+            let _ = child.wait().await;
+            if let Some(path) = &trigger_path {
+                let _ = std::fs::remove_file(path);
+            }
+            return Err(ManoError::OperationFailed(format!(
+                "player did not exit within {} ms after interactive input; it was stopped.",
+                args.timeout_ms
+            )));
+        }
+        tokio::time::timeout(remaining, child.wait()).await
+    } else {
+        tokio::time::timeout(Duration::from_millis(args.timeout_ms), child.wait()).await
+    };
     let (status, timed_out) = match wait_result {
         Ok(Ok(status)) => (Some(status), false),
         Ok(Err(error)) => {
@@ -2803,6 +2939,9 @@ async fn run_player_capture(args: PreviewPlayerCaptureArgs) -> Result<i32, ManoE
         .map(|text| tail_chars(&text, 1200))
         .unwrap_or_default();
     if timed_out {
+        if let Some(path) = &trigger_path {
+            let _ = std::fs::remove_file(path);
+        }
         let _ = std::fs::remove_file(&log_path);
         return Err(ManoError::OperationFailed(format!(
             "player did not exit within {} ms; it was stopped. Is it built with the Mano runtime capture helper (com.manostudio.unity-mcp)? Log tail: {}",
@@ -2810,6 +2949,9 @@ async fn run_player_capture(args: PreviewPlayerCaptureArgs) -> Result<i32, ManoE
         )));
     }
     if !capture_path.is_file() {
+        if let Some(path) = &trigger_path {
+            let _ = std::fs::remove_file(path);
+        }
         let _ = std::fs::remove_file(&log_path);
         return Err(ManoError::OperationFailed(format!(
             "player exited ({:?}) but wrote no capture. Rebuild it with the Mano runtime capture helper (com.manostudio.unity-mcp) and retry. Log tail: {}",
@@ -2829,6 +2971,9 @@ async fn run_player_capture(args: PreviewPlayerCaptureArgs) -> Result<i32, ManoE
             capture_path.display()
         )));
     };
+    for path in [&trigger_path, &ready_path].into_iter().flatten() {
+        let _ = std::fs::remove_file(path);
+    }
     let _ = std::fs::remove_file(&log_path);
     let exit_code = status.and_then(|status| status.code());
     if args.json {
@@ -2837,6 +2982,7 @@ async fn run_player_capture(args: PreviewPlayerCaptureArgs) -> Result<i32, ManoE
             serde_json::to_string(&json!({
                 "success": true,
                 "kind": "player-frame-capture",
+                "interactive": interactive,
                 "player": args.exe.file_name().and_then(|name| name.to_str()).unwrap_or("player"),
                 "image": {
                     "path": capture_path.display().to_string(),
@@ -2851,6 +2997,9 @@ async fn run_player_capture(args: PreviewPlayerCaptureArgs) -> Result<i32, ManoE
                     "requestedHeight": args.height,
                     "waitFrames": args.frames,
                     "timeoutMs": args.timeout_ms,
+                    "interactive": interactive,
+                    "inputs": if interactive { summarize_steps(&input_steps) } else { Vec::new() },
+                    "inputSettleMs": if interactive { Some(input_settle_ms) } else { None },
                     "exitCode": exit_code,
                     "timedOut": false,
                 },

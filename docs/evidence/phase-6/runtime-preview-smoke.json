@@ -108,7 +108,7 @@
   "interactiveRejection": {
     "isError": true,
     "code": "mode_required",
-    "text": "{\"success\":false,\"code\":\"mode_required\",\"requiredMode\":\"interactive_player\",\"error\":\"Interactive player/input-driven runtime preview is not implemented in this build. Only managed non-interactive Play Mode capture and helper-built player frame capture are available.\",\"safeAlternative\":\"Omit interactive (or pass false) and use mano_preview_runtime with playerExe for a composed player frame, or omit playerExe for managed Play Mode camera capture. Use an explicit Unity player/editor session for interactive input control; no GUI was launched by this tool.\"}",
+    "text": "{\"success\":false,\"code\":\"mode_required\",\"requiredMode\":\"interactive_player\",\"error\":\"Interactive input for managed Editor Play Mode is not available without an interactive Unity Editor Game view. Use playerExe with interactive:true and an inputs script to drive a helper-built windowed player instead.\",\"safeAlternative\":\"Use mano_preview_runtime with playerExe, interactive:true, and inputs (key/wait steps) for interactive player capture; omit interactive for managed non-interactive Play Mode camera capture. No Unity Editor GUI was launched by this request.\"}",
     "playModeStarted": false
   },
   "preExistingPlayMode": {
@@ -188,8 +188,8 @@
   },
   "sourcePreservation": {
     "scene": "Assets/ManoRuntimePreviewScene.unity",
-    "sha256Before": "a799056390fd006597ba373f47845725c18eb0898ff18d3015eb2a55d80bd350",
-    "sha256After": "a799056390fd006597ba373f47845725c18eb0898ff18d3015eb2a55d80bd350"
+    "sha256Before": "496868fc9103a67680ba0bcc0be2e2b4fb86545449944ab52abf450b66e987c9",
+    "sha256After": "496868fc9103a67680ba0bcc0be2e2b4fb86545449944ab52abf450b66e987c9"
   },
   "steps": [
     {
@@ -231,7 +231,7 @@
     {
       "tool": "mano_preview_runtime",
       "isError": true,
-      "resultBytes": 559,
+      "resultBytes": 563,
       "images": 0
     },
     {
@@ -255,7 +255,13 @@
     {
       "tool": "unity_play_mode",
       "isError": false,
-      "resultBytes": 207,
+      "resultBytes": 56,
+      "images": 0
+    },
+    {
+      "tool": "unity_editor_state",
+      "isError": true,
+      "resultBytes": 154,
       "images": 0
     },
     {
@@ -309,7 +315,7 @@
   ],
   "knownLimitations": [
     "Runtime capture is an offscreen Camera.Render from Play Mode, not a composed Game View or engine-presented frame and not an interactive player capture.",
-    "Interactive player/input driving is not implemented; interactive=true returns mode_required with no Play Mode transition.",
+    "Project-only interactive Editor Play Mode input returns mode_required/interactive_player with no Play Mode transition; interactive windowed-player keyboard input is implemented and verified separately in docs/evidence/phase-6/player-input-smoke.json (D-047).",
     "Runtime preview does not save or modify the active scene; it restores the prior stopped state after a tool-entered Play Mode session."
   ]
 }

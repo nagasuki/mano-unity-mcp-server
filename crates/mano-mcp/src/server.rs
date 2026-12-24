@@ -8,6 +8,9 @@ use base64::Engine as _;
 use mano_contracts::ManoError;
 use mano_registry::{first_sentence, strip_schema_descriptions};
 use mano_supervisor::{IpcClient, ensure_daemon};
+use mano_transport::{
+    PlayerInputStep, inject_player_input, parse_input_steps, parse_settle_ms, summarize_steps,
+};
 use rmcp::model::{
     CallToolRequestParams, CallToolResponse, CallToolResult, ContentBlock, Implementation,
     ListResourcesResult, ListToolsResult, PaginatedRequestParams, ReadResourceRequestParams,
@@ -302,6 +305,7 @@ async fn capture_player_frame(
     height: u16,
     frames: u32,
     timeout_ms: u64,
+    interaction: Option<(&[PlayerInputStep], u64)>,
 ) -> Result<PlayerFrameCapture, (&'static str, String, Option<&'static str>)> {
     if !player_exe.is_file() {
         return Err((
@@ -325,6 +329,21 @@ async fn capture_player_frame(
     ));
     let _ = std::fs::remove_file(&capture_path);
     let _ = std::fs::remove_file(&log_path);
+    let trigger_path = interaction.map(|_| {
+        temp.join(format!(
+            "mano-mcp-player-{stamp}-{}-trigger.txt",
+            std::process::id()
+        ))
+    });
+    let ready_path = interaction.map(|_| {
+        temp.join(format!(
+            "mano-mcp-player-{stamp}-{}-ready.txt",
+            std::process::id()
+        ))
+    });
+    for path in [&trigger_path, &ready_path].into_iter().flatten() {
+        let _ = std::fs::remove_file(path);
+    }
 
     let mut command = tokio::process::Command::new(player_exe);
     command
@@ -345,6 +364,12 @@ async fn capture_player_frame(
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .kill_on_drop(true);
+    if let Some(trigger) = &trigger_path {
+        command.arg("-manoCaptureTrigger").arg(trigger);
+    }
+    if let Some(ready) = &ready_path {
+        command.arg("-manoCaptureReady").arg(ready);
+    }
     let mut child = command.spawn().map_err(|error| {
         (
             "player_capture_failed",
@@ -353,7 +378,82 @@ async fn capture_player_frame(
         )
     })?;
 
-    let wait = tokio::time::timeout(Duration::from_millis(timeout_ms), child.wait()).await;
+    let deadline = Instant::now() + Duration::from_millis(timeout_ms);
+    if let Some((steps, settle_ms)) = interaction {
+        let trigger = trigger_path
+            .clone()
+            .expect("trigger path exists when interaction is requested");
+        let ready = ready_path
+            .clone()
+            .expect("ready path exists when interaction is requested");
+        let Some(pid) = child.id() else {
+            let _ = child.kill().await;
+            let _ = child.wait().await;
+            let _ = std::fs::remove_file(&log_path);
+            return Err((
+                "player_input_failed",
+                "the launched player process has no process id for window matching".into(),
+                Some("Restart the player capture attempt; no input was sent."),
+            ));
+        };
+        let steps_owned = steps.to_vec();
+        let window_timeout_ms = timeout_ms.min(30_000);
+        let injection = tokio::task::spawn_blocking(move || {
+            inject_player_input(
+                pid,
+                &steps_owned,
+                settle_ms,
+                &trigger,
+                &ready,
+                window_timeout_ms,
+            )
+        })
+        .await;
+        let injection_error = match injection {
+            Ok(Ok(())) => None,
+            Ok(Err(message)) => Some(message),
+            Err(error) => Some(format!("input injection task failed: {error}")),
+        };
+        if let Some(message) = injection_error {
+            let _ = child.kill().await;
+            let _ = child.wait().await;
+            let log_text = std::fs::read_to_string(&log_path)
+                .map(|text| player_tail_chars(&text, 800))
+                .unwrap_or_default();
+            if let Some(path) = &trigger_path {
+                let _ = std::fs::remove_file(path);
+            }
+            let _ = std::fs::remove_file(&log_path);
+            return Err((
+                "player_input_failed",
+                format!("interactive player input failed: {message}. Player log tail: {log_text}"),
+                Some(
+                    "Use a player built with the current Mano Unity package runtime helper and run on an unlocked interactive desktop so its window can be focused.",
+                ),
+            ));
+        }
+    }
+
+    let wait = if interaction.is_some() {
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        if remaining.is_zero() {
+            let _ = child.kill().await;
+            let _ = child.wait().await;
+            if let Some(path) = &trigger_path {
+                let _ = std::fs::remove_file(path);
+            }
+            return Err((
+                "player_capture_timeout",
+                format!("player did not exit within {timeout_ms} ms after interactive input."),
+                Some(
+                    "Increase playerTimeoutMs or check that the player uses the current Mano runtime helper.",
+                ),
+            ));
+        }
+        tokio::time::timeout(remaining, child.wait()).await
+    } else {
+        tokio::time::timeout(Duration::from_millis(timeout_ms), child.wait()).await
+    };
     let (status, timed_out) = match wait {
         Ok(Ok(status)) => (Some(status), false),
         Ok(Err(error)) => {
@@ -376,6 +476,10 @@ async fn capture_player_frame(
         .map(|text| player_tail_chars(&text, 800))
         .unwrap_or_default();
     if timed_out {
+        for path in [&trigger_path, &ready_path].into_iter().flatten() {
+            let _ = std::fs::remove_file(path);
+        }
+        let _ = std::fs::remove_file(&log_path);
         return Err((
             "player_capture_timeout",
             format!(
@@ -387,6 +491,10 @@ async fn capture_player_frame(
         ));
     }
     if !capture_path.is_file() {
+        for path in [&trigger_path, &ready_path].into_iter().flatten() {
+            let _ = std::fs::remove_file(path);
+        }
+        let _ = std::fs::remove_file(&log_path);
         return Err((
             "player_capture_failed",
             format!(
@@ -405,12 +513,19 @@ async fn capture_player_frame(
         )
     })?;
     let Some((png_width, png_height)) = png_dimensions(&bytes) else {
+        for path in [&trigger_path, &ready_path].into_iter().flatten() {
+            let _ = std::fs::remove_file(path);
+        }
+        let _ = std::fs::remove_file(&log_path);
         return Err((
             "player_capture_failed",
             "player capture is not a valid PNG".into(),
             Some("Rebuild the player with the Mano Unity package runtime helper and retry."),
         ));
     };
+    if let Some(path) = &trigger_path {
+        let _ = std::fs::remove_file(path);
+    }
     let _ = std::fs::remove_file(&log_path);
     let _ = std::fs::remove_file(&capture_path);
     Ok(PlayerFrameCapture {
@@ -486,19 +601,11 @@ impl ManoMcpServer {
         context: &RequestContext<RoleServer>,
     ) -> Result<CallToolResponse, McpError> {
         let args = arguments.unwrap_or_default();
-        if args
+        let explicit_interactive = args
             .get("interactive")
             .and_then(Value::as_bool)
-            .unwrap_or(false)
-        {
-            return Ok(tool_response_into_mcp(error_value_response(json!({
-                "success": false,
-                "code": "mode_required",
-                "requiredMode": "interactive_player",
-                "error": "Interactive player/input-driven runtime preview is not implemented in this build. Only managed non-interactive Play Mode capture and helper-built player frame capture are available.",
-                "safeAlternative": "Omit interactive (or pass false) and use mano_preview_runtime with playerExe for a composed player frame, or omit playerExe for managed Play Mode camera capture. Use an explicit Unity player/editor session for interactive input control; no GUI was launched by this tool.",
-            }))));
-        }
+            .unwrap_or(false);
+        let input_value = args.get("inputs").cloned();
         let action = args
             .get("action")
             .and_then(Value::as_str)
@@ -559,13 +666,55 @@ impl ManoMcpServer {
                 )));
             }
             let player_path = PathBuf::from(&player_exe);
+            let input_steps = match parse_input_steps(input_value.as_ref()) {
+                Ok(steps) => steps,
+                Err(error) => {
+                    return Ok(tool_response_into_mcp(runtime_error_response(
+                        "invalid_input",
+                        &error,
+                        None,
+                    )));
+                }
+            };
+            let interactive = explicit_interactive || !input_steps.is_empty();
+            if interactive && input_steps.is_empty() {
+                return Ok(tool_response_into_mcp(runtime_error_response(
+                    "invalid_input",
+                    "interactive player capture requires at least one step in inputs (key or wait).",
+                    Some(
+                        "Provide inputs such as [{\"type\":\"key\",\"key\":\"Space\",\"action\":\"press\"}] and retry; no player was launched.",
+                    ),
+                )));
+            }
+            let input_settle_ms = match parse_settle_ms(args.get("inputSettleMs")) {
+                Ok(ms) => ms,
+                Err(error) => {
+                    return Ok(tool_response_into_mcp(runtime_error_response(
+                        "invalid_input",
+                        &error,
+                        None,
+                    )));
+                }
+            };
             let project = args
                 .get("project")
                 .and_then(Value::as_str)
                 .map(str::trim)
                 .filter(|value| !value.is_empty())
                 .map(str::to_owned);
-            match capture_player_frame(&player_path, width, height, frames as u32, timeout_ms).await
+            match capture_player_frame(
+                &player_path,
+                width,
+                height,
+                frames as u32,
+                timeout_ms,
+                if interactive {
+                    Some((input_steps.as_slice(), input_settle_ms))
+                } else {
+                    None
+                },
+            )
+            .await
             {
                 Ok(captured) => {
                     let player_name = player_path
@@ -589,13 +738,15 @@ impl ManoMcpServer {
                             "runtimeFrame": true,
                             "playerFrame": true,
                             "composedGameView": true,
-                            "interactive": false,
+                            "interactive": interactive,
                             "project": project,
                             "player": player_name,
                             "requestedSize": format!("{width}x{height}"),
                             "capturedSize": format!("{}x{}", captured.width, captured.height),
                             "playerFrames": frames,
                             "playerTimeoutMs": timeout_ms,
+                            "inputs": if interactive { summarize_steps(&input_steps) } else { Vec::new() },
+                            "inputSettleMs": if interactive { Some(input_settle_ms) } else { None },
                             "playerExitCode": captured.exit_code,
                             "helper": "mano-runtime-capture",
                             "emitsPngImageBlock": true,
@@ -614,6 +765,19 @@ impl ManoMcpServer {
                     )));
                 }
             }
+        }
+        let inputs_without_player = input_value
+            .as_ref()
+            .and_then(Value::as_array)
+            .is_some_and(|items| !items.is_empty());
+        if explicit_interactive || inputs_without_player {
+            return Ok(tool_response_into_mcp(error_value_response(json!({
+                "success": false,
+                "code": "mode_required",
+                "requiredMode": "interactive_player",
+                "error": "Interactive input for managed Editor Play Mode is not available without an interactive Unity Editor Game view. Use playerExe with interactive:true and an inputs script to drive a helper-built windowed player instead.",
+                "safeAlternative": "Use mano_preview_runtime with playerExe, interactive:true, and inputs (key/wait steps) for interactive player capture; omit interactive for managed non-interactive Play Mode camera capture. No Unity Editor GUI was launched by this request.",
+            }))));
         }
         let Some(project) = args
             .get("project")

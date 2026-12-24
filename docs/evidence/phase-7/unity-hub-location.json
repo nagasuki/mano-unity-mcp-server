@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "component": "unity-hub-location-probe",
+  "status": "blocked",
+  "environment": {
+    "os": "Windows 11 x64",
+    "probeDateUtc": "2026-12-24",
+    "user": "YY"
+  },
+  "findings": {
+    "unityHubInstalled": true,
+    "installationType": "MSIX / Microsoft Store package",
+    "appxPackage": {
+      "name": "UnityTechnologies.UnityHub",
+      "packageFullName": "UnityTechnologies.UnityHub_4.0.4.65535_x64__2vrhnee42bhxm",
+      "version": "4.0.4.65535",
+      "installLocation": "C:\\Program Files\\WindowsApps\\UnityTechnologies.UnityHub_4.0.4.65535_x64__2vrhnee42bhxm"
+    },
+    "hubExecutable": "C:\\Program Files\\WindowsApps\\UnityTechnologies.UnityHub_4.0.4.65535_x64__2vrhnee42bhxm\\app\\Unity Hub.exe",
+    "hubAlias": "C:\\Users\\YY\\AppData\\Local\\Microsoft\\WindowsApps\\unityhub.exe",
+    "hubVersion": "Unity Hub 4.0.4 (fafa115)",
+    "legacyHubCliProbe": {
+      "hubVersionCommand": {
+        "command": "unityhub.exe --version",
+        "exitCode": 0,
+        "output": "Unity Hub 4.0.4 (fafa115)"
+      },
+      "serverToolProbe": {
+        "command": "manou call unity_hub_list_editors --json (UNITY_HUB_PATH=WindowsApps unityhub.exe alias)",
+        "exitCode": 1,
+        "error": "Unity Hub exited with code 1.",
+        "stdout": "'editors' is not supported by the native Unity Hub.\nUse the standalone Unity CLI instead: unity editors\n\nInstall: https://docs.unity3d.com/hub/unity-cli"
+      },
+      "otherLegacyCommands": {
+        "unity_hub_available_releases": "same 'editors' unsupported error",
+        "unity_hub_get_install_path": "'install-path' is not supported by the native Unity Hub; use standalone 'unity install-path'"
+      },
+      "supportsUpstreamHubCliContract": false
+    },
+    "standaloneUnityCli": {
+      "installed": true,
+      "path": "C:\\Users\\YY\\AppData\\Local\\Unity\\bin\\unity.exe",
+      "version": "1.0.1",
+      "commands": ["editors --installed", "editors --releases", "install-path --get", "install-path --set", "install", "install-modules"],
+      "editorsInstalledOutput": [
+        { "version": "6000.7.0f1", "location": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.7.0f1\\Editor\\Unity.exe" },
+        { "version": "6000.6.0f1", "location": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.6.0f1\\Editor\\Unity.exe" },
+        { "version": "6000.5.6f1", "location": "C:\\Program Files\\Unity\\Hub\\Editor\\6000.5.6f1\\Editor\\Unity.exe" }
+      ],
+      "supportsUpstreamHubCliContract": false,
+      "note": "Standalone CLI syntax differs from the legacy Unity Hub CLI contract used by the pinned upstream unity_hub_* adapter (no leading '-- --headless' handshake; different install/install-modules argument names and JSON/TSV output)."
+    },
+    "additionalEditorInstallRootsObserved": [
+      "C:\\Program Files\\Unity\\Hub\\Editor (via standalone unity install-path --get)",
+      "D:\\Unity\\6000.3.29f1\\6000.3.29f1\\Editor\\Unity.exe (Shell AppsFolder entries)"
+    ]
+  },
+  "conclusion": "Unity Hub is installed, but as Hub 4.0.4 MSIX. The pinned upstream unity_hub_* tools expect the legacy Unity Hub CLI ('-- --headless editors --installed', install-path, etc.), which Hub 4.0.4 rejects with a clear native error pointing to the standalone Unity CLI. A standalone Unity CLI v1.0.1 is also installed and can list/install editors, but its invocation syntax/output differ from the legacy Hub contract. The six Hub tools therefore remain blocked for native upstream-contract verification; no fallback behavior was silently substituted.",
+  "recommendedNextAction": "Decide whether to (a) obtain/install a legacy Hub CLI version compatible with the upstream unity_hub_* tools, or (b) approve an additive adapter for the standalone unity CLI v1.x (separate argument mapping, JSON/TSV parsing, explicit mutation semantics), with new tests and without relabeling legacy Hub behavior as verified."
+}

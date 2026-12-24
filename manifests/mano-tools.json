@@ -211,7 +211,7 @@
     {
       "name": "mano_preview_runtime",
       "phase": 6,
-      "purpose": "Enter Play Mode on a managed project worker and capture an offscreen camera frame while playing, or launch an explicit helper-built windowed player via playerExe and capture a composed player frame. Only non-interactive capture is implemented; interactive input driving is not implemented.",
+      "purpose": "Enter Play Mode on a managed project worker and capture an offscreen camera frame while playing, or launch an explicit helper-built windowed player via playerExe and capture a composed player frame. With playerExe, interactive:true and an inputs script (key/wait steps), send real OS keyboard input to the focused window before triggering helper capture; interactive Editor Play Mode input still requires a GUI Game view.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -220,7 +220,29 @@
           },
           "interactive": {
             "type": "boolean",
-            "description": "Interactive player/input mode is not implemented; omit or pass false."
+            "description": "With playerExe, enable interactive input capture and require an inputs script. Without playerExe, interactive Editor Play Mode input is rejected as mode_required; omit or pass false for non-interactive capture."
+          },
+          "inputs": {
+            "type": "array",
+            "maxItems": 64,
+            "description": "Ordered key/wait steps for interactive player capture. Key steps are keyboard input into the focused windowed player; wait steps allow game state to settle. Example: [{\"type\":\"key\",\"key\":\"Space\",\"action\":\"press\",\"holdMs\":80},{\"type\":\"wait\",\"ms\":200}]",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": { "type": "string", "enum": ["key", "wait"] },
+                "key": { "type": "string", "description": "A-Z, 0-9, Space, Enter, Escape, Tab, Backspace, Shift, Control, Alt, F1-F12 or arrow key." },
+                "action": { "type": "string", "enum": ["press", "down", "up"], "default": "press" },
+                "holdMs": { "type": "integer", "minimum": 0, "maximum": 10000, "description": "Key hold for press steps (default 80)." },
+                "ms": { "type": "integer", "minimum": 0, "maximum": 10000, "description": "Wait duration for wait steps." }
+              },
+              "required": ["type"]
+            }
+          },
+          "inputSettleMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "description": "Milliseconds between the final input step and the helper capture trigger (default 150)."
           },
           "action": {
             "type": "string",

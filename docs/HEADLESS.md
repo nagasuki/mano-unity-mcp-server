@@ -144,9 +144,14 @@ manou preview runtime --project MyGame --size 1280x720 --settle-ms 1000 --json
   require a named active scene (use `unity_scene_open` or save the active scene
   first if it is untitled).
 - `manou preview runtime` uses the same Play Mode orchestration and metadata as
-  the MCP tool. `--interactive` is an explicit mode handoff: it exits 4 with a
-  structured `mode_or_package_required` error and does not enter Play Mode; no
-  interactive player/input driving is implemented.
+  the MCP tool. Project-only `--interactive` is an explicit mode handoff: it
+  exits 4 with a structured `mode_required` error and does not enter Play Mode,
+  because a headless Editor worker has no Game view for interactive input.
+  Interactive input for an explicit windowed player is implemented separately
+  through `manou player capture --interactive --inputs ...` (or `--input-file`)
+  and MCP `mano_preview_runtime` with `playerExe`, `interactive:true` and
+  `inputs`; see the player capture section and
+  `docs/evidence/phase-6/player-input-smoke.json`.
 
 ### CLI test runner
 
@@ -414,6 +419,29 @@ manou player capture --exe Build/MyGame.exe --out ./captures --width 1280 --heig
   project lease. Reset/hidden/stale capture files are removed by the helper and
   the CLI. A player without the helper (or an incompatible build) times out and
   is stopped by the CLI; the error includes the player log tail.
+- Interactive capture (`--interactive` with `--inputs` JSON or `--input-file`):
+  the helper is launched with `-manoCaptureTrigger`/`-manoCaptureReady`, signals
+  readiness after initial frames, and waits for the trigger. The host focuses
+  the player window, sends the validated key/wait script as real Windows
+  keyboard events (focus retry uses minimize/restore when SetForegroundWindow is
+  denied), waits `--input-settle-ms` (default 150), then writes the trigger so
+  the helper captures one composed frame and exits. Supported keys: A-Z, 0-9,
+  Space, Enter, Escape, Tab, Backspace, Shift, Control, Alt, F1-F12, arrows;
+  only Space keydown is verified end-to-end (other mappings and extended-key
+  flags have unit tests). Steps are `press`, `down`, `up` (max 64; hold 0-10000
+  ms default 80) and `wait` (0-10000 ms). MCP `mano_preview_runtime` takes the
+  same `inputs` array
+  plus `interactive:true` and `inputSettleMs`. Missing inputs are rejected in
+  both CLI and MCP. Requires an unlocked interactive desktop and a player built
+  with the current runtime helper. No mouse/text/continuous-session control and
+  no multiple captures per launch.
+- Verified on Windows 11 x64, Unity 6000.6.0f1: `scripts/headless-player-input-smoke.mjs`
+  built a responder player where a real Space keydown changed the camera from
+  magenta to green `(0,255,0)` and wrote `SPACE_KEYDOWN`; baseline stayed
+  magenta. Both CLI and MCP paths returned the green composed PNG with
+  interactive metadata, the uGUI center stayed blue, and missing-input requests
+  were rejected. **24 assertions passed**; evidence
+  `docs/evidence/phase-6/player-input-smoke.json`, decision D-047.
 - The same helper-built player can be captured through MCP
   `mano_preview_runtime` with `playerExe` (optionally `playerFrames` and
   `playerTimeoutMs`); it returns a PNG image block and
@@ -441,10 +469,12 @@ manou player capture --exe Build/MyGame.exe --out ./captures --width 1280 --heig
   (embedded matrix summary/blocked entries), `mano_compile` (compile wait +
   diagnostics), `mano_preview_scene` (native offscreen camera PNG),
   `mano_preview_ui` (isolated uGUI prefab/scene and UI Toolkit prefab/scene PNG
-  per requested viewport size) and `mano_preview_runtime` (managed Play Mode
-  offscreen camera capture; interactive player rejected explicitly).
-  `mano_doctor` and `mano_benchmark` remain reserved until their later-phase
-  implementations exist. Worker `drain`, daemon `reload`, `mano_compile`
+  per requested viewport size), `mano_preview_runtime` (managed Play Mode
+  offscreen camera capture, explicit windowed-player composed-frame capture,
+  and interactive windowed-player keyboard input via `playerExe`+`interactive`+`inputs`),
+  `mano_doctor` (native doctor JSON) and `mano_benchmark` (native mock/worker
+  benchmark harness). Project-only interactive Editor Play Mode remains
+  mode_required. Worker `drain`, daemon `reload`, `mano_compile`
   baseline comparison, non-default UI states and non-capture runtime actions
   return explicit not-implemented errors rather than being silently inert.
 - Scene preview covers only native camera capture (`mano_preview_scene`):

@@ -8,6 +8,7 @@ pub mod bridge;
 pub mod config;
 pub mod discovery;
 pub mod hub;
+pub mod player_input;
 
 pub use bridge::{BridgeClient, BridgeError};
 pub use config::Config;
@@ -17,3 +18,7 @@ pub use discovery::{
     read_registry_file, same_project,
 };
 pub use hub::HubClient;
+pub use player_input::{
+    KeyAction, PlayerInputStep, inject_player_input, parse_input_steps, parse_settle_ms,
+    summarize_steps,
+};

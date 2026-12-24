@@ -3,13 +3,42 @@
 **Gate status: BLOCKED (not passed).** No stable full-parity release claim is
 made. No final release version/tag has been created. Fresh development packages
 were rebuilt and validated at server `3f410b0` / plugin `c199d8e`
-(packaging-smoke 77 assertions; D-044), but they remain
+(packaging-smoke 77 assertions; D-044), and installer smoke (58) plus
+embedded-Unity-plugin installer smoke (39) passed against that package
+(D-045). Those artifacts predate the D-047 interactive-player code changes in
+both repositories and must be rebuilt; they remain
 `releaseStage:"development-package"` / `releaseEligible:false` and their bytes
-are not byte-for-byte reproducible across builds. Installer smoke (58
-assertions) and embedded-Unity-plugin installer smoke (39 assertions) were
-rerun against this fresh package and passed (D-045).
+are not byte-for-byte reproducible across builds.
 
 Assessment date: 2026-12-24 (Asia/Bangkok) · Repositories on `mano/development`.
+
+## User scope decisions (2026-12-24)
+
+The user changed the current release scope and requested one new feature:
+
+1. **Optional third-party packages are cut out of the current release scope**
+   for now: Amplify Shader Editor (23 entries), UMA (16, including
+   `route:uma/rename-asset`) and VFX Graph (2). These remain **blocked/
+   unverified for native success** in the matrix; they are not promoted and not
+   counted as satisfied. Forty-one entries are flagged `scopeExcluded`.
+2. **Unity Hub location was requested and investigated.** Hub 4.0.4 is installed
+   as MSIX at `C:\Program Files\WindowsApps\UnityTechnologies.UnityHub_4.0.4.65535_x64__2vrhnee42bhxm`
+   (`app\Unity Hub.exe`; alias `unityhub.exe`), and a standalone Unity CLI
+   v1.0.1 is installed at `C:\Users\YY\AppData\Local\Unity\bin\unity.exe`.
+   Hub 4.0.4's native CLI rejects the legacy upstream commands
+   (`editors`/`install-path`) and points to the standalone CLI; that CLI's
+   syntax/output differs. The six Hub tools remain **blocked** for native
+   upstream-contract verification. Evidence:
+   `docs/evidence/phase-7/unity-hub-location.json`.
+3. **GUI-only routes remain blocked** as confirmed by the user: 9 entries.
+4. **Interactive player input was requested and implemented**: real Windows
+   keyboard input to a helper-built windowed player with triggered composed
+   frame capture is verified from both CLI and MCP (D-047, 24 assertions).
+
+Resulting scope: 41 of the 58 blocked entries are excluded optional packages;
+**17 remain in-scope blocked** (Hub 6, GUI-only 9 accepted-blocked,
+`unity_select_instance` 1, `route:_meta/routes` 1). The gate is still not
+passed because those in-scope gaps and the non-matrix gaps below remain.
 
 ## Matrix reconciliation
 
@@ -21,41 +50,46 @@ Assessment date: 2026-12-24 (Asia/Bangkok) · Repositories on `mano/development`
 | implemented_unverified | 0 |
 | unverified | 0 |
 | blocked | 58 |
+| — blocked, excluded optional packages (out of current scope) | 41 |
+| — blocked, in-scope | 17 |
 
 All 80 pinned upstream MCP tools plus 11 additive Mano tools are exposed
 (91 total; `tools/list` verified). The two former reserved additive tools
 `mano_doctor` and `mano_benchmark` are implemented and verified (D-039); no
-matrix entry remains merely unimplemented/unverified.
+matrix entry remains merely unimplemented/unverified. Out-of-scope optional
+entries are flagged in the matrix, not promoted.
 
 ## Blocking families (58 entries)
 
 | Family | Count | Blocker | Evidence |
 |---|---:|---|---|
 | GUI/visual-only capture and Frame Debugger event routes | 9 | Require an active interactive Unity Editor view/window; headless workers return structured `mode_required` instead of faking artifacts. Includes selection focus (1), scene-view/capture routes (6) and `debugger_events`/`debugger_event_details` (2). | `docs/evidence/phase-7/gui-mode-required-smoke.json`; Phase 5/7 evidence; D-035 |
-| Amplify Shader Editor | 23 | Commercial Asset Store package not installed or licensed in this environment; only contract/package guards exist. | `docs/evidence/phase-7/optional-packages-smoke.json`; matrix |
-| UMA (15 tools + `route:uma/rename-asset`) | 16 | External UMA package/asset setup not installed in any disposable fixture; native success paths untested. | `docs/evidence/phase-7/optional-packages-smoke.json`; matrix |
-| VFX Graph | 2 | `com.unity.visualeffectgraph` is not installed (`vfxGraphInstalled:false`); `unity_vfx_open` also requires a GUI editor window. | `docs/evidence/phase-7/optional-packages-smoke.json`; matrix |
-| Unity Hub tools | 6 | Unity Hub executable is absent (`UNITY_HUB_PATH` unset; doctor `unityHubPresent:false`); only missing-host handling has evidence. | `docs/evidence/phase-7/remaining-core-utilities-smoke.json`; matrix |
+| Amplify Shader Editor | 23 | **Excluded from current scope** by user decision; package absent/unlicensed, native success unverified (contracts/guards only). | `docs/evidence/phase-7/optional-packages-smoke.json`; matrix |
+| UMA (15 tools + `route:uma/rename-asset`) | 16 | **Excluded from current scope** by user decision; external package/asset setup absent, native success unverified. | `docs/evidence/phase-7/optional-packages-smoke.json`; matrix |
+| VFX Graph | 2 | **Excluded from current scope** by user decision; `com.unity.visualeffectgraph` not installed; `unity_vfx_open` also requires a GUI window. | `docs/evidence/phase-7/optional-packages-smoke.json`; matrix |
+| Unity Hub tools | 6 | Hub 4.0.4 is installed (MSIX at `Program Files\WindowsApps\...\app\Unity Hub.exe`; alias `unityhub.exe`), but its CLI rejects the legacy `editors`/`install-path` contract and points to the standalone Unity CLI v1.0.1 at `%LOCALAPPDATA%\Unity\bin\unity.exe` (different syntax/output; not silently substituted). | `docs/evidence/phase-7/unity-hub-location.json`; matrix |
 | `unity_select_instance` | 1 | Headless managed workers are addressed via daemon `_meta.project` leases, not the interactive instance registry: with a READY worker `unity_list_instances` returned 0 instances and selection was refused. | `docs/evidence/phase-7/instance-selection-headless-probe.json` |
 | `route:_meta/routes` | 1 | Internal-tier route with no callable MCP/CLI tool; direct Unity HTTP bridge calls are prohibited. Contract/catalog tests only. | `docs/evidence/phase-2/differential-report.json`; matrix |
 
-Missing licensed/installed packages and host tooling are real blockers, not
-successes. Package guards and differential contract tests do not substitute for
-native success-path verification.
+Missing/excluded packages and host tooling are not successes. Package guards
+and differential contract tests do not substitute for native success-path
+verification. The user excluded the optional-package entries from the current
+scope, so the gate now turns on the 17 in-scope blocked entries plus the
+non-matrix gaps below.
 
 ## Other release-gate gaps (not matrix blockers)
 
 These remain open even after the matrix is fully accounted for:
 
-- **Phase 8 execution:** interactive player input/control; Play Mode
-  step/long-running jobs; real multiplayer/MPPM workflows; test retention
-  eviction/expiry and remaining filter types; forced build abort/timeout,
-  additional build targets, build caching; package
+- **Phase 8 execution:** interactive windowed-player input is now verified
+  (D-047); remaining: Play Mode step/long-running jobs, real multiplayer/MPPM
+  workflows, test retention eviction/expiry and remaining filter types, forced
+  build abort/timeout, additional build targets, build caching, package
   version-conflict/downgrade/duplicate/offline paths. (Test cancellation/
   `clearStuck` and recovery are verified in D-046.)
-- **Phase 9 workbench:** interactive player input/control. Packaging smoke
-  (77), installer smoke (58) and embedded-plugin installer smoke (39) were
-  rerun at server `3f410b0`/plugin `c199d8e` (D-044/D-045).
+- **Phase 9 workbench:** interactive windowed-player input is verified (D-047).
+  Packaging smoke (77), installer smoke (58) and embedded-plugin installer
+  smoke (39) were rerun at server `3f410b0`/plugin `c199d8e` (D-044/D-045).
 - **Phase 10 benchmark:** full Node mock-bridge/tool-call baseline (current
   Node-vs-Rust evidence is protocol-only), comparable GUI-mode/batch-vs-GUI RAM
   matrix, fuller queue-wait/adapter/GPU/CPU benchmark separation, repeated
@@ -70,7 +104,8 @@ These remain open even after the matrix is fully accounted for:
 ## Verified baseline retained
 
 Verified counts include the headless batch worker lifecycle, core/advanced
-authoring and assets, native previews and player capture, URP lighting audit,
+authoring and assets, native previews and player capture (including interactive
+windowed-player keyboard input, D-047), URP lighting audit,
 optional packages present in fixtures (ProBuilder, Shader Graph, Input System,
 MPPM, Memory Profiler), build/test/benchmark CLI paths, Windows build variants
 and a missing-scene failure path, package add/remove and failure paths, queue

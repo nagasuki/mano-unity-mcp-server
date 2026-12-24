@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "phase": 6,
+  "component": "player-input-smoke",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unity": "6000.6.0f1",
+    "playerBuild": "StandaloneWindows64 Release, windowed D3D11",
+    "frontend": "manou player capture --interactive via CLI and MCP mano_preview_runtime",
+    "inputDelivery": "Windows SendInput to the focused player window (real keyboard events)",
+    "helper": "Mano.UnityMcp.Runtime/ManoPlayerCapture.cs with -manoCaptureTrigger"
+  },
+  "assertions": [
+    "temporary input responder script exists before compilation",
+    "input responder attached to the player fixture scene",
+    "input fixture scene saved",
+    "input-responsive player built successfully",
+    "input-responsive player executable exists",
+    "non-interactive capture remains the default",
+    "non-interactive baseline frame has the magenta camera background",
+    "baseline player received no Space input",
+    "input responder Start ran in the baseline player",
+    "interactive CLI capture reports interactive mode",
+    "interactive CLI capture records the normalized key/wait inputs",
+    "interactive CLI frame camera switched to green after Space (got 0,255,0)",
+    "interactive CLI frame retains the blue uGUI overlay",
+    "interactive CLI player received and handled a real Space keydown",
+    "input responder Start ran in the interactive CLI player",
+    "MCP initialize identifies mano-unity",
+    "MCP interactive player capture returns an image/png block",
+    "MCP interactive player metadata reports interactive mode and input steps",
+    "MCP interactive frame camera switched to green after Space (got 0,255,0)",
+    "MCP interactive frame retains the blue uGUI overlay",
+    "MCP interactive player received and handled a real Space keydown",
+    "input responder Start ran in the interactive MCP player",
+    "CLI interactive mode without inputs is rejected",
+    "MCP interactive mode without inputs is rejected"
+  ],
+  "assertionsPassed": 24,
+  "results": {
+    "build": {
+      "result": "Succeeded",
+      "totalErrors": 0,
+      "sizeBytes": 100425875
+    },
+    "baseline": {
+      "interactive": false,
+      "corner": [
+        255,
+        0,
+        255
+      ]
+    },
+    "cli": {
+      "interactive": true,
+      "inputs": [
+        {
+          "type": "key",
+          "key": "SPACE",
+          "action": "press",
+          "holdMs": 80
+        },
+        {
+          "type": "wait",
+          "ms": 250
+        }
+      ],
+      "inputSettleMs": 300,
+      "corner": [
+        0,
+        255,
+        0
+      ],
+      "center": [
+        0,
+        0,
+        255
+      ],
+      "marker": "SPACE_KEYDOWN",
+      "imageBytes": 8005
+    },
+    "mcp": {
+      "interactive": true,
+      "inputs": [
+        {
+          "type": "key",
+          "key": "SPACE",
+          "action": "press",
+          "holdMs": 80
+        },
+        {
+          "type": "wait",
+          "ms": 250
+        }
+      ],
+      "corner": [
+        0,
+        255,
+        0
+      ],
+      "center": [
+        0,
+        0,
+        255
+      ],
+      "marker": "SPACE_KEYDOWN",
+      "mimeType": "image/png"
+    },
+    "invalidInputs": {
+      "cliExit": 2,
+      "mcpRejected": true
+    }
+  },
+  "limitations": [
+    "This is scripted keyboard input (key/wait steps) delivered as real Windows keyboard events to one focused windowed player, followed by one triggered frame capture. Mouse input, text entry, continuous manual sessions and multiple captures per launch are not implemented.",
+    "A player must be rebuilt with the current Mano Unity package runtime helper that understands -manoCaptureTrigger, and the Windows desktop session must allow the player window to be focused. Locked/headless desktops or blocked SetForegroundWindow will fail with a structured error before input is sent.",
+    "Input requires OS focus; test verifies Space keydown by camera color and marker file. The player used a custom runtime responder script built for this smoke; shipped helper only handles capture/trigger, not game-specific input reactions.",
+    "Only Windows 11 x64 and Unity 6000.6.0f1 were tested."
+  ]
+}

@@ -33,7 +33,9 @@
     "unverified": 0,
     "implementedUnverified": 0,
     "verified": 304,
-    "blocked": 58
+    "blocked": 58,
+    "blockedOutOfScope": 41,
+    "blockedInScope": 17
   },
   "entries": [
     {
@@ -102,22 +104,25 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "Blocked for full parity: Unity Hub executable absent; read-only Hub calls fail with a missing-Hub error, and no native Hub install/list/install/mutation flow can be exercised.",
+      "requirements": "Blocked for full parity: Unity Hub was found installed (MSIX 4.0.4) and tested; legacy CLI commands used by this adapter exit 1 as unsupported. Standalone Unity CLI v1.0.1 is also installed but not wired to the upstream Hub tool contract.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_hub_list_editors",
       "nativeTestId": null,
       "status": "blocked",
       "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_list_editors]"
+        "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_list_editors]",
+        "docs/evidence/phase-7/unity-hub-location.json"
       ],
       "knownLimitations": [
-        "Unity Hub is not installed; only absence handling is verified. Editor install/update/read-only flows were not exercised natively.",
-        "Host-level tooling is outside the Unity-worker headless path and remains blocked for full parity."
+        "Hub 4.0.4 native CLI no longer implements the legacy editors/install-path commands expected by the upstream unity_hub_* tools; commands return a clear native error and an instruction to use the standalone Unity CLI.",
+        "Standalone Unity CLI v1.0.1 is installed at %LOCALAPPDATA%\\Unity\\bin\\unity.exe and lists editors, but the current adapter has not been mapped to its different syntax/output; no fallback was silently substituted and no Hub tool success is claimed.",
+        "Host-level tooling is outside the Unity-worker headless path; installer mutation flows were not exercised."
       ],
       "requiredModes": [
-        "host:Unity Hub"
+        "host:Unity Hub 4.0.4 (legacy CLI unsupported)",
+        "host:Unity CLI v1.0.1 (different contract)"
       ],
-      "blockedReason": "Blocked for full parity: Unity Hub is not installed (doctor unityHubPresent=false; remaining-core-utilities smoke recorded missing Hub executable with UNITY_HUB_PATH unset). Hub-backed operations cannot be verified natively.",
+      "blockedReason": "Unity Hub 4.0.4 is installed as MSIX (UnityTechnologies.UnityHub_4.0.4.65535_x64__2vrhnee42bhxm; app\\Unity Hub.exe; alias unityhub.exe), but its native CLI rejects the legacy upstream Hub commands (editors/install-path) and points to the standalone Unity CLI. Standalone Unity CLI 1.0.1 exists at %LOCALAPPDATA%\\Unity\\bin\\unity.exe and can manage editors, but its syntax/output differs from the pinned legacy Hub adapter contract. The six Hub tools therefore remain blocked for native upstream-contract verification.",
       "blockedPhase": 7
     },
     {
@@ -131,22 +136,25 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "Blocked for full parity: Unity Hub executable absent; read-only Hub calls fail with a missing-Hub error, and no native Hub install/list/install/mutation flow can be exercised.",
+      "requirements": "Blocked for full parity: Unity Hub was found installed (MSIX 4.0.4) and tested; legacy CLI commands used by this adapter exit 1 as unsupported. Standalone Unity CLI v1.0.1 is also installed but not wired to the upstream Hub tool contract.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_hub_available_releases",
       "nativeTestId": null,
       "status": "blocked",
       "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_available_releases]"
+        "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_available_releases]",
+        "docs/evidence/phase-7/unity-hub-location.json"
       ],
       "knownLimitations": [
-        "Unity Hub is not installed; only absence handling is verified. Editor install/update/read-only flows were not exercised natively.",
-        "Host-level tooling is outside the Unity-worker headless path and remains blocked for full parity."
+        "Hub 4.0.4 native CLI no longer implements the legacy editors/install-path commands expected by the upstream unity_hub_* tools; commands return a clear native error and an instruction to use the standalone Unity CLI.",
+        "Standalone Unity CLI v1.0.1 is installed at %LOCALAPPDATA%\\Unity\\bin\\unity.exe and lists editors, but the current adapter has not been mapped to its different syntax/output; no fallback was silently substituted and no Hub tool success is claimed.",
+        "Host-level tooling is outside the Unity-worker headless path; installer mutation flows were not exercised."
       ],
       "requiredModes": [
-        "host:Unity Hub"
+        "host:Unity Hub 4.0.4 (legacy CLI unsupported)",
+        "host:Unity CLI v1.0.1 (different contract)"
       ],
-      "blockedReason": "Blocked for full parity: Unity Hub is not installed (doctor unityHubPresent=false; remaining-core-utilities smoke recorded missing Hub executable with UNITY_HUB_PATH unset). Hub-backed operations cannot be verified natively.",
+      "blockedReason": "Unity Hub 4.0.4 is installed as MSIX (UnityTechnologies.UnityHub_4.0.4.65535_x64__2vrhnee42bhxm; app\\Unity Hub.exe; alias unityhub.exe), but its native CLI rejects the legacy upstream Hub commands (editors/install-path) and points to the standalone Unity CLI. Standalone Unity CLI 1.0.1 exists at %LOCALAPPDATA%\\Unity\\bin\\unity.exe and can manage editors, but its syntax/output differs from the pinned legacy Hub adapter contract. The six Hub tools therefore remain blocked for native upstream-contract verification.",
       "blockedPhase": 7
     },
     {
@@ -160,22 +168,25 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "Blocked for full parity: Unity Hub executable absent; read-only Hub calls fail with a missing-Hub error, and no native Hub install/list/install/mutation flow can be exercised.",
+      "requirements": "Blocked for full parity: Unity Hub was found installed (MSIX 4.0.4) and tested; legacy CLI commands used by this adapter exit 1 as unsupported. Standalone Unity CLI v1.0.1 is also installed but not wired to the upstream Hub tool contract.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_hub_install_editor",
       "nativeTestId": null,
       "status": "blocked",
       "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_install_editor]"
+        "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_install_editor]",
+        "docs/evidence/phase-7/unity-hub-location.json"
       ],
       "knownLimitations": [
-        "Unity Hub is not installed; only absence handling is verified. Editor install/update/read-only flows were not exercised natively.",
-        "Host-level tooling is outside the Unity-worker headless path and remains blocked for full parity."
+        "Hub 4.0.4 native CLI no longer implements the legacy editors/install-path commands expected by the upstream unity_hub_* tools; commands return a clear native error and an instruction to use the standalone Unity CLI.",
+        "Standalone Unity CLI v1.0.1 is installed at %LOCALAPPDATA%\\Unity\\bin\\unity.exe and lists editors, but the current adapter has not been mapped to its different syntax/output; no fallback was silently substituted and no Hub tool success is claimed.",
+        "Host-level tooling is outside the Unity-worker headless path; installer mutation flows were not exercised."
       ],
       "requiredModes": [
-        "host:Unity Hub"
+        "host:Unity Hub 4.0.4 (legacy CLI unsupported)",
+        "host:Unity CLI v1.0.1 (different contract)"
       ],
-      "blockedReason": "Blocked for full parity: Unity Hub is not installed (doctor unityHubPresent=false; remaining-core-utilities smoke recorded missing Hub executable with UNITY_HUB_PATH unset). Hub-backed operations cannot be verified natively.",
+      "blockedReason": "Unity Hub 4.0.4 is installed as MSIX (UnityTechnologies.UnityHub_4.0.4.65535_x64__2vrhnee42bhxm; app\\Unity Hub.exe; alias unityhub.exe), but its native CLI rejects the legacy upstream Hub commands (editors/install-path) and points to the standalone Unity CLI. Standalone Unity CLI 1.0.1 exists at %LOCALAPPDATA%\\Unity\\bin\\unity.exe and can manage editors, but its syntax/output differs from the pinned legacy Hub adapter contract. The six Hub tools therefore remain blocked for native upstream-contract verification.",
       "blockedPhase": 7
     },
     {
@@ -189,22 +200,25 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "Blocked for full parity: Unity Hub executable absent; read-only Hub calls fail with a missing-Hub error, and no native Hub install/list/install/mutation flow can be exercised.",
+      "requirements": "Blocked for full parity: Unity Hub was found installed (MSIX 4.0.4) and tested; legacy CLI commands used by this adapter exit 1 as unsupported. Standalone Unity CLI v1.0.1 is also installed but not wired to the upstream Hub tool contract.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_hub_install_modules",
       "nativeTestId": null,
       "status": "blocked",
       "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_install_modules]"
+        "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_install_modules]",
+        "docs/evidence/phase-7/unity-hub-location.json"
       ],
       "knownLimitations": [
-        "Unity Hub is not installed; only absence handling is verified. Editor install/update/read-only flows were not exercised natively.",
-        "Host-level tooling is outside the Unity-worker headless path and remains blocked for full parity."
+        "Hub 4.0.4 native CLI no longer implements the legacy editors/install-path commands expected by the upstream unity_hub_* tools; commands return a clear native error and an instruction to use the standalone Unity CLI.",
+        "Standalone Unity CLI v1.0.1 is installed at %LOCALAPPDATA%\\Unity\\bin\\unity.exe and lists editors, but the current adapter has not been mapped to its different syntax/output; no fallback was silently substituted and no Hub tool success is claimed.",
+        "Host-level tooling is outside the Unity-worker headless path; installer mutation flows were not exercised."
       ],
       "requiredModes": [
-        "host:Unity Hub"
+        "host:Unity Hub 4.0.4 (legacy CLI unsupported)",
+        "host:Unity CLI v1.0.1 (different contract)"
       ],
-      "blockedReason": "Blocked for full parity: Unity Hub is not installed (doctor unityHubPresent=false; remaining-core-utilities smoke recorded missing Hub executable with UNITY_HUB_PATH unset). Hub-backed operations cannot be verified natively.",
+      "blockedReason": "Unity Hub 4.0.4 is installed as MSIX (UnityTechnologies.UnityHub_4.0.4.65535_x64__2vrhnee42bhxm; app\\Unity Hub.exe; alias unityhub.exe), but its native CLI rejects the legacy upstream Hub commands (editors/install-path) and points to the standalone Unity CLI. Standalone Unity CLI 1.0.1 exists at %LOCALAPPDATA%\\Unity\\bin\\unity.exe and can manage editors, but its syntax/output differs from the pinned legacy Hub adapter contract. The six Hub tools therefore remain blocked for native upstream-contract verification.",
       "blockedPhase": 7
     },
     {
@@ -218,22 +232,25 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "Blocked for full parity: Unity Hub executable absent; read-only Hub calls fail with a missing-Hub error, and no native Hub install/list/install/mutation flow can be exercised.",
+      "requirements": "Blocked for full parity: Unity Hub was found installed (MSIX 4.0.4) and tested; legacy CLI commands used by this adapter exit 1 as unsupported. Standalone Unity CLI v1.0.1 is also installed but not wired to the upstream Hub tool contract.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_hub_get_install_path",
       "nativeTestId": null,
       "status": "blocked",
       "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_get_install_path]"
+        "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_get_install_path]",
+        "docs/evidence/phase-7/unity-hub-location.json"
       ],
       "knownLimitations": [
-        "Unity Hub is not installed; only absence handling is verified. Editor install/update/read-only flows were not exercised natively.",
-        "Host-level tooling is outside the Unity-worker headless path and remains blocked for full parity."
+        "Hub 4.0.4 native CLI no longer implements the legacy editors/install-path commands expected by the upstream unity_hub_* tools; commands return a clear native error and an instruction to use the standalone Unity CLI.",
+        "Standalone Unity CLI v1.0.1 is installed at %LOCALAPPDATA%\\Unity\\bin\\unity.exe and lists editors, but the current adapter has not been mapped to its different syntax/output; no fallback was silently substituted and no Hub tool success is claimed.",
+        "Host-level tooling is outside the Unity-worker headless path; installer mutation flows were not exercised."
       ],
       "requiredModes": [
-        "host:Unity Hub"
+        "host:Unity Hub 4.0.4 (legacy CLI unsupported)",
+        "host:Unity CLI v1.0.1 (different contract)"
       ],
-      "blockedReason": "Blocked for full parity: Unity Hub is not installed (doctor unityHubPresent=false; remaining-core-utilities smoke recorded missing Hub executable with UNITY_HUB_PATH unset). Hub-backed operations cannot be verified natively.",
+      "blockedReason": "Unity Hub 4.0.4 is installed as MSIX (UnityTechnologies.UnityHub_4.0.4.65535_x64__2vrhnee42bhxm; app\\Unity Hub.exe; alias unityhub.exe), but its native CLI rejects the legacy upstream Hub commands (editors/install-path) and points to the standalone Unity CLI. Standalone Unity CLI 1.0.1 exists at %LOCALAPPDATA%\\Unity\\bin\\unity.exe and can manage editors, but its syntax/output differs from the pinned legacy Hub adapter contract. The six Hub tools therefore remain blocked for native upstream-contract verification.",
       "blockedPhase": 7
     },
     {
@@ -247,22 +264,25 @@
       "aliases": [],
       "nativeModes": [],
       "graphicsRequirement": "unknown",
-      "requirements": "Blocked for full parity: Unity Hub executable absent; read-only Hub calls fail with a missing-Hub error, and no native Hub install/list/install/mutation flow can be exercised.",
+      "requirements": "Blocked for full parity: Unity Hub was found installed (MSIX 4.0.4) and tested; legacy CLI commands used by this adapter exit 1 as unsupported. Standalone Unity CLI v1.0.1 is also installed but not wired to the upstream Hub tool contract.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_hub_set_install_path",
       "nativeTestId": null,
       "status": "blocked",
       "evidence": [
-        "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_set_install_path]"
+        "docs/evidence/phase-2/differential-report.json#tools[name=unity_hub_set_install_path]",
+        "docs/evidence/phase-7/unity-hub-location.json"
       ],
       "knownLimitations": [
-        "Unity Hub is not installed; only absence handling is verified. Editor install/update/read-only flows were not exercised natively.",
-        "Host-level tooling is outside the Unity-worker headless path and remains blocked for full parity."
+        "Hub 4.0.4 native CLI no longer implements the legacy editors/install-path commands expected by the upstream unity_hub_* tools; commands return a clear native error and an instruction to use the standalone Unity CLI.",
+        "Standalone Unity CLI v1.0.1 is installed at %LOCALAPPDATA%\\Unity\\bin\\unity.exe and lists editors, but the current adapter has not been mapped to its different syntax/output; no fallback was silently substituted and no Hub tool success is claimed.",
+        "Host-level tooling is outside the Unity-worker headless path; installer mutation flows were not exercised."
       ],
       "requiredModes": [
-        "host:Unity Hub"
+        "host:Unity Hub 4.0.4 (legacy CLI unsupported)",
+        "host:Unity CLI v1.0.1 (different contract)"
       ],
-      "blockedReason": "Blocked for full parity: Unity Hub is not installed (doctor unityHubPresent=false; remaining-core-utilities smoke recorded missing Hub executable with UNITY_HUB_PATH unset). Hub-backed operations cannot be verified natively.",
+      "blockedReason": "Unity Hub 4.0.4 is installed as MSIX (UnityTechnologies.UnityHub_4.0.4.65535_x64__2vrhnee42bhxm; app\\Unity Hub.exe; alias unityhub.exe), but its native CLI rejects the legacy upstream Hub commands (editors/install-path) and points to the standalone Unity CLI. Standalone Unity CLI 1.0.1 exists at %LOCALAPPDATA%\\Unity\\bin\\unity.exe and can manage editors, but its syntax/output differs from the pinned legacy Hub adapter contract. The six Hub tools therefore remain blocked for native upstream-contract verification.",
       "blockedPhase": 7
     },
     {
@@ -2020,7 +2040,10 @@
       "blockedPhase": 5,
       "knownLimitations": [
         "GUI-only visual route; not verified in an interactive Unity Editor. Headless scene/prefab/test workflows do not depend on it."
-      ]
+      ],
+      "userAcceptedBlocked": true,
+      "scopeDecision": "user-accepted-blocked-gui-2026-12-24",
+      "scopeDecisionNote": "User confirmed GUI-only routes remain blocked and are not part of the headless release claim."
     },
     {
       "id": "unity_selection_find_by_type",
@@ -2538,7 +2561,10 @@
         "gui"
       ],
       "blockedReason": "Headless visual-route gap: Game View screenshots require an interactive Game View and are written on a later rendered frame. Batch/headless workers now return structured mode_required/gui instead of a scheduled success that writes no file; GUI-mode success is not verified.",
-      "blockedPhase": 7
+      "blockedPhase": 7,
+      "userAcceptedBlocked": true,
+      "scopeDecision": "user-accepted-blocked-gui-2026-12-24",
+      "scopeDecisionNote": "User confirmed GUI-only routes remain blocked and are not part of the headless release claim."
     },
     {
       "id": "unity_screenshot_scene",
@@ -2562,7 +2588,10 @@
         "gui"
       ],
       "blockedReason": "Headless visual-route gap: Scene View screenshots require an interactive Unity Editor window with an active SceneView. Batch/headless workers return structured mode_required/gui with a safe alternative; GUI-mode success is not verified and is not required for headless workflows.",
-      "blockedPhase": 7
+      "blockedPhase": 7,
+      "userAcceptedBlocked": true,
+      "scopeDecision": "user-accepted-blocked-gui-2026-12-24",
+      "scopeDecisionNote": "User confirmed GUI-only routes remain blocked and are not part of the headless release claim."
     },
     {
       "id": "unity_screenshot_editor_window",
@@ -2586,7 +2615,10 @@
         "gui"
       ],
       "blockedReason": "Headless visual-route gap: EditorWindow screenshots require an interactive Unity Editor window. Batch/headless workers with no matching window return structured mode_required/gui with a safe alternative; GUI-mode success is not verified and is not required for headless workflows.",
-      "blockedPhase": 7
+      "blockedPhase": 7,
+      "userAcceptedBlocked": true,
+      "scopeDecision": "user-accepted-blocked-gui-2026-12-24",
+      "scopeDecisionNote": "User confirmed GUI-only routes remain blocked and are not part of the headless release claim."
     },
     {
       "id": "unity_graphics_scene_capture",
@@ -2610,7 +2642,10 @@
         "gui"
       ],
       "blockedReason": "Headless visual-route gap: Scene View capture requires an interactive Unity Editor window with an active SceneView. Batch/headless workers return structured mode_required/gui with the offscreen unity_graphics_game_capture alternative; GUI-mode success is not verified.",
-      "blockedPhase": 7
+      "blockedPhase": 7,
+      "userAcceptedBlocked": true,
+      "scopeDecision": "user-accepted-blocked-gui-2026-12-24",
+      "scopeDecisionNote": "User confirmed GUI-only routes remain blocked and are not part of the headless release claim."
     },
     {
       "id": "unity_graphics_game_capture",
@@ -6135,7 +6170,10 @@
         "gui"
       ],
       "blockedReason": "Headless visual-route gap: Frame Debugger events and per-event details require an interactive Unity Editor with a rendered Game/Scene view. Batch/headless workers return structured mode_required/gui with a safe alternative when no frame events exist; GUI-mode success is unverified and is not required by the headless workflow.",
-      "blockedPhase": 8
+      "blockedPhase": 8,
+      "userAcceptedBlocked": true,
+      "scopeDecision": "user-accepted-blocked-gui-2026-12-24",
+      "scopeDecisionNote": "User confirmed GUI-only routes remain blocked and are not part of the headless release claim."
     },
     {
       "id": "unity_debugger_event_details",
@@ -6159,7 +6197,10 @@
         "gui"
       ],
       "blockedReason": "Headless visual-route gap: Frame Debugger events and per-event details require an interactive Unity Editor with a rendered Game/Scene view. Batch/headless workers return structured mode_required/gui with a safe alternative when no frame events exist; GUI-mode success is unverified and is not required by the headless workflow.",
-      "blockedPhase": 8
+      "blockedPhase": 8,
+      "userAcceptedBlocked": true,
+      "scopeDecision": "user-accepted-blocked-gui-2026-12-24",
+      "scopeDecisionNote": "User confirmed GUI-only routes remain blocked and are not part of the headless release claim."
     },
     {
       "id": "unity_memory_status",
@@ -6531,7 +6572,10 @@
       "knownLimitations": [
         "VFX Graph package is absent; unity_vfx_list/unity_vfx_open were not executed natively (open also requires a GUI editor window).",
         "Contract/package-absence evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_vfx_open",
@@ -6566,7 +6610,10 @@
       "knownLimitations": [
         "VFX Graph package is absent; unity_vfx_list/unity_vfx_open were not executed natively (open also requires a GUI editor window).",
         "Contract/package-absence evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_shadergraph_get_nodes",
@@ -6795,7 +6842,10 @@
       "knownLimitations": [
         "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_amplify_list",
@@ -6824,7 +6874,10 @@
       "knownLimitations": [
         "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_amplify_info",
@@ -6853,7 +6906,10 @@
       "knownLimitations": [
         "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_amplify_open",
@@ -6882,7 +6938,10 @@
       "knownLimitations": [
         "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_amplify_list_functions",
@@ -6911,7 +6970,10 @@
       "knownLimitations": [
         "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_amplify_get_node_types",
@@ -6940,7 +7002,10 @@
       "knownLimitations": [
         "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_amplify_get_nodes",
@@ -6969,7 +7034,10 @@
       "knownLimitations": [
         "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_amplify_get_connections",
@@ -6998,7 +7066,10 @@
       "knownLimitations": [
         "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_amplify_create_shader",
@@ -7027,7 +7098,10 @@
       "knownLimitations": [
         "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_amplify_add_node",
@@ -7056,7 +7130,10 @@
       "knownLimitations": [
         "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_amplify_remove_node",
@@ -7085,7 +7162,10 @@
       "knownLimitations": [
         "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_amplify_connect",
@@ -7114,7 +7194,10 @@
       "knownLimitations": [
         "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_amplify_disconnect",
@@ -7143,7 +7226,10 @@
       "knownLimitations": [
         "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_amplify_node_info",
@@ -7172,7 +7258,10 @@
       "knownLimitations": [
         "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_amplify_set_node_property",
@@ -7201,7 +7290,10 @@
       "knownLimitations": [
         "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_amplify_move_node",
@@ -7230,7 +7322,10 @@
       "knownLimitations": [
         "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_amplify_save",
@@ -7259,7 +7354,10 @@
       "knownLimitations": [
         "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_amplify_close",
@@ -7288,7 +7386,10 @@
       "knownLimitations": [
         "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_amplify_create_from_template",
@@ -7317,7 +7418,10 @@
       "knownLimitations": [
         "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_amplify_focus_node",
@@ -7346,7 +7450,10 @@
       "knownLimitations": [
         "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_amplify_master_node_info",
@@ -7375,7 +7482,10 @@
       "knownLimitations": [
         "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_amplify_disconnect_all",
@@ -7404,7 +7514,10 @@
       "knownLimitations": [
         "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_amplify_duplicate_node",
@@ -7433,7 +7546,10 @@
       "knownLimitations": [
         "Amplify Shader Editor (paid Asset Store package) is not installed or licensed here; no native Amplify node/shader operations were executed.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_search_by_shader",
@@ -7947,7 +8063,10 @@
         "gui"
       ],
       "blockedReason": "Headless visual-route gap: Scene View info requires an interactive Unity Editor window with an active SceneView. Batch/headless workers return structured mode_required/gui with a safe alternative; GUI-mode success is not verified and is not required for headless scene/prefab/test workflows.",
-      "blockedPhase": 7
+      "blockedPhase": 7,
+      "userAcceptedBlocked": true,
+      "scopeDecision": "user-accepted-blocked-gui-2026-12-24",
+      "scopeDecisionNote": "User confirmed GUI-only routes remain blocked and are not part of the headless release claim."
     },
     {
       "id": "unity_sceneview_set_camera",
@@ -7971,7 +8090,10 @@
         "gui"
       ],
       "blockedReason": "Headless visual-route gap: Scene View camera control requires an interactive Unity Editor window with an active SceneView. Batch/headless workers return structured mode_required/gui with a safe alternative; GUI-mode success is not verified and is not required for headless scene/prefab/test workflows.",
-      "blockedPhase": 7
+      "blockedPhase": 7,
+      "userAcceptedBlocked": true,
+      "scopeDecision": "user-accepted-blocked-gui-2026-12-24",
+      "scopeDecisionNote": "User confirmed GUI-only routes remain blocked and are not part of the headless release claim."
     },
     {
       "id": "unity_graphics_asset_preview",
@@ -10648,7 +10770,10 @@
       "knownLimitations": [
         "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_uma_create_slot",
@@ -10677,7 +10802,10 @@
       "knownLimitations": [
         "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_uma_create_overlay",
@@ -10706,7 +10834,10 @@
       "knownLimitations": [
         "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_uma_create_wardrobe_recipe",
@@ -10735,7 +10866,10 @@
       "knownLimitations": [
         "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_uma_register_assets",
@@ -10764,7 +10898,10 @@
       "knownLimitations": [
         "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_uma_list_global_library",
@@ -10793,7 +10930,10 @@
       "knownLimitations": [
         "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_uma_list_wardrobe_slots",
@@ -10822,7 +10962,10 @@
       "knownLimitations": [
         "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_uma_list_uma_materials",
@@ -10851,7 +10994,10 @@
       "knownLimitations": [
         "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_uma_get_project_config",
@@ -10880,7 +11026,10 @@
       "knownLimitations": [
         "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_uma_verify_recipe",
@@ -10909,7 +11058,10 @@
       "knownLimitations": [
         "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_uma_rebuild_global_library",
@@ -10938,7 +11090,10 @@
       "knownLimitations": [
         "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_uma_create_wardrobe_from_fbx",
@@ -10967,7 +11122,10 @@
       "knownLimitations": [
         "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_uma_wardrobe_equip",
@@ -10996,7 +11154,10 @@
       "knownLimitations": [
         "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_uma_edit_race",
@@ -11025,7 +11186,10 @@
       "knownLimitations": [
         "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_uma_create_race",
@@ -11054,7 +11218,10 @@
       "knownLimitations": [
         "UMA package/asset integration was not installed or exercised; no native UMA operations ran.",
         "Contract/package-guard evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "unity_probuilder_create_shape",
@@ -11466,7 +11633,10 @@
       "knownLimitations": [
         "UMA package is not installed; native success path was not executed.",
         "Contract/dynamic route evidence does not substitute for native success-path verification."
-      ]
+      ],
+      "scopeExcluded": true,
+      "scopeExclusionReason": "Optional third-party package (Amplify/UMA/VFX) excluded from the current release scope by user decision 2026-12-24; native success path remains unverified/blocked.",
+      "scopeDecision": "user-excluded-optional-packages-2026-12-24"
     },
     {
       "id": "mano_project",
@@ -11733,13 +11903,14 @@
       "nativeModes": [
         "batch-gpu",
         "explicit windowed player (D3D11)",
+        "interactive windowed player (Windows keyboard input)",
         "MCP stdio"
       ],
       "graphicsRequirement": "covered by the cited native and MCP evidence",
-      "requirements": "Verified via MCP stdio on a batch-gpu worker: default editor Play Mode offscreen camera capture restores prior Play Mode, and playerExe mode launches an explicit windowed D3D11 player and returns a composed-frame PNG with labeled metadata; interactive requests return a structured mode handoff. Interactive input driving and long-running Play Mode control remain unverified.",
+      "requirements": "Verified via MCP stdio and CLI: default editor Play Mode offscreen camera capture restores prior Play mode; playerExe mode launches an explicit windowed D3D11 player and returns a composed-frame PNG with labels. New interactive playerExe mode accepts a validated key/wait inputs script, sends real Windows keyboard events to the focused window after runtime-helper readiness, triggers the helper capture, and returns PNG/metadata: in headless-player-input-smoke a Space press changed the camera background from magenta to green (0,255,0) and wrote SPACE_KEYDOWN in both CLI and MCP paths; missing inputs were rejected. Project-only interactive Editor Play Mode still returns mode_required (no Game view GUI).",
       "expectedContract": "Implemented and verified in its declared phase",
       "contractTestId": "mcp:tools-list:additive-mano",
-      "nativeTestId": "mcp:phase8:player-capture-helper-smoke:mano_preview_runtime",
+      "nativeTestId": "native:phase6:player-input-smoke:mano_preview_runtime",
       "status": "verified",
       "evidence": [
         "docs/evidence/phase-6/runtime-preview-smoke.json",
@@ -11752,10 +11923,17 @@
         "scripts/headless-player-capture-smoke.mjs",
         "mano-unity-mcp-plugin/Runtime/ManoPlayerCapture.cs",
         "crates/mano-mcp/src/server.rs",
-        "manifests/mano-tools.json"
+        "manifests/mano-tools.json",
+        "docs/evidence/phase-6/player-input-smoke.json",
+        "scripts/headless-player-input-smoke.mjs",
+        "crates/mano-transport/src/player_input.rs"
       ],
       "knownLimitations": [
-        "Editor offscreen frame and explicit-player composed frame were verified; interactive input and long-running control were not."
+        "Editor offscreen frame and explicit-player composed frame were verified; interactive windowed-player keyboard input was verified with a Space-triggered responder (CLI + MCP, 24 assertions).",
+        "Interactive input is scripted key/wait steps (A-Z, 0-9, Space, Enter, Escape, Tab, Backspace, Shift, Control, Alt, F1-F12, arrows) delivered to one focused window; mouse input, text entry, continuous manual sessions and multiple captures per launch are not implemented.",
+        "Requires the current runtime helper (-manoCaptureTrigger/-manoCaptureReady) and an unlocked interactive desktop that can focus the player window; locked desktops fail with a structured error before input.",
+        "Project-only interactive Editor Play Mode (no playerExe) remains mode_required because there is no GUI Game view in a batch worker.",
+        "Only a Space keydown was exercised end-to-end in the runtime smoke; other key mappings and extended-key flags are covered by unit tests, not native player verification."
       ],
       "cliRuntimePreview": true,
       "platformRequirement": "Windows 11 x64 verified; other platforms unverified"

@@ -558,7 +558,7 @@ return new { success = true, camera = cameraObject.name, ticker = tickerType.Ful
     steps,
     knownLimitations: [
       "Runtime capture is an offscreen Camera.Render from Play Mode, not a composed Game View or engine-presented frame and not an interactive player capture.",
-      "Interactive player/input driving is not implemented; interactive=true returns mode_required with no Play Mode transition.",
+      "Project-only interactive Editor Play Mode input returns mode_required/interactive_player with no Play Mode transition; interactive windowed-player keyboard input is implemented and verified separately in docs/evidence/phase-6/player-input-smoke.json (D-047).",
       "Runtime preview does not save or modify the active scene; it restores the prior stopped state after a tool-entered Play Mode session.",
     ],
   };

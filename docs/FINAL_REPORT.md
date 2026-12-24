@@ -6,6 +6,25 @@ No stable full-parity release claim or release version/tag is made.
 Report date: 2026-12-24 (Asia/Bangkok). This is a current-state report, not a
 claim that every requirement in `Mano_Unity_MCP_Master_Prompt.md` is met.
 
+> **Update after user decisions (2026-12-24, D-047/D-048):**
+> - Optional **Amplify (23), UMA (16) and VFX Graph (2)** = 41 entries are
+>   excluded from the current release scope by the user; status stays
+>   blocked/unverified for native success, and they are not promoted.
+> - **GUI-only routes (9)** are user-accepted as blocked.
+> - **Interactive windowed-player keyboard input** is now implemented and
+>   verified (D-047, 24 assertions CLI+MCP).
+> - **Unity Hub was found and tested:** Hub 4.0.4 is installed as MSIX at
+>   `C:\Program Files\WindowsApps\UnityTechnologies.UnityHub_4.0.4.65535_x64__2vrhnee42bhxm\app\Unity Hub.exe`
+>   (alias `unityhub.exe`); its native CLI rejects the legacy
+>   `editors`/`install-path` contract and points to the standalone Unity CLI
+>   v1.0.1 installed at `C:\Users\YY\AppData\Local\Unity\bin\unity.exe` (different
+>   syntax/output). Hub tools remain blocked; evidence
+>   `docs/evidence/phase-7/unity-hub-location.json`.
+> - Matrix: **41 blocked optional entries out-of-scope + 17 in-scope blocked**
+>   (Hub 6, GUI 9 accepted, instance selection 1, internal route 1). Gate is
+>   still **BLOCKED**; release eligibility false. Where this update differs from
+>   older paragraphs below, this update and `docs/RELEASE_GATE.md` govern.
+
 ## 1. Repositories and pinned baselines
 
 | Repository | Local branch / HEAD | Upstream baseline | Local state |
@@ -26,20 +45,22 @@ See `docs/RELEASE_GATE.md` and
 
 - `gateStatus: blocked`, `releaseEligible: false`, `fullParityClaim: false`.
 - Matrix: **362 entries — verified 304, implemented_unverified 0, unverified 0,
-  blocked 58**.
+  blocked 58** — with 41 blocked optional-package entries excluded from the
+  current scope by user decision and 17 remaining in-scope blocked (Hub 6, GUI 9
+  accepted, instance selection 1, internal `_meta/routes` 1).
 - MCP surface: **91 tools = 80 pinned upstream tools + 11 additive Mano tools**.
-- No stable package version/tag exists. Development packages are validated at
-  server `3f410b0` / plugin `c199d8e`; later commits are documentation/scripts/
-  evidence only.
+- No stable package version/tag exists. Development packages were validated at
+  server `3f410b0` / plugin `c199d8e`; they predate the D-047 interactive-player
+  code changes in both repositories and must be rebuilt/revalidated.
 
 ## 3. Blocking conditions (58 matrix entries)
 
 | Family | Count | Condition | Evidence |
 |---|---:|---|---|
-| Amplify Shader Editor | 23 | Commercial Asset Store package absent and unlicensed; guards/contracts only | `docs/evidence/phase-7/optional-packages-smoke.json` |
-| UMA (15 tools + `route:uma/rename-asset`) | 16 | External UMA package/asset setup absent | `docs/evidence/phase-7/optional-packages-smoke.json` |
-| Unity Hub | 6 | Hub executable absent; `UNITY_HUB_PATH` unset; doctor `unityHubPresent:false` | `docs/evidence/phase-7/remaining-core-utilities-smoke.json` |
-| VFX Graph | 2 | `com.unity.visualeffectgraph` not installed; `unity_vfx_open` also needs GUI | `docs/evidence/phase-7/optional-packages-smoke.json` |
+| Amplify Shader Editor | 23 | **Excluded from current scope** (user, D-048); package absent/unlicensed, native success unverified | `docs/evidence/phase-7/optional-packages-smoke.json` |
+| UMA (15 tools + `route:uma/rename-asset`) | 16 | **Excluded from current scope** (user, D-048); external package/asset setup absent | `docs/evidence/phase-7/optional-packages-smoke.json` |
+| Unity Hub | 6 | Hub 4.0.4 installed as MSIX (`app\Unity Hub.exe`; alias `unityhub.exe`) but its native CLI rejects legacy `editors`/`install-path`; standalone Unity CLI v1.0.1 at `%LOCALAPPDATA%\Unity\bin\unity.exe` has a different contract and was not silently substituted | `docs/evidence/phase-7/unity-hub-location.json` |
+| VFX Graph | 2 | **Excluded from current scope** (user, D-048); `com.unity.visualeffectgraph` not installed; `unity_vfx_open` also needs GUI | `docs/evidence/phase-7/optional-packages-smoke.json` |
 | GUI/visual-only routes | 9 | Require interactive Editor views; headless returns structured `mode_required` for six capture routes, `unity_selection_focus_scene_view`, `unity_debugger_events` and `unity_debugger_event_details` | `docs/evidence/phase-7/gui-mode-required-smoke.json`, Phase 5 evidence |
 | `unity_select_instance` | 1 | Managed workers are not in the interactive instance registry (READY worker: list totalCount 0; selection refused) | `docs/evidence/phase-7/instance-selection-headless-probe.json` |
 | `route:_meta/routes` | 1 | Internal route not exposed as a callable tool; direct bridge calls prohibited | matrix / dynamic catalog differential evidence |
@@ -57,6 +78,10 @@ contract tests are not counted as native success.
   scene/prefab/asset/UI animation/Undo/EditMode/PlayMode tests, 349/349
   differential contract matches against the pinned Node oracle.
 - Native previews (scene/UI/runtime), windowed-player composed-frame capture,
+  **interactive windowed-player keyboard input** (CLI and MCP `inputs` scripts
+  delivered as real Windows key events after helper readiness/focus; 24-assertion
+  smoke: Space changes the camera magenta→green and writes a marker, baseline
+  stays magenta; missing inputs rejected; D-047),
   build CLI (Release, Development, Debug managed-code variants, missing-scene
   failure), test CLI (list/run/job/pagination), package operations (success
   and failure paths), queue ticket status.
@@ -75,7 +100,9 @@ contract tests are not counted as native success.
 
 | Report | Assertions / result | Evidence |
 |---|---:|---|
-| Rust checks (`scripts/check.ps1`) | fmt/clippy clean, **85/85 tests**, release build | `docs/evidence/phase-10/rust-checks-additive-tools.json` |
+| Rust checks (`scripts/check.ps1`, D-047) | fmt/clippy clean, **89/89 tests**, workspace release build | `docs/evidence/phase-10/rust-checks-interactive-input.json` |
+| Player-input smoke (CLI + MCP) | **24** (real Space keydown → green camera + marker; baseline magenta; invalid inputs rejected) | `docs/evidence/phase-6/player-input-smoke.json` |
+| Unity Hub location probe | Hub 4.0.4 MSIX + standalone Unity CLI v1.0.1 found; legacy CLI unsupported | `docs/evidence/phase-7/unity-hub-location.json` |
 | Differential oracle contract | 349/349 matched | `docs/evidence/phase-2/differential-report.json` |
 | Headless MCP stdio smoke | **63** | `docs/evidence/headless/mcp-project-routing-smoke.json` |
 | MCP additive tools (91-tool surface) | **25** | `docs/evidence/phase-10/mcp-additive-tools-smoke.json` |
@@ -89,9 +116,9 @@ contract tests are not counted as native success.
 | Test CLI (list/run/job/pagination) | **30** | `docs/evidence/phase-8/test-cli-smoke.json` |
 | Test cancellation / clearStuck / recovery | **10** | `docs/evidence/phase-8/test-cancel-smoke.json` |
 | Build CLI (variants + failure path) | **33** | `docs/evidence/phase-9/build-cli-smoke.json` |
-| Packaging smoke (fresh package) | **77** | `docs/evidence/phase-9/packaging-smoke.json` |
-| Server installer smoke (fresh package) | **58** | `docs/evidence/phase-9/installer-smoke.json` |
-| Embedded-plugin installer smoke (fresh package) | **39** | `docs/evidence/phase-9/installer-unity-plugin-smoke.json` |
+| Packaging smoke (package predates D-047; needs rebuild) | **77** | `docs/evidence/phase-9/packaging-smoke.json` |
+| Server installer smoke (package predates D-047) | **58** | `docs/evidence/phase-9/installer-smoke.json` |
+| Embedded-plugin installer smoke (package predates D-047) | **39** | `docs/evidence/phase-9/installer-unity-plugin-smoke.json` |
 | Live VS Code extension host | **10** | `docs/evidence/phase-9/vscode-extension-host-smoke.json` |
 | VS Code VSIX install/list/uninstall | **21** | `docs/evidence/phase-9/vscode-vsix-smoke.json` |
 | Player composed-frame capture | **10** | `docs/evidence/phase-6/player-frame-smoke.json` |
@@ -136,9 +163,11 @@ the benchmark hypotheses or release gate.
 
 ## 7. Packaging
 
-Validated development package at server `3f410b0`, plugin `c199d8e` (later
-commits are docs/scripts/evidence only). `releaseStage:"development-package"`,
-`releaseEligible:false`, no stable release claim.
+Validated development package at server `3f410b0`, plugin `c199d8e`.
+`releaseStage:"development-package"`, `releaseEligible:false`, no stable release
+claim. **This package predates D-047 interactive-player changes in both
+repositories (server Rust input module/CLI/MCP and plugin runtime helper), so it
+must be rebuilt and revalidated before any final artifact claim.**
 
 | Artifact | Bytes | SHA-256 |
 |---|---:|---|
@@ -155,16 +184,21 @@ are **not byte-for-byte reproducible**. See `docs/PACKAGING.md`.
 
 ## 8. Remaining work before any final gate can pass
 
-1. Provide/install licensed optional packages (Amplify, UMA, VFX Graph) and
-   native fixtures; provide Unity Hub; or explicitly scope them out of the
-   claimed parity surface and update the matrix accordingly.
-2. Decide whether interactive GUI parity is in scope; if so test the nine
-   GUI-only routes in an actual opt-in Editor session.
-3. Implement remaining feasible Phase 8 items: interactive player input/control,
-   Play Mode step/long-running jobs, real multiplayer/MPPM workflows, retention
-   eviction/expiry and remaining filter types, forced build abort/timeout,
-   additional targets/cache, package version-conflict/downgrade/duplicate/offline
-   paths.
+1. Optional Amplify/UMA/VFX packages are excluded from the current scope by
+   user decision (41 entries); they remain unverified and are not promoted.
+   If full parity is required later, provide/install them and native fixtures.
+2. GUI-only parity was confirmed blocked by the user (nine routes outside the
+   headless claim); an opt-in interactive Editor session would still be required
+   to verify them.
+3. Hub 4.0.4 is now installed but its legacy CLI contract is unsupported; decide
+   between a legacy Hub CLI version or an approved additive adapter for the
+   installed standalone Unity CLI v1.0.1 (syntax/JSON mapping, explicit
+   mutation semantics). Interactive player input/control is implemented and
+   verified (D-047).
+4. Implement remaining feasible Phase 8 items: Play Mode step/long-running
+   jobs, real multiplayer/MPPM workflows, retention eviction/expiry and
+   remaining filter types, forced build abort/timeout, additional targets/cache,
+   package version-conflict/downgrade/duplicate/offline paths.
 4. Complete Phase 10: full Node mock-bridge/tool-call baseline, comparable
    GUI and batch-vs-GUI RAM measurements, fuller queue/memory separation,
    repeated startup/capture distributions, project-switch/compile/import/build/

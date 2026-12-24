@@ -11,6 +11,7 @@ Generated from `manifests/capability-matrix.json`. Do not hand-edit this summary
 | mano-tool | 11 | verified: 11 |
 
 Total: **362** entries — 0 unverified, 0 implemented-unverified, 304 verified, 58 blocked.
+Blocked breakdown: 41 entries are excluded optional-package scope (user decision 2026-12-24); 17 entries remain in-scope blocked (6 Unity Hub legacy-CLI incompatible, 9 GUI-only user-accepted blocked, 1 instance selection, 1 internal route).
 
 ## Verification rules
 

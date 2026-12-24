@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "phase": 10,
+  "component": "rust-checks-interactive-input",
+  "status": "pass",
+  "environment": {
+    "os": "Windows 11 x64",
+    "rustc": "1.95.0",
+    "runner": "scripts/check.ps1"
+  },
+  "commands": [
+    { "command": "cargo fmt --all -- --check", "exitCode": 0 },
+    { "command": "cargo clippy --workspace --all-targets --all-features -- -D warnings", "exitCode": 0 },
+    { "command": "cargo test --workspace --all-features", "exitCode": 0 },
+    { "command": "cargo build --workspace --release", "exitCode": 0 }
+  ],
+  "testSuites": [
+    { "passed": 9, "failed": 0, "ignored": 0 },
+    { "passed": 17, "failed": 0, "ignored": 0 },
+    { "passed": 4, "failed": 0, "ignored": 0 },
+    { "passed": 20, "failed": 0, "ignored": 0 },
+    { "passed": 1, "failed": 0, "ignored": 0 },
+    { "passed": 1, "failed": 0, "ignored": 0 },
+    { "passed": 10, "failed": 0, "ignored": 0 },
+    { "passed": 7, "failed": 0, "ignored": 0 },
+    { "passed": 20, "failed": 0, "ignored": 0 }
+  ],
+  "tests": { "passed": 89, "failed": 0, "ignored": 0 },
+  "notes": [
+    "Full scripts/check.ps1 completed with exit code 0: fmt, clippy -D warnings with all features, workspace tests and workspace release build all passed.",
+    "Tests increased from 85 to 89 by four player_input tests: key/wait parsing, invalid-script rejection, settle bounds, and extended-key flag coverage.",
+    "Interactive standalone-player input smoke separately passed 24 assertions in docs/evidence/phase-6/player-input-smoke.json; this record covers Rust checks only.",
+    "Workspace release artifacts now include the D-047 interactive-player changes; package/release artifacts were not rebuilt by this check."
+  ]
+}
