@@ -3,12 +3,12 @@
 // Input System, Memory Profiler, Multiplayer Play Mode and Shader Graph (via
 // ProBuilder dependency). Exercises package discovery/info plus basic APIs in
 // each optional family. A disposable named scene and uniquely named assets are
-// used; the memory-snapshot API failure is recorded explicitly.
+// used; the Memory Profiler snapshot API is exercised and its file is checked.
 //
 // Usage: node scripts/headless-optional-packages-smoke.mjs --exe <manou.exe> --project <optional-fixture> --report <json>
 
 import { spawnSync } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve, basename } from "node:path";
 
 const argv = process.argv.slice(2);
@@ -187,15 +187,26 @@ try {
   const memoryStatus = callTool("unity_memory_status");
   assert(memoryStatus.memoryProfilerPackageInstalled === true && memoryStatus.availableCommands.includes("profiler/memory-snapshot"), "memory status reports the installed Memory Profiler package and snapshot command");
   results.memoryProfiler = { packageInstalled: memoryStatus.memoryProfilerPackageInstalled, totalAllocatedMB: memoryStatus.quickSummary?.totalAllocatedMB };
-  const snapshot = invokeTool("unity_memory_snapshot", { path: join(stateDir, "memory-snapshot") }, true);
-  assert(snapshot.outer?.isError === true && snapshot.text.includes("MemoryProfiler experimental API not found"), "memory snapshot reports the known Memory Profiler experimental API gap");
-  let snapshotError = null;
-  try {
-    snapshotError = JSON.parse(snapshot.text)?.data?.error ?? snapshot.text.slice(0, 300);
-  } catch {
-    snapshotError = snapshot.text.slice(0, 300);
+  const snapshotDir = join(stateDir, "memory-snapshot");
+  rmSync(snapshotDir, { recursive: true, force: true });
+  mkdirSync(snapshotDir, { recursive: true });
+  const snapshot = callTool("unity_memory_snapshot", { path: snapshotDir });
+  assert(typeof snapshot.snapshotPath === "string" && snapshot.snapshotPath.endsWith(".snap"), "memory snapshot returns a .snap path");
+  let snapshotBytes = 0;
+  for (let attempt = 0; attempt < 120; attempt++) {
+    const files = readdirSync(snapshotDir).filter((name) => name.endsWith(".snap"));
+    if (files.length > 0) {
+      const snapshotInfo = statSync(join(snapshotDir, files[0]));
+      if (snapshotInfo.size > 0) {
+        snapshotBytes = snapshotInfo.size;
+        break;
+      }
+    }
+    await new Promise((resolveWait) => setTimeout(resolveWait, 500));
   }
-  results.memorySnapshotGuard = { packageInstalled: true, failed: true, error: snapshotError };
+  assert(snapshotBytes > 0, "memory snapshot produces a non-empty .snap file within 60 seconds");
+  results.memorySnapshot = { packageInstalled: true, succeeded: true, snapshotFile: basename(snapshot.snapshotPath), bytes: snapshotBytes, inspected: false };
+  rmSync(snapshotDir, { recursive: true, force: true });
 
   report = {
     schemaVersion: 1,
@@ -218,7 +229,7 @@ try {
     limitations: [
       "Optional packages were present via registry/Unity dependencies: ProBuilder 6.1.4, Input System 1.20.2, Memory Profiler 1.2.2, Multiplayer Play Mode 3.0.0; Shader Graph 17.6.0 was installed via ProBuilder's dependency. UMA and Amplify Shader Editor are Asset Store packages and were not installed.",
       "Only basic operations were verified per family: ProBuilder create/info; Shader Graph status/list/create/info/node-type catalog; Input System create/info/add-map/add-action/add-binding/remove-action/remove-map; MPPM status/info/list-scenarios. Deep ProBuilder editing, Shader Graph node editing, Input composite bindings, MPPM scenario/player execution, package add/remove/search and other optional families remain unverified.",
-      "Memory Profiler's snapshot API still fails with 'MemoryProfiler experimental API not found in this Unity version' even with the package installed; that failure was observed and recorded, not promoted as success.",
+      "Memory Profiler 1.2.2 snapshot capture was verified through the Unity.Profiling.Memory.MemoryProfiler API in UnityEngine.CoreModule; a non-empty .snap file was produced and removed after sizing, but its contents were not parsed/inspected.",
       "VFX Graph is not installed and its tools were not exercised. The package manager add/remove paths were not exercised in this smoke.",
       "First import after adding packages needs a longer startup budget; the worker readiness fix lets capability verification use that budget. Only Windows 11 x64, Unity 6000.6.0f1 was exercised.",
     ],

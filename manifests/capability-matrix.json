@@ -31,8 +31,8 @@
   "summary": {
     "total": 362,
     "unverified": 2,
-    "implementedUnverified": 59,
-    "verified": 300,
+    "implementedUnverified": 58,
+    "verified": 301,
     "blocked": 1
   },
   "entries": [
@@ -6168,15 +6168,22 @@
           "dispatchable": false
         }
       ],
-      "nativeModes": [],
-      "graphicsRequirement": "unknown",
-      "requirements": "contract verified against pinned Node oracle; native Unity fixture verification pending",
+      "nativeModes": [
+        "batch-gpu"
+      ],
+      "graphicsRequirement": "not graphics dependent; verified on a batch-gpu worker",
+      "requirements": "Verified on Unity 6000.6.0f1 with Memory Profiler 1.2.2 installed. unity_memory_snapshot resolves Unity.Profiling.Memory.MemoryProfiler and CaptureFlags from UnityEngine.CoreModule, returns success with snapshotPath, and writes a non-empty snapshot_*.snap file. The 38-assertion optional-packages smoke observed 298,909,760 bytes within 60 seconds, then removed the file.",
       "expectedContract": "Controlled by pinned Node oracle and Rust differential contract tests",
       "contractTestId": "oracle:differential:unity_memory_snapshot",
-      "nativeTestId": null,
-      "status": "implemented_unverified",
-      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_memory_snapshot]docs/evidence/phase-7/optional-packages-smoke.json",
-      "knownLimitations": "Memory Profiler 1.2.2 is installed in the optional fixture, but the snapshot call still returns: MemoryProfiler experimental API not found in this Unity version. Package-present snapshot remains unverified."
+      "nativeTestId": "native:phase7:optional-packages-smoke:unity_memory_snapshot",
+      "status": "verified",
+      "evidence": "docs/evidence/phase-2/differential-report.json#tools[name=unity_memory_snapshot] docs/evidence/phase-7/optional-packages-smoke.json scripts/headless-optional-packages-smoke.mjs",
+      "knownLimitations": [
+        "Only Unity 6000.6.0f1 with Memory Profiler 1.2.2 was verified; older Unity namespace fallbacks and other package versions were not run.",
+        "The smoke checked a non-empty .snap file (298,909,760 bytes) within 60 seconds but did not parse the snapshot contents; it removed the file after sizing.",
+        "The installed API uses Unity.Profiling.Memory.MemoryProfiler/CaptureFlags in UnityEngine.CoreModule; legacy fallbacks remain in code for older Unity versions."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     },
     {
       "id": "unity_shadergraph_status",

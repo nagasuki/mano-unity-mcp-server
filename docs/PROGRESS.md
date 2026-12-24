@@ -28,7 +28,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 4 — Supervisor | PASS (CLI + additive MCP tools) | Native daemon + named pipe, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and nine additive `mano_*` tools exposed via MCP (catalog/worker/daemon/resources/compile/capabilities/scene/ui previews and runtime capture); compile-error/reload recovery verified; full action-error matrix still partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
-| 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs/profiler frame data, physics/particles, audio/globals, URP lighting rig with before/after audit, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas, core utilities, shader inventory/properties, advanced-tool gateway, execute-menu-item, object-reference assignment, PlayerPrefs delete-all, decoded game capture, memory/agent/preview metadata and ProBuilder (14/14), Shader Graph (14/14), Input System (8/8), MPPM (10/10), terrain details/holes/grid (7/7) and package-manager operations (5/5) verified (452 assertions across listed smokes); 172 advanced tools plus 8 additive Mano management tools promoted (`verified` 300); UMA/Amplify/VFX, debugger-event, memory-snapshot, Hub-backed and GUI-only capture families remain pending |
+| 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs/profiler frame data, physics/particles, audio/globals, URP lighting rig with before/after audit, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas, core utilities, shader inventory/properties, advanced-tool gateway, execute-menu-item, object-reference assignment, PlayerPrefs delete-all, decoded game capture, Memory Profiler package snapshot capture, memory/agent/preview metadata and ProBuilder (14/14), Shader Graph (14/14), Input System (8/8), MPPM (10/10), terrain details/holes/grid (7/7) and package-manager operations (5/5) verified (453 assertions across listed smokes); 172 advanced tools plus 8 additive Mano management tools promoted (`verified` 301); UMA/Amplify/VFX, debugger-event, Hub-backed and GUI-only capture families remain pending |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); package search/add/remove verified with domain-reload polling (11 assertions); Play Mode play/pause/stop and latest-frame profiler readback verified (25 assertions); other targets/variants, interactive input, PlayMode step/long-running, package failures, multiplayer and test pagination/cancellation pending |
 | 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build/bench, release packaging and optional VS Code companion are implemented; companion passes 23 mocked-host assertions and a 21-assertion VSIX package/isolated-install/list/uninstall smoke; packaging+installer passes 77+58 assertions (installer/VSIX in manifest, clean versioned install without Node, manifest-listed VSIX auto-staging, optional VS Code extension profile install and uninstall removal, upgrade/rollback, uninstall preserving unrelated files, hash/unowned guards); automatic UPM plugin installation into Unity projects and live extension-host activation remain pending |
 | 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness (mock legacy + 5 ms-poll queue, optional warm batch-gpu worker reads) verified with 41 assertions; a 19-assertion real-worker matrix adds idle daemon private memory, batch-gpu/batch-cpu cold starts, 1080p preview latency, 50 warmed captures and process/private memory; a 17-assertion protocol baseline compares pinned Node oracle vs Rust MCP stdio (initialize P95 44.468 vs 496.443 ms, ping P95 0.152 vs 0.466 ms, tools/list P95 1.575 vs 1.417 ms for 89 vs 80 tools, private memory 4.723 vs 51.348 MiB after initialize); full Node mock-bridge/tool-call baseline, GUI/batch-vs-GUI RAM, fuller memory/queue matrix and release gate pending |
@@ -1240,12 +1240,13 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
     `MANO_WORKER_STARTUP_TIMEOUT_MS` startup budget. Full Rust checks pass
     **85/85 tests** (release 1m57s); evidence
     `docs/evidence/phase-7/rust-checks-worker-readiness.json`, decision D-018.
-  - `scripts/headless-optional-packages-smoke.mjs` — **37 assertions passed**,
+  - `scripts/headless-optional-packages-smoke.mjs` — **38 assertions passed**,
     evidence `docs/evidence/phase-7/optional-packages-smoke.json`. It verifies
     package list/info; ProBuilder cube create/info (6 faces/24 vertices);
     Shader Graph status/list/blank-create/info/200 node types; Input System
     create/info/add-map/add-action/add-binding/remove-action/remove-map;
-    MPPM status/info/list-scenarios; and Memory Profiler package detection.
+    MPPM status/info/list-scenarios; and Memory Profiler 1.2.2 snapshot capture
+    (returned snapshotPath plus a non-empty .snap file).
   - Promoted 19 tools: `unity_packages_list`, `unity_packages_info`,
     `unity_probuilder_create_shape`, `unity_probuilder_info`,
     `unity_shadergraph_status`, `unity_shadergraph_list`,
@@ -1260,9 +1261,18 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
     VFX Graph is absent; ProBuilder editing/booleans/export, Shader Graph node
     editing, Input composite bindings, MPPM scenarios/players, package
     add/remove/search and deep optional-package operations remain unverified.
-    Memory Profiler 1.2.2 is installed in this fixture but
-    `unity_memory_snapshot` still fails with "MemoryProfiler experimental API
-    not found in this Unity version"; package-present snapshot was not promoted.
+    The snapshot file was sized but not parsed; older Unity namespace fallbacks
+    were not run.
+- Memory Profiler snapshot fix: `unity_memory_snapshot` now resolves the
+  modern `Unity.Profiling.Memory.MemoryProfiler`/`CaptureFlags` API in
+  `UnityEngine.CoreModule` before the legacy experimental namespaces. On Unity
+  6000.6.0f1 with Memory Profiler 1.2.2 installed, the optional-packages smoke
+  returned a `snapshotPath` and observed a non-empty `snapshot_*.snap` file
+  (298,909,760 bytes) within 60 seconds, then removed it. The smoke is now
+  **38 assertions**; `unity_memory_snapshot` is promoted. Final matrix:
+  **verified 301, implemented_unverified 58, unverified 2, blocked 1**.
+  Evidence: `docs/evidence/phase-7/optional-packages-smoke.json`; plugin
+  decision P-015 and server decision D-029.
 - ProBuilder editing smoke: `scripts/headless-probuilder-editing-smoke.mjs` —
   **27 assertions passed**, evidence
   `docs/evidence/phase-7/probuilder-editing-smoke.json`.
@@ -1423,8 +1433,7 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   route-level checks. Probes on 2026-12-24 returned structured no-Scene-View,
   no-EditorWindow, scheduled-but-unwritten screenshot and missing-Hub errors.
 - Remaining deeper behavior: Frame Debugger event/event-detail routes after a
-  rendered Game view; memory snapshot (package installed in optional fixture but
-  the experimental API is missing in Unity 6000.6.0f1); layer-mask/trigger and
+  rendered Game view; layer-mask/trigger and
   non-box physics; particle/audio Play Mode rendering; spatial-listener/custom
   collision-layer behavior; raw8/texture heightmap variants; normal/mask
   terrain-layer maps; sprite-atlas packing/variants; ProBuilder boolean

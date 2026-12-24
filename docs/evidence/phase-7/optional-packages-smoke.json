@@ -49,9 +49,10 @@
     "MPPM list-scenarios returns a consistent scenario list",
     "MPPM info includes a tags array",
     "memory status reports the installed Memory Profiler package and snapshot command",
-    "memory snapshot reports the known Memory Profiler experimental API gap"
+    "memory snapshot returns a .snap path",
+    "memory snapshot produces a non-empty .snap file within 60 seconds"
   ],
-  "assertionsPassed": 37,
+  "assertionsPassed": 38,
   "results": {
     "packages": {
       "count": 54,
@@ -114,17 +115,19 @@
       "version": "3.0.0",
       "packageInstalled": true,
       "playerWorkflowInitialized": true,
-      "scenarioCount": 0,
+      "scenarioCount": 1,
       "isRunning": false
     },
     "memoryProfiler": {
       "packageInstalled": true,
-      "totalAllocatedMB": 479.35
+      "totalAllocatedMB": 489.31
     },
-    "memorySnapshotGuard": {
+    "memorySnapshot": {
       "packageInstalled": true,
-      "failed": true,
-      "error": "MemoryProfiler experimental API not found in this Unity version."
+      "succeeded": true,
+      "snapshotFile": "snapshot_20261224_082148.snap",
+      "bytes": 298909760,
+      "inspected": false
     }
   },
   "steps": [
@@ -192,7 +195,7 @@
       "tool": "unity_shadergraph_list",
       "isError": false,
       "exitCode": 0,
-      "resultBytes": 1048
+      "resultBytes": 1004
     },
     {
       "tool": "unity_shadergraph_create",
@@ -288,7 +291,7 @@
       "tool": "unity_mppm_list_scenarios",
       "isError": false,
       "exitCode": 0,
-      "resultBytes": 50
+      "resultBytes": 561
     },
     {
       "tool": "unity_memory_status",
@@ -298,15 +301,15 @@
     },
     {
       "tool": "unity_memory_snapshot",
-      "isError": true,
-      "exitCode": 1,
-      "resultBytes": 100
+      "isError": false,
+      "exitCode": 0,
+      "resultBytes": 277
     }
   ],
   "limitations": [
     "Optional packages were present via registry/Unity dependencies: ProBuilder 6.1.4, Input System 1.20.2, Memory Profiler 1.2.2, Multiplayer Play Mode 3.0.0; Shader Graph 17.6.0 was installed via ProBuilder's dependency. UMA and Amplify Shader Editor are Asset Store packages and were not installed.",
     "Only basic operations were verified per family: ProBuilder create/info; Shader Graph status/list/create/info/node-type catalog; Input System create/info/add-map/add-action/add-binding/remove-action/remove-map; MPPM status/info/list-scenarios. Deep ProBuilder editing, Shader Graph node editing, Input composite bindings, MPPM scenario/player execution, package add/remove/search and other optional families remain unverified.",
-    "Memory Profiler's snapshot API still fails with 'MemoryProfiler experimental API not found in this Unity version' even with the package installed; that failure was observed and recorded, not promoted as success.",
+    "Memory Profiler 1.2.2 snapshot capture was verified through the Unity.Profiling.Memory.MemoryProfiler API in UnityEngine.CoreModule; a non-empty .snap file was produced and removed after sizing, but its contents were not parsed/inspected.",
     "VFX Graph is not installed and its tools were not exercised. The package manager add/remove paths were not exercised in this smoke.",
     "First import after adding packages needs a longer startup budget; the worker readiness fix lets capability verification use that budget. Only Windows 11 x64, Unity 6000.6.0f1 was exercised."
   ]

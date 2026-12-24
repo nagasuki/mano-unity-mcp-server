@@ -500,6 +500,28 @@ tests or benchmarks. Statuses are explicit.
   UPM plugin import into Unity projects remains pending; package remains
   `releaseEligible:false`.
 
+## D-029 — Memory Profiler snapshot uses the Unity 6 UnityEngine.CoreModule API
+- Status: implemented and verified (2026-12-24).
+- Unity 6000.6.0f1 exposes the memory snapshot API as
+  `Unity.Profiling.Memory.MemoryProfiler` / `CaptureFlags` in
+  `UnityEngine.CoreModule`; the plugin previously looked only for the legacy
+  `UnityEditor.Profiling.Memory.Experimental.MemoryProfiler` type and returned
+  "MemoryProfiler experimental API not found".
+- `MCPMemoryProfilerCommands.TakeMemorySnapshot` now tries the modern type and
+  flags in `UnityEngine.CoreModule`/`UnityEngine` first, then the legacy
+  UnityEngine/UnityEditor namespaces. The 3-argument overload receives
+  CaptureFlags 0x1F (ManagedObjects|NativeObjects|NativeAllocations|
+  NativeAllocationSites|NativeStackTraces on this editor).
+- Verified on optional-upm-fixture with Memory Profiler 1.2.2: the tool returned
+  a snapshotPath and a 298,909,760-byte `.snap` file appeared within 60 seconds.
+  The optional-packages smoke was updated from 37 to **38 assertions** (the old
+  expected-gap assertion became a success/file check), and its evidence was
+  regenerated. The smoke removes the 299 MB file after sizing; snapshot contents
+  were not parsed. `unity_memory_snapshot` is promoted; matrix is verified 301,
+  implemented_unverified 58, unverified 2, blocked 1.
+- Evidence: `docs/evidence/phase-7/optional-packages-smoke.json`; plugin decision
+  P-015 and `Editor/MCPMemoryProfilerCommands.cs`.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.
