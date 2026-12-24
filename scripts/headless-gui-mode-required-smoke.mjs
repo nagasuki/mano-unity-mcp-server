@@ -86,6 +86,8 @@ try {
     ["unity_screenshot_scene", { path: scenePath, width: 64, height: 64 }],
     ["unity_screenshot_editor_window", { window: "Console", path: windowPath }],
     ["unity_graphics_scene_capture", { width: 64, height: 64 }],
+    ["unity_debugger_events", {}],
+    ["unity_debugger_event_details", { eventIndex: 0 }],
   ];
   for (const [name, args] of checks) {
     const response = invokeTool(name, args);
@@ -117,6 +119,7 @@ try {
     limitations: [
       "These tools are GUI-only visual routes; this smoke verifies the structured headless mode_required response and safe alternative, not GUI-mode success. GUI mode was not opened and success in an interactive Unity Editor remains unverified.",
       "The routes now return code mode_required / requiredMode gui instead of unstructured 'No active Scene View' errors or a scheduled Game View screenshot that never writes in batch mode. A GUI Editor test is still required before promoting success/full parity.",
+      "Frame Debugger events/event-details now also return mode_required/gui in batch mode when no rendered frame events exist. Frame Debugger enable/disable and headless profiler frame-data were verified by separate Play Mode evidence; event/event-detail success requires an interactive rendered view.",
       "The safe alternative for scene-view capture is unity_graphics_game_capture, which is separately verified in docs/evidence/phase-7/remaining-core-utilities-smoke.json.",
     ],
   };

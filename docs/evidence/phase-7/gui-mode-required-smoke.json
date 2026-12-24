@@ -16,12 +16,14 @@
     "unity_screenshot_scene returns structured mode_required/gui with a safe alternative in a headless batch worker",
     "unity_screenshot_editor_window returns structured mode_required/gui with a safe alternative in a headless batch worker",
     "unity_graphics_scene_capture returns structured mode_required/gui with a safe alternative in a headless batch worker",
+    "unity_debugger_events returns structured mode_required/gui with a safe alternative in a headless batch worker",
+    "unity_debugger_event_details returns structured mode_required/gui with a safe alternative in a headless batch worker",
     "unity_screenshot_game creates no screenshot file in headless mode",
     "unity_screenshot_scene creates no screenshot file in headless mode",
     "unity_screenshot_editor_window creates no screenshot file in headless mode",
     "scene-view routes return no image payloads in the headless worker"
   ],
-  "assertionsPassed": 10,
+  "assertionsPassed": 12,
   "results": {
     "unity_sceneview_info": {
       "exitCode": 4,
@@ -67,6 +69,20 @@
       "hasRequiredGui": true,
       "images": 0,
       "resultBytes": 439
+    },
+    "unity_debugger_events": {
+      "exitCode": 4,
+      "hasModeRequired": true,
+      "hasRequiredGui": true,
+      "images": 0,
+      "resultBytes": 572
+    },
+    "unity_debugger_event_details": {
+      "exitCode": 4,
+      "hasModeRequired": true,
+      "hasRequiredGui": true,
+      "images": 0,
+      "resultBytes": 563
     }
   },
   "steps": [
@@ -111,11 +127,26 @@
       "isError": true,
       "resultBytes": 439,
       "images": 0
+    },
+    {
+      "tool": "unity_debugger_events",
+      "exitCode": 4,
+      "isError": true,
+      "resultBytes": 572,
+      "images": 0
+    },
+    {
+      "tool": "unity_debugger_event_details",
+      "exitCode": 4,
+      "isError": true,
+      "resultBytes": 563,
+      "images": 0
     }
   ],
   "limitations": [
     "These tools are GUI-only visual routes; this smoke verifies the structured headless mode_required response and safe alternative, not GUI-mode success. GUI mode was not opened and success in an interactive Unity Editor remains unverified.",
     "The routes now return code mode_required / requiredMode gui instead of unstructured 'No active Scene View' errors or a scheduled Game View screenshot that never writes in batch mode. A GUI Editor test is still required before promoting success/full parity.",
+    "Frame Debugger events/event-details now also return mode_required/gui in batch mode when no rendered frame events exist. Frame Debugger enable/disable and headless profiler frame-data were verified by separate Play Mode evidence; event/event-detail success requires an interactive rendered view.",
     "The safe alternative for scene-view capture is unity_graphics_game_capture, which is separately verified in docs/evidence/phase-7/remaining-core-utilities-smoke.json."
   ]
 }

@@ -648,6 +648,27 @@ tests or benchmarks. Statuses are explicit.
   Reflection is test setup only; the actual status tool ran through normal CLI
   routing.
 
+## D-035 — Frame Debugger event routes return structured mode_required in headless workers
+- Status: implemented and verified for the structured headless response; GUI
+  success unverified (2026-12-24).
+- Unity 6000.6.0f1 batch-gpu workers produce no rendered Game-view frame events
+  even in Play Mode. `debugger/events` and `debugger/event-details` previously
+  returned "No frame debugger events" / "Event index out of range" strings in
+  this mode.
+- `MCPProfilerCommands` now returns `success:false`, `code:mode_required`,
+  `requiredMode:gui`, a reason and a safe alternative when a batch/headless
+  worker has no rendered frame events (`count<=0`); enable/disable and non-empty
+  event behavior remain unchanged, and profiler frame-data remains the verified
+  headless alternative.
+- The extended gui-mode-required smoke (`scripts/headless-gui-mode-required-smoke.mjs`)
+  now covers **eight routes** and **12 assertions** (all mode_required/gui, no
+  image payloads); CLI maps them to exit code 4. `unity_debugger_events` and
+  `unity_debugger_event_details` moved to matrix **blocked** (GUI-mode success
+  unverified). Final matrix: verified 302, implemented_unverified 49,
+  unverified 2, blocked 9.
+- Evidence: `docs/evidence/phase-7/gui-mode-required-smoke.json`; plugin
+  decision P-017.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.
