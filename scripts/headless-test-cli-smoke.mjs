@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // CLI test-runner smoke: exercises manou test list/run/job against the fixture
 // tests created by the test-runner smoke. Covers EditMode pass, deliberate
-// EditMode failure, PlayMode pass across reload polling, job inspection and
-// pass/fail exit codes.
+// EditMode failure, PlayMode pass across reload polling, job inspection,
+// pass/fail exit codes and result-page pagination (including invalid pages).
 //
 // Usage: node scripts/headless-test-cli-smoke.mjs --exe <manou.exe> --project <fixture> --report <json>
 
@@ -58,6 +58,27 @@ function runJson(args, timeout = 300000) {
     }
   }
   return { ...result, parsed };
+}
+function parseToolPayload(cliResult) {
+  const blocks = Array.isArray(cliResult.parsed?.content) ? cliResult.parsed.content : [];
+  const text = blocks
+    .filter((block) => block.type === "text")
+    .map((block) => block.text ?? "")
+    .join("\n");
+  let parsedText = null;
+  for (const block of blocks) {
+    if (block.type !== "text") continue;
+    try {
+      parsedText = JSON.parse(block.text ?? "");
+      break;
+    } catch {
+      // keep looking
+    }
+  }
+  if (parsedText && typeof parsedText === "object") {
+    return { payload: parsedText.data && typeof parsedText.data === "object" ? parsedText.data : parsedText, text, outer: cliResult.parsed };
+  }
+  return { payload: cliResult.parsed, text, outer: cliResult.parsed };
 }
 function removePath(path) {
   rmSync(path, { recursive: true, force: true });
@@ -115,6 +136,76 @@ try {
   assert(inspect.exitCode === 0 && findKey(inspect.parsed, "jobId") === passJobId, "test job inspection returned the requested job");
   assert(findKey(inspect.parsed, "status") === "succeeded", "job inspection reports succeeded after completion");
 
+  // Two-result job (one pass, one deliberate failure) for result pagination.
+  const runPaged = runJson([
+    "test",
+    "run",
+    "--project",
+    projectName,
+    "--mode",
+    "EditMode",
+    "--filter",
+    "HeadlessAuthoringTests,HeadlessFailureTests",
+    "--wait",
+    "--timeout-ms",
+    "240000",
+    "--json",
+  ]);
+  commands.push({ command: "manou test run --mode EditMode --filter HeadlessAuthoringTests,HeadlessFailureTests --wait --json", exitCode: runPaged.exitCode, resultBytes: runPaged.stdout.length });
+  assert(runPaged.exitCode === 1 && findKey(runPaged.parsed, "status") === "failed", "combined two-test EditMode run fails on the deliberate failure");
+  assert(Array.isArray(findKey(runPaged.parsed, "tests")) && findKey(runPaged.parsed, "tests").length === 2, "combined two-test EditMode run includes both results");
+  const pagedJobId = findKey(runPaged.parsed, "jobId");
+  const pageCall = (name, args) => {
+    const result = runJson(["call", "unity_testing_get_job", "--project", projectName, "--args-file", writeArgs(`${name}.json`, args), "--json"]);
+    commands.push({ command: `unity_testing_get_job ${name}`, exitCode: result.exitCode, resultBytes: result.stdout.length });
+    return { ...result, ...parseToolPayload(result) };
+  };
+  const page0 = pageCall("page0", { jobId: pagedJobId, resultOffset: 0, resultLimit: 1 });
+  assert(
+    page0.exitCode === 0 &&
+      page0.payload?.resultPage?.offset === 0 &&
+      page0.payload?.resultPage?.limit === 1 &&
+      page0.payload?.resultPage?.returned === 1 &&
+      page0.payload?.resultPage?.total === 2 &&
+      page0.payload?.resultPage?.hasMore === true &&
+      page0.payload?.resultPage?.nextOffset === 1 &&
+      Array.isArray(page0.payload?.tests) &&
+      page0.payload.tests.length === 1,
+    "paged job result offset 0/limit 1 returns resultPage metadata and one test",
+  );
+  const page1 = pageCall("page1", { jobId: pagedJobId, resultOffset: 1, resultLimit: 1 });
+  const page0Name = page0.payload?.tests?.[0]?.fullName;
+  assert(
+    page1.exitCode === 0 &&
+      page1.payload?.resultPage?.offset === 1 &&
+      page1.payload?.resultPage?.returned === 1 &&
+      page1.payload?.resultPage?.total === 2 &&
+      page1.payload?.resultPage?.hasMore === false &&
+      page1.payload?.resultPage?.nextOffset === null &&
+      page1.payload?.tests?.length === 1 &&
+      page1.payload?.tests?.[0]?.fullName !== page0Name,
+    "paged job result offset 1/limit 1 returns the second distinct test and hasMore false",
+  );
+  const pastEnd = pageCall("past-end", { jobId: pagedJobId, resultOffset: 2, resultLimit: 1 });
+  assert(
+    pastEnd.exitCode === 0 &&
+      pastEnd.payload?.resultPage?.returned === 0 &&
+      pastEnd.payload?.resultPage?.hasMore === false &&
+      Array.isArray(pastEnd.payload?.tests) &&
+      pastEnd.payload.tests.length === 0,
+    "result page past the end is empty with stable total metadata",
+  );
+  assert(
+    page0.payload?.historyRetention?.maxJobs === 128 &&
+      page0.payload?.historyRetention?.expiryMinutes === 30 &&
+      page0.payload?.historyRetention?.retainedJobs >= 1,
+    "job response includes history retention metadata",
+  );
+  const badLimit = pageCall("bad-limit", { jobId: pagedJobId, resultOffset: 0, resultLimit: 0 });
+  assert(badLimit.text.includes("resultLimit must be an integer from 1 to 10000"), "resultLimit below the supported range is rejected");
+  const badOffset = pageCall("bad-offset", { jobId: pagedJobId, resultOffset: -1, resultLimit: 1 });
+  assert(badOffset.text.includes("resultOffset must be an integer from 0 to 2147483647"), "negative resultOffset is rejected");
+
   const runFail = runJson(["test", "run", "--project", projectName, "--mode", "EditMode", "--filter", "HeadlessFailureTests", "--wait", "--timeout-ms", "180000", "--json"]);
   commands.push({ command: "manou test run --mode EditMode --filter HeadlessFailureTests --wait --json", exitCode: runFail.exitCode, resultBytes: runFail.stdout.length });
   assert(runFail.exitCode === 1, "failing EditMode run exited 1");
@@ -151,13 +242,26 @@ try {
     assertionsPassed: assertions.length,
     jobs: {
       editModePass: { jobId: passJobId, status: findKey(runPass.parsed, "status"), summary: findKey(runPass.parsed, "summary") },
+      editModePaged: { jobId: pagedJobId, status: findKey(runPaged.parsed, "status"), summary: findKey(runPaged.parsed, "summary") },
       editModeFailure: { jobId: findKey(runFail.parsed, "jobId"), status: findKey(runFail.parsed, "status"), summary: findKey(runFail.parsed, "summary") },
       playModePass: { jobId: findKey(runPlay.parsed, "jobId"), status: findKey(runPlay.parsed, "status"), summary: findKey(runPlay.parsed, "summary") },
       inspected: { jobId: findKey(inspect.parsed, "jobId"), status: findKey(inspect.parsed, "status") },
     },
+    pagination: {
+      jobId: pagedJobId,
+      page0: page0.payload?.resultPage,
+      page1: page1.payload?.resultPage,
+      pastEnd: pastEnd.payload?.resultPage,
+      firstTest: page0.payload?.tests?.[0]?.fullName,
+      secondTest: page1.payload?.tests?.[0]?.fullName,
+      invalidLimitRejected: badLimit.text.includes("resultLimit must be an integer from 1 to 10000"),
+      invalidOffsetRejected: badOffset.text.includes("resultOffset must be an integer from 0 to 2147483647"),
+      historyRetention: page0.payload?.historyRetention,
+    },
     commands,
     knownLimitations: [
-      "This smoke covers one EditMode pass, one deliberate EditMode failure, one PlayMode pass and job inspection; filters by category/assembly/test-name, cancellation, pagination, history eviction and player-build workflows remain unverified.",
+      "This smoke covers one EditMode pass, a combined two-test EditMode job with result pagination (offset 0/1, past-end, invalid offset/limit), one deliberate EditMode failure, one PlayMode pass and job inspection; filters by category/assembly/test-name, cancellation/clearStuck, history eviction/expiry and player-build workflows remain unverified.",
+      "Pagination was verified through the generic MCP tool route while the CLI test-runner operates in --wait mode; the CLI test job command itself does not expose result offset/limit flags.",
       "The fixture test scripts and test scene are prerequisites generated by the earlier PowerShell test-runner smoke; this smoke does not recreate them.",
     ],
   };

@@ -29,7 +29,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
 | 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs/profiler frame data, physics/particles, audio/globals, URP lighting rig with before/after audit, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas, core utilities, shader inventory/properties, advanced-tool gateway, execute-menu-item, object-reference assignment, PlayerPrefs delete-all, decoded game capture, queue ticket status, Memory Profiler package snapshot capture, memory/agent/preview metadata and ProBuilder (14/14), Shader Graph (14/14), Input System (8/8), MPPM (10/10), terrain details/holes/grid (7/7) and package-manager operations (5/5) verified (477 assertions across listed smokes); 172 advanced tools plus 8 additive Mano management tools promoted (`verified` 302); UMA/Amplify/VFX and Hub-backed families remain pending; eight headless GUI-only routes (scene-view/screenshot capture plus Frame Debugger events/details) are blocked with structured headless mode_required responses |
-| 8 — Execution parity | IN_PROGRESS | `unity_build` verified for Windows Release, Development and Debug managed-code variants plus a missing-scene failure keeping worker READY (build CLI smoke 33 assertions); built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); package search/add/remove verified with domain-reload polling plus missing-manifest remove and nonexistent-add failures with unchanged manifest/lockfile (16 assertions); Play Mode play/pause/stop and latest-frame profiler readback verified (25 assertions); other build targets, forced abort/cache, interactive input, PlayMode step/long-running, package conflicts/downgrades/offline paths, multiplayer and test pagination/cancellation pending |
+| 8 — Execution parity | IN_PROGRESS | `unity_build` verified for Windows Release, Development and Debug managed-code variants plus a missing-scene failure keeping worker READY (build CLI smoke 33 assertions); built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling, job inspection and result-page pagination (30 assertions); package search/add/remove verified with domain-reload polling plus missing-manifest remove and nonexistent-add failures with unchanged manifest/lockfile (16 assertions); Play Mode play/pause/stop and latest-frame profiler readback verified (25 assertions); other build targets, forced abort/cache, interactive input, PlayMode step/long-running, package conflicts/downgrades/offline paths, multiplayer and test cancellation/retention eviction pending |
 | 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build/bench, release packaging and optional VS Code companion are implemented; companion passes 23 mocked-host assertions and a 21-assertion VSIX package/isolated-install/list/uninstall smoke; packaging+installer passes 77+58 assertions (installer/VSIX in manifest, clean versioned install without Node, manifest-listed VSIX auto-staging, optional VS Code extension profile install and uninstall removal, upgrade/rollback, uninstall preserving unrelated files, hash/unowned guards); an embedded-Unity-plugin installer smoke passes 39 assertions (manifest/lock conflict guard, embedded package under Packages, worker READY/plugin 2.42.0/editor-state, upgrade pairing guard, rollback plugin sync, uninstall removal); a live VS Code 1.151.1 extension-host smoke passes 10 assertions (extension activated, six commands registered, doctor invokes its CLI through isolated settings); interactive player input/control remains pending |
 | 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness (mock legacy + 5 ms-poll queue, optional warm batch-gpu worker reads) verified with 41 assertions; a 19-assertion real-worker matrix adds idle daemon private memory, batch-gpu/batch-cpu cold starts, 1080p preview latency, 50 warmed captures and process/private memory; a 17-assertion protocol baseline compares pinned Node oracle vs Rust MCP stdio (initialize P95 44.468 vs 496.443 ms, ping P95 0.152 vs 0.466 ms, tools/list P95 1.575 vs 1.417 ms for 89 vs 80 tools, private memory 4.723 vs 51.348 MiB after initialize); full Node mock-bridge/tool-call baseline, GUI/batch-vs-GUI RAM, fuller memory/queue matrix and release gate pending |
 
@@ -1517,13 +1517,20 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   required. Evidence: `docs/evidence/phase-8/player-capture-helper-smoke.json`.
   The helper is dormant unless the capture args are passed; players built before
   adding it must be rebuilt.
-- Test CLI verified (`scripts/headless-test-cli-smoke.mjs`, **22 assertions**):
+- Test CLI verified (`scripts/headless-test-cli-smoke.mjs`, now **30 assertions**):
   `manou test list/run/job` through the supervised batch-gpu worker.
   - EditMode list found `HeadlessAuthoringTests.EditMode_SceneAndPrefabAuthoringWorks`;
     PlayMode list found `HeadlessPlayModeTests.PlayMode_RunsFramesWithoutGui`.
   - EditMode pass job succeeded (1 passed); deliberate failure job reported
     failed (1 failed) with exit code 1; PlayMode coroutine pass job succeeded
     across domain reload polling; inspection by jobId and latest-job wait matched.
+  - Pagination later extended this to 30 assertions: a combined two-test job
+    (`HeadlessAuthoringTests,HeadlessFailureTests`) exposed `resultPage` through
+    `unity_testing_get_job`; offset 0/limit 1 returned the first test with
+    total 2/hasMore true/nextOffset 1, offset 1/limit 1 returned the distinct
+    second test with hasMore false, offset 2 returned 0 tests, and
+    limit 0/offset -1 were rejected with the documented range messages.
+    `historyRetention` metadata reported maxJobs 128/expiryMinutes 30.
   - Evidence: `docs/evidence/phase-8/test-cli-smoke.json`; Rust checks:
     `docs/evidence/phase-8/rust-checks-test-cli.json` (fmt/Clippy, **77/77
     tests**, release 1m32s). `manou doctor --json` now reports
@@ -1533,8 +1540,8 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   - Matrix promotion: `unity_testing_list_tests`, `unity_testing_run_tests` and
     `unity_testing_get_job` moved to **verified** for the exercised basic native
     flows (`verified` 120, `implemented_unverified` 239, `unverified` 2,
-    `blocked` 1); pagination/cancellation/retention/filter varieties remain
-    unverified.
+    `blocked` 1); cancellation, retention eviction and remaining filter
+    varieties remain unverified (pagination was later verified).
 - Package operations smoke on a disposable fixture:
   `scripts/headless-package-operations-smoke.mjs` — **16 assertions passed**,
   evidence `docs/evidence/phase-8/package-operations-smoke.json`.
@@ -1587,9 +1594,9 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   managed-code variants, Play Mode step/long-running jobs, package
   conflict/version/downgrade/duplicate/offline paths, multiplayer fixtures
   (MPPM/ParrelSync), forced build abort/oversize failure paths, test
-  filter/pagination/cancellation coverage and build-cache behavior
-  (missing-scene build failure verified in D-036; missing-remove/nonexistent-add
-  failures verified in D-037).
+  cancellation/retention eviction and remaining filter types, and build-cache
+  behavior (missing-scene build failure verified in D-036; missing-remove/
+  nonexistent-add failures verified in D-037; pagination verified in D-038).
 
 ## Phase 9 — Workbench (in progress: CLI previews/player/test/build + packaging)
 
@@ -1643,10 +1650,12 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   `docs/evidence/phase-9/rust-checks-player-capture.json` (fmt/Clippy, 77/77
   tests, release 1m42s). `manou doctor --json` now reports
   `cliPlayerCapture:true`; `manou player --help` lists `capture`.
-- Added `manou test list/run/job` CLI aliases (22 assertions): discovery with
-  mode/filter, runs with wait and pass/fail exit codes, and job inspection by
-  id/latest. Evidence: `docs/evidence/phase-8/test-cli-smoke.json`. The matrix
-  promotes `unity_testing_list_tests`, `unity_testing_run_tests` and
+- Added `manou test list/run/job` CLI aliases (now 30 assertions): discovery
+  with mode/filter, runs with wait and pass/fail exit codes, job inspection by
+  id/latest, and result-page pagination (offset/limit, past-end, invalid page
+  arguments) with history-retention metadata. Evidence:
+  `docs/evidence/phase-8/test-cli-smoke.json`. The matrix promotes
+  `unity_testing_list_tests`, `unity_testing_run_tests` and
   `unity_testing_get_job` to verified for the exercised native flows.
 - Release packaging updated:
   `scripts/package-release.ps1` builds the native CLI and UPM plugin zips and

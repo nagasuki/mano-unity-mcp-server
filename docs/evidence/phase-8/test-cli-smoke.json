@@ -28,6 +28,14 @@
     "passing EditMode run returned a jobId",
     "test job inspection returned the requested job",
     "job inspection reports succeeded after completion",
+    "combined two-test EditMode run fails on the deliberate failure",
+    "combined two-test EditMode run includes both results",
+    "paged job result offset 0/limit 1 returns resultPage metadata and one test",
+    "paged job result offset 1/limit 1 returns the second distinct test and hasMore false",
+    "result page past the end is empty with stable total metadata",
+    "job response includes history retention metadata",
+    "resultLimit below the supported range is rejected",
+    "negative resultOffset is rejected",
     "failing EditMode run exited 1",
     "failing EditMode run reached status failed",
     "failing EditMode summary reports failed >= 1",
@@ -37,32 +45,43 @@
     "PlayMode job includes the fixture coroutine test result",
     "latest terminal test job can be inspected and waited on"
   ],
-  "assertionsPassed": 22,
+  "assertionsPassed": 30,
   "jobs": {
     "editModePass": {
-      "jobId": "2a841fc3a38a",
+      "jobId": "30221c296fbe",
       "status": "succeeded",
       "summary": {
         "total": 1,
         "passed": 1,
         "failed": 0,
         "skipped": 0,
-        "duration": 0.23
+        "duration": 0.36
+      }
+    },
+    "editModePaged": {
+      "jobId": "631d0fc45b6c",
+      "status": "failed",
+      "summary": {
+        "total": 2,
+        "passed": 1,
+        "failed": 1,
+        "skipped": 0,
+        "duration": 0.12
       }
     },
     "editModeFailure": {
-      "jobId": "65074492e9e3",
+      "jobId": "2af9645a6ba5",
       "status": "failed",
       "summary": {
         "total": 1,
         "passed": 0,
         "failed": 1,
         "skipped": 0,
-        "duration": 0.01
+        "duration": 0
       }
     },
     "playModePass": {
-      "jobId": "a7abce4618bc",
+      "jobId": "8719f6132170",
       "status": "succeeded",
       "summary": {
         "total": 1,
@@ -73,8 +92,51 @@
       }
     },
     "inspected": {
-      "jobId": "2a841fc3a38a",
+      "jobId": "30221c296fbe",
       "status": "succeeded"
+    }
+  },
+  "pagination": {
+    "jobId": "631d0fc45b6c",
+    "page0": {
+      "offset": 0,
+      "limit": 1,
+      "returned": 1,
+      "total": 2,
+      "hasMore": true,
+      "nextOffset": 1,
+      "stable": true
+    },
+    "page1": {
+      "offset": 1,
+      "limit": 1,
+      "returned": 1,
+      "total": 2,
+      "hasMore": false,
+      "nextOffset": null,
+      "stable": true
+    },
+    "pastEnd": {
+      "offset": 2,
+      "limit": 1,
+      "returned": 0,
+      "total": 2,
+      "hasMore": false,
+      "nextOffset": null,
+      "stable": true
+    },
+    "firstTest": "HeadlessAuthoringTests.EditMode_SceneAndPrefabAuthoringWorks",
+    "secondTest": "HeadlessFailureTests.IntentionalFailureForRunnerReporting",
+    "invalidLimitRejected": true,
+    "invalidOffsetRejected": true,
+    "historyRetention": {
+      "retainedJobs": 2,
+      "maxJobs": 128,
+      "expiryMinutes": 30,
+      "snapshotBytes": 1235,
+      "snapshotBudgetBytes": 33554432,
+      "evictions": 0,
+      "overBudget": false
     }
   },
   "commands": [
@@ -99,9 +161,39 @@
       "resultBytes": 690
     },
     {
+      "command": "manou test run --mode EditMode --filter HeadlessAuthoringTests,HeadlessFailureTests --wait --json",
+      "exitCode": 1,
+      "resultBytes": 1292
+    },
+    {
+      "command": "unity_testing_get_job page0",
+      "exitCode": 0,
+      "resultBytes": 1255
+    },
+    {
+      "command": "unity_testing_get_job page1",
+      "exitCode": 0,
+      "resultBytes": 1502
+    },
+    {
+      "command": "unity_testing_get_job past-end",
+      "exitCode": 0,
+      "resultBytes": 1051
+    },
+    {
+      "command": "unity_testing_get_job bad-limit",
+      "exitCode": 1,
+      "resultBytes": 218
+    },
+    {
+      "command": "unity_testing_get_job bad-offset",
+      "exitCode": 1,
+      "resultBytes": 224
+    },
+    {
       "command": "manou test run --mode EditMode --filter HeadlessFailureTests --wait --json",
       "exitCode": 1,
-      "resultBytes": 1105
+      "resultBytes": 1095
     },
     {
       "command": "manou test run --mode PlayMode --filter HeadlessPlayModeTests --wait --json",
@@ -115,7 +207,8 @@
     }
   ],
   "knownLimitations": [
-    "This smoke covers one EditMode pass, one deliberate EditMode failure, one PlayMode pass and job inspection; filters by category/assembly/test-name, cancellation, pagination, history eviction and player-build workflows remain unverified.",
+    "This smoke covers one EditMode pass, a combined two-test EditMode job with result pagination (offset 0/1, past-end, invalid offset/limit), one deliberate EditMode failure, one PlayMode pass and job inspection; filters by category/assembly/test-name, cancellation/clearStuck, history eviction/expiry and player-build workflows remain unverified.",
+    "Pagination was verified through the generic MCP tool route while the CLI test-runner operates in --wait mode; the CLI test job command itself does not expose result offset/limit flags.",
     "The fixture test scripts and test scene are prerequisites generated by the earlier PowerShell test-runner smoke; this smoke does not recreate them."
   ]
 }

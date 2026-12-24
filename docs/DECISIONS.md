@@ -708,6 +708,30 @@ tests or benchmarks. Statuses are explicit.
   dependency changes, offline/cache-only resolution and post-failure reload
   timing remain unverified.
 
+## D-038 — Unity test-job result pagination verified with a two-result job
+- Status: implemented and verified (2026-12-24); no product code changes.
+- Extended `scripts/headless-test-cli-smoke.mjs` from 22 to **30 assertions**.
+  A combined EditMode run (`--filter HeadlessAuthoringTests,HeadlessFailureTests`)
+  produced a failed job with 2 results (one pass, one deliberate failure).
+  `unity_testing_get_job` via the generic CLI tool route returned:
+  - offset 0 / limit 1 → `resultPage {offset:0, limit:1, returned:1, total:2,
+    hasMore:true, nextOffset:1, stable:true}`, one test;
+  - offset 1 / limit 1 → distinct second test, `hasMore:false`,
+    `nextOffset:null`;
+  - offset 2 / limit 1 → zero tests, total still 2, `hasMore:false`;
+  - `resultLimit:0` rejected with "resultLimit must be an integer from 1 to
+    10000"; `resultOffset:-1` rejected with "resultOffset must be an integer
+    from 0 to 2147483647";
+  - `historyRetention` reported maxJobs 128, expiryMinutes 30, retainedJobs 2.
+- Existing EditMode pass/fail, PlayMode pass across reload polling, job
+  inspection and latest-job wait checks still pass. Evidence:
+  `docs/evidence/phase-8/test-cli-smoke.json`; Phase 8.
+- Limits: only result pagination and metadata were exercised. Cancellation/
+  clearStuck, retention eviction/expiry, includeFailedOnly pagination,
+  category/assembly/test-name filters and long-running jobs remain unverified.
+  The CLI `test job` command does not expose pagination flags; pagination was
+  called through the generic `unity_testing_get_job` route.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.
