@@ -16,6 +16,11 @@
     "packages/search finds the fully-qualified registry package",
     "packages/search result includes the package name, version and display name",
     "partial display-name search is rejected in this Unity build (recorded limitation)",
+    "removing a package absent from the manifest fails with a clear error",
+    "adding a nonexistent package fails with a clear error",
+    "package list is unchanged after failed add/remove",
+    "failed package operations leave Packages/manifest.json unchanged",
+    "failed package operations leave Packages/packages-lock.json unchanged",
     "packages/add installs the requested identifier and version",
     "packages/info reports the installed package after domain reload",
     "package list contains the installed package after add",
@@ -23,7 +28,7 @@
     "package list no longer contains the removed package",
     "package list returns to the baseline count"
   ],
-  "assertionsPassed": 11,
+  "assertionsPassed": 16,
   "results": {
     "search": {
       "query": "com.unity.memoryprofiler",
@@ -33,23 +38,38 @@
       ],
       "shortQueryRejected": true
     },
+    "negativePaths": {
+      "missingRemove": {
+        "exitCode": 1,
+        "ms": 452,
+        "errorContains": "cannot be found in the project manifest"
+      },
+      "missingAdd": {
+        "exitCode": 1,
+        "ms": 3116,
+        "errorContains": "cannot be found"
+      },
+      "packageListCount": 50,
+      "manifestUnchanged": true,
+      "lockfileUnchanged": true
+    },
     "add": {
       "identifier": "com.unity.memoryprofiler@1.2.2",
-      "callMs": 15842,
+      "callMs": 13240,
       "wait": {
-        "attempts": 5,
-        "busyPolls": 4,
-        "elapsedMs": 37558
+        "attempts": 7,
+        "busyPolls": 6,
+        "elapsedMs": 55122
       },
       "installedVersion": "1.2.2",
       "listCount": 51
     },
     "remove": {
-      "callMs": 8504,
+      "callMs": 7988,
       "wait": {
         "attempts": 3,
         "busyPolls": 2,
-        "elapsedMs": 22634
+        "elapsedMs": 18371
       },
       "finalCount": 50
     }
@@ -92,10 +112,40 @@
       "resultBytes": 73
     },
     {
+      "tool": "unity_packages_remove",
+      "exitCode": 1,
+      "isError": true,
+      "resultBytes": 183
+    },
+    {
+      "tool": "unity_packages_add",
+      "exitCode": 1,
+      "isError": true,
+      "resultBytes": 167
+    },
+    {
+      "tool": "unity_packages_list",
+      "exitCode": 0,
+      "isError": false,
+      "resultBytes": 16033
+    },
+    {
       "tool": "unity_packages_add",
       "exitCode": 0,
       "isError": false,
       "resultBytes": 124
+    },
+    {
+      "tool": "unity_packages_info",
+      "exitCode": 3,
+      "isError": true,
+      "resultBytes": 0
+    },
+    {
+      "tool": "unity_packages_info",
+      "exitCode": 3,
+      "isError": true,
+      "resultBytes": 0
     },
     {
       "tool": "unity_packages_info",
@@ -171,7 +221,7 @@
     }
   ],
   "limitations": [
-    "One package (com.unity.memoryprofiler@1.2.2) was added and removed on a disposable fixture. Version conflicts, downgrades, transitive dependency changes and offline/cache-only resolution were not exercised.",
+    "One package (com.unity.memoryprofiler@1.2.2) was added and removed on a disposable fixture. Missing-manifest remove and nonexistent-package add were verified as error paths with unchanged manifest/lockfile; version conflicts, downgrades, duplicate installs, transitive dependency changes and offline/cache-only resolution were not exercised.",
     "packages/search succeeded with fully-qualified package ids; short display-name queries (for example 'cinemachine') returned 'Package [...] cannot be found' in this Unity build. Search is also registry/network dependent.",
     "Package add/remove triggered a domain reload; subsequent calls returned busy (CLI exit 3) until compilation finished and the smoke polled packages/info. The server does not automatically wait for post-package-operation readiness in this evidence.",
     "Only Windows 11 x64 and Unity 6000.6.0f1 were tested."

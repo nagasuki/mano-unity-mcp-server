@@ -29,7 +29,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 GUI-only visual route mode_required/blocked**; scene/prefab/UI/animation/Undo + headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
 | 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs/profiler frame data, physics/particles, audio/globals, URP lighting rig with before/after audit, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas, core utilities, shader inventory/properties, advanced-tool gateway, execute-menu-item, object-reference assignment, PlayerPrefs delete-all, decoded game capture, queue ticket status, Memory Profiler package snapshot capture, memory/agent/preview metadata and ProBuilder (14/14), Shader Graph (14/14), Input System (8/8), MPPM (10/10), terrain details/holes/grid (7/7) and package-manager operations (5/5) verified (477 assertions across listed smokes); 172 advanced tools plus 8 additive Mano management tools promoted (`verified` 302); UMA/Amplify/VFX and Hub-backed families remain pending; eight headless GUI-only routes (scene-view/screenshot capture plus Frame Debugger events/details) are blocked with structured headless mode_required responses |
-| 8 — Execution parity | IN_PROGRESS | `unity_build` verified for Windows Release, Development and Debug managed-code variants plus a missing-scene failure keeping worker READY (build CLI smoke 33 assertions); built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); package search/add/remove verified with domain-reload polling (11 assertions); Play Mode play/pause/stop and latest-frame profiler readback verified (25 assertions); other build targets, forced abort/cache, interactive input, PlayMode step/long-running, package failures, multiplayer and test pagination/cancellation pending |
+| 8 — Execution parity | IN_PROGRESS | `unity_build` verified for Windows Release, Development and Debug managed-code variants plus a missing-scene failure keeping worker READY (build CLI smoke 33 assertions); built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); package search/add/remove verified with domain-reload polling plus missing-manifest remove and nonexistent-add failures with unchanged manifest/lockfile (16 assertions); Play Mode play/pause/stop and latest-frame profiler readback verified (25 assertions); other build targets, forced abort/cache, interactive input, PlayMode step/long-running, package conflicts/downgrades/offline paths, multiplayer and test pagination/cancellation pending |
 | 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build/bench, release packaging and optional VS Code companion are implemented; companion passes 23 mocked-host assertions and a 21-assertion VSIX package/isolated-install/list/uninstall smoke; packaging+installer passes 77+58 assertions (installer/VSIX in manifest, clean versioned install without Node, manifest-listed VSIX auto-staging, optional VS Code extension profile install and uninstall removal, upgrade/rollback, uninstall preserving unrelated files, hash/unowned guards); an embedded-Unity-plugin installer smoke passes 39 assertions (manifest/lock conflict guard, embedded package under Packages, worker READY/plugin 2.42.0/editor-state, upgrade pairing guard, rollback plugin sync, uninstall removal); a live VS Code 1.151.1 extension-host smoke passes 10 assertions (extension activated, six commands registered, doctor invokes its CLI through isolated settings); interactive player input/control remains pending |
 | 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness (mock legacy + 5 ms-poll queue, optional warm batch-gpu worker reads) verified with 41 assertions; a 19-assertion real-worker matrix adds idle daemon private memory, batch-gpu/batch-cpu cold starts, 1080p preview latency, 50 warmed captures and process/private memory; a 17-assertion protocol baseline compares pinned Node oracle vs Rust MCP stdio (initialize P95 44.468 vs 496.443 ms, ping P95 0.152 vs 0.466 ms, tools/list P95 1.575 vs 1.417 ms for 89 vs 80 tools, private memory 4.723 vs 51.348 MiB after initialize); full Node mock-bridge/tool-call baseline, GUI/batch-vs-GUI RAM, fuller memory/queue matrix and release gate pending |
 
@@ -1536,7 +1536,7 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
     `blocked` 1); pagination/cancellation/retention/filter varieties remain
     unverified.
 - Package operations smoke on a disposable fixture:
-  `scripts/headless-package-operations-smoke.mjs` — **11 assertions passed**,
+  `scripts/headless-package-operations-smoke.mjs` — **16 assertions passed**,
   evidence `docs/evidence/phase-8/package-operations-smoke.json`.
   - `unity_packages_search` returned the fully-qualified registry package;
     partial/display-name queries (for example `cinemachine`) returned
@@ -1547,12 +1547,21 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
     Registry/1.2.2.
   - `unity_packages_remove` removed it (call 8.5s); after two busy polls the
     info call returned not found and the package list returned to 50.
+  - Failure paths (5 assertions): removing
+    `com.mano.not-installed.package` failed in 452ms with "cannot be found in
+    the project manifest"; adding `com.mano.nonexistent.package.xyz@1.0.0`
+    failed in 3.1s with "cannot be found". Both returned CLI exit 1/structured
+    error, the package list stayed at 50, and
+    `Packages/manifest.json`/`Packages/packages-lock.json` were byte-identical
+    before/after.
   - Promoted 3 tools: `unity_packages_search`, `unity_packages_add`,
-    `unity_packages_remove`. Final matrix: **verified 285,
+    `unity_packages_remove`. Final matrix at that checkpoint: **verified 285,
     implemented_unverified 74, unverified 2, blocked 1**.
-  - Limitation: one package add/remove pair only. Clients must retry the busy
-    (CLI exit 3) responses after package-triggered domain reloads; the server
-    does not wait automatically. No failure/conflict/downgrade/offline paths.
+  - Limitation: one package add/remove pair and two failure cases only. Clients
+    must retry the busy (CLI exit 3) responses after package-triggered domain
+    reloads; the server does not wait automatically. Version conflicts,
+    downgrades, duplicate installs, transitive changes and offline/cache-only
+    resolution remain unverified.
 - Play Mode/profiler smoke: `scripts/headless-playmode-profiler-smoke.mjs` —
   **25 assertions passed**, evidence
   `docs/evidence/phase-8/playmode-profiler-smoke.json`.
@@ -1575,10 +1584,12 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   - Not exercised: Play Mode step/long-running jobs, script-change reloads,
     interactive input, deep profiling, non-main threads, frame-index browsing.
 - Still pending for Phase 8: interactive player input/control, other targets and
-  managed-code variants, Play Mode step/long-running jobs, package failure/conflict
-  paths, multiplayer fixtures (MPPM/ParrelSync), forced build abort/oversize
-  failure paths, test filter/pagination/cancellation coverage and build-cache
-  behavior (missing-scene build failure verified in D-036).
+  managed-code variants, Play Mode step/long-running jobs, package
+  conflict/version/downgrade/duplicate/offline paths, multiplayer fixtures
+  (MPPM/ParrelSync), forced build abort/oversize failure paths, test
+  filter/pagination/cancellation coverage and build-cache behavior
+  (missing-scene build failure verified in D-036; missing-remove/nonexistent-add
+  failures verified in D-037).
 
 ## Phase 9 — Workbench (in progress: CLI previews/player/test/build + packaging)
 

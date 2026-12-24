@@ -688,6 +688,26 @@ tests or benchmarks. Statuses are explicit.
   compile/domain-reload failures, build caching and built-player execution
   remain unverified. The overall Phase 10 release gate is still blocked.
 
+## D-037 — Package failure paths leave manifest, lockfile and package list unchanged
+- Status: implemented and verified (2026-12-24); no product code changes.
+- Extended `scripts/headless-package-operations-smoke.mjs` from 11 to
+  **16 assertions** on the disposable fixture. Before the successful add, two
+  failed mutations were exercised:
+  - `unity_packages_remove({name:"com.mano.not-installed.package"})` → CLI exit
+    1 with structured error containing "cannot be found in the project
+    manifest" (452ms).
+  - `unity_packages_add({identifier:"com.mano.nonexistent.package.xyz@1.0.0"})`
+    → CLI exit 1 with structured error containing "cannot be found" (3.1s).
+- `unity_packages_list` still returned count 50, and
+  `Packages/manifest.json` plus `Packages/packages-lock.json` were byte-identical
+  to the pre-test baseline after both failures. The existing successful
+  add/remove, busy-polling and return-to-baseline checks still pass.
+- Evidence: `docs/evidence/phase-8/package-operations-smoke.json`; Phase 8.
+- Limits: one missing package, one nonexistent package and one successful
+  add/remove pair. Version conflicts, downgrades, duplicate installs, transitive
+  dependency changes, offline/cache-only resolution and post-failure reload
+  timing remain unverified.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.
