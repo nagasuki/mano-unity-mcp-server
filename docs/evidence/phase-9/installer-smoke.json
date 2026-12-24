@@ -13,7 +13,8 @@
     "pluginVersion": "2.42.0",
     "pluginArtifactSha256": "3420f1c49bc4d90352c0ad77a5ebf4c5567a0976b272d24a8bd02be2a30670a3",
     "vsixIncluded": true,
-    "vsixSha256": "c943e3b5cb099c9933848d9131e4aecfea739ff8bcec0750dd4848c68295f7a2",
+    "vsixSha256": "b404c1093942a3b67aa4f32c6e0fbaf2209b044a768932d2231de6722890df63",
+    "vsixStagingMode": "manifest-auto",
     "installRootPath": "temporary path containing spaces",
     "upgradeFixture": "synthetic manifest with version 9.9.9-installer-test reusing the real archives; not a product release"
   },
@@ -24,19 +25,22 @@
     "plugin zip exists in release dir",
     "server zip matches manifest SHA-256 before install",
     "plugin zip matches manifest SHA-256 before install",
-    "optional VSIX exists for installer payload test",
+    "manifest-listed VSIX exists for installer auto-staging",
+    "manifest-listed VSIX matches its manifest SHA-256",
     "clean install of 0.1.0 exits 0",
     "install output reports installation",
     "installer warns when the package is pre-release",
     "current pointer is set to the installed version",
     "first install has no previous version",
     "install marker records ownership and current version",
+    "install marker records the paired plugin version",
+    "install marker records the VSIX payload name and SHA-256",
     "server executable is extracted under versions/<version>",
     "server archive license is installed with the payload",
     "server archive notice is installed with the payload",
     "plugin zip payload is staged with the install",
     "staged plugin zip matches the manifest hash",
-    "VSIX payload is staged with the install when supplied",
+    "VSIX payload is staged with the install from the manifest",
     "staged VSIX matches the source hash",
     "wrapper is created under bin/",
     "installed wrapper reports the expected CLI version with Node/npm absent from PATH",
@@ -49,6 +53,8 @@
     "upgrade updates current pointer and records the previous version",
     "upgraded version directory contains the server executable",
     "wrapper resolves to the upgraded version directory",
+    "upgrade auto-stages the manifest-listed VSIX payload",
+    "auto-staged VSIX on upgrade matches the manifest hash",
     "rollback exits 0",
     "rollback swaps current and previous pointers",
     "wrapper resolves back to the original/previous version directory after rollback",
@@ -64,7 +70,7 @@
     "installer rejects a server archive whose hash differs from the manifest",
     "rejected hash does not create an install root"
   ],
-  "assertionsPassed": 45,
+  "assertionsPassed": 50,
   "results": {
     "cleanInstall": {
       "version": "0.1.0",
@@ -85,7 +91,8 @@
       "syntheticManifest": "RELEASE-MANIFEST.json in release-upgrade-test",
       "current": "9.9.9-installer-test",
       "previous": "0.1.0",
-      "wrapperExecutable": "<versions>/<synthetic-version>/manou.exe"
+      "wrapperExecutable": "<versions>/<synthetic-version>/manou.exe",
+      "vsixAutoStaged": true
     },
     "rollback": {
       "current": "0.1.0",
@@ -110,7 +117,7 @@
     "The package under test is a development-package with releaseEligible:false; this verifies installer mechanics, not a stable release gate.",
     "The upgrade/rollback check uses a synthetic manifest version (9.9.9-installer-test) that reuses the real archives; the server binary is identical across both versions, so version output does not change. The wrapper-selected executable path is used to prove current-version switching.",
     "The clean-install no-Node check runs the installed launcher with PATH reduced to System32/Windows and NODE_PATH emptied; it verifies CLI/doctor startup, not a full Unity worker/build/MCP session. MCP stdio is covered by separate evidence.",
-    "The installer stages the UPM plugin zip and optional VSIX as payloads under payloads/<version>/; it does not add a package to a Unity project or install the extension into VS Code. Those integrations remain with Unity Package Manager and the separate VSIX install smoke.",
+    "The installer stages the UPM plugin zip and optional VSIX as payloads under payloads/<version>/ (VSIX auto-listed in the manifest for this run; explicit -VsCodeVsix is also supported); it does not add a package to a Unity project or install the extension into VS Code. Those integrations remain with Unity Package Manager and the separate VSIX install smoke.",
     "Only Windows 11 x64 and PowerShell 7 were tested; the installer does not modify PATH automatically."
   ]
 }

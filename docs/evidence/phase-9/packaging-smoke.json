@@ -9,6 +9,8 @@
     "mode": "packaging validation; extracted native CLI run with sanitized PATH",
     "serverVersion": "0.1.0",
     "plugin": "com.manostudio.unity-mcp@2.42.0",
+    "includeVsCodeExtension": true,
+    "installerIncluded": true,
     "noNodeInPackagedRun": true
   },
   "assertions": [
@@ -20,20 +22,41 @@
     "both source worktrees were clean when packaged",
     "server archive name carries the server version",
     "plugin archive name carries the package name and version",
-    "manifest lists exactly two artifacts",
+    "manifest lists exactly 4 artifacts",
     "artifact exists: mano-unity-mcp-server-0.1.0-win64.zip",
     "artifact size matches manifest: mano-unity-mcp-server-0.1.0-win64.zip",
     "artifact sha256 matches manifest: mano-unity-mcp-server-0.1.0-win64.zip",
     "artifact exists: com.manostudio.unity-mcp-2.42.0.zip",
     "artifact size matches manifest: com.manostudio.unity-mcp-2.42.0.zip",
     "artifact sha256 matches manifest: com.manostudio.unity-mcp-2.42.0.zip",
-    "SHA256SUMS contains the two archives and the manifest",
-    "SHA256SUMS entry exists: mano-unity-mcp-server-0.1.0-win64.zip",
-    "SHA256SUMS hash matches: mano-unity-mcp-server-0.1.0-win64.zip",
+    "artifact exists: install-manou.ps1",
+    "artifact size matches manifest: install-manou.ps1",
+    "artifact sha256 matches manifest: install-manou.ps1",
+    "artifact exists: mano-unity-mcp-0.1.0.vsix",
+    "artifact size matches manifest: mano-unity-mcp-0.1.0.vsix",
+    "artifact sha256 matches manifest: mano-unity-mcp-0.1.0.vsix",
+    "manifest lists the PowerShell installer artifact",
+    "install-manou.ps1 is present at the release root",
+    "packaged installer script is the versioned manifest-based installer",
+    "manifest lists the VS Code extension artifact and identity",
+    "VSIX artifact exists at the release root",
+    "VSIX archive contains extension/package.json",
+    "VSIX archive contains extension/extension.js",
+    "VSIX archive contains extension/lib/cli.js",
+    "VSIX archive contains extension/NOTICE",
+    "VSIX archive contains extension.vsixmanifest",
+    "VSIX archive excludes extension test files",
+    "SHA256SUMS contains all 4 artifacts and the manifest",
     "SHA256SUMS entry exists: com.manostudio.unity-mcp-2.42.0.zip",
     "SHA256SUMS hash matches: com.manostudio.unity-mcp-2.42.0.zip",
+    "SHA256SUMS entry exists: mano-unity-mcp-server-0.1.0-win64.zip",
+    "SHA256SUMS hash matches: mano-unity-mcp-server-0.1.0-win64.zip",
     "SHA256SUMS entry exists: RELEASE-MANIFEST.json",
     "SHA256SUMS hash matches: RELEASE-MANIFEST.json",
+    "SHA256SUMS entry exists: install-manou.ps1",
+    "SHA256SUMS hash matches: install-manou.ps1",
+    "SHA256SUMS entry exists: mano-unity-mcp-0.1.0.vsix",
+    "SHA256SUMS hash matches: mano-unity-mcp-0.1.0.vsix",
     "server archive contains multiple entries",
     "server archive contains manou.exe",
     "server archive contains LICENSE",
@@ -69,7 +92,7 @@
     "extracted server can start a clean user state and list zero projects",
     "extracted server prints upstream attribution and license credits"
   ],
-  "assertionsPassed": 56,
+  "assertionsPassed": 77,
   "manifest": {
     "schemaVersion": 1,
     "product": "Mano Unity MCP",
@@ -78,7 +101,7 @@
     "notes": "Pre-release packaging validation; the Phase 10 full release gate has not been run.",
     "server": {
       "version": "0.1.0",
-      "commit": "e60bb1cfec2f68050f66c6296169955ee0f5aa02",
+      "commit": "0d223e216887d87affb3aa29de3ceed8229ea681",
       "worktreeDirty": false,
       "binary": "manou.exe",
       "upstreamBaseline": "v2.36.0 @ a669788cd367de7f0b7bfd657a66807a9156628a"
@@ -86,7 +109,7 @@
     "plugin": {
       "name": "com.manostudio.unity-mcp",
       "version": "2.42.0",
-      "commit": "72216907b3eeb3b7e83b7d92646334e1da3bf170",
+      "commit": "5c3dd8b94f33b6f2f9e0076e2d29a66b8f5467ce",
       "worktreeDirty": false,
       "upstreamBaseline": "v2.41.5 @ 44f072f8f27042ce4f1d6642d8db7e5b11762247"
     },
@@ -94,23 +117,42 @@
       {
         "name": "mano-unity-mcp-server-0.1.0-win64.zip",
         "kind": "server-cli-win64-zip",
-        "bytes": 17410980,
-        "sha256": "759776594b2cc0dc0a6f24bcc0f7a2beefce478388b688908cddcf9f569eb53c"
+        "bytes": 17636350,
+        "sha256": "5252063ccf30c23843bae8670afa8560ed788cefe713448075978e5d4d0da770"
       },
       {
         "name": "com.manostudio.unity-mcp-2.42.0.zip",
         "kind": "upm-package-zip",
-        "bytes": 14643932,
-        "sha256": "a5ddee0bd2ccbb6acd47839718e0fae02c3a9ea5d19d34388843a30e2ea96344"
+        "bytes": 14646720,
+        "sha256": "3420f1c49bc4d90352c0ad77a5ebf4c5567a0976b272d24a8bd02be2a30670a3"
+      },
+      {
+        "name": "install-manou.ps1",
+        "kind": "installer-powershell",
+        "bytes": 15840,
+        "sha256": "5f02bf61d2a529165f9a6989215ce300b6f9059c9bfc0ed6c6947665014da434"
+      },
+      {
+        "name": "mano-unity-mcp-0.1.0.vsix",
+        "kind": "vscode-extension-vsix",
+        "bytes": 10789,
+        "sha256": "b404c1093942a3b67aa4f32c6e0fbaf2209b044a768932d2231de6722890df63"
       }
     ],
     "checksumsFile": "SHA256SUMS",
     "packagingTool": "scripts/package-release.ps1",
-    "generatedAtUtc": "2026-12-23T17:40:36.6009495Z"
+    "generatedAtUtc": "2026-12-24T00:36:20.0595553Z",
+    "vscodeExtension": {
+      "name": "mano-unity-mcp",
+      "version": "0.1.0",
+      "artifact": "mano-unity-mcp-0.1.0.vsix",
+      "commit": "0d223e216887d87affb3aa29de3ceed8229ea681",
+      "worktreeDirty": false
+    }
   },
   "serverPackage": {
     "archive": "mano-unity-mcp-server-0.1.0-win64.zip",
-    "entries": 183,
+    "entries": 208,
     "extractedVersion": "manou 0.1.0",
     "doctorExit": 0,
     "toolCount": 349,
@@ -127,10 +169,21 @@
     "routeRegistryCheckExit": 0,
     "routeRegistryOutput": "Route registry up to date (342 routes)."
   },
+  "installer": {
+    "artifact": "install-manou.ps1",
+    "verifiedInManifest": true
+  },
+  "vscodeExtension": {
+    "name": "mano-unity-mcp",
+    "version": "0.1.0",
+    "artifact": "mano-unity-mcp-0.1.0.vsix",
+    "entries": 9
+  },
   "checksumsFile": "SHA256SUMS",
   "knownLimitations": [
-    "This validates a pre-release development package from a clean committed tree; the Phase 10 release gate, clean-machine installer/uninstall/rollback, and official version tags are not complete.",
+    "This validates a pre-release development package from a clean committed tree; the Phase 10 release gate and official version tags are not complete. Clean install/upgrade/rollback is validated by the separate installer smoke, not by this packaging smoke.",
+    "Installer and VSIX inclusion in the manifest is tested only when packaged with -IncludeVsCodeExtension; the default development build still omits the VSIX artifact.",
     "Plugin validation covers archive contents and route-registry consistency but not a fresh Unity project import or in-Editor install/uninstall exercise.",
-    "Only Windows 11 x64 was validated; no Node runtime is required by the extracted CLI, though Node was used for the developer-only route-registry check."
+    "Only Windows 11 x64 was validated; no Node runtime is required by the extracted CLI, though Node was used for the developer-only route-registry check and VSIX packaging."
   ]
 }

@@ -404,11 +404,32 @@ tests or benchmarks. Statuses are explicit.
   mismatches are refused. A wrapper run with PATH reduced to
   System32/Windows + NODE_PATH cleared reported native runtime,
   nodeRequired:false and 349 tools.
-- 45-assertion installer smoke passed; upgrade/rollback used a synthetic
+- 50-assertion installer smoke passed; upgrade/rollback used a synthetic
   manifest version reusing the real archives (installer-mechanics fixture, not a
   product release). The package remains releaseEligible:false.
 - Evidence: `docs/evidence/phase-9/installer-smoke.json`,
   `scripts/headless-installer-smoke.ps1`, `scripts/install-manou.ps1`.
+
+## D-025 — Installer and optional VSIX are folded into the release manifest and SHA256SUMS
+- Status: implemented and verified (2026-12-24).
+- `package-release.ps1` now copies `install-manou.ps1` into the release root and
+  lists it as `installer-powershell`; `-IncludeVsCodeExtension` builds the VSIX
+  (or `-VsCodeVsixPath` supplies an existing one), lists it as
+  `vscode-extension-vsix`, and records a `vscodeExtension` manifest section.
+  `SHA256SUMS` is generated for every artifact plus the manifest (four lines by
+  default, five with VSIX). The package remains
+  `releaseStage=development-package`, `releaseEligible=false`.
+- `install-manou.ps1` now auto-stages a manifest-listed VSIX, while still
+  accepting an explicit `-VsCodeVsix` path; its marker records the VSIX SHA-256.
+- Packaging smoke with `-IncludeVsCodeExtension`: **77 assertions**; installer
+  smoke against the same clean release directory: **50 assertions**. Clean
+  build commit `0d223e2`. Evidence:
+  `docs/evidence/phase-9/packaging-smoke.json`,
+  `docs/evidence/phase-9/installer-smoke.json`; usage in
+  `docs/PACKAGING.md`.
+- Remaining limits: no automatic Unity package import or VS Code extension
+  installation, no live extension-host activation, no clean-machine/Phase 10
+  release gate, no official tags; both packages are development artifacts.
 
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local

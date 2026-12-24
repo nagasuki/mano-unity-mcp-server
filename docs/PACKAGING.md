@@ -1,14 +1,18 @@
 # Release packaging (pre-release / development)
 
 `scripts/package-release.ps1` builds the native CLI and the local UPM plugin into
-two archives with a machine-readable pairing manifest and checksums.
+two archives, then adds the PowerShell installer and (optionally) the VS Code
+VSIX to a machine-readable pairing manifest and checksums.
 
 ```powershell
-# Build the release CLI, then package server + plugin.
+# Build the release CLI, then package server + plugin + installer.
 pwsh -File scripts/package-release.ps1
 
 # Reuse an already-built target\release\manou.exe.
 pwsh -File scripts/package-release.ps1 -SkipBuild
+
+# Also build and include the optional VS Code VSIX.
+pwsh -File scripts/package-release.ps1 -SkipBuild -IncludeVsCodeExtension
 
 # Optional isolated output directory.
 pwsh -File scripts/package-release.ps1 -SkipBuild -OutputDir .\.work\dist
@@ -22,8 +26,10 @@ Default output directory: `dist/` (ignored by Git).
 |---|---|
 | `mano-unity-mcp-server-<version>-win64.zip` | Top-level `mano-unity-mcp-server-<version>-win64/` containing `manou.exe`, `LICENSE`, `NOTICE`, `README.md`, `icon.png`, `LICENSES/`, `manifests/` and `docs/` (including generated evidence). |
 | `com.manostudio.unity-mcp-<version>.zip` | Top-level `com.manostudio.unity-mcp-<version>/` containing the UPM package (`package.json`, all imported `.meta` files, `Editor/`, `Runtime/`, `docs/`, licenses, tools/docs folders), excluding VCS and build/cache directories. |
-| `RELEASE-MANIFEST.json` | Schema version, honestly-labelled `releaseStage: "development-package"` and `releaseEligible: false`, server/plugin versions and Git commits, clean-worktree flags, upstream baselines, artifact sizes and SHA-256 hashes. |
-| `SHA256SUMS` | Three lines covering both archives and `RELEASE-MANIFEST.json`. |
+| `install-manou.ps1` | The versioned server CLI installer, copied to the release root. It reads `RELEASE-MANIFEST.json`, verifies hashes, stages the UPM/VSIX payloads, and supports upgrade, rollback and uninstall. |
+| `mano-unity-mcp-<version>.vsix` | Optional VS Code companion. Included only with `-IncludeVsCodeExtension` or `-VsCodeVsixPath`; recorded in the manifest with a `vscodeExtension` section. |
+| `RELEASE-MANIFEST.json` | Schema version, honestly-labelled `releaseStage: "development-package"` and `releaseEligible: false`, server/plugin versions and Git commits, clean-worktree flags, upstream baselines, artifact sizes and SHA-256 hashes, installer artifact, and an optional `vscodeExtension` identity. |
+| `SHA256SUMS` | One line per artifact plus `RELEASE-MANIFEST.json` (four lines with the default server/plugin/installer set; five when the VSIX is included). |
 
 The server archive is self-contained: `manou.exe` embeds the tool registry, so
 the packaged CLI/MCP server does not require Node.js or the repository checkout
@@ -32,8 +38,11 @@ as `com.manostudio.unity-mcp`.
 
 ### VS Code companion VSIX
 
-The optional lightweight VS Code companion is packaged separately (it is not
-currently folded into the server/UPM release manifest):
+The optional lightweight VS Code companion can be packaged standalone or folded
+into the release manifest. `-IncludeVsCodeExtension` runs the developer-only
+`npx @vscode/vsce` packaging step; alternatively pass an existing VSIX with
+`-VsCodeVsixPath`. The installer then auto-stages the manifest-listed VSIX (and
+still accepts an explicit `-VsCodeVsix` path).
 
 ```powershell
 pwsh -File scripts/package-vscode-extension.ps1
@@ -41,48 +50,50 @@ pwsh -File scripts/package-vscode-extension.ps1
 code --install-extension dist\mano-unity-mcp-0.1.0.vsix
 ```
 
-Packaging uses the developer-only `@vscode/vsce` tool via `npx`; the installed
-extension has no npm runtime dependencies. `scripts/headless-vscode-vsix-smoke.ps1`
-builds the VSIX, checks its manifest/content, then installs, lists and
-uninstalls it with `code` using isolated `--extensions-dir` and
-`--user-data-dir` directories. It passes **21 assertions**; evidence is
-`docs/evidence/phase-9/vscode-vsix-smoke.json`. Marketplace publishing and a
-live extension-host activation are not performed. VS Code CLI offline
-uninstall may leave the on-disk extension folder behind after removing the
-extension from its registry.
+Packaging uses `@vscode/vsce` via `npx`; the installed extension has no npm
+runtime dependencies. `scripts/headless-vscode-vsix-smoke.ps1` builds the VSIX,
+checks its manifest/content, then installs, lists and uninstalls it with `code`
+using isolated `--extensions-dir` and `--user-data-dir` directories. It passes
+**21 assertions**; evidence is `docs/evidence/phase-9/vscode-vsix-smoke.json`.
+Marketplace publishing and a live extension-host activation are not performed.
+VS Code CLI offline uninstall may leave the on-disk extension folder behind
+after removing the extension from its registry.
 
 ## Installation / uninstall / rollback notes
 
 ### Server CLI installer
 
-`scripts/install-manou.ps1` provides a versioned user install from a release
-directory containing `RELEASE-MANIFEST.json` and the packaged archives:
+`install-manou.ps1` is copied into the release root by
+`package-release.ps1` and listed in `RELEASE-MANIFEST.json`/`SHA256SUMS`. It
+provides a versioned user install from a release directory containing the
+manifest and packaged archives:
 
 ```powershell
-pwsh -File scripts/install-manou.ps1 -ReleaseDir .\dist -InstallRoot .\MyInstall
-# optional VS Code extension payload staging
-pwsh -File scripts/install-manou.ps1 -ReleaseDir .\dist -InstallRoot .\MyInstall -VsCodeVsix .\dist\mano-unity-mcp-0.1.0.vsix
+pwsh -File install-manou.ps1 -ReleaseDir . -InstallRoot .\MyInstall
+# optional VS Code extension payload when not already listed in the manifest
+pwsh -File install-manou.ps1 -ReleaseDir . -InstallRoot .\MyInstall -VsCodeVsix .\mano-unity-mcp-0.1.0.vsix
 # rollback / uninstall
-pwsh -File scripts/install-manou.ps1 -InstallRoot .\MyInstall -Rollback
-pwsh -File scripts/install-manou.ps1 -InstallRoot .\MyInstall -Uninstall
+pwsh -File install-manou.ps1 -InstallRoot .\MyInstall -Rollback
+pwsh -File install-manou.ps1 -InstallRoot .\MyInstall -Uninstall
 ```
 
 - Verifies the server/plugin artifact SHA-256 values from the manifest and
   refuses unsafe archive entries.
 - Installs runtime files under `versions/<version>/`, creates
   `bin/manou.cmd`, tracks `current.txt`/`previous.txt`, and stages the UPM zip
-  plus an optional VSIX under `payloads/<version>/`.
+  plus an optional VSIX under `payloads/<version>/`. A VSIX listed in the
+  manifest is staged automatically; `-VsCodeVsix` overrides/adds one explicitly.
 - Refuses unowned Mano-shaped install roots and hash mismatches. Uninstall
   removes installer-owned files and leaves unrelated files in place. PATH is
   not modified; add `<InstallRoot>\bin` manually if desired.
-- Installer smoke: `scripts/headless-installer-smoke.ps1` — 45 assertions with
-  a path containing spaces, clean run with Node/npm removed from PATH,
+- Installer smoke: `scripts/headless-installer-smoke.ps1` — **50 assertions**
+  with a path containing spaces, clean run with Node/npm removed from PATH,
   versioned upgrade/rollback (synthetic manifest version reusing the real
-  archives), uninstall preservation, tamper and unowned-root refusal, and
-  payload staging. Evidence: `docs/evidence/phase-9/installer-smoke.json`.
+  archives), manifest-listed VSIX auto-staging on clean install and upgrade,
+  uninstall preservation, tamper and unowned-root refusal. Evidence:
+  `docs/evidence/phase-9/installer-smoke.json`.
 - Limits: UPM/VSIX installation into Unity/VS Code remains a separate explicit
-  step; the installer is not yet folded into the release manifest/zips; the
-  package under test is development-stage (`releaseEligible:false`).
+  step; the package under test is development-stage (`releaseEligible:false`).
 
 - Manual server/CLI path: extract the server archive to a stable directory and run
   `manou.exe` from there (optionally add that directory to `PATH`). Stop your
@@ -109,14 +120,20 @@ pwsh -File scripts/install-manou.ps1 -InstallRoot .\MyInstall -Uninstall
 
 `scripts/package-release-smoke.ps1` builds/packages (pass `-SkipBuild` to reuse
 the release binary when debugging), verifies the manifest, hashes, archive
-contents, server/plugin commit pairing, extracted plugin route registry and
-runs the extracted CLI with Node absent from `PATH` for version, doctor, tool
-registry, clean project catalog and credits checks. Evidence is recorded under
-`docs/evidence/phase-9/` with hashes and no absolute paths.
+contents, installer artifact, optional VSIX content, server/plugin commit
+pairing, extracted plugin route registry and runs the extracted CLI with Node
+absent from `PATH` for version, doctor, tool registry, clean project catalog and
+credits checks. Pass `-IncludeVsCodeExtension` to test the folded VSIX path.
+Evidence is recorded under `docs/evidence/phase-9/` with hashes and no absolute
+paths.
 
-Validated on Windows 11 x64: **56 assertions** passed, including clean
-server/plugin worktrees, manifest/hash/SHA256SUMS checks, archive contents,
+Validated on Windows 11 x64 with `-IncludeVsCodeExtension`: **77 assertions**
+passed, including clean server/plugin worktrees, manifest/hash/SHA256SUMS
+checks, installer and VSIX artifacts, VSIX content checks, archive contents,
 extracted plugin route check (`342 routes`) and extracted CLI runs with Node
 absent from `PATH` (version, doctor, 349-tool registry, clean project catalog,
 credits). Evidence: `docs/evidence/phase-9/packaging-smoke.json`. The recorded
 artifact hashes are development-package hashes, not a stable release claim.
+The separate installer smoke was run against the same freshly packaged release
+directory: **50 assertions** passed, including manifest-listed VSIX
+auto-staging.

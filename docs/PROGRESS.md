@@ -30,7 +30,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 6 — Preview | IN_PROGRESS | `mano_preview_scene`, `mano_preview_ui` and `mano_preview_runtime` (Play Mode offscreen camera, lifecycle/GPU guards) verified; the shipped Mano runtime helper + `manou player capture` and MCP `mano_preview_runtime` with `playerExe` now produce a **real composed player frame** from a windowed D3D11 player; interactive/input driving, UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
 | 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs/profiler frame data, physics/particles, audio/globals, URP lighting rig with before/after audit, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas, core utilities, shader inventory/properties, advanced-tool gateway, execute-menu-item, object-reference assignment, PlayerPrefs delete-all, decoded game capture, memory/agent/preview metadata and ProBuilder (14/14), Shader Graph (14/14), Input System (8/8), MPPM (10/10), terrain details/holes/grid (7/7) and package-manager operations (5/5) verified (452 assertions across listed smokes); 172 advanced tools plus 8 additive Mano management tools promoted (`verified` 300); UMA/Amplify/VFX, debugger-event, memory-snapshot, Hub-backed and GUI-only capture families remain pending |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` verified; built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling and job inspection (22 assertions); package search/add/remove verified with domain-reload polling (11 assertions); Play Mode play/pause/stop and latest-frame profiler readback verified (25 assertions); other targets/variants, interactive input, PlayMode step/long-running, package failures, multiplayer and test pagination/cancellation pending |
-| 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build/bench, release packaging and optional VS Code companion are implemented; companion passes 23 mocked-host assertions and a 21-assertion VSIX package/isolated-install/list/uninstall smoke; server CLI installer passes 45 assertions (clean versioned install without Node, upgrade/rollback, uninstall preserving unrelated files, hash/unowned guards, UPM/VSIX payload staging); automatic UPM/VSIX installation and live extension-host activation remain pending |
+| 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build/bench, release packaging and optional VS Code companion are implemented; companion passes 23 mocked-host assertions and a 21-assertion VSIX package/isolated-install/list/uninstall smoke; packaging+installer passes 77+50 assertions (installer/VSIX in manifest, clean versioned install without Node, manifest-listed VSIX auto-staging, upgrade/rollback, uninstall preserving unrelated files, hash/unowned guards); automatic UPM/VSIX installation and live extension-host activation remain pending |
 | 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness (mock legacy + 5 ms-poll queue, optional warm batch-gpu worker reads); 41-assertion smoke with actual P50/P95/P99/variance/RSS; Node/GUI/batch-cpu/private-memory/1080p-capture/50-capture matrices and full release gate pending |
 
 ## Phase 0 — Fork, baseline, license and inventory
@@ -1600,25 +1600,34 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   id/latest. Evidence: `docs/evidence/phase-8/test-cli-smoke.json`. The matrix
   promotes `unity_testing_list_tests`, `unity_testing_run_tests` and
   `unity_testing_get_job` to verified for the exercised native flows.
-- Release packaging added:
-  `scripts/package-release.ps1` builds the native CLI and packages
-  `mano-unity-mcp-server-0.1.0-win64.zip` and
-  `com.manostudio.unity-mcp-2.42.0.zip` with `RELEASE-MANIFEST.json` and
-  `SHA256SUMS`; it records server/plugin commits, clean-worktree flags, upstream
-  baselines and explicitly marks the result as `releaseStage=development-package`,
-  `releaseEligible=false`. `scripts/package-release-smoke.ps1` passed **56
+- Release packaging updated:
+  `scripts/package-release.ps1` builds the native CLI and UPM plugin zips and
+  copies `install-manou.ps1` into the release root. With
+  `-IncludeVsCodeExtension` (or an explicit `-VsCodeVsixPath`) it also packages
+  the VSIX and adds a `vscodeExtension` manifest section; installer and VSIX are
+  listed as artifacts and covered by `SHA256SUMS`. The manifest still marks the
+  package `releaseStage=development-package`, `releaseEligible=false` and
+  records clean-worktree flags and upstream baselines.
+  `scripts/package-release-smoke.ps1 -IncludeVsCodeExtension` passed **77
   assertions** on Windows 11 x64: manifest/artifact/SHA256SUMS consistency,
-  archive entry contents and exclusions, plugin package identity, extracted
-  route check (`342 routes`), and extracted server runs with Node absent from
-  `PATH` — `manou 0.1.0`, `doctor --json` native runtime/capabilities, all 349
-  embedded tools, clean project catalog and AnkleBreaker credits. Artifacts at
-  packaging time were 17,410,980 bytes (server zip, sha256
-  `759776594b2cc0dc0a6f24bcc0f7a2beefce478388b688908cddcf9f569eb53c`) and
-  14,643,932 bytes (plugin zip, sha256
-  `a5ddee0bd2ccbb6acd47839718e0fae02c3a9ea5d19d34388843a30e2ea96344`).
-  Packaging script commit `e60bb1c`; evidence
-  `docs/evidence/phase-9/packaging-smoke.json`;
-  usage/install/uninstall/rollback notes in `docs/PACKAGING.md`.
+  installer artifact/script presence, VSIX artifact identity/content, archive
+  entry contents/exclusions, extracted plugin route check (`342 routes`) and
+  extracted server runs with Node absent from `PATH` — `manou 0.1.0`,
+  `doctor --json` native runtime/capabilities, all 349 embedded tools, clean
+  project catalog and AnkleBreaker credits. Clean-build commit `0d223e2`:
+  server zip 17,636,350 bytes sha256
+  `5252063ccf30c23843bae8670afa8560ed788cefe713448075978e5d4d0da770`; plugin
+  zip 14,646,720 bytes sha256
+  `3420f1c49bc4d90352c0ad77a5ebf4c5567a0976b272d24a8bd02be2a30670a3`; installer
+  15,840 bytes sha256
+  `5f02bf61d2a529165f9a6989215ce300b6f9059c9bfc0ed6c6947665014da434`; VSIX
+  10,789 bytes sha256
+  `b404c1093942a3b67aa4f32c6e0fbaf2209b044a768932d2231de6722890df63`.
+  The installer smoke run against that same release directory passed **50
+  assertions**, including manifest-listed VSIX auto-staging. Evidence:
+  `docs/evidence/phase-9/packaging-smoke.json`,
+  `docs/evidence/phase-9/installer-smoke.json`; notes in
+  `docs/PACKAGING.md`.
 - Added `manou build` CLI alias (14 assertions):
   - Auto-starts/acquires a managed worker and maps `--platform windows` (or
     macos/linux/android/ios/webgl/raw BuildTarget) to `unity_build`, with
@@ -1666,7 +1675,7 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   VS Code cleanup. No Marketplace publish or live extension-host activation
   was run. Evidence:
   `docs/evidence/phase-9/vscode-vsix-smoke.json`.
-- Server CLI installer (`scripts/install-manou.ps1`) — **45 assertions passed**,
+- Server CLI installer (`scripts/install-manou.ps1`) — **50 assertions passed**,
   evidence `docs/evidence/phase-9/installer-smoke.json`, script
   `scripts/headless-installer-smoke.ps1`.
   - Installer reads `RELEASE-MANIFEST.json`, verifies server/plugin SHA-256 and
@@ -1685,16 +1694,16 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
     the root. The installer also refused an unowned Mano-shaped directory and a
     server archive whose SHA-256 did not match the manifest.
   - `payloads/<version>/` stages the UPM plugin zip (SHA-256 checked) and an
-    optional VSIX (SHA-256 recorded); the installer does not add either to a
-    Unity project/VS Code or modify PATH.
+    optional VSIX (auto-staged from the manifest or explicit `-VsCodeVsix`;
+    SHA-256 recorded); the installer does not add either to a Unity project/VS
+    Code or modify PATH.
   - Limitations: development-package stage, synthetic upgrade fixture, no MCP
     stdio session driven from the installed binary in this smoke (covered
     separately), no automatic UPM/VSIX installation; Windows 11 x64/PowerShell 7
     only.
 - Still pending for Phase 9: live VS Code extension-host activation,
   interactive player input/control, automatic UPM/VSIX installation from the
-  installer/payloads, integration of the installer into the release package
-  output, and the release gate.
+  installer/payloads, and the release gate.
  
 
 ### Phase 4 checkpoint — server
