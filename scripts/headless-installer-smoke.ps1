@@ -3,6 +3,7 @@ param(
     [string]$WorkRoot = (Join-Path $PSScriptRoot '..\..\.work\installer-smoke'),
     [string]$ReportPath = (Join-Path $PSScriptRoot '..\..\.work\installer-smoke.json'),
     [string]$VsCodeVsix = '',
+    [string]$CodeCli = 'code',
     [string]$Installer = (Join-Path $PSScriptRoot 'install-manou.ps1')
 )
 $ErrorActionPreference = 'Stop'
@@ -59,6 +60,25 @@ function Get-RelativeInstallPath {
     }
     return $Path
 }
+function Get-VsixPackageInfo {
+    param([string]$Path)
+    $archive = [System.IO.Compression.ZipFile]::OpenRead($Path)
+    try {
+        $entry = $archive.GetEntry('extension/package.json')
+        if ($null -eq $entry) { return $null }
+        $reader = New-Object System.IO.StreamReader($entry.Open())
+        try { return ($reader.ReadToEnd() | ConvertFrom-Json) } finally { $reader.Close() }
+    } finally {
+        $archive.Dispose()
+    }
+}
+function Get-CodeExtensionList {
+    param([string]$Executable, [string]$ExtensionsDir, [string]$UserDataDir)
+    $listed = & $Executable --extensions-dir $ExtensionsDir --user-data-dir $UserDataDir --list-extensions --show-versions 2>&1
+    $exitCode = $LASTEXITCODE
+    $lines = @($listed | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ })
+    return [pscustomobject]@{ ExitCode = $exitCode; Lines = $lines; Text = ($lines -join "`n") }
+}
 
 try {
     if (Test-Path -LiteralPath $workRoot) { Remove-Item -LiteralPath $workRoot -Recurse -Force }
@@ -103,9 +123,20 @@ try {
     }
     $vsixSha = if ($null -ne $vsixPath) { Get-Sha256 $vsixPath } else { $null }
 
+    $codeExecutable = $null
+    $codeCommand = Get-Command $CodeCli -ErrorAction SilentlyContinue
+    if ($null -ne $codeCommand) { $codeExecutable = $codeCommand.Source }
+    $vsixPackage = if ($null -ne $vsixPath) { Get-VsixPackageInfo $vsixPath } else { $null }
+    $extensionInstall = ($null -ne $vsixPath -and $null -ne $codeExecutable -and $null -ne $vsixPackage)
+    $extensionsDir = Join-Path $workRoot 'vscode-extensions'
+    $userDataDir = Join-Path $workRoot 'vscode-user-data'
+
     $installRoot = Join-Path $workRoot 'Mano Install Root with spaces'
     $installArgs = @('-ReleaseDir', $releaseRoot, '-InstallRoot', $installRoot)
     if ($null -ne $vsixArg) { $installArgs += @('-VsCodeVsix', $vsixArg) }
+    if ($extensionInstall) {
+        $installArgs += @('-InstallVsCodeExtension', '-CodeCli', $codeExecutable, '-VsCodeExtensionsDir', $extensionsDir, '-VsCodeUserDataDir', $userDataDir)
+    }
     $installA = Invoke-Installer $installArgs
     Assert-True ($installA.ExitCode -eq 0) "clean install of $versionA exits 0"
     Assert-True ($installA.Text -match 'Installed Mano Unity MCP CLI') 'install output reports installation'
@@ -119,6 +150,17 @@ try {
     Assert-True ($null -ne $markerRecordA -and $markerRecordA.pluginVersion -eq $manifest.plugin.version) 'install marker records the paired plugin version'
     if ($null -ne $vsixPath) {
         Assert-True ($markerRecordA.vsix -eq [System.IO.Path]::GetFileName($vsixPath) -and $markerRecordA.vsixSha256 -eq $vsixSha) 'install marker records the VSIX payload name and SHA-256'
+    }
+    if ($extensionInstall) {
+        $expectedExtensionId = "$($vsixPackage.publisher).$($vsixPackage.name)"
+        $expectedExtensionVersion = [string]$vsixPackage.version
+        $expectedListed = "$expectedExtensionId@$expectedExtensionVersion"
+        Assert-True ($installA.Text -match [regex]::Escape("VS Code extension: $expectedListed installed")) 'install output reports the installed VS Code extension'
+        Assert-True ($marker.PSObject.Properties.Name -contains 'vscodeExtension' -and $marker.vscodeExtension.id -eq $expectedExtensionId -and $marker.vscodeExtension.version -eq $expectedExtensionVersion) 'install marker records the installed VS Code extension identity'
+        $listedAfterInstall = Get-CodeExtensionList -Executable $codeExecutable -ExtensionsDir $extensionsDir -UserDataDir $userDataDir
+        Assert-True ($listedAfterInstall.ExitCode -eq 0 -and ($listedAfterInstall.Lines -contains $expectedListed)) 'installed VS Code extension appears in the isolated profile list'
+        $installedExtensionDir = Join-Path $extensionsDir "$expectedExtensionId-$expectedExtensionVersion"
+        Assert-True (Test-Path -LiteralPath (Join-Path $installedExtensionDir 'extension.js') -PathType Leaf) 'installed VS Code extension directory contains extension.js'
     }
     $serverExeA = Join-Path $installRoot "versions\$versionA\manou.exe"
     Assert-True (Test-Path -LiteralPath $serverExeA -PathType Leaf) 'server executable is extracted under versions/<version>'
@@ -151,6 +193,7 @@ try {
         wrapper = Get-RelativeInstallPath $installRoot $wrapperA
         pluginPayload = Get-RelativeInstallPath $installRoot $installedPlugin
         vsixPayload = if ($null -ne $vsixPath) { Get-RelativeInstallPath $installRoot (Join-Path $installRoot "payloads\$versionA\$([System.IO.Path]::GetFileName($vsixPath))") } else { $null }
+        vsCodeExtension = if ($extensionInstall) { [ordered]@{ id = "$($vsixPackage.publisher).$($vsixPackage.name)"; version = [string]$vsixPackage.version; installed = $true; isolatedProfile = $true } } else { [ordered]@{ installed = $false; reason = 'VSIX or VS Code CLI unavailable' } }
         noNodePathCheck = [ordered]@{ path = '<System32;Windows only>'; versionOutput = $versionRun.Text.Trim(); doctorExecutable = '<versions>/<version>/manou.exe'; nodeRequired = $doctor.runtime.nodeRequired; declaredTools = $doctor.registry.declaredTools }
     }
 
@@ -178,6 +221,12 @@ try {
     Assert-True (Test-Path -LiteralPath (Join-Path $installRoot "versions\$versionB\manou.exe") -PathType Leaf) 'upgraded version directory contains the server executable'
     $doctorB = (Invoke-WrapperWithSanitizedPath -Wrapper $wrapperA -Arguments @('doctor', '--json')).Text | ConvertFrom-Json
     Assert-True ($doctorB.runtime.executable -eq (Join-Path $installRoot "versions\$versionB\manou.exe")) 'wrapper resolves to the upgraded version directory'
+    if ($extensionInstall) {
+        $markerAfterB = Get-Content -LiteralPath (Join-Path $installRoot 'install.json') -Raw | ConvertFrom-Json
+        Assert-True ($markerAfterB.PSObject.Properties.Name -contains 'vscodeExtension' -and $markerAfterB.vscodeExtension.id -eq $expectedExtensionId) 'upgrade without the extension flag preserves installed VS Code extension state'
+        $listedAfterUpgrade = Get-CodeExtensionList -Executable $codeExecutable -ExtensionsDir $extensionsDir -UserDataDir $userDataDir
+        Assert-True ($listedAfterUpgrade.ExitCode -eq 0 -and ($listedAfterUpgrade.Lines -contains $expectedListed)) 'VS Code extension remains installed across an upgrade without the flag'
+    }
     if ($null -ne $manifestVsixArtifact) {
         $installedVsixB = Join-Path $installRoot "payloads\$versionB\$([string]$manifestVsixArtifact.name)"
         Assert-True (Test-Path -LiteralPath $installedVsixB -PathType Leaf) 'upgrade auto-stages the manifest-listed VSIX payload'
@@ -205,8 +254,13 @@ try {
     Assert-True (-not (Test-Path -LiteralPath (Join-Path $installRoot 'current.txt')) -and -not (Test-Path -LiteralPath (Join-Path $installRoot 'previous.txt'))) 'uninstall removes version pointers'
     Assert-True (-not (Test-Path -LiteralPath (Join-Path $installRoot 'install.json'))) 'uninstall removes the install marker'
     Assert-True (Test-Path -LiteralPath $unrelatedPath -PathType Leaf) 'uninstall preserves unrelated files in the install root'
+    if ($extensionInstall) {
+        Assert-True ($uninstall.Text -match 'Uninstalled VS Code extension') 'uninstall output reports removal of the VS Code extension'
+        $listedAfterUninstall = Get-CodeExtensionList -Executable $codeExecutable -ExtensionsDir $extensionsDir -UserDataDir $userDataDir
+        Assert-True ($listedAfterUninstall.ExitCode -eq 0 -and ($listedAfterUninstall.Lines -notcontains $expectedListed)) 'VS Code extension is removed from the isolated profile after uninstall'
+    }
     $remainingNames = @(Get-ChildItem -LiteralPath $installRoot -Force | ForEach-Object { $_.Name }) -join ', '
-    $results.uninstall = [ordered]@{ removedOwnedPayloads = $true; preservedUnrelatedFile = $true; rootLeftWithUnrelatedOnly = $remainingNames }
+    $results.uninstall = [ordered]@{ removedOwnedPayloads = $true; preservedUnrelatedFile = $true; extensionRemoved = $extensionInstall; rootLeftWithUnrelatedOnly = $remainingNames }
 
     # Unowned layout with a versions directory but no marker must be refused.
     $unownedRoot = Join-Path $workRoot 'unowned install root'
@@ -251,6 +305,9 @@ try {
             vsixIncluded = ($null -ne $vsixPath)
             vsixSha256 = $vsixSha
             vsixStagingMode = $vsixStagingMode
+            codeCliAvailable = ($null -ne $codeExecutable)
+            codeCliVersion = if ($null -ne $codeExecutable) { ((& $codeExecutable --version 2>$null) | Select-Object -First 1) } else { $null }
+            vsCodeExtensionInstallTested = $extensionInstall
             installRootPath = 'temporary path containing spaces'
             upgradeFixture = 'synthetic manifest with version 9.9.9-installer-test reusing the real archives; not a product release'
         }
@@ -261,7 +318,8 @@ try {
             'The package under test is a development-package with releaseEligible:false; this verifies installer mechanics, not a stable release gate.',
             'The upgrade/rollback check uses a synthetic manifest version (9.9.9-installer-test) that reuses the real archives; the server binary is identical across both versions, so version output does not change. The wrapper-selected executable path is used to prove current-version switching.',
             'The clean-install no-Node check runs the installed launcher with PATH reduced to System32/Windows and NODE_PATH emptied; it verifies CLI/doctor startup, not a full Unity worker/build/MCP session. MCP stdio is covered by separate evidence.',
-            'The installer stages the UPM plugin zip and optional VSIX as payloads under payloads/<version>/ (VSIX auto-listed in the manifest for this run; explicit -VsCodeVsix is also supported); it does not add a package to a Unity project or install the extension into VS Code. Those integrations remain with Unity Package Manager and the separate VSIX install smoke.',
+            'The installer stages the UPM plugin zip and optional VSIX as payloads under payloads/<version>/ (VSIX auto-listed in the manifest for this run; explicit -VsCodeVsix is also supported). With -InstallVsCodeExtension it installs the VSIX into the VS Code profile through the VS Code CLI; this smoke used isolated extensions/user-data directories. It does not add a package to a Unity project.',
+            'The installed VS Code extension is not activated in a live extension host here, and server rollback does not switch the extension version; uninstall removes the extension tracked by the install marker.',
             'Only Windows 11 x64 and PowerShell 7 were tested; the installer does not modify PATH automatically.'
         )
     }

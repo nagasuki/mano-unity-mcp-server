@@ -2,6 +2,10 @@ param(
     [string]$ReleaseDir = $PSScriptRoot,
     [string]$InstallRoot = (Join-Path $env:LOCALAPPDATA 'ManoStudio\ManoUnityMCP'),
     [string]$VsCodeVsix = '',
+    [switch]$InstallVsCodeExtension,
+    [string]$CodeCli = 'code',
+    [string]$VsCodeExtensionsDir = '',
+    [string]$VsCodeUserDataDir = '',
     [switch]$Rollback,
     [switch]$Uninstall,
     [switch]$Force
@@ -78,6 +82,49 @@ function Get-ZipRootDirectory {
     }
     return $Directory
 }
+function Get-VsixIdentity {
+    param([string]$ZipPath)
+    $archive = [System.IO.Compression.ZipFile]::OpenRead($ZipPath)
+    try {
+        $entry = $archive.GetEntry('extension/package.json')
+        if ($null -eq $entry) { throw "VSIX has no extension/package.json entry: $ZipPath" }
+        $reader = New-Object System.IO.StreamReader($entry.Open())
+        try { $package = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Close() }
+        if (-not $package.publisher -or -not $package.name -or -not $package.version) {
+            throw "VSIX extension/package.json is missing publisher/name/version: $ZipPath"
+        }
+        return [pscustomobject]@{
+            id = "$($package.publisher).$($package.name)"
+            name = [string]$package.name
+            publisher = [string]$package.publisher
+            version = [string]$package.version
+        }
+    } finally {
+        $archive.Dispose()
+    }
+}
+function Resolve-CodeCli {
+    $command = Get-Command $CodeCli -ErrorAction SilentlyContinue
+    if ($null -eq $command) { throw "VS Code CLI not found: $CodeCli" }
+    return $command.Source
+}
+function Invoke-CodeCli {
+    param([string]$Executable, [string[]]$Arguments)
+    $output = & $Executable @Arguments 2>&1
+    $exitCode = $LASTEXITCODE
+    $text = (($output | ForEach-Object { [string]$_ }) -join "`n").Trim()
+    return [pscustomobject]@{ ExitCode = $exitCode; Text = $text }
+}
+function Get-CodeExtensionList {
+    param([string]$Executable, [string]$ExtensionsDir = '', [string]$UserDataDir = '')
+    $arguments = @()
+    if (-not [string]::IsNullOrWhiteSpace($ExtensionsDir)) { $arguments += @('--extensions-dir', $ExtensionsDir) }
+    if (-not [string]::IsNullOrWhiteSpace($UserDataDir)) { $arguments += @('--user-data-dir', $UserDataDir) }
+    $arguments += @('--list-extensions', '--show-versions')
+    $result = Invoke-CodeCli -Executable $Executable -Arguments $arguments
+    if ($result.ExitCode -ne 0) { throw "VS Code CLI --list-extensions failed: $($result.Text)" }
+    return @($result.Text -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+}
 function Read-Marker {
     if (-not (Test-Path -LiteralPath $markerFile -PathType Leaf)) { return $null }
     return Get-Content -LiteralPath $markerFile -Raw | ConvertFrom-Json
@@ -110,6 +157,29 @@ if ($Uninstall -and $Rollback) {
 
 if ($Uninstall) {
     $marker = Assert-Marker
+    if ($marker.PSObject.Properties.Name -contains 'vscodeExtension' -and $null -ne $marker.vscodeExtension) {
+        $vsCodeState = $marker.vscodeExtension
+        $storedCodeCli = [string]$vsCodeState.codeCli
+        if ([string]::IsNullOrWhiteSpace($storedCodeCli) -or -not (Get-Command $storedCodeCli -ErrorAction SilentlyContinue)) {
+            throw "Cannot uninstall VS Code extension $($vsCodeState.id): recorded VS Code CLI '$storedCodeCli' is not available. Remove the extension manually and then retry or remove the install root."
+        }
+        $storedExtensionsDir = if ($vsCodeState.PSObject.Properties.Name -contains 'extensionsDir') { [string]$vsCodeState.extensionsDir } else { '' }
+        $storedUserDataDir = if ($vsCodeState.PSObject.Properties.Name -contains 'userDataDir') { [string]$vsCodeState.userDataDir } else { '' }
+        $listedBefore = Get-CodeExtensionList -Executable $storedCodeCli -ExtensionsDir $storedExtensionsDir -UserDataDir $storedUserDataDir
+        $present = @($listedBefore | Where-Object { $_ -like "$($vsCodeState.id)@*" })
+        if ($present.Count -gt 0) {
+            $uninstallArgs = @()
+            if (-not [string]::IsNullOrWhiteSpace($storedExtensionsDir)) { $uninstallArgs += @('--extensions-dir', $storedExtensionsDir) }
+            if (-not [string]::IsNullOrWhiteSpace($storedUserDataDir)) { $uninstallArgs += @('--user-data-dir', $storedUserDataDir) }
+            $uninstallResult = Invoke-CodeCli -Executable $storedCodeCli -Arguments ($uninstallArgs + @('--uninstall-extension', [string]$vsCodeState.id))
+            if ($uninstallResult.ExitCode -ne 0) { throw "VS Code extension uninstall failed: $($uninstallResult.Text)" }
+            $listedAfter = Get-CodeExtensionList -Executable $storedCodeCli -ExtensionsDir $storedExtensionsDir -UserDataDir $storedUserDataDir
+            if (@($listedAfter | Where-Object { $_ -like "$($vsCodeState.id)@*" }).Count -gt 0) {
+                throw "VS Code extension $($vsCodeState.id) is still listed after uninstall."
+            }
+            Write-Host "Uninstalled VS Code extension $($vsCodeState.id) from the recorded VS Code profile."
+        }
+    }
     Remove-OwnedPath $binDir
     Remove-OwnedPath $versionsDir
     Remove-OwnedPath $payloadDir
@@ -154,6 +224,9 @@ if ($Rollback) {
     Write-Marker $marker
     Write-Host "Rolled back Mano Unity MCP CLI: current=$previous, previous=$current"
     Write-Host "Wrapper: $wrapperFile"
+    if ($marker.PSObject.Properties.Name -contains 'vscodeExtension' -and $null -ne $marker.vscodeExtension) {
+        Write-Host "Note: the VS Code extension installed by this installer is not changed by server rollback."
+    }
     exit 0
 }
 
@@ -202,6 +275,25 @@ if ([string]::IsNullOrWhiteSpace($VsCodeVsix) -and $null -ne $vsixArtifact) {
 } elseif (-not [string]::IsNullOrWhiteSpace($VsCodeVsix)) {
     $VsCodeVsix = [System.IO.Path]::GetFullPath($VsCodeVsix)
     if (-not (Test-Path -LiteralPath $VsCodeVsix -PathType Leaf)) { throw "VS Code VSIX not found: $VsCodeVsix" }
+}
+$vsixIdentity = $null
+if (-not [string]::IsNullOrWhiteSpace($VsCodeVsix)) { $vsixIdentity = Get-VsixIdentity $VsCodeVsix }
+$installVsCode = [bool]$InstallVsCodeExtension
+$codeExecutable = $null
+if ($installVsCode) {
+    if ($null -eq $vsixIdentity) { throw '-InstallVsCodeExtension requires a VSIX payload (manifest-listed or -VsCodeVsix).' }
+    if ($manifest.PSObject.Properties.Name -contains 'vscodeExtension' -and $null -ne $manifest.vscodeExtension) {
+        if ($vsixIdentity.name -ne [string]$manifest.vscodeExtension.name -or $vsixIdentity.version -ne [string]$manifest.vscodeExtension.version) {
+            throw "VSIX identity $($vsixIdentity.name)@$($vsixIdentity.version) does not match manifest vscodeExtension $($manifest.vscodeExtension.name)@$($manifest.vscodeExtension.version)."
+        }
+    }
+    $codeExecutable = Resolve-CodeCli
+    if (-not [string]::IsNullOrWhiteSpace($VsCodeExtensionsDir)) {
+        $VsCodeExtensionsDir = [System.IO.Path]::GetFullPath($VsCodeExtensionsDir)
+    }
+    if (-not [string]::IsNullOrWhiteSpace($VsCodeUserDataDir)) {
+        $VsCodeUserDataDir = [System.IO.Path]::GetFullPath($VsCodeUserDataDir)
+    }
 }
 
 $oldMarker = Read-Marker
@@ -268,6 +360,36 @@ if (-not [string]::IsNullOrWhiteSpace($VsCodeVsix)) {
     Copy-Item -LiteralPath $VsCodeVsix -Destination (Join-Path $versionPayloadDir ([System.IO.Path]::GetFileName($VsCodeVsix))) -Force
 }
 
+$installedVsCode = $false
+if ($installVsCode) {
+    try {
+        if (-not [string]::IsNullOrWhiteSpace($VsCodeExtensionsDir)) {
+            New-Item -ItemType Directory -Path $VsCodeExtensionsDir -Force | Out-Null
+        }
+        if (-not [string]::IsNullOrWhiteSpace($VsCodeUserDataDir)) {
+            New-Item -ItemType Directory -Path $VsCodeUserDataDir -Force | Out-Null
+        }
+        $commonArgs = @()
+        if (-not [string]::IsNullOrWhiteSpace($VsCodeExtensionsDir)) { $commonArgs += @('--extensions-dir', $VsCodeExtensionsDir) }
+        if (-not [string]::IsNullOrWhiteSpace($VsCodeUserDataDir)) { $commonArgs += @('--user-data-dir', $VsCodeUserDataDir) }
+        $installResult = Invoke-CodeCli -Executable $codeExecutable -Arguments ($commonArgs + @('--install-extension', $VsCodeVsix, '--force'))
+        if ($installResult.ExitCode -ne 0) { throw "VS Code extension install failed: $($installResult.Text)" }
+        $expectedExtension = "$($vsixIdentity.id)@$($vsixIdentity.version)"
+        $listedExtensions = Get-CodeExtensionList -Executable $codeExecutable -ExtensionsDir $VsCodeExtensionsDir -UserDataDir $VsCodeUserDataDir
+        if ($listedExtensions -notcontains $expectedExtension) {
+            throw "VS Code extension $expectedExtension was not found after install: $($listedExtensions -join ', ')"
+        }
+        $installedVsCode = $true
+    } catch {
+        # The server version/payload were staged but no pointer or marker was
+        # updated yet. Remove them so a failed extension install leaves no
+        # apparently-installed version behind.
+        if (Test-Path -LiteralPath $versionDir) { Remove-Item -LiteralPath $versionDir -Recurse -Force }
+        if (Test-Path -LiteralPath $versionPayloadDir) { Remove-Item -LiteralPath $versionPayloadDir -Recurse -Force }
+        throw
+    }
+}
+
 $marker = if ($null -ne $oldMarker) { $oldMarker } else { [pscustomobject]@{ schemaVersion = 1; product = $markerProduct; versions = @(); current = $null; previous = $null } }
 $versions = @($marker.versions)
 $existing = $versions | Where-Object { $_.version -eq $serverVersion } | Select-Object -First 1
@@ -294,6 +416,20 @@ if ($oldCurrent -eq $null -or $oldCurrent -eq $serverVersion) {
     # previous stays as recorded
 }
 $marker.current = $serverVersion
+if ($installedVsCode) {
+    $marker | Add-Member -NotePropertyName 'vscodeExtension' -NotePropertyValue ([pscustomobject]@{
+        id = $vsixIdentity.id
+        name = $vsixIdentity.name
+        publisher = $vsixIdentity.publisher
+        version = $vsixIdentity.version
+        vsix = [System.IO.Path]::GetFileName($VsCodeVsix)
+        vsixSha256 = Get-Sha256 $VsCodeVsix
+        codeCli = $codeExecutable
+        extensionsDir = if (-not [string]::IsNullOrWhiteSpace($VsCodeExtensionsDir)) { $VsCodeExtensionsDir } else { $null }
+        userDataDir = if (-not [string]::IsNullOrWhiteSpace($VsCodeUserDataDir)) { $VsCodeUserDataDir } else { $null }
+        installedAtUtc = [DateTime]::UtcNow.ToString('o')
+    }) -Force
+}
 Write-Marker $marker
 
 New-Item -ItemType Directory -Path $binDir -Force | Out-Null
@@ -318,6 +454,7 @@ Write-Host "Installed Mano Unity MCP CLI $serverVersion to $root"
 Write-Host "  Server:  $(Join-Path $versionDir 'manou.exe')"
 if ($null -ne $pluginArtifact) { Write-Host "  Plugin payload: $(Join-Path $versionPayloadDir ([string]$pluginArtifact.name)) (UPM $pluginVersionText)" }
 if (-not [string]::IsNullOrWhiteSpace($VsCodeVsix)) { Write-Host "  VSIX payload: $(Join-Path $versionPayloadDir ([System.IO.Path]::GetFileName($VsCodeVsix)))" }
+if ($installedVsCode) { Write-Host "  VS Code extension: $($vsixIdentity.id)@$($vsixIdentity.version) installed" }
 Write-Host "  Wrapper: $wrapperFile"
 if ($oldCurrent -and $oldCurrent -ne $serverVersion) { Write-Host "  Previous version retained for rollback: $oldCurrent" }
 elseif (-not $oldCurrent) { Write-Host 'No previous version recorded yet.' }
