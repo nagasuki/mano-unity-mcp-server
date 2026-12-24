@@ -31,7 +31,7 @@ visibility was authorized. See `docs/DECISIONS.md` D-001.
 | 7 — Advanced parity | IN_PROGRESS | Diagnostics/prefs/profiler frame data, physics/particles, audio/globals, URP lighting rig with before/after audit, terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas, core utilities, shader inventory/properties, advanced-tool gateway, execute-menu-item, object-reference assignment, PlayerPrefs delete-all, decoded game capture, queue ticket status, Memory Profiler package snapshot capture, memory/agent/preview metadata and ProBuilder (14/14), Shader Graph (14/14), Input System (8/8), MPPM (10/10), terrain details/holes/grid (7/7) and package-manager operations (5/5) verified (477 assertions across listed smokes); 172 advanced tools plus 8 additive Mano management tools promoted; current overall matrix `verified` 304, `implemented_unverified` 49, `unverified` 0, `blocked` 9 (including the additive `mano_doctor`/`mano_benchmark` verified in Phase 10); UMA/Amplify/VFX and Hub-backed families remain pending; eight headless GUI-only routes (scene-view/screenshot capture plus Frame Debugger events/details) are blocked with structured headless mode_required responses |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` verified for Windows Release, Development and Debug managed-code variants plus a missing-scene failure keeping worker READY (build CLI smoke 33 assertions); built player composed capture via helper/CLI/MCP; `manou test list/run/job` verified edit/PlayMode discovery, pass/fail, reload polling, job inspection and result-page pagination (30 assertions); package search/add/remove verified with domain-reload polling plus missing-manifest remove and nonexistent-add failures with unchanged manifest/lockfile (16 assertions); Play Mode play/pause/stop and latest-frame profiler readback verified (25 assertions); other build targets, forced abort/cache, interactive input, PlayMode step/long-running, package conflicts/downgrades/offline paths, multiplayer and test cancellation/retention eviction pending |
 | 9 — Workbench | IN_PROGRESS | CLI preview/player/test/build/bench, release packaging and optional VS Code companion are implemented; companion passes 23 mocked-host assertions and a 21-assertion VSIX package/isolated-install/list/uninstall smoke; packaging+installer passes 77+58 assertions (installer/VSIX in manifest, clean versioned install without Node, manifest-listed VSIX auto-staging, optional VS Code extension profile install and uninstall removal, upgrade/rollback, uninstall preserving unrelated files, hash/unowned guards); an embedded-Unity-plugin installer smoke passes 39 assertions (manifest/lock conflict guard, embedded package under Packages, worker READY/plugin 2.42.0/editor-state, upgrade pairing guard, rollback plugin sync, uninstall removal); a live VS Code 1.151.1 extension-host smoke passes 10 assertions (extension activated, six commands registered, doctor invokes its CLI through isolated settings); interactive player input/control remains pending |
-| 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness (mock legacy + 5 ms-poll queue, optional warm batch-gpu worker reads) verified with 41 assertions; a 19-assertion real-worker matrix adds idle daemon private memory, batch-gpu/batch-cpu cold starts, 1080p preview latency, 50 warmed captures and process/private memory; a 17-assertion protocol baseline compares pinned Node oracle vs Rust MCP stdio (initialize P95 44.468 vs 496.443 ms, ping P95 0.152 vs 0.466 ms, tools/list P95 1.575 vs 1.417 ms for 89 vs 80 tools at that checkpoint, private memory 4.723 vs 51.348 MiB after initialize); a 25-assertion additive-tool MCP smoke verifies the current 80+11=91 tool list, mano_doctor parity and mock+worker mano_benchmark (legacy/queue 2 samples/0 errors; worker editor_state/scene_info 0 errors); full Node mock-bridge/tool-call baseline, GUI/batch-vs-GUI RAM, fuller memory/queue matrix and release gate pending |
+| 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness (mock legacy + 5 ms-poll queue, optional warm batch-gpu worker reads) verified with 41 assertions; a 19-assertion real-worker matrix adds idle daemon private memory, batch-gpu/batch-cpu cold starts, 1080p preview latency, 50 warmed captures and process/private memory; a 17-assertion protocol baseline compares pinned Node oracle vs Rust MCP stdio after the additive tools (initialize P95 47.192 vs 531.238 ms, ping P95 0.215 vs 0.372 ms, tools/list P95 1.618 vs 1.614 ms for 91 vs 80 tools, private memory 4.641 vs 50.238 MiB after initialize); a 25-assertion additive-tool MCP smoke verifies the current 80+11=91 tool list, mano_doctor parity and mock+worker mano_benchmark (legacy/queue 2 samples/0 errors; worker editor_state/scene_info 0 errors); full Node mock-bridge/tool-call baseline, GUI/batch-vs-GUI RAM, fuller memory/queue matrix and release gate pending |
 
 ## Phase 0 — Fork, baseline, license and inventory
 
@@ -1882,17 +1882,15 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   `oracle/node` (upstream v2.36.0, Node v26.13.0) versus Rust
   `manou mcp serve`, same raw newline-delimited JSON-RPC client. Rust children
   ran with PATH reduced to System32/Windows and NODE_PATH cleared.
-  - New-process `initialize` (one excluded warm-up each, then 5 samples with
-    alternating order, OS file cache warm): Node P95 496.443 ms, Rust P95
-    44.468 ms (ratio 0.090); 0 errors each.
-  - Warm operations (one initialized process per server, 2 excluded warm-ups,
-    50 measured requests each): ping P95 Node 0.466 ms / Rust 0.152 ms; tools/list
-    P95 Node 1.417 ms / Rust 1.575 ms; 0 errors. Rust returns 89 tools
-    (49,515 response bytes) vs Node 80 (48,015 bytes), so tools/list is not an
+  - Rerun for the current 91-tool surface (D-040), same methodology. New-process
+    `initialize`: Node P95 531.238 ms, Rust P95 47.192 ms (ratio 0.089); 0 errors
+    each. Warm ping P95 Node 0.372 ms / Rust 0.215 ms; tools/list P95 Node
+    1.614 ms / Rust 1.618 ms (ratio 1.002); 0 errors. Rust returns 91 tools
+    (49,838 response bytes) vs Node 80 (48,015 bytes), so tools/list is not an
     identical-payload comparison.
-  - Server process private / working set: after initialize Node 51.348 /
-    87.527 MiB vs Rust 4.723 / 12.680 MiB; after warm loops Node 57.961 /
-    93.570 MiB vs Rust 5.574 / 13.680 MiB.
+  - Server process private / working set: after initialize Node 50.238 /
+    87.410 MiB vs Rust 4.641 / 12.590 MiB; after warm loops Node 56.824 /
+    93.215 MiB vs Rust 5.426 / 13.504 MiB.
   - Limits: protocol-only (no Unity tools, mock/HTTP bridge, queue, workers or
     tool-call behavior); raw client excludes MCP SDK client overhead; Node
     startup/module load is included; OS file cache warm; single machine. This is

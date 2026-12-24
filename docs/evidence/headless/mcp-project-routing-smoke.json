@@ -29,7 +29,7 @@
       "tool": "unity_gameobject_create",
       "isError": false,
       "resultBytes": 141,
-      "preview": "{\"success\":true,\"data\":{\"success\":true,\"name\":\"McpHeadlessCube\",\"instanceId\":\"3298534902079\",\"position\":{\"x\":1,\"y\":2,\"z\":3},\"parent\":\"root\"}}"
+      "preview": "{\"success\":true,\"data\":{\"success\":true,\"name\":\"McpHeadlessCube\",\"instanceId\":\"3298534902091\",\"position\":{\"x\":1,\"y\":2,\"z\":3},\"parent\":\"root\"}}"
     },
     {
       "tool": "unity_asset_create_prefab",
@@ -41,13 +41,13 @@
       "tool": "unity_asset_instantiate_prefab",
       "isError": false,
       "resultBytes": 145,
-      "preview": "{\"success\":true,\"data\":{\"success\":true,\"name\":\"McpHeadlessInstance\",\"instanceId\":\"3298534902103\",\"position\":{\"x\":4,\"y\":0,\"z\":0},\"parent\":\"root\"}}"
+      "preview": "{\"success\":true,\"data\":{\"success\":true,\"name\":\"McpHeadlessInstance\",\"instanceId\":\"3298534902115\",\"position\":{\"x\":4,\"y\":0,\"z\":0},\"parent\":\"root\"}}"
     },
     {
       "tool": "unity_scene_hierarchy",
       "isError": false,
       "resultBytes": 674,
-      "preview": "{\"success\":true,\"data\":{\"scene\":\"ManoMcpHeadlessScene\",\"hierarchy\":[{\"name\":\"Main Camera\",\"instanceId\":\"1099511646516\",\"tag\":\"MainCamera\",\"components\":[\"Camera\",\"AudioListener\"],\"position\":{\"x\":0,\"y\":1,\"z\":-10}},{\"name\":\"Directional Light\","
+      "preview": "{\"success\":true,\"data\":{\"scene\":\"ManoMcpHeadlessScene\",\"hierarchy\":[{\"name\":\"Main Camera\",\"instanceId\":\"1099511646528\",\"tag\":\"MainCamera\",\"components\":[\"Camera\",\"AudioListener\"],\"position\":{\"x\":0,\"y\":1,\"z\":-10}},{\"name\":\"Directional Light\","
     },
     {
       "tool": "unity_scene_save",
@@ -154,14 +154,14 @@
     {
       "tool": "mano_resources",
       "isError": false,
-      "resultBytes": 5920,
-      "preview": "{\"worker\":{\"project\":\"phase5-upm-fixture\",\"projectPath\":\"D:\\\\ManoUnityMCP\\\\.work\\\\phase5-upm-fixture\",\"state\":\"READY\",\"pid\":42812,\"port\":7890,\"generation\":1,\"mode\":\"batch-gpu\",\"policy\":\"warm\",\"activeLeases\":0,\"idleMs\":124,\"protocolVersion\":"
+      "resultBytes": 5929,
+      "preview": "{\"worker\":{\"project\":\"phase5-upm-fixture\",\"projectPath\":\"D:\\\\ManoUnityMCP\\\\.work\\\\phase5-upm-fixture\",\"state\":\"READY\",\"pid\":29372,\"port\":7895,\"generation\":1,\"mode\":\"batch-gpu\",\"policy\":\"warm\",\"activeLeases\":0,\"idleMs\":154,\"protocolVersion\":"
     },
     {
       "tool": "mano_resources",
       "isError": false,
-      "resultBytes": 6174,
-      "preview": "{\"worker\":{\"project\":\"phase5-upm-fixture\",\"projectPath\":\"D:\\\\ManoUnityMCP\\\\.work\\\\phase5-upm-fixture\",\"state\":\"READY\",\"pid\":42812,\"port\":7890,\"generation\":1,\"mode\":\"batch-gpu\",\"policy\":\"warm\",\"activeLeases\":0,\"idleMs\":78,\"protocolVersion\":3"
+      "resultBytes": 6182,
+      "preview": "{\"worker\":{\"project\":\"phase5-upm-fixture\",\"projectPath\":\"D:\\\\ManoUnityMCP\\\\.work\\\\phase5-upm-fixture\",\"state\":\"READY\",\"pid\":29372,\"port\":7895,\"generation\":1,\"mode\":\"batch-gpu\",\"policy\":\"warm\",\"activeLeases\":0,\"idleMs\":159,\"protocolVersion\":"
     },
     {
       "tool": "mano_preview_scene",
@@ -173,43 +173,43 @@
       "tool": "unity_advanced_tool",
       "isError": false,
       "resultBytes": 517,
-      "preview": "{\"success\":true,\"data\":{\"jobId\":\"6d4493ed98b4\",\"status\":\"succeeded\",\"mode\":\"EditMode\",\"startedAt\":\"2026-12-23T15:09:45.7757054Z\",\"resultsComplete\":true,\"historyRetention\":{\"retainedJobs\":1,\"maxJobs\":128,\"expiryMinutes\":30,\"snapshotBytes\":36"
+      "preview": "{\"success\":true,\"data\":{\"jobId\":\"06ebc0368c2b\",\"status\":\"succeeded\",\"mode\":\"EditMode\",\"startedAt\":\"2026-12-24T03:25:43.9772694Z\",\"resultsComplete\":true,\"historyRetention\":{\"retainedJobs\":1,\"maxJobs\":128,\"expiryMinutes\":30,\"snapshotBytes\":36"
     },
     {
       "tool": "unity_advanced_tool",
       "isError": false,
       "resultBytes": 689,
-      "preview": "{\"success\":true,\"data\":{\"jobId\":\"6d4493ed98b4\",\"status\":\"succeeded\",\"mode\":\"EditMode\",\"startedAt\":\"2026-12-23T15:09:45.7757054Z\",\"resultsComplete\":true,\"historyRetention\":{\"retainedJobs\":1,\"maxJobs\":128,\"expiryMinutes\":30,\"snapshotBytes\":36"
+      "preview": "{\"success\":true,\"data\":{\"jobId\":\"06ebc0368c2b\",\"status\":\"succeeded\",\"mode\":\"EditMode\",\"startedAt\":\"2026-12-24T03:25:43.9772694Z\",\"resultsComplete\":true,\"historyRetention\":{\"retainedJobs\":1,\"maxJobs\":128,\"expiryMinutes\":30,\"snapshotBytes\":36"
     },
     {
       "tool": "mano_project",
       "isError": false,
-      "resultBytes": 282,
-      "preview": "{\"success\":true,\"count\":1,\"projects\":[{\"name\":\"phase5-upm-fixture\",\"path\":\"\\\\\\\\?\\\\D:\\\\ManoUnityMCP\\\\.work\\\\phase5-upm-fixture\",\"unityVersion\":\"6000.6.0f1\",\"unityRelease\":\"6000.6.0f1 (f7f8ed4d1e24)\",\"addedAt\":\"2026-12-23T15:09:10.942772Z\",\"u"
+      "resultBytes": 284,
+      "preview": "{\"success\":true,\"count\":1,\"projects\":[{\"name\":\"phase5-upm-fixture\",\"path\":\"\\\\\\\\?\\\\D:\\\\ManoUnityMCP\\\\.work\\\\phase5-upm-fixture\",\"unityVersion\":\"6000.6.0f1\",\"unityRelease\":\"6000.6.0f1 (f7f8ed4d1e24)\",\"addedAt\":\"2026-12-24T03:25:00.1519542Z\",\""
     },
     {
       "tool": "mano_worker",
       "isError": false,
-      "resultBytes": 6173,
-      "preview": "{\"worker\":{\"project\":\"phase5-upm-fixture\",\"projectPath\":\"D:\\\\ManoUnityMCP\\\\.work\\\\phase5-upm-fixture\",\"state\":\"READY\",\"pid\":42812,\"port\":7890,\"generation\":1,\"mode\":\"batch-gpu\",\"policy\":\"warm\",\"activeLeases\":0,\"idleMs\":66,\"protocolVersion\":3"
+      "resultBytes": 6181,
+      "preview": "{\"worker\":{\"project\":\"phase5-upm-fixture\",\"projectPath\":\"D:\\\\ManoUnityMCP\\\\.work\\\\phase5-upm-fixture\",\"state\":\"READY\",\"pid\":29372,\"port\":7895,\"generation\":1,\"mode\":\"batch-gpu\",\"policy\":\"warm\",\"activeLeases\":0,\"idleMs\":299,\"protocolVersion\":"
     },
     {
       "tool": "mano_resources",
       "isError": false,
-      "resultBytes": 6172,
-      "preview": "{\"worker\":{\"project\":\"phase5-upm-fixture\",\"projectPath\":\"D:\\\\ManoUnityMCP\\\\.work\\\\phase5-upm-fixture\",\"state\":\"READY\",\"pid\":42812,\"port\":7890,\"generation\":1,\"mode\":\"batch-gpu\",\"policy\":\"warm\",\"activeLeases\":0,\"idleMs\":139,\"protocolVersion\":"
+      "resultBytes": 6182,
+      "preview": "{\"worker\":{\"project\":\"phase5-upm-fixture\",\"projectPath\":\"D:\\\\ManoUnityMCP\\\\.work\\\\phase5-upm-fixture\",\"state\":\"READY\",\"pid\":29372,\"port\":7895,\"generation\":1,\"mode\":\"batch-gpu\",\"policy\":\"warm\",\"activeLeases\":0,\"idleMs\":562,\"protocolVersion\":"
     },
     {
       "tool": "mano_daemon",
       "isError": false,
-      "resultBytes": 6509,
-      "preview": "{\"pid\":23104,\"startedAtUtc\":\"2026-12-23T15:09:10.990629Z\",\"uptimeMs\":37553,\"dataDir\":\"D:\\\\ManoUnityMCP\\\\.work\\\\headless-mcp-state\",\"workerDir\":\"C:\\\\Users\\\\YY\\\\AppData\\\\Local\\\\ManoStudio\\\\ManoUnityMCP\\\\workers\",\"maxWorkers\":1,\"defaultMode\":\""
+      "resultBytes": 6522,
+      "preview": "{\"pid\":16164,\"startedAtUtc\":\"2026-12-24T03:25:00.2111097Z\",\"uptimeMs\":47318,\"dataDir\":\"D:\\\\ManoUnityMCP\\\\.work\\\\headless-mcp-state-r66\",\"workerDir\":\"C:\\\\Users\\\\YY\\\\AppData\\\\Local\\\\ManoStudio\\\\ManoUnityMCP\\\\workers\",\"maxWorkers\":1,\"defaultMo"
     },
     {
       "tool": "mano_capabilities",
       "isError": false,
-      "resultBytes": 2622,
-      "preview": "{\"success\":true,\"matrixSummary\":{\"total\":362,\"unverified\":2,\"implementedUnverified\":243,\"verified\":116,\"blocked\":1},\"nativeEvidence\":{\"report\":\"docs/evidence/phase-5/native-verification.json\",\"reportStatus\":\"partial\",\"generatedAt\":\"2026-12-"
+      "resultBytes": 5621,
+      "preview": "{\"success\":true,\"matrixSummary\":{\"total\":362,\"unverified\":0,\"implementedUnverified\":49,\"verified\":304,\"blocked\":9},\"nativeEvidence\":{\"report\":\"docs/evidence/phase-5/native-verification.json\",\"reportStatus\":\"partial\",\"generatedAt\":\"2026-12-2"
     },
     {
       "tool": "mano_compile",
@@ -220,8 +220,8 @@
     {
       "tool": "mano_project",
       "isError": false,
-      "resultBytes": 270,
-      "preview": "{\"success\":true,\"project\":{\"name\":\"phase5-upm-fixture\",\"path\":\"\\\\\\\\?\\\\D:\\\\ManoUnityMCP\\\\.work\\\\phase5-upm-fixture\",\"unityVersion\":\"6000.6.0f1\",\"unityRelease\":\"6000.6.0f1 (f7f8ed4d1e24)\",\"addedAt\":\"2026-12-23T15:09:10.942772Z\",\"updatedAt\":\"2"
+      "resultBytes": 271,
+      "preview": "{\"success\":true,\"project\":{\"name\":\"phase5-upm-fixture\",\"path\":\"\\\\\\\\?\\\\D:\\\\ManoUnityMCP\\\\.work\\\\phase5-upm-fixture\",\"unityVersion\":\"6000.6.0f1\",\"unityRelease\":\"6000.6.0f1 (f7f8ed4d1e24)\",\"addedAt\":\"2026-12-24T03:25:00.1519542Z\",\"updatedAt\":\""
     },
     {
       "tool": "unity_scene_save",
@@ -232,14 +232,14 @@
     {
       "tool": "mano_worker",
       "isError": false,
-      "resultBytes": 4689,
-      "preview": "{\"worker\":{\"project\":\"phase5-upm-fixture\",\"projectPath\":\"D:\\\\ManoUnityMCP\\\\.work\\\\phase5-upm-fixture\",\"state\":\"READY\",\"pid\":30644,\"port\":7890,\"generation\":2,\"mode\":\"batch-cpu\",\"policy\":\"warm\",\"activeLeases\":0,\"idleMs\":176,\"protocolVersion\":"
+      "resultBytes": 4492,
+      "preview": "{\"worker\":{\"project\":\"phase5-upm-fixture\",\"projectPath\":\"D:\\\\ManoUnityMCP\\\\.work\\\\phase5-upm-fixture\",\"state\":\"READY\",\"pid\":2516,\"port\":7895,\"generation\":2,\"mode\":\"batch-cpu\",\"policy\":\"warm\",\"activeLeases\":0,\"idleMs\":262,\"protocolVersion\":3"
     },
     {
       "tool": "mano_worker",
       "isError": false,
-      "resultBytes": 4690,
-      "preview": "{\"worker\":{\"project\":\"phase5-upm-fixture\",\"projectPath\":\"D:\\\\ManoUnityMCP\\\\.work\\\\phase5-upm-fixture\",\"state\":\"READY\",\"pid\":30644,\"port\":7890,\"generation\":2,\"mode\":\"batch-cpu\",\"policy\":\"warm\",\"activeLeases\":0,\"idleMs\":405,\"protocolVersion\":"
+      "resultBytes": 4492,
+      "preview": "{\"worker\":{\"project\":\"phase5-upm-fixture\",\"projectPath\":\"D:\\\\ManoUnityMCP\\\\.work\\\\phase5-upm-fixture\",\"state\":\"READY\",\"pid\":2516,\"port\":7895,\"generation\":2,\"mode\":\"batch-cpu\",\"policy\":\"warm\",\"activeLeases\":0,\"idleMs\":618,\"protocolVersion\":3"
     },
     {
       "tool": "mano_preview_scene",
@@ -272,7 +272,7 @@
       "passed": true
     },
     {
-      "label": "MCP tools/list exposes 80 pinned upstream tools + 9 additive Mano tools (got 80+9)",
+      "label": "MCP tools/list exposes 80 pinned upstream tools + 11 additive Mano tools (got 80+11)",
       "passed": true
     },
     {
@@ -440,7 +440,7 @@
       "passed": true
     },
     {
-      "label": "warmed captures keep worker RSS growth bounded (4425818112 -> 4474937344, delta 49119232)",
+      "label": "warmed captures keep worker RSS growth bounded (4466688000 -> 4526469120, delta 59781120)",
       "passed": true
     },
     {
@@ -488,7 +488,7 @@
       "passed": true
     },
     {
-      "label": "resources/list with _meta.project returned the project context category ManoResourceProbe156921798038588950",
+      "label": "resources/list with _meta.project returned the project context category ManoResourceProbe352041798082748187",
       "passed": true
     },
     {
@@ -573,9 +573,9 @@
   },
   "warmedCaptures": 50,
   "workerRssDeltaBytes": {
-    "before": 4425818112,
-    "after": 4474937344,
-    "deltaBytes": 49119232
+    "before": 4466688000,
+    "after": 4526469120,
+    "deltaBytes": 59781120
   },
   "resourceRouting": {
     "listContainedCategory": true,
@@ -592,7 +592,7 @@
     }
   },
   "testJob": {
-    "jobId": "6d4493ed98b4",
+    "jobId": "06ebc0368c2b",
     "status": "succeeded",
     "summary": {
       "total": 1,
@@ -606,7 +606,7 @@
         "name": "PassesThroughMcpProjectRoute",
         "fullName": "McpHeadlessTest.PassesThroughMcpProjectRoute",
         "status": "Passed",
-        "duration": 0.015,
+        "duration": 0.017,
         "message": "",
         "stackTrace": ""
       }

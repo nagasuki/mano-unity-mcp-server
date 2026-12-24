@@ -3,7 +3,7 @@
   "phase": 6,
   "component": "native-ui-preview-smoke",
   "status": "partial-pass",
-  "frontend": "MCP stdio via mano_preview_ui",
+  "transport": "MCP stdio JSON-RPC via mano_preview_ui",
   "environment": {
     "os": "Windows 11 x64",
     "unity": "6000.6.0f1",
@@ -12,184 +12,256 @@
     "protocolVersion": 3
   },
   "assertions": [
-    "MCP initialize identifies mano-unity",
-    "MCP tools/list exposes 80 upstream tools plus 8 additive Mano tools",
-    "mano_preview_ui is exposed in tools/list",
-    "TMP Essential Resources are present before TMP fixture setup",
-    "TMP label was created through native editor code with a real TMP font asset",
-    "UI prefab and saved scene exist on disk",
-    "mano_preview_ui returned two image blocks for two sizes",
-    "mano_preview_ui metadata appears once per requested size",
-    "UI preview metadata identifies prefab capture and non-runtime frames",
-    "overlay-canvas conversion is labeled approximate with a reason",
-    "UI preview metadata records both requested sizes",
-    "UI preview image MIME is image/png",
-    "UI preview image MIME is image/png",
-    "UI preview PNG dimensions match the two requested viewports",
-    "1280x720 corner is black clear color (got 0,0,0)",
-    "1280x720 swatch interior is magenta (got 255,0,255)",
-    "320x180 corner is magenta because the swatch covers the smaller viewport (got 255,0,255)",
-    "legacy UI Text rendered white pixels inside the label region (found 220)",
-    "TMP label rendered white pixels in its own region (found 189)",
-    "current scene remains present and no preview-only objects leak into it",
-    "UI prefab asset bytes unchanged by previews",
-    "saved scene asset bytes unchanged by previews",
-    "non-default UI state is rejected rather than silently ignored",
-    "previewing an already-open scene returns structured scene_already_open",
-    "missing UI prefab returns structured asset_not_found",
-    "mano_preview_ui scene input returned two image blocks",
-    "scene UI preview metadata identifies ui-scene-capture and the source scene",
-    "scene UI overlay-canvas conversion is labeled approximate",
-    "scene UI preview image MIME is image/png",
-    "scene UI preview image MIME is image/png",
-    "scene UI preview PNG dimensions match the two requested viewports",
-    "scene 1280x720 corner is black clear color (got 0,0,0)",
-    "scene 1280x720 swatch interior is magenta (got 255,0,255)",
-    "scene 320x180 corner is magenta at the smaller viewport (got 255,0,255)",
-    "scene preview legacy UI Text rendered white pixels (found 220)",
-    "scene preview TMP label rendered white pixels (found 189)",
-    "scene preview restored the previous active scene and left no preview-only objects",
-    "scene file bytes unchanged after scene preview",
-    "prefab file bytes unchanged after scene preview",
-    "prefab preview with an untitled active scene returns structured active_scene_unsaved",
-    "UI Toolkit fixture assets were created through native editor code",
-    "UI Toolkit preview returned two image blocks for two sizes",
-    "UI Toolkit preview metadata identifies deferred native targetTexture capture",
-    "UI Toolkit preview image MIME is image/png",
-    "UI Toolkit preview image MIME is image/png",
-    "UI Toolkit preview PNG dimensions match the two requested viewports",
-    "UI Toolkit root background is blue (got 0,0,255)",
-    "UI Toolkit Label text rendered yellow pixels at both sizes",
-    "UI Toolkit prefab bytes unchanged by preview",
-    "UXML asset bytes unchanged by preview",
-    "PanelSettings asset bytes unchanged by preview",
-    "UI Toolkit scene preview returned two image blocks",
-    "UI Toolkit scene metadata identifies isolated scene capture",
-    "UI Toolkit scene preview image MIME is image/png",
-    "UI Toolkit scene preview image MIME is image/png",
-    "UI Toolkit scene preview PNG dimensions match the requested viewports",
-    "UI Toolkit scene root background is blue (got 0,0,255)",
-    "UI Toolkit scene Label text rendered yellow pixels at both sizes",
-    "UI Toolkit scene preview restored the previous active scene without leaking capture objects",
-    "UI Toolkit scene bytes unchanged by preview",
-    "UI Toolkit prefab bytes unchanged after scene preview"
+    {
+      "label": "MCP initialize identifies mano-unity",
+      "passed": true
+    },
+    {
+      "label": "MCP tools/list exposes 80 upstream tools plus 11 additive Mano tools",
+      "passed": true
+    },
+    {
+      "label": "mano_preview_ui is exposed in tools/list",
+      "passed": true
+    },
+    {
+      "label": "TMP Essential Resources are present before TMP fixture setup",
+      "passed": true
+    },
+    {
+      "label": "TMP label was created through native editor code with a real TMP font asset",
+      "passed": true
+    },
+    {
+      "label": "UI prefab and saved scene exist on disk",
+      "passed": true
+    },
+    {
+      "label": "mano_preview_ui returned two image blocks for two sizes",
+      "passed": true
+    },
+    {
+      "label": "mano_preview_ui metadata appears once per requested size",
+      "passed": true
+    },
+    {
+      "label": "UI preview metadata identifies prefab capture and non-runtime frames",
+      "passed": true
+    },
+    {
+      "label": "overlay-canvas conversion is labeled approximate with a reason",
+      "passed": true
+    },
+    {
+      "label": "UI preview metadata records both requested sizes",
+      "passed": true
+    },
+    {
+      "label": "UI preview image MIME is image/png",
+      "passed": true
+    },
+    {
+      "label": "UI preview image MIME is image/png",
+      "passed": true
+    },
+    {
+      "label": "UI preview PNG dimensions match the two requested viewports",
+      "passed": true
+    },
+    {
+      "label": "1280x720 corner is black clear color (got 0,0,0)",
+      "passed": true
+    },
+    {
+      "label": "1280x720 swatch interior is magenta (got 255,0,255)",
+      "passed": true
+    },
+    {
+      "label": "320x180 corner is magenta because the swatch covers the smaller viewport (got 255,0,255)",
+      "passed": true
+    },
+    {
+      "label": "legacy UI Text rendered white pixels inside the label region (found 220)",
+      "passed": true
+    },
+    {
+      "label": "TMP label rendered white pixels in its own region (found 189)",
+      "passed": true
+    },
+    {
+      "label": "current scene remains present and no preview-only objects leak into it",
+      "passed": true
+    },
+    {
+      "label": "UI prefab asset bytes unchanged by previews",
+      "passed": true
+    },
+    {
+      "label": "saved scene asset bytes unchanged by previews",
+      "passed": true
+    },
+    {
+      "label": "non-default UI state is rejected rather than silently ignored",
+      "passed": true
+    },
+    {
+      "label": "previewing an already-open scene returns structured scene_already_open",
+      "passed": true
+    },
+    {
+      "label": "missing UI prefab returns structured asset_not_found",
+      "passed": true
+    },
+    {
+      "label": "mano_preview_ui scene input returned two image blocks",
+      "passed": true
+    },
+    {
+      "label": "scene UI preview metadata identifies ui-scene-capture and the source scene",
+      "passed": true
+    },
+    {
+      "label": "scene UI overlay-canvas conversion is labeled approximate",
+      "passed": true
+    },
+    {
+      "label": "scene UI preview image MIME is image/png",
+      "passed": true
+    },
+    {
+      "label": "scene UI preview image MIME is image/png",
+      "passed": true
+    },
+    {
+      "label": "scene UI preview PNG dimensions match the two requested viewports",
+      "passed": true
+    },
+    {
+      "label": "scene 1280x720 corner is black clear color (got 0,0,0)",
+      "passed": true
+    },
+    {
+      "label": "scene 1280x720 swatch interior is magenta (got 255,0,255)",
+      "passed": true
+    },
+    {
+      "label": "scene 320x180 corner is magenta at the smaller viewport (got 255,0,255)",
+      "passed": true
+    },
+    {
+      "label": "scene preview legacy UI Text rendered white pixels (found 220)",
+      "passed": true
+    },
+    {
+      "label": "scene preview TMP label rendered white pixels (found 189)",
+      "passed": true
+    },
+    {
+      "label": "scene preview restored the previous active scene and left no preview-only objects",
+      "passed": true
+    },
+    {
+      "label": "scene file bytes unchanged after scene preview",
+      "passed": true
+    },
+    {
+      "label": "prefab file bytes unchanged after scene preview",
+      "passed": true
+    },
+    {
+      "label": "prefab preview with an untitled active scene returns structured active_scene_unsaved",
+      "passed": true
+    },
+    {
+      "label": "UI Toolkit fixture assets were created through native editor code",
+      "passed": true
+    },
+    {
+      "label": "UI Toolkit preview returned two image blocks for two sizes",
+      "passed": true
+    },
+    {
+      "label": "UI Toolkit preview metadata identifies deferred native targetTexture capture",
+      "passed": true
+    },
+    {
+      "label": "UI Toolkit preview image MIME is image/png",
+      "passed": true
+    },
+    {
+      "label": "UI Toolkit preview image MIME is image/png",
+      "passed": true
+    },
+    {
+      "label": "UI Toolkit preview PNG dimensions match the two requested viewports",
+      "passed": true
+    },
+    {
+      "label": "UI Toolkit root background is blue (got 0,0,255)",
+      "passed": true
+    },
+    {
+      "label": "UI Toolkit Label text rendered yellow pixels at both sizes",
+      "passed": true
+    },
+    {
+      "label": "UI Toolkit prefab bytes unchanged by preview",
+      "passed": true
+    },
+    {
+      "label": "UXML asset bytes unchanged by preview",
+      "passed": true
+    },
+    {
+      "label": "PanelSettings asset bytes unchanged by preview",
+      "passed": true
+    },
+    {
+      "label": "UI Toolkit scene preview returned two image blocks",
+      "passed": true
+    },
+    {
+      "label": "UI Toolkit scene metadata identifies isolated scene capture",
+      "passed": true
+    },
+    {
+      "label": "UI Toolkit scene preview image MIME is image/png",
+      "passed": true
+    },
+    {
+      "label": "UI Toolkit scene preview image MIME is image/png",
+      "passed": true
+    },
+    {
+      "label": "UI Toolkit scene preview PNG dimensions match the requested viewports",
+      "passed": true
+    },
+    {
+      "label": "UI Toolkit scene root background is blue (got 0,0,255)",
+      "passed": true
+    },
+    {
+      "label": "UI Toolkit scene Label text rendered yellow pixels at both sizes",
+      "passed": true
+    },
+    {
+      "label": "UI Toolkit scene preview restored the previous active scene without leaking capture objects",
+      "passed": true
+    },
+    {
+      "label": "UI Toolkit scene bytes unchanged by preview",
+      "passed": true
+    },
+    {
+      "label": "UI Toolkit prefab bytes unchanged after scene preview",
+      "passed": true
+    }
   ],
   "tmp": {
     "importedNow": false,
     "font": "LiberationSans SDF",
     "prefabWhiteTextPixelsInTmpRegion": 189,
     "sceneWhiteTextPixelsInTmpRegion": 189
-  },
-  "uiToolkit": {
-    "prefab": "Assets/ManoUitkPreview/ManoUitkFixture.prefab",
-    "renderer": "ui-toolkit",
-    "viewports": [
-      [
-        320,
-        180
-      ],
-      [
-        640,
-        360
-      ]
-    ],
-    "backgroundPixel": [
-      0,
-      0,
-      255
-    ],
-    "yellowLabelPixels": {
-      "640x360": 426,
-      "320x180": 426
-    },
-    "metadataBlocks": [
-      {
-        "kind": "ui-toolkit-prefab-capture",
-        "source": "native UI Toolkit PanelSettings.targetTexture (isolated copy)",
-        "renderer": "ui-toolkit",
-        "runtimeFrame": false,
-        "approximate": false,
-        "convertedOverlayCanvases": 0,
-        "approximationReason": "",
-        "project": "phase5-upm-fixture",
-        "requestedSize": "320x180",
-        "state": "default",
-        "emitsPngImageBlock": true,
-        "prefab": "Assets/ManoUitkPreview/ManoUitkFixture.prefab"
-      },
-      {
-        "kind": "ui-toolkit-prefab-capture",
-        "source": "native UI Toolkit PanelSettings.targetTexture (isolated copy)",
-        "renderer": "ui-toolkit",
-        "runtimeFrame": false,
-        "approximate": false,
-        "convertedOverlayCanvases": 0,
-        "approximationReason": "",
-        "project": "phase5-upm-fixture",
-        "requestedSize": "640x360",
-        "state": "default",
-        "emitsPngImageBlock": true,
-        "prefab": "Assets/ManoUitkPreview/ManoUitkFixture.prefab"
-      }
-    ],
-    "sourcePreservation": {
-      "prefab": "95467238ae91b659e1a441a8260a65c2479b71b97f147e4a132726e7147c3535",
-      "uxml": "6dbe1002bc6f661131ade1cee0ea2726f96ebd99cc7c585070f05db4468ffb23",
-      "panelSettings": "6dbd27c57b52552e3b825a23da081aec5f3d3c1e30568494bcb666a95f33f4a8"
-    },
-    "scenePreview": {
-      "scene": "Assets/ManoUitkPreview/ManoUitkScene.unity",
-      "viewports": [
-        [
-          320,
-          180
-        ],
-        [
-          640,
-          360
-        ]
-      ],
-      "backgroundPixel": [
-        0,
-        0,
-        255
-      ],
-      "yellowLabelPixels": {
-        "640x360": 426,
-        "320x180": 426
-      },
-      "metadataBlocks": [
-        {
-          "kind": "ui-toolkit-scene-capture",
-          "source": "native UI Toolkit PanelSettings.targetTexture (isolated copy)",
-          "renderer": "ui-toolkit",
-          "runtimeFrame": false,
-          "approximate": false,
-          "convertedOverlayCanvases": 0,
-          "approximationReason": "",
-          "project": "phase5-upm-fixture",
-          "requestedSize": "320x180",
-          "state": "default",
-          "emitsPngImageBlock": true,
-          "scene": "Assets/ManoUitkPreview/ManoUitkScene.unity"
-        },
-        {
-          "kind": "ui-toolkit-scene-capture",
-          "source": "native UI Toolkit PanelSettings.targetTexture (isolated copy)",
-          "renderer": "ui-toolkit",
-          "runtimeFrame": false,
-          "approximate": false,
-          "convertedOverlayCanvases": 0,
-          "approximationReason": "",
-          "project": "phase5-upm-fixture",
-          "requestedSize": "640x360",
-          "state": "default",
-          "emitsPngImageBlock": true,
-          "scene": "Assets/ManoUitkPreview/ManoUitkScene.unity"
-        }
-      ],
-      "sourceHash": "5d91c0fff4af616da08cefcd5761573e2e3c97b1b4df0f655c3ed71bd8cd523a"
-    }
   },
   "previews": [
     {
@@ -220,6 +292,36 @@
       "whiteTextPixelsInLabelRegion": 220,
       "tmpWhiteTextPixelsInRegion": 189,
       "note": "centered 640x360 magenta Image with centered legacy Text and TMP labels"
+    }
+  ],
+  "metadataBlocks": [
+    {
+      "kind": "ui-prefab-capture",
+      "source": "native uGUI isolated additive scene / ScreenSpaceCamera RenderTexture",
+      "renderer": "ugui",
+      "runtimeFrame": false,
+      "approximate": true,
+      "convertedOverlayCanvases": 1,
+      "approximationReason": "ScreenSpaceOverlay canvases were converted to ScreenSpaceCamera on the isolated copy for camera capture; this is not a composed Game View overlay capture.",
+      "project": "phase5-upm-fixture",
+      "requestedSize": "320x180",
+      "state": "default",
+      "emitsPngImageBlock": true,
+      "prefab": "Assets/ManoUiPreviewFixture.prefab"
+    },
+    {
+      "kind": "ui-prefab-capture",
+      "source": "native uGUI isolated additive scene / ScreenSpaceCamera RenderTexture",
+      "renderer": "ugui",
+      "runtimeFrame": false,
+      "approximate": true,
+      "convertedOverlayCanvases": 1,
+      "approximationReason": "ScreenSpaceOverlay canvases were converted to ScreenSpaceCamera on the isolated copy for camera capture; this is not a composed Game View overlay capture.",
+      "project": "phase5-upm-fixture",
+      "requestedSize": "1280x720",
+      "state": "default",
+      "emitsPngImageBlock": true,
+      "prefab": "Assets/ManoUiPreviewFixture.prefab"
     }
   ],
   "scenePreview": {
@@ -282,48 +384,124 @@
     ],
     "note": "scene input opened as an isolated additive copy; previous active scene restored after capture"
   },
-  "metadataBlocks": [
-    {
-      "kind": "ui-prefab-capture",
-      "source": "native uGUI isolated additive scene / ScreenSpaceCamera RenderTexture",
-      "renderer": "ugui",
-      "runtimeFrame": false,
-      "approximate": true,
-      "convertedOverlayCanvases": 1,
-      "approximationReason": "ScreenSpaceOverlay canvases were converted to ScreenSpaceCamera on the isolated copy for camera capture; this is not a composed Game View overlay capture.",
-      "project": "phase5-upm-fixture",
-      "requestedSize": "320x180",
-      "state": "default",
-      "emitsPngImageBlock": true,
-      "prefab": "Assets/ManoUiPreviewFixture.prefab"
+  "uiToolkit": {
+    "prefab": "Assets/ManoUitkPreview/ManoUitkFixture.prefab",
+    "renderer": "ui-toolkit",
+    "viewports": [
+      [
+        320,
+        180
+      ],
+      [
+        640,
+        360
+      ]
+    ],
+    "backgroundPixel": [
+      0,
+      0,
+      255
+    ],
+    "yellowLabelPixels": {
+      "640x360": 426,
+      "320x180": 426
     },
-    {
-      "kind": "ui-prefab-capture",
-      "source": "native uGUI isolated additive scene / ScreenSpaceCamera RenderTexture",
-      "renderer": "ugui",
-      "runtimeFrame": false,
-      "approximate": true,
-      "convertedOverlayCanvases": 1,
-      "approximationReason": "ScreenSpaceOverlay canvases were converted to ScreenSpaceCamera on the isolated copy for camera capture; this is not a composed Game View overlay capture.",
-      "project": "phase5-upm-fixture",
-      "requestedSize": "1280x720",
-      "state": "default",
-      "emitsPngImageBlock": true,
-      "prefab": "Assets/ManoUiPreviewFixture.prefab"
+    "metadataBlocks": [
+      {
+        "kind": "ui-toolkit-prefab-capture",
+        "source": "native UI Toolkit PanelSettings.targetTexture (isolated copy)",
+        "renderer": "ui-toolkit",
+        "runtimeFrame": false,
+        "approximate": false,
+        "convertedOverlayCanvases": 0,
+        "approximationReason": "",
+        "project": "phase5-upm-fixture",
+        "requestedSize": "320x180",
+        "state": "default",
+        "emitsPngImageBlock": true,
+        "prefab": "Assets/ManoUitkPreview/ManoUitkFixture.prefab"
+      },
+      {
+        "kind": "ui-toolkit-prefab-capture",
+        "source": "native UI Toolkit PanelSettings.targetTexture (isolated copy)",
+        "renderer": "ui-toolkit",
+        "runtimeFrame": false,
+        "approximate": false,
+        "convertedOverlayCanvases": 0,
+        "approximationReason": "",
+        "project": "phase5-upm-fixture",
+        "requestedSize": "640x360",
+        "state": "default",
+        "emitsPngImageBlock": true,
+        "prefab": "Assets/ManoUitkPreview/ManoUitkFixture.prefab"
+      }
+    ],
+    "sourcePreservation": {
+      "prefab": "e06b5453d1465b12542f3990902ec44f328ec2ac0b379b107212238f9a058bb6",
+      "uxml": "6dbe1002bc6f661131ade1cee0ea2726f96ebd99cc7c585070f05db4468ffb23",
+      "panelSettings": "6dbd27c57b52552e3b825a23da081aec5f3d3c1e30568494bcb666a95f33f4a8"
+    },
+    "scenePreview": {
+      "scene": "Assets/ManoUitkPreview/ManoUitkScene.unity",
+      "viewports": [
+        [
+          320,
+          180
+        ],
+        [
+          640,
+          360
+        ]
+      ],
+      "backgroundPixel": [
+        0,
+        0,
+        255
+      ],
+      "yellowLabelPixels": {
+        "640x360": 426,
+        "320x180": 426
+      },
+      "metadataBlocks": [
+        {
+          "kind": "ui-toolkit-scene-capture",
+          "source": "native UI Toolkit PanelSettings.targetTexture (isolated copy)",
+          "renderer": "ui-toolkit",
+          "runtimeFrame": false,
+          "approximate": false,
+          "convertedOverlayCanvases": 0,
+          "approximationReason": "",
+          "project": "phase5-upm-fixture",
+          "requestedSize": "320x180",
+          "state": "default",
+          "emitsPngImageBlock": true,
+          "scene": "Assets/ManoUitkPreview/ManoUitkScene.unity"
+        },
+        {
+          "kind": "ui-toolkit-scene-capture",
+          "source": "native UI Toolkit PanelSettings.targetTexture (isolated copy)",
+          "renderer": "ui-toolkit",
+          "runtimeFrame": false,
+          "approximate": false,
+          "convertedOverlayCanvases": 0,
+          "approximationReason": "",
+          "project": "phase5-upm-fixture",
+          "requestedSize": "640x360",
+          "state": "default",
+          "emitsPngImageBlock": true,
+          "scene": "Assets/ManoUitkPreview/ManoUitkScene.unity"
+        }
+      ],
+      "sourceHash": "b04c49af0967a558924bbc907a564e9ff04e848a035806d1423364e7b9cdca55"
     }
-  ],
+  },
   "sourcePreservation": {
-    "prefabSha256Before": "0ea7b4b34a9642da8499668293179d5a6d844b6f25e1a5397c2db29df142f2d9",
-    "prefabSha256After": "0ea7b4b34a9642da8499668293179d5a6d844b6f25e1a5397c2db29df142f2d9",
-    "sceneSha256Before": "da46b80e5bcf5e36c79bfb491d5809aabbcdd46bd37e61cb91dff147b6624768",
-    "sceneSha256After": "da46b80e5bcf5e36c79bfb491d5809aabbcdd46bd37e61cb91dff147b6624768"
+    "prefabSha256Before": "9532081da7651bb82bda06323d8356d771fec1d9da184661d4226c412e627e26",
+    "prefabSha256After": "9532081da7651bb82bda06323d8356d771fec1d9da184661d4226c412e627e26",
+    "sceneSha256Before": "c77a1bfcc5a31c2d405a73694b908020183b68526bd5f8b8ddb8489bb41c416d",
+    "sceneSha256After": "c77a1bfcc5a31c2d405a73694b908020183b68526bd5f8b8ddb8489bb41c416d"
   },
-  "toolsList": {
-    "additiveMano": 8,
-    "total": 88,
-    "upstream": 80
-  },
-  "knownLimitations": [
+  "limitations": [
     "Geometry/script side effects: opening a scene/prefab in edit mode can run editor callbacks; no source files are saved or rewritten but arbitrary script side effects are not sandboxed.",
     "Non-default presenter state variants are rejected.",
     "UI Toolkit preview is verified for prefab and scene UIDocument inputs with UXML + panel settings; runtime-panel interaction and advanced UI Toolkit content remain follow-up work.",
@@ -331,6 +509,5 @@
     "batch-cpu capture requires the graphics guard path (no preview).",
     "No per-call caching; preview objects and render textures are destroyed in finally.",
     "Overlay canvases are converted to camera rendering on an isolated copy and labeled approximate; these are not exact composed Game View captures."
-  ],
-  "note": "Real MCP stdio against an isolated worker: uGUI prefab+scene, TMP and UI Toolkit prefab+scene UIDocument captures at two viewports each; overlay approximate labels; native TMP resource import fallback; active_scene_unsaved guard; source hashes unchanged."
+  ]
 }

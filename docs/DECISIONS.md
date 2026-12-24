@@ -759,7 +759,33 @@ tests or benchmarks. Statuses are explicit.
   process (same binary/env; no shell). Benchmark coverage is 1 round and 1-2
   samples on Windows 11 x64/Unity 6000.6.0f1/batch-gpu; full Phase 10
   benchmark/regression matrix remains pending. Count-dependent smoke scripts
-  were updated for 91 tools and should be rerun for refreshed evidence.
+  were updated for 91 tools and rerun in D-040.
+
+## D-040 — Post-additive protocol baseline and count-dependent smokes refreshed for 91 tools
+- Status: verified (2026-12-24); no product code changes.
+- Protocol benchmark (`scripts/bench-mcp-protocol.mjs`, 17 assertions) rerun
+  after `mano_doctor`/`mano_benchmark`; evidence
+  `docs/evidence/phase-10/bench-node-rust-mcp.json`:
+  - new-process initialize P95 Node 531.238 ms vs Rust 47.192 ms (ratio 0.089);
+  - warm ping P95 Node 0.372 ms vs Rust 0.215 ms; warm tools/list P95 Node
+    1.614 ms vs Rust 1.618 ms (91 Rust tools / 49,838 bytes vs 80 / 48,015);
+  - process private/working set after initialize Node 50.238/87.410 MiB vs
+    Rust 4.641/12.590 MiB; after warm loops Node 56.824/93.215 MiB vs Rust
+    5.426/13.504 MiB; 0 errors each.
+- Count-dependent native smokes rerun with the 91-tool surface:
+  - `headless-mcp-smoke.mjs`: 63 assertions pass, 42 steps, worker test job
+    succeeded; evidence `docs/evidence/headless/mcp-project-routing-smoke.json`;
+  - `headless-ui-preview-smoke.mjs`: 61 assertions partial-pass, 2 previews
+    with decoded pixels; evidence
+    `docs/evidence/phase-6/ui-prefab-preview-smoke.json`;
+  - `headless-runtime-preview-smoke.mjs`: 34 assertions partial-pass, 1 runtime
+    image; evidence `docs/evidence/phase-6/runtime-preview-smoke.json`.
+  (`partial-pass` is the scripts' recorded status because the dedicated checks
+  are partial by design; all 61/34 assertions passed.)
+- Matrix unchanged: verified 304, implemented_unverified 49, unverified 0,
+  blocked 9. `docs/BENCHMARK.md` and Phase 10 protocol notes updated. Limits
+  remain as in D-027/D-039: protocol-level only, no full Node mock-bridge tool
+  call baseline, no GUI baseline or release gate.
 
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local

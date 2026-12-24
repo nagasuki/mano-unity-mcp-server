@@ -12,14 +12,14 @@
     "frontend": "MCP stdio via manou.exe"
   },
   "toolList": {
-    "total": 89,
+    "total": 91,
     "upstream": 80,
-    "additiveMano": 9,
+    "additiveMano": 11,
     "runtimePreviewExposed": true
   },
   "assertions": [
     "MCP initialize identifies mano-unity",
-    "MCP tools/list exposes 80 upstream tools plus 9 additive Mano tools",
+    "MCP tools/list exposes 80 upstream tools plus 11 additive Mano tools",
     "mano_preview_runtime is exposed in tools/list",
     "runtime ticker script and preview camera were created",
     "edit-time scene preview returned one PNG",
@@ -108,7 +108,7 @@
   "interactiveRejection": {
     "isError": true,
     "code": "mode_required",
-    "text": "{\"success\":false,\"code\":\"mode_required\",\"requiredMode\":\"interactive_player\",\"error\":\"Interactive player/input-driven runtime preview is not implemented in this build. Only managed non-interactive Play Mode capture is available.\",\"safeAlternative\":\"Omit interactive (or pass false) for managed Play Mode camera capture. Use an explicit Unity player/editor session for interactive input control; no GUI was launched by this tool.\"}",
+    "text": "{\"success\":false,\"code\":\"mode_required\",\"requiredMode\":\"interactive_player\",\"error\":\"Interactive player/input-driven runtime preview is not implemented in this build. Only managed non-interactive Play Mode capture and helper-built player frame capture are available.\",\"safeAlternative\":\"Omit interactive (or pass false) and use mano_preview_runtime with playerExe for a composed player frame, or omit playerExe for managed Play Mode camera capture. Use an explicit Unity player/editor session for interactive input control; no GUI was launched by this tool.\"}",
     "playModeStarted": false
   },
   "preExistingPlayMode": {
@@ -188,8 +188,8 @@
   },
   "sourcePreservation": {
     "scene": "Assets/ManoRuntimePreviewScene.unity",
-    "sha256Before": "abeceaf9de6277b53c265a35ebd42f205308edfe69d7a204a9803e9a26ef06cf",
-    "sha256After": "abeceaf9de6277b53c265a35ebd42f205308edfe69d7a204a9803e9a26ef06cf"
+    "sha256Before": "a799056390fd006597ba373f47845725c18eb0898ff18d3015eb2a55d80bd350",
+    "sha256After": "a799056390fd006597ba373f47845725c18eb0898ff18d3015eb2a55d80bd350"
   },
   "steps": [
     {
@@ -231,7 +231,7 @@
     {
       "tool": "mano_preview_runtime",
       "isError": true,
-      "resultBytes": 429,
+      "resultBytes": 559,
       "images": 0
     },
     {

@@ -148,24 +148,22 @@ process per server with 2 excluded warm-ups and 50 measured requests each for
 
 | Metric | Node oracle | Rust native | Rust/Node |
 |---|---:|---:|---:|
-| New-process `initialize` P95 (n=5) | 496.443 ms | 44.468 ms | 0.090 |
-| Warm `ping` P95 (n=50) | 0.466 ms | 0.152 ms | 0.326 |
-| Warm `tools/list` P95 (n=50) | 1.417 ms | 1.575 ms | 1.112 |
-| `tools/list` tools / last response bytes | 80 / 48,015 | 89 / 49,515 | — |
-| Server private / working set after initialize | 51.348 / 87.527 MiB | 4.723 / 12.680 MiB | — |
-| Server private / working set after warm loops | 57.961 / 93.570 MiB | 5.574 / 13.680 MiB | — |
+| New-process `initialize` P95 (n=5) | 531.238 ms | 47.192 ms | 0.089 |
+| Warm `ping` P95 (n=50) | 0.372 ms | 0.215 ms | 0.578 |
+| Warm `tools/list` P95 (n=50) | 1.614 ms | 1.618 ms | 1.002 |
+| `tools/list` tools / last response bytes | 80 / 48,015 | 91 / 49,838 | — |
+| Server private / working set after initialize | 50.238 / 87.410 MiB | 4.641 / 12.590 MiB | — |
+| Server private / working set after warm loops | 56.824 / 93.215 MiB | 5.426 / 13.504 MiB | — |
 
 This is a protocol-level baseline only: `initialize`, `ping` and `tools/list`
 with no Unity tools, mock/HTTP bridge, queue, workers or tool-call argument
-behavior. At that checkpoint Rust exposed 89 tools (80 upstream + 9 additive
-Mano tools) and Node 80, so `tools/list` is not an identical-payload
-comparison; the recorded response sizes give context. After `mano_doctor` and
-`mano_benchmark` were implemented (D-039), the current Rust list is 91 tools
-(80 upstream + 11 additive), verified separately by
-`docs/evidence/phase-10/mcp-additive-tools-smoke.json`; the protocol benchmark
-above has not yet been rerun for 91. New-process times include Node.js startup/module
-load and have warm OS file caches. The raw client excludes MCP SDK client
-overhead on both sides. It starts a Node-vs-Rust comparison but is not the full
+behavior. The rerun after `mano_doctor` and `mano_benchmark` were implemented
+(D-039) exposes 91 Rust tools (80 upstream + 11 additive) versus Node's 80, so
+`tools/list` is not an identical-payload comparison; the recorded response
+sizes give context. A separate 25-assertion additive-tool smoke validates the
+91-tool surface (D-040). New-process times include Node.js startup/module load
+and have warm OS file caches. The raw client excludes MCP SDK client overhead
+on both sides. It starts a Node-vs-Rust comparison but is not the full
 mock-bridge/tool-call Node baseline required by the methodology.
 
 ## Planned methodology still required (from the master prompt)
