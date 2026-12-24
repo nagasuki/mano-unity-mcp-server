@@ -79,21 +79,33 @@ try {
     Assert-True ((Get-Sha256 $serverZip) -eq $serverArtifact.sha256) 'server zip matches manifest SHA-256 before install'
     Assert-True ((Get-Sha256 $pluginZip) -eq $pluginArtifact.sha256) 'plugin zip matches manifest SHA-256 before install'
 
+    $manifestVsixArtifact = @($manifest.artifacts) | Where-Object { $_.kind -eq 'vscode-extension-vsix' } | Select-Object -First 1
     $vsixPath = $null
-    if (-not [string]::IsNullOrWhiteSpace($VsCodeVsix)) {
+    $vsixArg = $null
+    $vsixStagingMode = 'none'
+    if ($null -ne $manifestVsixArtifact) {
+        $vsixPath = Join-Path $releaseRoot ([string]$manifestVsixArtifact.name)
+        Assert-True (Test-Path -LiteralPath $vsixPath -PathType Leaf) 'manifest-listed VSIX exists for installer auto-staging'
+        Assert-True ((Get-Sha256 $vsixPath) -eq ([string]$manifestVsixArtifact.sha256).ToLowerInvariant()) 'manifest-listed VSIX matches its manifest SHA-256'
+        $vsixStagingMode = 'manifest-auto'
+    } elseif (-not [string]::IsNullOrWhiteSpace($VsCodeVsix)) {
         $vsixPath = [System.IO.Path]::GetFullPath($VsCodeVsix)
+        Assert-True (Test-Path -LiteralPath $vsixPath -PathType Leaf) 'explicit VSIX exists for installer payload test'
+        $vsixArg = $vsixPath
+        $vsixStagingMode = 'explicit-arg'
     } else {
         $vsixCandidates = @(Get-ChildItem -LiteralPath $releaseRoot -File -Filter '*.vsix' -ErrorAction SilentlyContinue)
-        if ($vsixCandidates.Count -eq 1) { $vsixPath = $vsixCandidates[0].FullName }
-    }
-    if ($null -ne $vsixPath) {
-        Assert-True (Test-Path -LiteralPath $vsixPath -PathType Leaf) 'optional VSIX exists for installer payload test'
+        if ($vsixCandidates.Count -eq 1) {
+            $vsixPath = $vsixCandidates[0].FullName
+            $vsixArg = $vsixPath
+            $vsixStagingMode = 'explicit-arg'
+        }
     }
     $vsixSha = if ($null -ne $vsixPath) { Get-Sha256 $vsixPath } else { $null }
 
     $installRoot = Join-Path $workRoot 'Mano Install Root with spaces'
     $installArgs = @('-ReleaseDir', $releaseRoot, '-InstallRoot', $installRoot)
-    if ($null -ne $vsixPath) { $installArgs += @('-VsCodeVsix', $vsixPath) }
+    if ($null -ne $vsixArg) { $installArgs += @('-VsCodeVsix', $vsixArg) }
     $installA = Invoke-Installer $installArgs
     Assert-True ($installA.ExitCode -eq 0) "clean install of $versionA exits 0"
     Assert-True ($installA.Text -match 'Installed Mano Unity MCP CLI') 'install output reports installation'
@@ -103,6 +115,11 @@ try {
     Assert-True (-not (Test-Path -LiteralPath (Join-Path $installRoot 'previous.txt'))) 'first install has no previous version'
     $marker = Get-Content -LiteralPath (Join-Path $installRoot 'install.json') -Raw | ConvertFrom-Json
     Assert-True ($marker.product -eq $markerProduct -and $marker.current -eq $versionA) 'install marker records ownership and current version'
+    $markerRecordA = @($marker.versions) | Where-Object { $_.version -eq $versionA } | Select-Object -First 1
+    Assert-True ($null -ne $markerRecordA -and $markerRecordA.pluginVersion -eq $manifest.plugin.version) 'install marker records the paired plugin version'
+    if ($null -ne $vsixPath) {
+        Assert-True ($markerRecordA.vsix -eq [System.IO.Path]::GetFileName($vsixPath) -and $markerRecordA.vsixSha256 -eq $vsixSha) 'install marker records the VSIX payload name and SHA-256'
+    }
     $serverExeA = Join-Path $installRoot "versions\$versionA\manou.exe"
     Assert-True (Test-Path -LiteralPath $serverExeA -PathType Leaf) 'server executable is extracted under versions/<version>'
     Assert-True (Test-Path -LiteralPath (Join-Path $installRoot "versions\$versionA\LICENSE") -PathType Leaf) 'server archive license is installed with the payload'
@@ -112,7 +129,8 @@ try {
     Assert-True ((Get-Sha256 $installedPlugin) -eq $pluginArtifact.sha256) 'staged plugin zip matches the manifest hash'
     if ($null -ne $vsixPath) {
         $installedVsix = Join-Path $installRoot "payloads\$versionA\$([System.IO.Path]::GetFileName($vsixPath))"
-        Assert-True (Test-Path -LiteralPath $installedVsix -PathType Leaf) 'VSIX payload is staged with the install when supplied'
+        $vsixStageLabel = if ($vsixStagingMode -eq 'manifest-auto') { 'from the manifest' } else { 'when supplied explicitly' }
+        Assert-True (Test-Path -LiteralPath $installedVsix -PathType Leaf) "VSIX payload is staged with the install $vsixStageLabel"
         Assert-True ((Get-Sha256 $installedVsix) -eq $vsixSha) 'staged VSIX matches the source hash'
     }
     $wrapperA = Join-Path $installRoot 'bin\manou.cmd'
@@ -144,6 +162,9 @@ try {
     New-Item -ItemType Directory -Path $releaseB -Force | Out-Null
     Copy-Item -LiteralPath $serverZip -Destination (Join-Path $releaseB $serverArtifact.name)
     Copy-Item -LiteralPath $pluginZip -Destination (Join-Path $releaseB $pluginArtifact.name)
+    if ($null -ne $manifestVsixArtifact) {
+        Copy-Item -LiteralPath (Join-Path $releaseRoot ([string]$manifestVsixArtifact.name)) -Destination (Join-Path $releaseB ([string]$manifestVsixArtifact.name))
+    }
     $manifestB = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
     $manifestB.server.version = $versionB
     $manifestB.releaseStage = 'installer-mechanics-test'
@@ -157,7 +178,12 @@ try {
     Assert-True (Test-Path -LiteralPath (Join-Path $installRoot "versions\$versionB\manou.exe") -PathType Leaf) 'upgraded version directory contains the server executable'
     $doctorB = (Invoke-WrapperWithSanitizedPath -Wrapper $wrapperA -Arguments @('doctor', '--json')).Text | ConvertFrom-Json
     Assert-True ($doctorB.runtime.executable -eq (Join-Path $installRoot "versions\$versionB\manou.exe")) 'wrapper resolves to the upgraded version directory'
-    $results.upgrade = [ordered]@{ syntheticVersion = $versionB; syntheticManifest = 'RELEASE-MANIFEST.json in release-upgrade-test'; current = $currentB; previous = $previousAfterB; wrapperExecutable = '<versions>/<synthetic-version>/manou.exe' }
+    if ($null -ne $manifestVsixArtifact) {
+        $installedVsixB = Join-Path $installRoot "payloads\$versionB\$([string]$manifestVsixArtifact.name)"
+        Assert-True (Test-Path -LiteralPath $installedVsixB -PathType Leaf) 'upgrade auto-stages the manifest-listed VSIX payload'
+        Assert-True ((Get-Sha256 $installedVsixB) -eq $vsixSha) 'auto-staged VSIX on upgrade matches the manifest hash'
+    }
+    $results.upgrade = [ordered]@{ syntheticVersion = $versionB; syntheticManifest = 'RELEASE-MANIFEST.json in release-upgrade-test'; current = $currentB; previous = $previousAfterB; wrapperExecutable = '<versions>/<synthetic-version>/manou.exe'; vsixAutoStaged = ($null -ne $manifestVsixArtifact) }
 
     $rollback = Invoke-Installer @('-InstallRoot', $installRoot, '-Rollback')
     Assert-True ($rollback.ExitCode -eq 0) 'rollback exits 0'
@@ -224,6 +250,7 @@ try {
             pluginArtifactSha256 = [string]$pluginArtifact.sha256
             vsixIncluded = ($null -ne $vsixPath)
             vsixSha256 = $vsixSha
+            vsixStagingMode = $vsixStagingMode
             installRootPath = 'temporary path containing spaces'
             upgradeFixture = 'synthetic manifest with version 9.9.9-installer-test reusing the real archives; not a product release'
         }
@@ -234,7 +261,7 @@ try {
             'The package under test is a development-package with releaseEligible:false; this verifies installer mechanics, not a stable release gate.',
             'The upgrade/rollback check uses a synthetic manifest version (9.9.9-installer-test) that reuses the real archives; the server binary is identical across both versions, so version output does not change. The wrapper-selected executable path is used to prove current-version switching.',
             'The clean-install no-Node check runs the installed launcher with PATH reduced to System32/Windows and NODE_PATH emptied; it verifies CLI/doctor startup, not a full Unity worker/build/MCP session. MCP stdio is covered by separate evidence.',
-            'The installer stages the UPM plugin zip and optional VSIX as payloads under payloads/<version>/; it does not add a package to a Unity project or install the extension into VS Code. Those integrations remain with Unity Package Manager and the separate VSIX install smoke.',
+            'The installer stages the UPM plugin zip and optional VSIX as payloads under payloads/<version>/ (VSIX auto-listed in the manifest for this run; explicit -VsCodeVsix is also supported); it does not add a package to a Unity project or install the extension into VS Code. Those integrations remain with Unity Package Manager and the separate VSIX install smoke.',
             'Only Windows 11 x64 and PowerShell 7 were tested; the installer does not modify PATH automatically.'
         )
     }

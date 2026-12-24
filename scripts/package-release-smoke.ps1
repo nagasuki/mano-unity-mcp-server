@@ -1,7 +1,8 @@
 param(
     [string]$ReportPath = (Join-Path $PSScriptRoot '..\..\.work\package-release-smoke.json'),
     [string]$WorkDir = (Join-Path $PSScriptRoot '..\..\.work\package-smoke'),
-    [switch]$SkipBuild
+    [switch]$SkipBuild,
+    [switch]$IncludeVsCodeExtension
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -50,6 +51,7 @@ try {
 
     $packageArgs = @{ OutputDir = $distRoot }
     if ($SkipBuild) { $packageArgs.SkipBuild = $true }
+    if ($IncludeVsCodeExtension) { $packageArgs.IncludeVsCodeExtension = $true }
     $reportPhase = 'packaging'
     & (Join-Path $PSScriptRoot 'package-release.ps1') @packageArgs | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "package-release.ps1 failed with exit code $LASTEXITCODE" }
@@ -76,16 +78,34 @@ try {
     Assert-True ($pluginZipName -eq "$($manifest.plugin.name)-$($manifest.plugin.version).zip") 'plugin archive name carries the package name and version'
 
     $artifacts = @($manifest.artifacts)
-    Assert-True ($artifacts.Count -eq 2) 'manifest lists exactly two artifacts'
+    $expectedArtifactCount = if ($IncludeVsCodeExtension) { 4 } else { 3 }
+    Assert-True ($artifacts.Count -eq $expectedArtifactCount) "manifest lists exactly $expectedArtifactCount artifacts"
     foreach ($artifact in $artifacts) {
         $path = Join-Path $distRoot ([string]$artifact.name)
         Assert-True (Test-Path -LiteralPath $path -PathType Leaf) "artifact exists: $($artifact.name)"
         Assert-True ((Get-Item -LiteralPath $path).Length -eq [long]$artifact.bytes) "artifact size matches manifest: $($artifact.name)"
         Assert-True ((Get-Sha256 $path) -eq [string]$artifact.sha256) "artifact sha256 matches manifest: $($artifact.name)"
     }
+    $installerArtifact = @($artifacts | Where-Object { $_.kind -eq 'installer-powershell' })
+    Assert-True ($installerArtifact.Count -eq 1 -and $installerArtifact[0].name -eq 'install-manou.ps1') 'manifest lists the PowerShell installer artifact'
+    Assert-True (Test-Path -LiteralPath (Join-Path $distRoot 'install-manou.ps1') -PathType Leaf) 'install-manou.ps1 is present at the release root'
+    $installerText = Get-Content -LiteralPath (Join-Path $distRoot 'install-manou.ps1') -Raw
+    Assert-True ($installerText -match '-InstallRoot' -and $installerText -match 'RELEASE-MANIFEST\.json' -and $installerText -match '-Rollback') 'packaged installer script is the versioned manifest-based installer'
+    $vsixArtifact = @($artifacts | Where-Object { $_.kind -eq 'vscode-extension-vsix' })
+    if ($IncludeVsCodeExtension) {
+        Assert-True ($vsixArtifact.Count -eq 1 -and $manifest.vscodeExtension.name -eq 'mano-unity-mcp' -and $vsixArtifact[0].name -eq "$($manifest.vscodeExtension.name)-$($manifest.vscodeExtension.version).vsix") 'manifest lists the VS Code extension artifact and identity'
+        Assert-True (Test-Path -LiteralPath (Join-Path $distRoot $vsixArtifact[0].name) -PathType Leaf) 'VSIX artifact exists at the release root'
+        $vsixEntries = Get-ZipEntryNames (Join-Path $distRoot $vsixArtifact[0].name)
+        foreach ($required in 'extension/package.json', 'extension/extension.js', 'extension/lib/cli.js', 'extension/NOTICE', 'extension.vsixmanifest') {
+            Assert-True ($vsixEntries -contains $required) "VSIX archive contains $required"
+        }
+        Assert-True (@($vsixEntries | Where-Object { $_ -like 'extension/test/*' }).Count -eq 0) 'VSIX archive excludes extension test files'
+    } else {
+        Assert-True ($vsixArtifact.Count -eq 0) 'VSIX artifact is absent when extension packaging was not requested'
+    }
     $sumsPath = Join-Path $distRoot 'SHA256SUMS'
     $sumLines = @(Get-Content -LiteralPath $sumsPath | Where-Object { $_.Trim().Length -gt 0 })
-    Assert-True ($sumLines.Count -eq 3) 'SHA256SUMS contains the two archives and the manifest'
+    Assert-True ($sumLines.Count -eq ($expectedArtifactCount + 1)) "SHA256SUMS contains all $expectedArtifactCount artifacts and the manifest"
     foreach ($line in $sumLines) {
         $parts = $line -split '\s+', 2
         $hash = $parts[0]
@@ -179,6 +199,8 @@ try {
             mode = 'packaging validation; extracted native CLI run with sanitized PATH'
             serverVersion = $manifest.server.version
             plugin = "$($manifest.plugin.name)@$($manifest.plugin.version)"
+            includeVsCodeExtension = [bool]$IncludeVsCodeExtension
+            installerIncluded = $true
             noNodeInPackagedRun = $true
         }
         assertions = @($assertions | ForEach-Object { $_.label })
@@ -203,11 +225,14 @@ try {
             routeRegistryCheckExit = $routeCheckExit
             routeRegistryOutput = (($routeCheckOutput -join "`n").Trim())
         }
+        installer = [ordered]@{ artifact = 'install-manou.ps1'; verifiedInManifest = $true }
+        vscodeExtension = if ($IncludeVsCodeExtension) { [ordered]@{ name = $manifest.vscodeExtension.name; version = $manifest.vscodeExtension.version; artifact = $manifest.vscodeExtension.artifact; entries = $vsixEntries.Count } } else { $null }
         checksumsFile = 'SHA256SUMS'
         knownLimitations = @(
-            'This validates a pre-release development package from a clean committed tree; the Phase 10 release gate, clean-machine installer/uninstall/rollback, and official version tags are not complete.',
+            'This validates a pre-release development package from a clean committed tree; the Phase 10 release gate and official version tags are not complete. Clean install/upgrade/rollback is validated by the separate installer smoke, not by this packaging smoke.',
+            'Installer and VSIX inclusion in the manifest is tested only when packaged with -IncludeVsCodeExtension; the default development build still omits the VSIX artifact.',
             'Plugin validation covers archive contents and route-registry consistency but not a fresh Unity project import or in-Editor install/uninstall exercise.',
-            'Only Windows 11 x64 was validated; no Node runtime is required by the extracted CLI, though Node was used for the developer-only route-registry check.'
+            'Only Windows 11 x64 was validated; no Node runtime is required by the extracted CLI, though Node was used for the developer-only route-registry check and VSIX packaging.'
         )
     }
     $reportFullPath = [System.IO.Path]::GetFullPath($reportFullPath)

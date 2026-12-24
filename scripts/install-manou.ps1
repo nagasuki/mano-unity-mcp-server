@@ -191,7 +191,15 @@ if ($null -ne $pluginArtifact) {
     }
     Assert-ZipSafe $pluginZip
 }
-if (-not [string]::IsNullOrWhiteSpace($VsCodeVsix)) {
+$vsixArtifact = Get-RequiredArtifact -Manifest $manifest -Kind 'vscode-extension-vsix'
+if ([string]::IsNullOrWhiteSpace($VsCodeVsix) -and $null -ne $vsixArtifact) {
+    $manifestVsix = Join-Path $releaseRoot ([string]$vsixArtifact.name)
+    if (-not (Test-Path -LiteralPath $manifestVsix -PathType Leaf)) { throw "VS Code VSIX listed in manifest not found: $manifestVsix" }
+    if ((Get-Sha256 $manifestVsix) -ne ([string]$vsixArtifact.sha256).ToLowerInvariant()) {
+        throw "SHA-256 mismatch for VS Code VSIX: $manifestVsix"
+    }
+    $VsCodeVsix = $manifestVsix
+} elseif (-not [string]::IsNullOrWhiteSpace($VsCodeVsix)) {
     $VsCodeVsix = [System.IO.Path]::GetFullPath($VsCodeVsix)
     if (-not (Test-Path -LiteralPath $VsCodeVsix -PathType Leaf)) { throw "VS Code VSIX not found: $VsCodeVsix" }
 }
@@ -272,6 +280,7 @@ $record = [ordered]@{
     pluginVersion = if ($null -ne $pluginArtifact) { [string]$manifest.plugin.version } else { $null }
     pluginZip = if ($null -ne $pluginArtifact) { [string]$pluginArtifact.name } else { $null }
     vsix = if (-not [string]::IsNullOrWhiteSpace($VsCodeVsix)) { [System.IO.Path]::GetFileName($VsCodeVsix) } else { $null }
+    vsixSha256 = if (-not [string]::IsNullOrWhiteSpace($VsCodeVsix)) { Get-Sha256 $VsCodeVsix } else { $null }
     manifestSha256 = Get-Sha256 $manifestPath
     releaseEligible = [bool]$manifest.releaseEligible
 }

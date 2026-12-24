@@ -2,7 +2,9 @@ param(
     [string]$OutputDir = (Join-Path $PSScriptRoot '..\dist'),
     [string]$PluginPath = (Join-Path (Split-Path $PSScriptRoot -Parent) '..\mano-unity-mcp-plugin'),
     [switch]$SkipBuild,
-    [switch]$KeepStaging
+    [switch]$KeepStaging,
+    [switch]$IncludeVsCodeExtension,
+    [string]$VsCodeVsixPath = ''
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -23,6 +25,16 @@ $pluginName = [string]$pluginPackage.name
 $pluginVersion = [string]$pluginPackage.version
 if (-not $pluginName -or -not $pluginVersion) { throw 'Could not read name/version from the plugin package.json.' }
 
+$extensionRoot = Join-Path $serverRoot 'editors\vscode'
+$extensionPackage = $null
+$wantVsix = $IncludeVsCodeExtension -or (-not [string]::IsNullOrWhiteSpace($VsCodeVsixPath))
+if ($wantVsix) {
+    $extensionPackagePath = Join-Path $extensionRoot 'package.json'
+    if (-not (Test-Path -LiteralPath $extensionPackagePath -PathType Leaf)) {
+        throw "VS Code extension package.json not found at '$extensionPackagePath'."
+    }
+    $extensionPackage = Get-Content -LiteralPath $extensionPackagePath -Raw | ConvertFrom-Json
+}
 if (-not $SkipBuild) {
     . (Join-Path $PSScriptRoot 'rust-env.ps1')
     Push-Location $serverRoot
@@ -99,6 +111,25 @@ foreach ($required in 'package.json', 'Editor\MCPBridgeServer.cs', 'Runtime\Mano
 if (-not (Test-Path -LiteralPath $outputRoot)) {
     New-Item -ItemType Directory -Path $outputRoot -Force | Out-Null
 }
+$vsixName = $null
+$vsixPath = $null
+if ($wantVsix) {
+    if (-not [string]::IsNullOrWhiteSpace($VsCodeVsixPath)) {
+        $sourceVsix = [System.IO.Path]::GetFullPath($VsCodeVsixPath)
+        if (-not (Test-Path -LiteralPath $sourceVsix -PathType Leaf)) { throw "VSIX not found: $sourceVsix" }
+        $vsixName = [System.IO.Path]::GetFileName($sourceVsix)
+        $vsixPath = Join-Path $outputRoot $vsixName
+        if (-not $sourceVsix.Equals($vsixPath, [System.StringComparison]::OrdinalIgnoreCase)) {
+            Copy-Item -LiteralPath $sourceVsix -Destination $vsixPath -Force
+        }
+    } else {
+        $vsixName = "$($extensionPackage.name)-$($extensionPackage.version).vsix"
+        & (Join-Path $PSScriptRoot 'package-vscode-extension.ps1') -OutputDir $outputRoot | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "package-vscode-extension.ps1 failed with exit code $LASTEXITCODE" }
+        $vsixPath = Join-Path $outputRoot $vsixName
+        if (-not (Test-Path -LiteralPath $vsixPath -PathType Leaf)) { throw "VS Code extension packaging did not produce $vsixName" }
+    }
+}
 $serverZipName = "mano-unity-mcp-server-$serverVersion-win64.zip"
 $pluginZipName = "$pluginName-$pluginVersion.zip"
 $serverZip = Join-Path $outputRoot $serverZipName
@@ -108,6 +139,14 @@ foreach ($zipPath in @($serverZip, $pluginZip)) {
 }
 [System.IO.Compression.ZipFile]::CreateFromDirectory($serverStage, $serverZip, [System.IO.Compression.CompressionLevel]::Optimal, $true)
 [System.IO.Compression.ZipFile]::CreateFromDirectory($pluginStage, $pluginZip, [System.IO.Compression.CompressionLevel]::Optimal, $true)
+
+$installerName = 'install-manou.ps1'
+$installerSource = Join-Path $serverRoot 'scripts\install-manou.ps1'
+if (-not (Test-Path -LiteralPath $installerSource -PathType Leaf)) {
+    throw "Installer script not found at '$installerSource'."
+}
+$installerPath = Join-Path $outputRoot $installerName
+Copy-Item -LiteralPath $installerSource -Destination $installerPath -Force
 
 function Get-Sha256 {
     param([string]$Path)
@@ -125,8 +164,22 @@ $artifacts = @(
         kind = 'upm-package-zip'
         bytes = (Get-Item -LiteralPath $pluginZip).Length
         sha256 = Get-Sha256 $pluginZip
+    },
+    [ordered]@{
+        name = $installerName
+        kind = 'installer-powershell'
+        bytes = (Get-Item -LiteralPath $installerPath).Length
+        sha256 = Get-Sha256 $installerPath
     }
 )
+if ($null -ne $vsixPath) {
+    $artifacts += [ordered]@{
+        name = $vsixName
+        kind = 'vscode-extension-vsix'
+        bytes = (Get-Item -LiteralPath $vsixPath).Length
+        sha256 = Get-Sha256 $vsixPath
+    }
+}
 
 $manifest = [ordered]@{
     schemaVersion = 1
@@ -153,14 +206,24 @@ $manifest = [ordered]@{
     packagingTool = 'scripts/package-release.ps1'
     generatedAtUtc = (Get-Date).ToUniversalTime().ToString('o')
 }
+if ($null -ne $vsixPath) {
+    $manifest['vscodeExtension'] = [ordered]@{
+        name = [string]$extensionPackage.name
+        version = [string]$extensionPackage.version
+        artifact = $vsixName
+        commit = $serverCommit
+        worktreeDirty = $serverDirty
+    }
+}
 $manifestPath = Join-Path $outputRoot 'RELEASE-MANIFEST.json'
 $manifest | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $manifestPath -Encoding UTF8
 $manifestHash = Get-Sha256 $manifestPath
-$sums = @(
-    ("{0}  {1}" -f (Get-Sha256 $serverZip), $serverZipName),
-    ("{0}  {1}" -f (Get-Sha256 $pluginZip), $pluginZipName),
-    ("{0}  {1}" -f $manifestHash, 'RELEASE-MANIFEST.json')
-) | Sort-Object
+$sumLines = @()
+foreach ($artifact in $artifacts) {
+    $sumLines += ("{0}  {1}" -f (Get-Sha256 (Join-Path $outputRoot $artifact.name)), $artifact.name)
+}
+$sumLines += ("{0}  {1}" -f $manifestHash, 'RELEASE-MANIFEST.json')
+$sums = $sumLines | Sort-Object
 Set-Content -LiteralPath (Join-Path $outputRoot 'SHA256SUMS') -Value $sums -Encoding ASCII
 
 if (-not $KeepStaging) {
@@ -170,6 +233,8 @@ if (-not $KeepStaging) {
 Write-Host "Packaged server $serverVersion ($serverCommit) and $pluginName $pluginVersion ($pluginCommit)."
 Write-Host "Server archive: $serverZip"
 Write-Host "Plugin archive: $pluginZip"
+Write-Host "Installer:      $installerPath"
+if ($null -ne $vsixPath) { Write-Host "VSIX:           $vsixPath" }
 Write-Host "Manifest:       $manifestPath"
 Write-Host "SHA256SUMS:     $(Join-Path $outputRoot 'SHA256SUMS')"
 Write-Host 'Release stage:   development-package (Phase 10 release gate not passed).'
