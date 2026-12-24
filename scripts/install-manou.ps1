@@ -327,11 +327,8 @@ $serverVersion = [string]$manifest.server.version
 if ([string]::IsNullOrWhiteSpace($serverVersion) -or $serverVersion -notmatch '^[A-Za-z0-9._+-]+$' -or $serverVersion -in @('.', '..')) {
     throw "Invalid server version in manifest: '$serverVersion'"
 }
-$pluginName = [string]$manifest.plugin.name
-$pluginVersion = [string]$manifest.plugin.version
-if ([string]::IsNullOrWhiteSpace($pluginName) -or [string]::IsNullOrWhiteSpace($pluginVersion)) {
-    throw 'Release manifest is missing plugin name/version.'
-}
+$pluginName = if ($null -ne $manifest.plugin) { [string]$manifest.plugin.name } else { '' }
+$pluginVersion = if ($null -ne $manifest.plugin) { [string]$manifest.plugin.version } else { '' }
 if ($manifest.releaseEligible -ne $true) {
     Write-Warning 'This release manifest is marked releaseEligible:false; installing a development/pre-release package, not a stable release.'
 }
@@ -411,6 +408,9 @@ $unityEmbeddedDir = $null
 if ($installUnity) {
     if ([string]::IsNullOrWhiteSpace($UnityProjectPath)) { throw '-InstallUnityPlugin requires -UnityProjectPath.' }
     if ($null -eq $pluginArtifact) { throw '-InstallUnityPlugin requires a plugin archive in the release manifest.' }
+    if ([string]::IsNullOrWhiteSpace($pluginName) -or [string]::IsNullOrWhiteSpace($pluginVersion)) {
+        throw '-InstallUnityPlugin requires plugin name/version metadata in the release manifest.'
+    }
     $unityProjectRoot = [System.IO.Path]::GetFullPath($UnityProjectPath)
     if (-not (Test-Path -LiteralPath $unityProjectRoot -PathType Container)) { throw "Unity project path not found: $unityProjectRoot" }
     $projectManifestPath = Join-Path $unityProjectRoot 'Packages\manifest.json'
