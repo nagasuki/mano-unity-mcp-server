@@ -180,14 +180,14 @@ try {
   const listId = nextProbeId++;
   const toolsList = await sendRequest(server, "tools/list", {}, listId);
   const toolCount = toolsList?.result?.tools?.length ?? 0;
-  assert(toolCount === 91, "tools/list still returns 91 tools after malformed traffic");
+  assert(toolCount === 92, "tools/list still returns 92 tools after malformed traffic");
 
   const capId = nextProbeId++;
   const caps = await sendRequest(server, "tools/call", { name: "mano_capabilities", arguments: {} }, capId);
   const capText = (caps?.result?.content ?? []).filter((block) => block.type === "text").map((block) => block.text ?? "").join("\n");
   let capJson = null;
   try { capJson = JSON.parse(capText); } catch { /* handled by assertion */ }
-  assert(capJson?.success === true && capJson?.toolCounts?.manoImplemented === 11, "mano_capabilities still answers correctly after malformed traffic");
+  assert(capJson?.success === true && capJson?.toolCounts?.manoImplemented === 12, "mano_capabilities still answers correctly after malformed traffic");
   assert(stdoutNoise.length === 0, "stdout contains only JSON-RPC frames (no parser/debug noise)");
   assert(server.proc.exitCode === null, "server process remains alive after fuzz traffic");
 

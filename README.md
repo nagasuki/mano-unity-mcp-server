@@ -31,8 +31,9 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
 - **`manou`** — one native Windows executable (Rust) that serves MCP over stdio and
   provides a JSON-friendly CLI. It does **not** spawn Node.js or require npm at runtime.
 - **Native tool executor** — the upstream 349 tool contracts (347 operations + 2
-  gateways), 80 individually exposed upstream MCP tools plus 11 additive Mano
-  tools (91 total, including `mano_doctor` and `mano_benchmark`), 342 plugin routes (338 upstream + 4 additive Mano routes) and the advanced-tool
+  gateways), 80 individually exposed upstream MCP tools plus 12 additive Mano
+  tools (92 total, including `mano_doctor`, `mano_benchmark` and the opt-in GUI
+  `mano_view`), 342 plugin routes (338 upstream + 4 additive Mano routes) and the advanced-tool
   discovery/dispatch rules are embedded from deterministic manifests.
   Differential contract checks currently match the pinned Node server for **349/349
   tools and 36/36 focused cases**; see `docs/evidence/phase-2/differential-report.json`.
@@ -57,13 +58,14 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
 | 1 — Rust foundations/protocol | PASS | Workspace, rmcp stdio, CLI, mock bridge, budgets, cancellation |
 | 2 — Full native parity server | contract pass; GUI smoke pending | 349/349 tools + 36/36 focused cases match pinned Node oracle; native parity is tracked per tool in the capability matrix (115 authoring tools in Phase 5 + scene preview in Phase 6 native-verified, remaining tools unverified) |
 | 3 — Batch Unity worker | PASS (batch scope) | Manifest+nonce authenticated `batch-gpu` worker; 10 cold launches, 401/403 checks, scene create/save/reopen; `batch-cpu` worker and graphics-null capture guard verified in Phase 6; GUI regression pending |
-| 4 — Shared supervisor | PASS (CLI + additive MCP tools) | Named-pipe daemon, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and eleven additive `mano_*` tools exposed through MCP (including `mano_doctor` and `mano_benchmark`); full action-error matrix partial |
+| 4 — Shared supervisor | PASS (CLI + additive MCP tools) | Named-pipe daemon, leases, max-1 worker, idle exit, safe stop, crash restart, memory tree; `_meta.project` routing and twelve additive `mano_*` tools exposed through MCP (including `mano_doctor` and `mano_benchmark`); full action-error matrix partial |
 | 5 — Authoring parity | PASS (headless scope) | 116/116 authoring tools exercised; matrix **115 verified** (batch-gpu) + **1 blocked** (GUI-only visual SceneView focus, returns structured `mode_required` + safe alternative); headless EditMode/PlayMode tests verified; full upstream GUI parity remains a separate caveat |
 | 6 — Native preview | IN_PROGRESS | `mano_preview_scene` verified at five sizes with decoded pixels, color/RSS bounds and batch-cpu `gpu_required`; `mano_preview_ui` verified for isolated uGUI prefab **and scene input**, TMP LiberationSans SDF and **UI Toolkit prefab+scene UIDocument** (UXML + PanelSettings.targetTexture), with approximate labels, guards and unchanged source hashes; `mano_preview_runtime` and `manou preview runtime` capture an offscreen Play Mode camera frame and restore stopped Play Mode; the shipped Mano runtime capture helper + `manou player capture` / MCP `mano_preview_runtime` with `playerExe` produce a real composed player frame from a windowed D3D11 player (magenta camera plus blue uGUI overlay; `composedGameView:true`); the tool's default path remains an offscreen Play Mode camera capture; interactive windowed-player keyboard input is now verified (`playerExe` + `interactive:true` + `inputs`, real Windows keyboard events, 24 assertions across CLI+MCP; Editor Play Mode interactive remains mode_required); UI Toolkit runtime interaction, caching and URP/HDRP matrices pending |
 | 7 — Advanced parity | IN_PROGRESS | Profiler/PlayerPrefs and latest-frame profiler data, physics/particles, audio/globals, URP lighting (golden-hour key/practical rig, physical units, environment, probes, volumes and before/after audit), terrain sculpting/tools/layers/trees, LOD/constraints, navigation, texture/material, sprite-atlas and core bridge/routing utilities, EditorPrefs CRUD, built-in memory summaries/top assets, Memory Profiler package snapshot capture, agent logs, profiler/Frame Debugger toggles, mesh metadata, decoded asset/prefab previews, ProBuilder (14/14), Shader Graph (14/14), Input System (8/8), MPPM (10/10), terrain details/holes/grid (7/7), package-manager operations (5/5), shader inventory/property inspection, advanced-tool gateway, execute-menu-item, object-reference assignment, PlayerPrefs delete-all, queue ticket status and decoded game capture verified; 172 advanced tools plus 8 additive Mano management tools promoted; current overall matrix `verified` 308, `implemented_unverified` 0, `unverified` 0, `blocked` 54. Scope breakdown: **41 optional-package entries excluded from current scope** by user decision (Amplify 23, UMA 16, VFX Graph 2) and **13 in-scope blocked** (Unity Hub editor/module install 2 — read-only list/release/get-path plus set_install_path verified via standalone Unity CLI fallback D-050/D-052; nine GUI-only routes user-accepted blocked; interactive instance selection 1; internal `_meta/routes` 1) — see [docs/RELEASE_GATE.md](docs/RELEASE_GATE.md) |
 | 8 — Execution parity | IN_PROGRESS | `unity_build` StandaloneWindows64 Release, Development and Debug managed-code variants verified with 0 errors plus a missing-scene failure path that left the worker READY (build CLI smoke, 33 assertions); shipped runtime helper + `manou player capture` capture a built player's composed frame; `manou test list/run/job` drives EditMode/PlayMode discovery, runs, failure exit codes, job inspection, result-page pagination (30 assertions) and cancellation/clearStuck with recovery (10 assertions); package search/add/remove verified with domain-reload polling plus missing-package remove and nonexistent-add failure paths leaving manifest/lockfile unchanged (16 assertions); Play Mode play/pause/stop + latest-frame profiler readback verified (25 assertions); other build targets, forced build abort/cache, package conflicts/downgrades/offline paths, multiplayer pending; long-running PlayMode job (15s, sustained Running polling) verified in D-056 (10 assertions; manual Play Mode step control remains GUI/editor-only and was not run headless); test filters by assembly/category/full-test-name verified (D-053, 13 assertions), as is the group/class alias; test retention cleanup (expiry/128-job/32-MiB eviction) verified with synthetic jobs (D-054, 12 assertions; real-time wait/editor-restart persistence not exercised) |
 | 9 — Workbench | IN_PROGRESS | `manou preview scene/ui/runtime`, `manou player capture`, `manou test list/run/job`, `manou build` and `manou bench` are implemented; release packaging creates server/CLI + UPM zips plus the installer and optional VSIX in the paired manifest/SHA256SUMS, with a Node-free extracted-CLI run (77 assertions when VSIX is included); the optional lightweight VS Code companion (project picker, hierarchy, inspector, console, preview, doctor) passes a 23-assertion mocked-host command smoke and packages as a VSIX; isolated VS Code CLI install/list/uninstall passes 21 assertions; a server CLI installer passes 58 assertions (versioned install/upgrade/rollback/uninstall, manifest hash and unowned-directory guards, install root with spaces, clean run with Node/npm removed from PATH, manifest-listed plugin/VSIX payload staging, optional VS Code extension install into an isolated profile and removal on uninstall); a separate embedded-Unity-plugin smoke passes 39 assertions (manifest/lock conflict guard, embedded plugin under Packages, Unity worker READY/plugin 2.42.0/editor-state, upgrade pairing guard, rollback plugin sync, uninstall removal); a live VS Code 1.151.1 extension-host smoke passes 10 assertions (extension activated, all six commands registered, doctor invokes its CLI via isolated user-data settings); interactive windowed-player keyboard input is verified through CLI and MCP (24 assertions: real Space keydown changes the camera to green and writes a marker, baseline stays magenta, invalid inputs rejected); final parity/release gates pending |
 | 10 — Release gate | IN_PROGRESS | Initial native `manou bench` harness verified (41 assertions): mock bridge legacy/queue 5 ms-poll latency and warm batch-gpu worker read latency with P50/P95/P99, per-round variance, errors, worker process-tree RSS; a 19-assertion real-worker matrix adds idle daemon private memory (2.68 MiB), batch-gpu/batch-cpu cold worker starts (14.4 s/12.7 s), 50-sample CLI read and 1080p preview latencies, and 50 warmed 1080p capture memory (process count/RSS flat after warm-up; private +160.5 MiB mostly by capture 10); a 17-assertion MCP stdio protocol baseline compares the pinned Node oracle with Rust (new-process initialize P95 47.2 vs 531.2 ms, warm ping P95 0.215 vs 0.372 ms, warm tools/list P95 1.618 vs 1.614 ms with 91 vs 80 tools, server private memory after initialize 4.641 vs 50.238 MiB); a 25-assertion additive-tool MCP smoke verifies the current 80+11=91 tool list, `mano_doctor` parity with the native CLI doctor, and `mano_benchmark` mock + worker suites (legacy/queue 2 samples/0 errors; worker `unity_editor_state`/`unity_scene_info` 0 errors, 17 processes before/after); a 28-assertion malformed-input MCP stdio fuzz smoke passed (17 malformed/edge frames each followed by a liveness probe, a 200-request rapid ping burst, 91 tools and `mano_capabilities` still served, no non-JSON stdout); cargo-audit 0.23.0 reported 0 vulnerabilities and 0 warnings across 212 Rust workspace dependencies against the 1,691-advisory RustSec snapshot (Rust workspace only); release gate **BLOCKED** (54 blocked entries = 41 excluded optional + 13 in-scope, plus remaining benchmark/regression gaps; Hub fallback read-only + set_install_path verified in D-050/D-052; see [docs/RELEASE_GATE.md](docs/RELEASE_GATE.md)); full Node mock-bridge/tool-call baseline, GUI mode, batch-vs-GUI RAM comparison and fuller memory/queue separation pending |
+| D-057 — Live Editor views (post-gate) | PASS (explicit GUI opt-in) | `manou view open --project <name> --view game\|simulator` and additive MCP `mano_view` (92-tool surface, 12 additive) reuse a live Editor or safely stop an idle batch worker and launch the Unity Editor GUI, switch and verify GameView/Simulator, and bring the window forward on Windows. Verified on Windows 11 x64 / Unity 6000.6.0f1; full `scripts/check.ps1` passes with 96 tests; no standalone player window and no release package rebuilt |
 
 ## Build (developer)
 
@@ -146,6 +148,8 @@ manou preview scene --project MyGame --camera MainCamera --size 1920x1080 --json
 manou preview ui --project MyGame --prefab Assets/UI/Inventory.prefab --size 1920x1080 --json
 manou preview ui --project MyGame --scene Assets/Scenes/Menu.unity --size 1280x720 --json
 manou preview runtime --project MyGame --size 1280x720 --settle-ms 1000 --json
+manou view open --project MyGame --view game --json
+manou view open --project MyGame --view simulator --json
 manou player capture --exe Build/MyGame.exe --out ./captures --json
 manou player capture --exe Build/MyGame.exe --interactive --inputs '[{"type":"key","key":"Space","action":"press"},{"type":"wait","ms":250}]' --json
 manou test list --project MyGame --mode EditMode --json
@@ -175,6 +179,12 @@ mode handoff and never launches a GUI. Interactive input is supported for the
 explicit windowed player through `manou player capture --interactive --inputs
 '[{"type":"key","key":"Space","action":"press"}]'` (or `--input-file`) and MCP
 `mano_preview_runtime` with `playerExe`, `interactive:true` and `inputs`.
+- `manou view open --project <name> --view game|simulator` (MCP `mano_view`)
+  is the explicit interactive-Editor visual handoff: it reuses a live Editor
+  for the project, or safely stops an idle managed batch worker and launches
+  the Unity Editor GUI, then switches and verifies GameView or the Device
+  Simulator view and brings the Editor forward. The Editor remains open. See
+  [docs/view-window.md](docs/view-window.md) for behavior, limits and evidence.
 - `manou player capture --exe <player.exe> [--out <dir>] [--width W --height H]
   [--frames N] [--timeout-ms MS] --json` launches a built player in an explicit
   windowed Direct3D 11 session, lets the Mano runtime capture helper take a
@@ -236,14 +246,16 @@ explicit windowed player through `manou player capture --interactive --inputs
 - **Headless MCP routing:** call tools with MCP `_meta.project: "<registered project>"` to
   acquire a shared-supervisor lease, auto-start a managed Unity batch worker if
   needed, and run scene/prefab/test operations without opening the Unity Editor
-  GUI. See [docs/HEADLESS.md](docs/HEADLESS.md). MCP also exposes eleven additive
+  GUI. See [docs/HEADLESS.md](docs/HEADLESS.md). MCP also exposes twelve additive
   tools: `mano_project`, `mano_worker`, `mano_resources`, `mano_daemon`,
   `mano_capabilities`, `mano_compile`, native offscreen `mano_preview_scene`,
   isolated uGUI/TMP/UI Toolkit `mano_preview_ui`, `mano_preview_runtime`
   (editor Play Mode camera capture, or an explicit helper-built windowed player
-  via `playerExe`), `mano_doctor` (native doctor JSON) and `mano_benchmark`
-  (native mock/worker benchmark harness; 91 tools total including the 80 pinned
-  upstream tools). MCP `resources/list`/`resources/read` also accept
+  via `playerExe`), `mano_doctor` (native doctor JSON), `mano_benchmark`
+  (native mock/worker benchmark harness) and the opt-in GUI `mano_view`
+  (open/verify GameView or Device Simulator);
+  92 tools total including the 80 pinned
+  upstream tools. MCP `resources/list`/`resources/read` also accept
   `_meta.project` for headless project-context access. Interactive keyboard
   input for an explicit windowed player is available through `manou player
   capture --interactive --inputs ...` and MCP `mano_preview_runtime`

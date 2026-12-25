@@ -118,7 +118,7 @@ try {
   child.notify("notifications/initialized");
   const list = await child.request("tools/list", {});
   const names = (list.result?.tools ?? []).map((tool) => tool.name);
-  expect(names.length === 91 && names.includes("unity_list_instances") && names.includes("unity_select_instance"), "MCP tools/list exposes instance tools among 91 tools");
+  expect(names.length === 92 && names.includes("unity_list_instances") && names.includes("unity_select_instance"), "MCP tools/list exposes instance tools among 92 tools");
 
   const meta = { agentId: "instance-selection-probe" };
   const callTool = async (name, args) => {

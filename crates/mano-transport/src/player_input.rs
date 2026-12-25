@@ -242,6 +242,22 @@ fn virtual_key(key: &str) -> Option<u16> {
     Some(value)
 }
 
+/// Bring the first visible top-level window owned by `pid` to the foreground.
+/// Used after opening a Unity Editor view so the user actually sees it. This is
+/// a best-effort helper: Windows can keep a background process from stealing
+/// focus, in which case the error explains that the view was still switched.
+pub fn focus_process_window(pid: u32) -> Result<(), String> {
+    #[cfg(not(windows))]
+    {
+        let _ = pid;
+        Err("bringing a Unity Editor window to the foreground is supported only on Windows".into())
+    }
+    #[cfg(windows)]
+    {
+        windows_impl::focus_process_window(pid)
+    }
+}
+
 /// Wait for a player window owned by `pid`, inject the key/wait steps into that
 /// focused window, then write `trigger_path` so the runtime helper captures.
 /// This is intentionally blocking; callers should invoke it from a blocking
@@ -400,6 +416,13 @@ mod windows_impl {
             "could not bring the player window to the foreground; interactive input requires an unlocked interactive desktop"
                 .into(),
         )
+    }
+
+    pub(super) fn focus_process_window(pid: u32) -> Result<(), String> {
+        let hwnd = find_window(pid).ok_or_else(|| {
+            format!("no visible top-level window was found for Unity Editor process {pid}")
+        })?;
+        focus_window(hwnd).map_err(|error| error.replace("player window", "Unity Editor window"))
     }
 
     fn ensure_focused(hwnd: HWND) -> Result<(), String> {

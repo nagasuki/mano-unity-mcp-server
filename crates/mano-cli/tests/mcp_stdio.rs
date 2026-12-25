@@ -238,8 +238,8 @@ async fn initialize_and_list_tools_match_pinned_surface() {
     let list = tools["result"]["tools"].as_array().expect("tools");
     assert_eq!(
         list.len(),
-        91,
-        "pinned 80 upstream tools plus 11 implemented additive Mano tools"
+        92,
+        "pinned 80 upstream tools plus 12 implemented additive Mano tools"
     );
     let names: Vec<&str> = list
         .iter()
@@ -272,6 +272,7 @@ async fn initialize_and_list_tools_match_pinned_surface() {
         "mano_preview_runtime",
         "mano_doctor",
         "mano_benchmark",
+        "mano_view",
     ] {
         assert!(
             names.contains(&tool_name),
@@ -281,6 +282,20 @@ async fn initialize_and_list_tools_match_pinned_surface() {
     assert!(names.contains(&"unity_advanced_tool"));
     assert!(names.contains(&"unity_list_advanced_tools"));
     assert!(!names.contains(&"unity_terrain_create"));
+    let view = list
+        .iter()
+        .find(|tool| tool["name"] == "mano_view")
+        .unwrap();
+    assert_eq!(
+        view["inputSchema"]["properties"]["view"]["enum"],
+        serde_json::json!(["game", "simulator"]),
+        "mano_view exposes its input schema to MCP clients"
+    );
+    assert_eq!(
+        view["inputSchema"]["required"],
+        serde_json::json!(["view"]),
+        "mano_view schema marks view as required"
+    );
     let scene = list
         .iter()
         .find(|tool| tool["name"] == "unity_scene_info")
@@ -317,8 +332,8 @@ async fn mano_capabilities_tool_reports_embedded_matrix_honestly() {
     assert_eq!(payload["project"], "demo-project");
     assert_eq!(payload["toolCounts"]["upstreamDeclared"], 349);
     assert_eq!(payload["toolCounts"]["upstreamExposedDirectly"], 80);
-    assert_eq!(payload["toolCounts"]["manoDeclared"], 11);
-    assert_eq!(payload["toolCounts"]["manoImplemented"], 11);
+    assert_eq!(payload["toolCounts"]["manoDeclared"], 12);
+    assert_eq!(payload["toolCounts"]["manoImplemented"], 12);
     assert_eq!(payload["toolCounts"]["manoReserved"], 0);
     assert!(payload["matrixSummary"]["verified"].as_u64().unwrap() >= 115);
     assert!(payload["matrixSummary"]["blocked"].as_u64().unwrap() >= 1);
@@ -460,7 +475,7 @@ async fn connection_refused_returns_unavailable_and_recovers() {
     assert!(pong["error"].as_str().unwrap().contains("bridge"));
     // The process must still answer after an unavailable endpoint.
     let tools = mcp.list_tools().await;
-    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 91);
+    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 92);
 
     // Point the same server at a live bridge with explicit routing.
     drop(mcp);
@@ -639,7 +654,7 @@ async fn cancelled_request_is_dropped_and_server_stays_healthy() {
     );
     // The stdio session remains healthy.
     let tools = mcp.list_tools().await;
-    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 91);
+    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 92);
 }
 
 #[tokio::test]

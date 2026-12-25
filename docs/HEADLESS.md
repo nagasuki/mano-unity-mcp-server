@@ -455,6 +455,48 @@ manou player capture --exe Build/MyGame.exe --out ./captures --width 1280 --heig
   `docs/evidence/phase-8/player-capture-helper-smoke.json`. Only D3D11/windowed
   mode is verified; batchmode player capture produced black pixels.
 
+## Live Editor views (explicit GUI handoff)
+
+Headless remains the default. When a real Unity view is required, opt in
+explicitly:
+
+```powershell
+manou view open --project MyGame --view game --json
+manou view open --project MyGame --view simulator --json
+```
+
+MCP clients can call `mano_view` with `{"project":"MyGame","view":"game"}` (or
+`"simulator"`). The `project` argument can also come from `_meta.project` or
+`MANO_DEFAULT_PROJECT`.
+
+- If an interactive Unity Editor is already live for the project, it is reused
+  (clone instances are deprioritized). If its fresh registry entry shows it is
+  still starting, the command waits instead of opening a second Editor.
+- If only a managed batch worker exists, its `worker.stop` handoff must succeed
+  safely first; active leases, Play Mode, compiler activity, dirty scenes and
+  unresponsive workers are refused, never force-killed. After an idle worker
+  stops, the Unity Editor GUI is launched with `-projectPath` and `-logFile`.
+- The Editor's PlayModeView is switched and read back with
+  `UnityEditor.PlayModeWindow.SetViewType`/`GetViewType` on Unity 2022.2+
+  (the implementation uses reflection through the Editor's normal
+  `unity_execute_code` path). Older Editors without that API fall back to the
+  `Window/General/Game` and `Window/General/Device Simulator` menus and report
+  that verification is menu-only.
+- The Unity Editor GUI window is brought forward on Windows; a foreground-lock
+  refusal is reported in `focus.warning` without undoing the view switch.
+- The Editor stays open, and the batch worker stays stopped. This is a GUI
+  handoff, not a headless operation, and uses more memory than a batch worker.
+
+The Editor launch uses a non-inheriting Windows process creation so the
+long-lived Editor does not keep a caller's stdout/MCP pipe open. A modal Unity
+dialog (for example package errors) blocks bridge responses; the command then
+times out with the Editor log path and tail instead of dismissing the dialog.
+
+The two targets are the Editor GameView and Device Simulator view. A
+standalone player window is not part of this command. See
+[docs/view-window.md](view-window.md) and
+[docs/evidence/phase-11/view-window-smoke.json](evidence/phase-11/view-window-smoke.json).
+
 ## Limitations and explicit mode gaps
 
 - One upstream route is visual-only and cannot run headless:

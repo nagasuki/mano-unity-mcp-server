@@ -132,7 +132,9 @@ pub struct ManoToolSpec {
     pub name: String,
     #[serde(default)]
     pub purpose: String,
-    #[serde(default)]
+    // The manifest uses the MCP spelling `inputSchema`; expose that schema to
+    // clients so additive tools are callable from a schema-aware agent.
+    #[serde(default, rename = "inputSchema")]
     pub input_schema: Value,
 }
 

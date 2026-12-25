@@ -264,9 +264,9 @@ try {
   const exposed = new Set((toolList.tools ?? []).map((tool) => tool.name));
   assert(
     [...exposed].filter((name) => name.startsWith("unity_")).length === 80 &&
-      [...exposed].filter((name) => name.startsWith("mano_")).length === 11 &&
-      exposed.size === 91,
-    "MCP tools/list exposes 80 upstream tools plus 11 additive Mano tools",
+      [...exposed].filter((name) => name.startsWith("mano_")).length === 12 &&
+      exposed.size === 92,
+    "MCP tools/list exposes 80 upstream tools plus 12 additive Mano tools",
   );
   assert(exposed.has("mano_preview_runtime"), "mano_preview_runtime is exposed in tools/list");
   const callUnity = async (name, args, timeoutMs = 300000) =>
@@ -501,7 +501,7 @@ return new { success = true, camera = cameraObject.name, ticker = tickerType.Ful
       protocolVersion: 3,
       frontend: "MCP stdio via manou.exe",
     },
-    toolList: { total: 91, upstream: 80, additiveMano: 11, runtimePreviewExposed: true },
+    toolList: { total: 92, upstream: 80, additiveMano: 12, runtimePreviewExposed: true },
     assertions: assertions.map((item) => item.label),
     assertionsPassed: assertions.length,
     baseline: {

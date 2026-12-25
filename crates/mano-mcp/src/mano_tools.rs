@@ -26,6 +26,7 @@ pub const IMPLEMENTED: &[&str] = &[
     "mano_preview_runtime",
     "mano_doctor",
     "mano_benchmark",
+    "mano_view",
 ];
 
 pub fn exposed_tools(compact: bool) -> Vec<Tool> {

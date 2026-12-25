@@ -11,6 +11,7 @@ mod mano_tools;
 mod response;
 mod server;
 mod state;
+mod view;
 
 pub use executor::Runtime;
 pub use response::{
@@ -20,3 +21,4 @@ pub use response::{
 };
 pub use server::{ManoMcpServer, run_stdio};
 pub use state::{AgentLease, AgentStateStore};
+pub use view::{DEFAULT_VIEW_TIMEOUT_MS, MAX_VIEW_TIMEOUT_MS, ViewTarget, open_view};

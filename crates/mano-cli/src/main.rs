@@ -58,6 +58,11 @@ enum Commands {
         #[command(subcommand)]
         command: PlayerCommand,
     },
+    /// Open or focus a live Unity Editor view (GameView or Device Simulator)
+    View {
+        #[command(subcommand)]
+        command: ViewCommand,
+    },
     /// Discover, run and inspect Unity Test Runner tests through a managed worker
     Test {
         #[command(subcommand)]
@@ -295,6 +300,31 @@ struct PreviewSceneArgs {
 enum PlayerCommand {
     /// Launch a windowed D3D11 player and capture its composed frame via the Mano runtime helper
     Capture(PreviewPlayerCaptureArgs),
+}
+
+#[derive(Debug, Subcommand)]
+enum ViewCommand {
+    /// Launch or reuse the Unity Editor GUI and switch to GameView or Simulator view
+    Open(ViewOpenArgs),
+}
+
+#[derive(Debug, Args)]
+struct ViewOpenArgs {
+    /// Registered project name (see `manou project list`)
+    #[arg(long)]
+    project: String,
+    /// Unity Editor view: game (GameView) or simulator (Device Simulator view)
+    #[arg(long, value_name = "game|simulator")]
+    view: String,
+    /// Maximum milliseconds to wait for a launched or compiling Editor to answer
+    #[arg(long, default_value_t = 300000)]
+    timeout_ms: u64,
+    /// Do not bring the Unity Editor main window to the foreground
+    #[arg(long)]
+    no_focus: bool,
+    /// Print a JSON summary
+    #[arg(long)]
+    json: bool,
 }
 
 #[derive(Debug, Subcommand)]
@@ -586,6 +616,9 @@ fn command_wants_json(cli: &Cli) -> bool {
         Commands::Player { command } => match command {
             PlayerCommand::Capture(args) => args.json,
         },
+        Commands::View { command } => match command {
+            ViewCommand::Open(args) => args.json,
+        },
         Commands::Test { command } => match command {
             TestCommand::List(args) => args.json,
             TestCommand::Run(args) => args.json,
@@ -629,6 +662,7 @@ async fn run(cli: Cli) -> Result<i32, ManoError> {
         Commands::Call(args) => run_call(args).await,
         Commands::Preview { command } => run_preview(command).await,
         Commands::Player { command } => run_player(command).await,
+        Commands::View { command } => run_view(command).await,
         Commands::Test { command } => run_test(command).await,
         Commands::Build(args) => run_build(args).await,
         Commands::Bench(args) => run_bench(args).await,
@@ -889,51 +923,51 @@ async fn run_call(args: CallArgs) -> Result<i32, ManoError> {
                 port = Some(editor_port);
                 runtime_override = Some(live_runtime);
             } else {
-            let mut client = ensure_daemon().await?;
-            let acquired = client
-                .request_default("worker.acquire", json!({ "project": project_name }))
-                .await?;
-            let lease_id = acquired
-                .get("leaseId")
-                .and_then(Value::as_str)
-                .map(str::to_string);
-            let endpoint = acquired.get("endpoint").cloned().unwrap_or(Value::Null);
-            let endpoint_port = endpoint
-                .get("port")
-                .and_then(Value::as_u64)
-                .and_then(|port| u16::try_from(port).ok());
-            let token = endpoint
-                .get("token")
-                .and_then(Value::as_str)
-                .map(str::to_string);
-            let (Some(lease_id), Some(endpoint_port), Some(token)) =
-                (lease_id.clone(), endpoint_port, token)
-            else {
-                if let Some(lease_id) = lease_id {
-                    let _ = client
-                        .request_default("worker.release", json!({ "leaseId": lease_id }))
-                        .await;
+                let mut client = ensure_daemon().await?;
+                let acquired = client
+                    .request_default("worker.acquire", json!({ "project": project_name }))
+                    .await?;
+                let lease_id = acquired
+                    .get("leaseId")
+                    .and_then(Value::as_str)
+                    .map(str::to_string);
+                let endpoint = acquired.get("endpoint").cloned().unwrap_or(Value::Null);
+                let endpoint_port = endpoint
+                    .get("port")
+                    .and_then(Value::as_u64)
+                    .and_then(|port| u16::try_from(port).ok());
+                let token = endpoint
+                    .get("token")
+                    .and_then(Value::as_str)
+                    .map(str::to_string);
+                let (Some(lease_id), Some(endpoint_port), Some(token)) =
+                    (lease_id.clone(), endpoint_port, token)
+                else {
+                    if let Some(lease_id) = lease_id {
+                        let _ = client
+                            .request_default("worker.release", json!({ "leaseId": lease_id }))
+                            .await;
+                    }
+                    return Err(ManoError::Protocol(
+                        "supervisor worker.acquire returned an invalid endpoint payload".into(),
+                    ));
+                };
+                let mut config = Config::from_env();
+                config.editor_bridge_port = endpoint_port;
+                config.worker_token = Some(token);
+                match Runtime::new(config, Arc::clone(&registry)) {
+                    Ok(runtime) => {
+                        port = Some(endpoint_port);
+                        runtime_override = Some(runtime);
+                        worker_lease = Some((client, lease_id));
+                    }
+                    Err(error) => {
+                        let _ = client
+                            .request_default("worker.release", json!({ "leaseId": lease_id }))
+                            .await;
+                        return Err(error);
+                    }
                 }
-                return Err(ManoError::Protocol(
-                    "supervisor worker.acquire returned an invalid endpoint payload".into(),
-                ));
-            };
-            let mut config = Config::from_env();
-            config.editor_bridge_port = endpoint_port;
-            config.worker_token = Some(token);
-            match Runtime::new(config, Arc::clone(&registry)) {
-                Ok(runtime) => {
-                    port = Some(endpoint_port);
-                    runtime_override = Some(runtime);
-                    worker_lease = Some((client, lease_id));
-                }
-                Err(error) => {
-                    let _ = client
-                        .request_default("worker.release", json!({ "leaseId": lease_id }))
-                        .await;
-                    return Err(error);
-                }
-            }
             }
         } else {
             let runtime = Runtime::from_env(Arc::clone(&registry))?;
@@ -1048,6 +1082,64 @@ async fn run_call(args: CallArgs) -> Result<i32, ManoError> {
         response.is_error,
         content_value.as_ref(),
     ))
+}
+
+async fn run_view(command: ViewCommand) -> Result<i32, ManoError> {
+    match command {
+        ViewCommand::Open(args) => run_view_open(args).await,
+    }
+}
+
+async fn run_view_open(args: ViewOpenArgs) -> Result<i32, ManoError> {
+    let Some(target) = mano_mcp::ViewTarget::parse(&args.view) else {
+        return Err(ManoError::InvalidInput(format!(
+            "unknown view \"{}\"; use game (GameView) or simulator (Device Simulator view)",
+            args.view
+        )));
+    };
+    let value = mano_mcp::open_view(&args.project, target, args.timeout_ms, !args.no_focus).await?;
+    if args.json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&value)
+                .map_err(|error| ManoError::Protocol(error.to_string()))?
+        );
+    } else {
+        let editor = value.get("editor").cloned().unwrap_or(Value::Null);
+        let launched = editor.get("launched").and_then(Value::as_bool) == Some(true);
+        let pid = editor
+            .get("pid")
+            .and_then(Value::as_u64)
+            .map(|pid| pid.to_string())
+            .unwrap_or_else(|| "unknown".into());
+        let port = editor
+            .get("port")
+            .and_then(Value::as_u64)
+            .map(|port| port.to_string())
+            .unwrap_or_else(|| "unknown".into());
+        let view_type = value
+            .get("viewType")
+            .and_then(Value::as_str)
+            .unwrap_or_else(|| target.as_str());
+        println!(
+            "{} for \"{}\" (pid {pid}, port {port}); view: {view_type}",
+            if launched {
+                "Launched Unity Editor GUI"
+            } else {
+                "Reused open Unity Editor"
+            },
+            args.project
+        );
+        if let Some(warning) = value
+            .get("focus")
+            .and_then(|focus| focus.get("warning"))
+            .and_then(Value::as_str)
+        {
+            println!("Focus note: {warning}");
+        }
+        println!("The Editor remains open; close it normally when finished.");
+    }
+    Ok(ExitCode::Success.as_i32())
 }
 
 async fn run_preview(command: PreviewCommand) -> Result<i32, ManoError> {

@@ -198,7 +198,9 @@ pub fn instance_matches_project(
             .trim_end_matches(['/', '\\'])
             .rsplit(['/', '\\'])
             .find(|part| !part.is_empty());
-        folder.is_some_and(|folder| !instance_slug.is_empty() && project_slug(folder) == instance_slug)
+        folder.is_some_and(|folder| {
+            !instance_slug.is_empty() && project_slug(folder) == instance_slug
+        })
     })
 }
 
@@ -309,6 +311,11 @@ fn live_registry_instance(entry: &Value, info: &Value) -> Value {
             object.remove(key);
         }
     }
+    // The plugin registry entry carries the editor process id; the ping payload
+    // repeats it. Keep the entry's value when a busy/older plugin omits it.
+    if let Some(process_id) = info_object.get("processId") {
+        object.insert("processId".into(), process_id.clone());
+    }
     object.insert("alive".into(), Value::Bool(true));
     object.insert("source".into(), Value::String("registry".into()));
     Value::Object(object)
@@ -373,6 +380,7 @@ fn scanned_instance(port: u16, info: Option<&Value>) -> Value {
             "virtualPlayerId",
             "protocolVersion",
             "pluginVersion",
+            "processId",
         ] {
             if let Some(value) = info.get(key) {
                 object.insert(key.into(), value.clone());

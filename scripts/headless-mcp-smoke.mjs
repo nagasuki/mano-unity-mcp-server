@@ -284,8 +284,8 @@ try {
   const upstreamExposed = [...exposed].filter((name) => name.startsWith("unity_"));
   const manoExposed = [...exposed].filter((name) => name.startsWith("mano_"));
   assert(
-    upstreamExposed.length === 80 && manoExposed.length === 11 && exposed.size === 91,
-    `MCP tools/list exposes 80 pinned upstream tools + 11 additive Mano tools (got ${upstreamExposed.length}+${manoExposed.length})`,
+    upstreamExposed.length === 80 && manoExposed.length === 12 && exposed.size === 92,
+    `MCP tools/list exposes 80 pinned upstream tools + 12 additive Mano tools (got ${upstreamExposed.length}+${manoExposed.length})`,
   );
   for (const name of ["mano_project", "mano_worker", "mano_resources", "mano_daemon", "mano_capabilities", "mano_compile", "mano_preview_scene", "mano_preview_ui", "mano_preview_runtime"]) {
     assert(exposed.has(name), `MCP tools/list includes ${name}`);

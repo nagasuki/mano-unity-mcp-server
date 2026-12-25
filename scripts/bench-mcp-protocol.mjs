@@ -280,8 +280,8 @@ try {
   const warm = { rust: await warmBenchmark("rust"), node: await warmBenchmark("node") };
   assert(warm.rust.serverInfo?.name === "mano-unity" && warm.rust.serverInfo?.version === "0.1.0", "Rust initialize identifies mano-unity 0.1.0");
   assert(warm.node.serverInfo?.name === "unity-mcp" && warm.node.serverInfo?.version === "2.36.0", "pinned Node oracle initialize identifies unity-mcp 2.36.0");
-  assert(warm.rust.toolsList.toolCount === 91 && warm.node.toolsList.toolCount === 80, "tools/list returns 91 Rust tools vs 80 pinned Node upstream tools");
-  assert(warm.rust.toolsList.toolCount - warm.node.toolsList.toolCount === 11, "Rust tool list has exactly the 11 additive Mano tools");
+  assert(warm.rust.toolsList.toolCount === 92 && warm.node.toolsList.toolCount === 80, "tools/list returns 92 Rust tools vs 80 pinned Node upstream tools");
+  assert(warm.rust.toolsList.toolCount - warm.node.toolsList.toolCount === 12, "Rust tool list has exactly the 12 additive Mano tools");
   assert(warm.rust.ping.errors === 0 && warm.rust.ping.n === warmSamples, "all Rust warm ping calls succeed");
   assert(warm.node.ping.errors === 0 && warm.node.ping.n === warmSamples, "all Node warm ping calls succeed");
   assert(warm.rust.toolsList.errors === 0 && warm.rust.toolsList.n === warmSamples, "all Rust warm tools/list calls succeed");
@@ -343,11 +343,11 @@ try {
       initializeP95Ratio: ratio(coldStats.rust.p95Ms, coldStats.node.p95Ms),
       pingP95Ratio: ratio(warm.rust.ping.p95Ms, warm.node.ping.p95Ms),
       toolsListP95Ratio: ratio(warm.rust.toolsList.p95Ms, warm.node.toolsList.p95Ms),
-      toolsListPayloadWarning: "Rust exposes 91 tools (80 upstream + 11 additive Mano tools); Node exposes 80. Raw tools/list response bytes differ and this is not an identical-payload comparison.",
+      toolsListPayloadWarning: "Rust exposes 92 tools (80 upstream + 12 additive Mano tools); Node exposes 80. Raw tools/list response bytes differ and this is not an identical-payload comparison.",
     },
     limitations: [
       "Protocol-only Node baseline: initialize, ping and tools/list; no Unity tool calls, mock bridge, HTTP bridge, queue, worker startup, tool argument schema fidelity or resource behavior was benchmarked here.",
-      "Not an identical tools/list payload comparison: Rust exposes 91 tools including 11 additive Mano tools vs 80 upstream Node tools; ping is payload-equal modulo JSON key order and id. Raw response sizes are recorded for context only.",
+      "Not an identical tools/list payload comparison: Rust exposes 92 tools including 12 additive Mano tools vs 80 upstream Node tools; ping is payload-equal modulo JSON key order and id. Raw response sizes are recorded for context only.",
       "New-process cold start excludes OS file-cache coldness (one excluded warm-up per server and warmed dependencies); Node.js startup and module loading are included in Node's measured initialize time.",
       "Only one Windows 11 x64 machine, one Node v26.13.0/Node oracle 2.36.0 and one Rust release binary were tested; no repeated multi-run variance beyond the measured samples is reported.",
       "Raw newline-delimited JSON-RPC client code is used for both servers, so MCP SDK client overhead is excluded; both include their own server-side SDK/framework costs.",

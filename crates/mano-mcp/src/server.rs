@@ -618,6 +618,108 @@ impl ManoMcpServer {
         }
     }
 
+    async fn call_mano_view(
+        &self,
+        arguments: Option<Map<String, Value>>,
+        request_meta: Option<&rmcp::model::RequestMetaObject>,
+        context: &RequestContext<RoleServer>,
+    ) -> Result<CallToolResponse, McpError> {
+        let args = arguments.unwrap_or_default();
+        let action = args
+            .get("action")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+            .unwrap_or("open");
+        if !action.eq_ignore_ascii_case("open") {
+            return Ok(tool_response_into_mcp(runtime_error_response(
+                "invalid_input",
+                format!("mano_view action '{action}' is not supported; use 'open'."),
+                Some("Call mano_view with action \"open\" and view \"game\" or \"simulator\"."),
+            )));
+        }
+        let view_name = args
+            .get("view")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .unwrap_or("");
+        let Some(target) = crate::view::ViewTarget::parse(view_name) else {
+            return Ok(tool_response_into_mcp(runtime_error_response(
+                "invalid_input",
+                "view is required and must be 'game' (GameView) or 'simulator' (Device Simulator view).",
+                None,
+            )));
+        };
+        let meta = merge_meta(request_meta, &context.meta);
+        let project = args
+            .get("project")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+            .map(str::to_owned)
+            .or_else(|| {
+                meta.as_ref()
+                    .and_then(|map| map.get("project"))
+                    .and_then(Value::as_str)
+                    .map(str::trim)
+                    .filter(|value| !value.is_empty())
+                    .map(str::to_owned)
+            })
+            .or_else(|| {
+                self.runtime
+                    .config
+                    .default_project
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|value| !value.is_empty())
+                    .map(str::to_owned)
+            });
+        let Some(project) = project else {
+            return Ok(tool_response_into_mcp(runtime_error_response(
+                "invalid_input",
+                "project is required: pass project, _meta.project, or configure MANO_DEFAULT_PROJECT.",
+                None,
+            )));
+        };
+        let timeout_ms = match args.get("timeoutMs") {
+            None | Some(Value::Null) => crate::view::DEFAULT_VIEW_TIMEOUT_MS,
+            Some(value) => match value.as_u64() {
+                Some(ms) if (1_000..=crate::view::MAX_VIEW_TIMEOUT_MS).contains(&ms) => ms,
+                _ => {
+                    return Ok(tool_response_into_mcp(runtime_error_response(
+                        "invalid_input",
+                        format!(
+                            "timeoutMs must be an integer between 1000 and {}.",
+                            crate::view::MAX_VIEW_TIMEOUT_MS
+                        ),
+                        None,
+                    )));
+                }
+            },
+        };
+        let focus = match args.get("focus") {
+            None | Some(Value::Null) => true,
+            Some(Value::Bool(value)) => *value,
+            Some(_) => {
+                return Ok(tool_response_into_mcp(runtime_error_response(
+                    "invalid_input",
+                    "focus must be a boolean.",
+                    None,
+                )));
+            }
+        };
+        match crate::view::open_view(&project, target, timeout_ms, focus).await {
+            Ok(value) => {
+                let (response, _) = crate::response::ToolOutput::Value(value)
+                    .into_response(self.runtime.config.pretty_json);
+                Ok(tool_response_into_mcp(response))
+            }
+            Err(error) => Ok(tool_response_into_mcp(error_value_response(
+                error.to_json(),
+            ))),
+        }
+    }
+
     async fn call_mano_preview_runtime(
         &self,
         arguments: Option<Map<String, Value>>,
@@ -1496,6 +1598,11 @@ impl ServerHandler for ManoMcpServer {
                 .call_mano_preview_runtime(request.arguments, &context)
                 .await;
         }
+        if request.name == "mano_view" {
+            return self
+                .call_mano_view(request.arguments, request.meta.as_ref(), &context)
+                .await;
+        }
         if request.name.starts_with("mano_") {
             let value = crate::mano_tools::call(&request.name, request.arguments).await;
             let (response, _) = crate::response::ToolOutput::Value(value)
@@ -1517,12 +1624,9 @@ impl ServerHandler for ManoMcpServer {
                 .as_ref()
                 .and_then(|map| map.get("port"))
                 .is_some_and(|value| !value.is_null());
-        let default_project = self
-            .runtime
-            .config
-            .default_project
-            .as_deref()
-            .filter(|_| project.is_none() && !explicit_port && project_routing_applies(&request.name));
+        let default_project = self.runtime.config.default_project.as_deref().filter(|_| {
+            project.is_none() && !explicit_port && project_routing_applies(&request.name)
+        });
         let response = if let Some(project) = project {
             if request.name == "unity_select_instance" {
                 ToolResponse::error_text(
@@ -1892,7 +1996,11 @@ mod tests {
             "monster-delicious",
             Some(r"\\?\D:\ProjectUnity\monster-delicious")
         ));
-        assert!(instance_matches_project(&instance, "Monster Delicious", None));
+        assert!(instance_matches_project(
+            &instance,
+            "Monster Delicious",
+            None
+        ));
         assert!(!instance_matches_project(
             &instance,
             "sundyz-focus",

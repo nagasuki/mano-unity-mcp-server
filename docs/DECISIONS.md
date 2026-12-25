@@ -1231,6 +1231,63 @@ tests or benchmarks. Statuses are explicit.
   this verification-only script/evidence; no product code changed.
 - Evidence: `docs/evidence/phase-8/playmode-long-smoke.json`.
 
+## D-057 — Explicit live Unity Editor views (GameView / Device Simulator)
+- Status: implemented and natively verified on Windows 11 x64 / Unity 6000.6.0f1
+  (2026-12-25); overall release gate remains BLOCKED.
+- User request: a command that opens Unity's GameView or Simulator view and
+  launches the Unity Editor automatically. The earlier suggestion of a
+  standalone "game-only" window was not selected; both implemented targets are
+  Unity Editor views.
+- Added `manou view open --project <name> --view game|simulator [--timeout-ms
+  MS] [--no-focus] [--json]` and the additive MCP tool `mano_view`
+  (`{"view":"game"|"simulator", "project": optional, "timeoutMs": 300000,
+  "focus": true}`). This is the twelfth additive tool, so the MCP surface is
+  now 92 tools (80 upstream + 12 additive). `project` falls back to
+  `_meta.project` or `MANO_DEFAULT_PROJECT`.
+- Behavior: reuse a live interactive Editor for the project (wait if a fresh
+  registry entry is still starting; clone instances deprioritized); otherwise
+  safely stop the idle managed batch worker through the supervisor
+  (`worker.stop`; active leases/Play Mode/dirty/compiling refusals are never
+  forced), then launch the Unity Editor GUI with `-projectPath` and `-logFile`.
+  The Editor is spawned with a non-inheriting Windows `CreateProcessW`
+  (`bInheritHandles=FALSE`) so the long-lived Editor does not keep the MCP
+  stdio or captured CLI stdout pipe open. After the bridge answers, the
+  command switches and reads back the PlayModeView via
+  `UnityEditor.PlayModeWindow.SetViewType`/`GetViewType` through the existing
+  `unity_execute_code` route (reflection preserves older-Editor compile
+  compatibility); when the API is unavailable it falls back to the
+  `Window/General/Game` or `Window/General/Device Simulator` menu and marks
+  verification menu-only. It then brings the Editor window forward on Windows
+  (focus refusal is a warning) and leaves the Editor open and the managed
+  worker stopped.
+- Fixed in the same change: `ManoToolSpec` read `input_schema` while the
+  manifest uses `inputSchema`, so every additive tool previously advertised an
+  empty MCP input schema. The manifest spelling is now mapped and asserted, so
+  schema-aware agents see `mano_view` and the other additive tools' parameters.
+- Verification: full `scripts/check.ps1` passed (fmt, Clippy -D warnings,
+  **96 passed** tests, workspace release build). Native checks on a disposable
+  registered fixture with plugin 2.42.0: release CLI auto-launched the Editor
+  with no worker and verified SimulatorView (39.4s); after a READY batch-gpu
+  worker (generation 26) `view open` stopped it (workerCount 0) and verified
+  GameView after Editor launch (173.2s, debug build; the default wait budget
+  was raised to 300s, max 900s, after this run); reuse game -> simulator -> game
+  verified without relaunch; release MCP stdio listed 92 tools with the
+  `mano_view` schema, verified both views on the live fixture Editor and
+  rejected an invalid view. The installed 6000.7.0f1 editor's PlayModeWindow
+  API and both menu strings were confirmed present but that editor version was
+  not launched by these checks. The fixture project and temporary catalog entry
+  were removed/closed after testing.
+- Limits: Editor GUI only (no standalone player window); Simulator requires
+  Unity's Device Simulator module; a modal Editor dialog blocks the bridge and
+  results in a timeout with log path/tail (no dialog automation); focus is
+  Windows-only; the Editor is not tracked/closed by the supervisor. Evidence:
+  `docs/evidence/phase-11/view-window-smoke.json`, `docs/view-window.md`,
+  `crates/mano-mcp/src/view.rs`, `crates/mano-transport/src/process.rs`.
+- Capability matrix updated to 363 entries (309 verified, 54 blocked; new
+  `mano_view` verified entry). Plugin package content and versions were not
+  changed (route/menu use stays compatible with plugin 2.42.0); no release
+  package was rebuilt for this check.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

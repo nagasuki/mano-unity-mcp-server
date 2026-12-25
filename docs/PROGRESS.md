@@ -1,6 +1,6 @@
 # Mano Unity MCP — Implementation Progress
 
-Last updated: 2026-12-23 (Asia/Bangkok)
+Last updated: 2026-12-25 (Asia/Bangkok)
 
 Product: **Mano Unity MCP** (server repository `mano-unity-mcp-server`, plugin
 repository `mano-unity-mcp-plugin`).
@@ -2117,3 +2117,42 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   memory and queue-wait separation, batch-vs-GUI RAM comparison, project
   switch/compile/import/build/multiplayer benchmarks, target evaluation,
   release gate, immutable paired version/tag (only after gate), notices.
+
+## D-057 addendum — Explicit live Editor views (2026-12-25)
+
+- Status: new feature implemented and natively verified; the release gate
+  remains BLOCKED. Full `scripts/check.ps1` passed: fmt, Clippy `-D warnings`,
+  **96 passing tests** and the workspace release build.
+- User request: a command to open Unity's GameView or Device Simulator view,
+  launching the Unity Editor automatically. The implemented surface is
+  `manou view open --project <name> --view game|simulator` and the additive MCP
+  tool `mano_view`; no standalone player view was added.
+- Behavior: reuse a live interactive Editor for the project; otherwise safely
+  stop the idle managed batch worker through the supervisor (refusing active
+  leases/Play Mode/dirty/compiling workers), launch the Unity Editor GUI with a
+  non-inheriting Windows `CreateProcessW` so stdio capture pipes stay closed,
+  wait for the bridge, switch the PlayModeView via
+  `UnityEditor.PlayModeWindow.SetViewType` (reflection through
+  `unity_execute_code`) and verify with `GetViewType`; menu fallback for older
+  Editors; bring the Editor forward on Windows. The Editor stays open.
+- Additional fix: `ManoToolSpec` now maps the manifest's `inputSchema` so
+  additive MCP tools advertise real input schemas; previously all additive
+  tools exposed `{}`. Asserted in the MCP stdio suite.
+- Native evidence (Windows 11 x64, Unity 6000.6.0f1, disposable fixture,
+  plugin 2.42.0): release auto-launch with no worker verified SimulatorView in
+  39.4 s from a captured stdout pipeline; with a READY batch-gpu worker
+  (generation 26) the worker was stopped first (workerCount 0) and GameView
+  verified after Editor launch (173.2 s, debug build); reuse game -> simulator
+  -> game verified without relaunch; release MCP stdio exposed 92 tools with
+  the mano_view schema, verified both views on the live Editor and rejected an
+  invalid view. The 6000.7.0f1 API/menu presence was checked statically; that
+  version was not launched. The fixture Editor and temporary catalog entry were
+  cleaned up after tests.
+- Limits: Unity Editor GUI only; Simulator requires the Device Simulator
+  module; modal Editor dialogs block bridge responses and produce a timeout
+  with log path/tail; focus is Windows-only; the Editor is user-owned and not
+  closed by the supervisor. Evidence:
+  `docs/evidence/phase-11/view-window-smoke.json`, `docs/view-window.md`.
+  Matrix is now **363 entries, 309 verified, 54 blocked** (the twelfth
+  additive tool, `mano_view`, is verified). No plugin/package version changed;
+  no new release package was built for this feature.

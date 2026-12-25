@@ -29,10 +29,10 @@
     "A skipped or mock-only test never counts as verified native parity."
   ],
   "summary": {
-    "total": 362,
+    "total": 363,
     "unverified": 0,
     "implementedUnverified": 0,
-    "verified": 308,
+    "verified": 309,
     "blocked": 54,
     "blockedOutOfScope": 41,
     "blockedInScope": 13
@@ -12031,6 +12031,42 @@
         "MCP tool invokes the native manou bench --json helper child process with the same binary/environment and shared supervisor state; no shell is used.",
         "Only mock and batch-gpu worker suites with minimal rounds/samples were exercised here; the broader Phase 10 benchmark matrix (full Node-vs-Rust tool-call comparison, GUI baseline, startup distributions, memory scaling, captures) remains separate/pending.",
         "Verified on Windows 11 x64, Unity 6000.6.0f1 and the current release binary; other platforms/targets unverified."
+      ],
+      "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
+    },
+    {
+      "id": "mano_view",
+      "surface": "mano-tool",
+      "tier": "new",
+      "route": null,
+      "specialEndpoint": null,
+      "sourceRef": "docs/view-window.md",
+      "handlerSchemaFingerprint": "planned-schema:85694b6e41f60f3f48456e34eebf76897184f24dd83c33151ddd2097bd0e17d1",
+      "aliases": [],
+      "nativeModes": [
+        "interactive Unity Editor GUI (GameView / Device Simulator)",
+        "MCP stdio",
+        "native CLI (manou view open)"
+      ],
+      "graphicsRequirement": "Requires an interactive Unity Editor GUI with a graphics device; batch workers and standalone players have no Editor GameView/Device Simulator view.",
+      "requirements": "Verified on Windows 11 x64 / Unity 6000.6.0f1: the release CLI auto-launched the Unity Editor GUI for a registered fixture and read back SimulatorView; an idle READY managed batch worker (generation 26) was safely stopped before launch and GameView was verified; reuse game->simulator->game verified both views without relaunching; MCP stdio listed 92 tools including mano_view with its schema, verified both views, reused the live fixture Editor and rejected an invalid view. Editor stays open; see evidence.",
+      "expectedContract": "Implemented and verified in its declared phase",
+      "contractTestId": "mcp:tools-list:additive-mano",
+      "nativeTestId": "native:phase11:view-window-smoke",
+      "status": "verified",
+      "evidence": [
+        "docs/evidence/phase-11/view-window-smoke.json",
+        "docs/view-window.md",
+        "crates/mano-mcp/src/view.rs",
+        "crates/mano-transport/src/process.rs",
+        "crates/mano-cli/src/main.rs",
+        "manifests/mano-tools.json"
+      ],
+      "knownLimitations": [
+        "Unity Editor GUI only: a standalone player has no Simulator view and a managed batch worker has no GameView or Simulator view.",
+        "Native verification used Unity 6000.6.0f1; the 6000.7.0f1 editor's PlayModeWindow API and both menu paths were checked statically but that version was not launched by this verification.",
+        "A modal Editor dialog blocks bridge responses; the command reports a timeout with the Editor log path and tail and does not dismiss dialogs.",
+        "Focus activation is Windows-only; the Editor is not owned by the supervisor and stays open after the command."
       ],
       "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     }

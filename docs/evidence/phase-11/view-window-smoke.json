@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "phase": 11,
+  "component": "live-editor-view-window",
+  "status": "pass",
+  "verifiedAtLocal": "2026-12-25 (Asia/Bangkok)",
+  "environment": {
+    "os": "Windows 11 x64",
+    "unityNativeVersion": "6000.6.0f1",
+    "unityVersionCheckedStatically": "6000.7.0f1",
+    "staticCheck": "PlayModeWindow (GetViewType/SetViewType/PlayModeViewTypes) and the Window/General/Game and Window/General/Device Simulator menu strings are present in the installed 6000.7.0f1 editor assemblies; 6000.7.0f1 was not launched by this verification.",
+    "fixture": ".work/phase5-upm-fixture (temporarily added to the project catalog, then removed)",
+    "pluginVersion": "2.42.0",
+    "binaries": {
+      "debug": "target/debug/manou.exe (feature development checks)",
+      "release": "target/release/manou.exe (final reuse, auto-launch and MCP checks)"
+    }
+  },
+  "assertions": [
+    "Release CLI auto-launch with no interactive Editor and no managed worker: launched Unity Editor GUI (pid 15364), switched to SimulatorView, read back and verified the view, focused the Editor, and returned from a captured stdout pipeline (39.4s).",
+    "Debug CLI auto-launch in the idle-managed-worker path: started a batch-gpu worker for the fixture (generation 26, pid 27032, READY), then view open stopped it safely (workerCount 0), launched Unity Editor (pid 4796), verified GameView and focused the Editor (173.2s total including worker stop and Editor startup). The default wait budget was raised from 180s to 300s after this run.",
+    "CLI reuse on an already-open Editor: game -> simulator -> game transitions switched and verified GameView/SimulatorView without launching another Editor; launch flag stayed false, focused was true.",
+    "Release MCP stdio probe: tools/list exposed 92 tools (80 upstream + 12 additive), included mano_view with its input schema (view enum game/simulator, required view), switched simulator and game views on the live fixture Editor, reused the Editor, and rejected an invalid view.",
+    "CLI validation: an unknown view and timeoutMs below the minimum returned structured invalid_input errors with exit code 2.",
+    "Rust verification passed: cargo fmt --check, cargo clippy -D warnings, 96 passing tests, and the workspace release build."
+  ],
+  "cli": {
+    "autoLaunchRelease": {
+      "view": "simulator",
+      "viewType": "SimulatorView",
+      "verified": true,
+      "launched": true,
+      "pid": 15364,
+      "port": 7895,
+      "focusRequested": true,
+      "focused": true,
+      "elapsedSeconds": 39.4,
+      "exitCode": 0,
+      "capturedStdoutReturned": true
+    },
+    "autoLaunchAfterIdleWorkerDebug": {
+      "view": "game",
+      "viewType": "GameView",
+      "verified": true,
+      "launched": true,
+      "pid": 4796,
+      "port": 7895,
+      "focusRequested": true,
+      "focused": true,
+      "elapsedSeconds": 173.2,
+      "exitCode": 0,
+      "workerBefore": {
+        "project": "phase5-upm-fixture",
+        "state": "READY",
+        "pid": 27032,
+        "generation": 26,
+        "mode": "batch-gpu",
+        "activeLeases": 0
+      },
+      "workerAfter": {
+        "workerCount": 0
+      }
+    },
+    "reuseRelease": {
+      "view": "game",
+      "viewType": "GameView",
+      "verified": true,
+      "launched": false,
+      "reused": true,
+      "pid": 4796,
+      "port": 7895
+    },
+    "reuseTransitionsDebug": [
+      { "view": "game", "viewType": "GameView", "verified": true, "reused": true, "elapsedSeconds": 5.2 },
+      { "view": "simulator", "viewType": "SimulatorView", "verified": true, "reused": true, "elapsedSeconds": 3.4 },
+      { "view": "game", "viewType": "GameView", "verified": true, "reused": true, "elapsedSeconds": 2.6 }
+    ],
+    "invalidView": {
+      "exitCode": 2,
+      "success": false,
+      "code": "invalid_input",
+      "error": "unknown view \"scene\"; use game (GameView) or simulator (Device Simulator view)"
+    },
+    "invalidTimeout": {
+      "exitCode": 2,
+      "success": false,
+      "code": "invalid_input",
+      "error": "timeoutMs must be between 1000 and 900000"
+    }
+  },
+  "mcp": {
+    "binary": "target/release/manou.exe",
+    "transport": "raw MCP stdio (newline-delimited JSON-RPC)",
+    "environment": {
+      "MANO_DEFAULT_PROJECT": "phase5-upm-fixture"
+    },
+    "toolsListCount": 92,
+    "additiveToolCount": 12,
+    "manoViewSchema": {
+      "viewEnum": ["game", "simulator"],
+      "required": ["view"]
+    },
+    "simulatorCall": {
+      "success": true,
+      "viewType": "SimulatorView",
+      "verified": true,
+      "editorReused": true,
+      "editorPid": 4796,
+      "editorPort": 7895
+    },
+    "gameCall": {
+      "success": true,
+      "viewType": "GameView",
+      "verified": true
+    },
+    "invalidView": {
+      "isError": true,
+      "success": false,
+      "code": "invalid_input"
+    },
+    "steps": [
+      { "label": "initialize identifies mano-unity", "passed": true },
+      { "label": "tools/list has 92 tools (got 92)", "passed": true },
+      { "label": "tools/list includes mano_view", "passed": true },
+      { "label": "mano_view schema exposes game/simulator views", "passed": true },
+      { "label": "mano_view simulator call is not an MCP error", "passed": true },
+      { "label": "mano_view simulator returns success", "passed": true },
+      { "label": "mano_view simulator verifies SimulatorView", "passed": true },
+      { "label": "mano_view simulator reuses the live fixture editor", "passed": true },
+      { "label": "mano_view simulator reports verified=true", "passed": true },
+      { "label": "mano_view game call is not an MCP error", "passed": true },
+      { "label": "mano_view game returns success", "passed": true },
+      { "label": "mano_view game verifies GameView", "passed": true },
+      { "label": "invalid view is rejected", "passed": true }
+    ]
+  },
+  "rust": {
+    "fmtCheck": "pass",
+    "clippyWarnings": 0,
+    "testsPassed": 96,
+    "testsFailed": 0,
+    "releaseBuild": "pass",
+    "checkCommand": "scripts/check.ps1"
+  },
+  "notes": [
+    "The Editor stays open after view open; the fixture Editor was closed by the test operator after checks.",
+    "A stubborn Packages-with-Errors modal during development proved that modal dialogs block the bridge; the command reports timeout/log details and does not dismiss dialogs.",
+    "A non-inheriting CreateProcessW launch was required so the long-lived Editor does not hold the caller's stdout pipe open; this was verified by capturing CLI output.",
+    "No scene, prefab, material or package files were modified by these checks."
+  ]
+}

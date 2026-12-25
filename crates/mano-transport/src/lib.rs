@@ -9,6 +9,7 @@ pub mod config;
 pub mod discovery;
 pub mod hub;
 pub mod player_input;
+pub mod process;
 
 pub use bridge::{BridgeClient, BridgeError};
 pub use config::Config;
@@ -19,6 +20,7 @@ pub use discovery::{
 };
 pub use hub::HubClient;
 pub use player_input::{
-    KeyAction, PlayerInputStep, inject_player_input, parse_input_steps, parse_settle_ms,
-    summarize_steps,
+    KeyAction, PlayerInputStep, focus_process_window, inject_player_input, parse_input_steps,
+    parse_settle_ms, summarize_steps,
 };
+pub use process::spawn_detached_process;

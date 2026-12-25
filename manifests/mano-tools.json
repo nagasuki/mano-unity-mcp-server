@@ -335,6 +335,44 @@
           }
         }
       }
+    },
+    {
+      "name": "mano_view",
+      "phase": 11,
+      "purpose": "Open a live Unity Editor view for a registered project: GameView or Device Simulator view. Reuses an existing interactive Editor, or safely stops the idle managed batch worker and launches the Unity Editor GUI, then switches and verifies the PlayModeView. The Editor remains open afterward.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["open"],
+            "default": "open",
+            "description": "open (default) launches/reuses the Unity Editor GUI and switches the view."
+          },
+          "project": {
+            "type": "string",
+            "description": "Registered project name; otherwise the MCP _meta.project or server default project is used when available."
+          },
+          "view": {
+            "type": "string",
+            "enum": ["game", "simulator"],
+            "description": "game selects Unity Editor GameView; simulator selects the Device Simulator view. Aliases GameView/SimulatorView are accepted."
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 900000,
+            "default": 300000,
+            "description": "Maximum wait for a launched Editor or compiling Editor to answer bridge requests."
+          },
+          "focus": {
+            "type": "boolean",
+            "default": true,
+            "description": "Bring the Unity Editor main window to the foreground after switching the view (Windows)."
+          }
+        },
+        "required": ["view"]
+      }
     }
   ]
 }

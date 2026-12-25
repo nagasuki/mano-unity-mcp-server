@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // MCP stdio smoke for the additive Mano tools mano_doctor and mano_benchmark.
-// Starts a real MCP server, checks tools/list (80 upstream + 11 additive = 91),
+// Starts a real MCP server, checks tools/list (80 upstream + 12 additive = 92),
 // calls mano_doctor and compares core fields with `manou doctor --json`, runs
 // the mock benchmark suite and the native worker benchmark suite, and exercises
 // invalid benchmark inputs.
@@ -120,8 +120,8 @@ try {
   const names = tools.map((tool) => tool.name);
   const upstream = names.filter((name) => !name.startsWith("mano_"));
   const additive = names.filter((name) => name.startsWith("mano_"));
-  assert(upstream.length === 80 && additive.length === 11 && names.length === 91, "tools/list exposes 80 upstream + 11 additive = 91 tools");
-  assert(names.includes("mano_doctor") && names.includes("mano_benchmark"), "tools/list includes mano_doctor and mano_benchmark");
+  assert(upstream.length === 80 && additive.length === 12 && names.length === 92, "tools/list exposes 80 upstream + 12 additive = 92 tools");
+  assert(names.includes("mano_doctor") && names.includes("mano_benchmark") && names.includes("mano_view"), "tools/list includes mano_doctor, mano_benchmark and mano_view");
   assert(additive.includes("mano_preview_runtime") && additive.includes("mano_compile"), "existing additive Mano tools remain exposed");
 
   const doctor = await callTool(child, "mano_doctor", {});
@@ -142,7 +142,7 @@ try {
 
   const capabilities = await callTool(child, "mano_capabilities", {});
   const toolCounts = capabilities.parsed?.toolCounts;
-  assert(toolCounts?.manoDeclared === 11 && toolCounts?.manoImplemented === 11 && toolCounts?.manoReserved === 0, "mano_capabilities reports all 11 additive tools implemented with 0 reserved");
+  assert(toolCounts?.manoDeclared === 12 && toolCounts?.manoImplemented === 12 && toolCounts?.manoReserved === 0, "mano_capabilities reports all 12 additive tools implemented with 0 reserved");
 
   const mock = await callTool(child, "mano_benchmark", { suite: "mock", rounds: 1, samples: 2, warmup: 0 });
   assert(mock.response.error === undefined && mock.parsed?.success === true && mock.parsed?.kind === "manou-bench", "mano_benchmark mock suite returns a successful manou-bench report");
@@ -189,7 +189,7 @@ try {
   assert(Array.isArray(native.parsed?.mockBridge?.modes) && native.parsed.mockBridge.modes.length === 2, "native benchmark still includes both mock protocol modes");
 
   const after = await child.request("tools/list", {});
-  assert(after.result?.tools?.length === 91, "tools/list remains 91 after additive tool calls");
+  assert(after.result?.tools?.length === 92, "tools/list remains 92 after additive tool calls");
 
   report = {
     schemaVersion: 1,
@@ -257,7 +257,7 @@ try {
     },
     limitations: [
       "mano_doctor and mano_benchmark are implemented as additive MCP tools that invoke the native `manou doctor --json` / `manou bench --json` harness as a short-lived child process (no shell); the child uses the same native binary and shared supervisor state.",
-      "Only the mock+worker benchmark with 1 round / 1-2 samples and the 80-upstream + 11-additive tool-list shape were exercised here. Full Phase 10 benchmark matrices (Node oracle, GUI comparison, startup/capture distributions, memory scaling) remain separate or pending.",
+      "Only the mock+worker benchmark with 1 round / 1-2 samples and the 80-upstream + 12-additive tool-list shape were exercised here. Full Phase 10 benchmark matrices (Node oracle, GUI comparison, startup/capture distributions, memory scaling) remain separate or pending.",
       "The benchmark was run on Windows 11 x64, Unity 6000.6.0f1, batch-gpu and one release binary; other platforms/targets were not tested.",
       "Tool schemas were exercised by the MCP tool-list and representative valid/invalid calls; exhaustive JSON-schema conformance for every optional default is not asserted here.",
     ],
