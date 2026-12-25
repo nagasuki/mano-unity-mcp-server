@@ -1288,6 +1288,38 @@ tests or benchmarks. Statuses are explicit.
   changed (route/menu use stays compatible with plugin 2.42.0); no release
   package was rebuilt for this check.
 
+## D-058 — Plugin 2.43.0 native PlayModeView route; server prefers it with fallback
+- Status: implemented and natively verified on Windows 11 x64 / Unity
+  6000.6.0f1 (2026-12-25). Gate remains BLOCKED.
+- Plugin package 2.42.0 -> 2.43.0 adds `editor/set-play-mode-view` (343
+  registered routes; `tools~/generate-routes.mjs --check` passes). The route
+  switches the selected PlayModeView using the public
+  `UnityEditor.PlayModeWindow` API when available (reflection preserves Unity
+  2021.3 API compilation compatibility) and falls back to the
+  `Window/General/Game` or `Window/General/Device Simulator` menu, returning
+  `success`, `target`, `apiAvailable`, `before`, `viewType`, `menuExecuted`
+  and error details. Changelog and plugin decisions/progress updated
+  (plugin P-019).
+- Server `view.rs` now calls the internal synthetic tool `mano_view_set`
+  (route `editor/set-play-mode-view`) before falling back to the existing
+  `unity_execute_code` snippet used for plugin 2.42.0. Both paths run the same
+  read-back validation and the output reports `switchMethod`
+  (`editor/set-play-mode-view` or `unity_execute_code`).
+- Native verification: the Unity 6000.6.0f1 fixture Editor with plugin 2.43.0
+  auto-launched through the server and verified `GameView` with
+  `switchMethod:"editor/set-play-mode-view"` (72.9 s), then switched
+  simulator -> game -> simulator with verified views and
+  `unity_editor_ping` reported `pluginVersion:"2.43.0"`; MCP stdio probes also
+  reported the native `switchMethod`. Pointing a temporary fixture manifest at
+  a detached worktree of plugin 2.42.0 (feae0b3) still auto-launched and
+  verified `SimulatorView` and `GameView` with
+  `switchMethod:"unity_execute_code"`, proving the old-plugin fallback. The
+  old-plugin worktree and fixture catalog entry were removed after testing.
+- Rust verification: `scripts/check.ps1` passes fmt, Clippy `-D warnings`, the
+  full workspace tests and release build. Docs, evidence and the capability
+  matrix `mano_view` entry were refreshed for the plugin upgrade. No release
+  package was rebuilt for this check.
+
 ## Open blockers and unverified inputs
 - GitHub destination/visibility for remote forks is not authorized; local
   derivatives are used. This blocks "actual remote fork" deliverables only.

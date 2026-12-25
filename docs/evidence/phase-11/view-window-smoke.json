@@ -10,10 +10,10 @@
     "unityVersionCheckedStatically": "6000.7.0f1",
     "staticCheck": "PlayModeWindow (GetViewType/SetViewType/PlayModeViewTypes) and the Window/General/Game and Window/General/Device Simulator menu strings are present in the installed 6000.7.0f1 editor assemblies; 6000.7.0f1 was not launched by this verification.",
     "fixture": ".work/phase5-upm-fixture (temporarily added to the project catalog, then removed)",
-    "pluginVersion": "2.42.0",
+    "pluginVersion": "2.42.0 (initial fallback implementation checks); 2.43.0 (native editor/set-play-mode-view route checks)",
     "binaries": {
-      "debug": "target/debug/manou.exe (feature development checks)",
-      "release": "target/release/manou.exe (final reuse, auto-launch and MCP checks)"
+      "debug": "target/debug/manou.exe (feature development, plugin 2.43.0 and 2.42.0 fallback checks)",
+      "release": "target/release/manou.exe (earlier reuse, auto-launch and MCP checks; rebuilt afterward with the native-route preference)"
     }
   },
   "assertions": [
@@ -22,7 +22,10 @@
     "CLI reuse on an already-open Editor: game -> simulator -> game transitions switched and verified GameView/SimulatorView without launching another Editor; launch flag stayed false, focused was true.",
     "Release MCP stdio probe: tools/list exposed 92 tools (80 upstream + 12 additive), included mano_view with its input schema (view enum game/simulator, required view), switched simulator and game views on the live fixture Editor, reused the Editor, and rejected an invalid view.",
     "CLI validation: an unknown view and timeoutMs below the minimum returned structured invalid_input errors with exit code 2.",
-    "Rust verification passed: cargo fmt --check, cargo clippy -D warnings, 96 passing tests, and the workspace release build."
+    "Plugin 2.43.0 upgrade: editor/set-play-mode-view route registered (343 routes, generate-routes --check passes); the Unity 6000.6.0f1 fixture Editor auto-launched (72.9s) and verified GameView with switchMethod=editor/set-play-mode-view; simulator -> game -> simulator transitions verified; unity_editor_ping reported pluginVersion 2.43.0; MCP stdio probe observed the native switchMethod.",
+    "Plugin 2.42.0 fallback: a temporary fixture manifest pointed at a detached feae0b3 worktree; the server auto-launched the Editor (76.7s) and verified SimulatorView and GameView with switchMethod=unity_execute_code; ping reported pluginVersion 2.42.0; the worktree and temporary fixture catalog entry were removed afterward.",
+    "Release binary reuse with plugin 2.43.0: after restoring the fixture manifest from the old-plugin worktree, a release auto-launch attempt hit the fixture's Packages with Errors modal and timed out; after dismissing that modal, the release CLI reused the Editor and verified simulator and game views with switchMethod=editor/set-play-mode-view, and ping reported pluginVersion 2.43.0.",
+    "Rust verification passed after the plugin-upgrade preference: cargo fmt --check, cargo clippy -D warnings, 97 passing tests, and the workspace release build."
   ],
   "cli": {
     "autoLaunchRelease": {
@@ -134,10 +137,70 @@
       { "label": "invalid view is rejected", "passed": true }
     ]
   },
+  "pluginUpgrade": {
+    "nativePluginVersion": "2.43.0",
+    "route": "editor/set-play-mode-view",
+    "registeredRouteCount": 343,
+    "routeRegistryCheck": "pass (node tools~/generate-routes.mjs --check)",
+    "nativeRoute": {
+      "serverBinary": "target/debug/manou.exe",
+      "unity": "6000.6.0f1",
+      "autoLaunch": {
+        "view": "game",
+        "viewType": "GameView",
+        "verified": true,
+        "switchMethod": "editor/set-play-mode-view",
+        "launched": true,
+        "pid": 46904,
+        "elapsedSeconds": 72.9
+      },
+      "transitions": [
+        { "view": "simulator", "viewType": "SimulatorView", "verified": true, "reused": true, "switchMethod": "editor/set-play-mode-view" },
+        { "view": "game", "viewType": "GameView", "verified": true, "reused": true, "switchMethod": "editor/set-play-mode-view" },
+        { "view": "simulator", "viewType": "SimulatorView", "verified": true, "reused": true, "switchMethod": "editor/set-play-mode-view" }
+      ],
+      "pingPluginVersion": "2.43.0",
+      "releaseReuse": {
+        "binary": "target/release/manou.exe",
+        "simulator": { "viewType": "SimulatorView", "verified": true, "reused": true, "switchMethod": "editor/set-play-mode-view", "pid": 42168 },
+        "game": { "viewType": "GameView", "verified": true, "reused": true, "switchMethod": "editor/set-play-mode-view", "pid": 42168 },
+        "pingPluginVersion": "2.43.0"
+      },
+      "note": "A release auto-launch attempt immediately after restoring the fixture manifest from the temporary old-plugin worktree hit the fixture's Packages with Errors modal and timed out at 300s; after dismissing that dialog the release CLI reused the running Editor and verified both views natively. This is the documented modal-dialog limit, not a route failure.",
+      "mcpProbe": {
+        "success": true,
+        "simulatorViewType": "SimulatorView",
+        "simulatorSwitchMethod": "editor/set-play-mode-view",
+        "gameViewType": "GameView",
+        "gameSwitchMethod": "editor/set-play-mode-view",
+        "editorReused": true
+      }
+    },
+    "oldPluginFallback": {
+      "pluginVersion": "2.42.0",
+      "pluginCommit": "feae0b3",
+      "worktree": "temporary detached worktree; removed after the test",
+      "autoLaunch": {
+        "view": "simulator",
+        "viewType": "SimulatorView",
+        "verified": true,
+        "switchMethod": "unity_execute_code",
+        "launched": true,
+        "pid": 30708,
+        "elapsedSeconds": 76.7
+      },
+      "gameSwitch": {
+        "viewType": "GameView",
+        "verified": true,
+        "switchMethod": "unity_execute_code"
+      },
+      "pingPluginVersion": "2.42.0"
+    }
+  },
   "rust": {
     "fmtCheck": "pass",
     "clippyWarnings": 0,
-    "testsPassed": 96,
+    "testsPassed": 97,
     "testsFailed": 0,
     "releaseBuild": "pass",
     "checkCommand": "scripts/check.ps1"

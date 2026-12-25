@@ -33,7 +33,7 @@ v2.36.0 (`a669788cd367de7f0b7bfd657a66807a9156628a`) with plugin baseline v2.41.
 - **Native tool executor** — the upstream 349 tool contracts (347 operations + 2
   gateways), 80 individually exposed upstream MCP tools plus 12 additive Mano
   tools (92 total, including `mano_doctor`, `mano_benchmark` and the opt-in GUI
-  `mano_view`), 342 plugin routes (338 upstream + 4 additive Mano routes) and the advanced-tool
+  `mano_view`), 343 plugin routes (338 upstream + 5 additive Mano routes) and the advanced-tool
   discovery/dispatch rules are embedded from deterministic manifests.
   Differential contract checks currently match the pinned Node server for **349/349
   tools and 36/36 focused cases**; see `docs/evidence/phase-2/differential-report.json`.
@@ -183,7 +183,10 @@ explicit windowed player through `manou player capture --interactive --inputs
   is the explicit interactive-Editor visual handoff: it reuses a live Editor
   for the project, or safely stops an idle managed batch worker and launches
   the Unity Editor GUI, then switches and verifies GameView or the Device
-  Simulator view and brings the Editor forward. The Editor remains open. See
+  Simulator view and brings the Editor forward. The Editor remains open. It
+  prefers the plugin 2.43.0 native `editor/set-play-mode-view` route and falls
+  back to `unity_execute_code` on plugin 2.42.0; the result reports
+  `switchMethod`. See
   [docs/view-window.md](docs/view-window.md) for behavior, limits and evidence.
 - `manou player capture --exe <player.exe> [--out <dir>] [--width W --height H]
   [--frames N] [--timeout-ms MS] --json` launches a built player in an explicit

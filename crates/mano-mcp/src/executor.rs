@@ -23,6 +23,8 @@ fn synthetic_tool_spec(name: &str) -> Option<ToolSpec> {
     let route = match name {
         "mano_preview_ui" => "preview/ui",
         "mano_preview_ui_toolkit" => "preview/uitk",
+        // Internal only: consumed by the view command; not an exposed MCP tool.
+        "mano_view_set" => "editor/set-play-mode-view",
         _ => return None,
     };
     serde_json::from_value(json!({

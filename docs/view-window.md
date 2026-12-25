@@ -48,13 +48,16 @@ true and can be disabled with `focus:false` or `--no-focus`.
    non-inheriting Windows `CreateProcessW` call, so the long-lived Editor does
    not keep an MCP stdio or captured CLI stdout pipe open. The wait budget
    starts after launch.
-4. **Switch and verify the view.** On Unity 2022.2+ the command calls
-   `UnityEditor.PlayModeWindow.SetViewType` and verifies the result with
-   `GetViewType` (through the Editor's normal `unity_execute_code` route, using
-   reflection so the plugin keeps its older-Editor API compatibility). If the
-   public API is unavailable it falls back to the matching menu item
+4. **Switch and verify the view.** The command first asks the Unity package's
+   native `editor/set-play-mode-view` route (plugin 2.43.0+, 343 routes). On
+   Unity 2022.2+ that route calls `UnityEditor.PlayModeWindow.SetViewType` and
+   verifies the result with `GetViewType` (through reflection so the package
+   still compiles against the Unity 2021.3 API). If the public API is
+   unavailable it falls back to the matching menu item
    (`Window/General/Game` or `Window/General/Device Simulator`) and reports that
-   verification is menu-only.
+   verification is menu-only. Plugin 2.42.0 lacks the native route, so the
+   server falls back to the equivalent `unity_execute_code` snippet; both paths
+   report which one ran as `switchMethod`.
 5. **Bring the Editor forward.** On Windows the command restores and activates
    the Editor's main window. Windows can refuse foreground activation for a
    background process; that is reported as a warning in `focus`, not as a view
@@ -85,6 +88,7 @@ true and can be disabled with `focus:false` or `--no-focus`.
   "focus": { "requested": true, "focused": true },
   "playModeWindowApi": true,
   "menuFallback": null,
+  "switchMethod": "editor/set-play-mode-view",
   "note": "Unity Editor GUI remains open after this command. ..."
 }
 ```
@@ -113,13 +117,23 @@ a modal dialog, compile error, or slow import can be diagnosed.
 
 ## Verification evidence
 
+- Plugin coverage: package 2.43.0 adds the native `editor/set-play-mode-view`
+  route (343 routes, `MCPBridgeServer.Routes.g.cs` regenerated and checked).
+  Verified natively on Unity 6000.6.0f1 with the fixture Editor: the native
+  route reported `switchMethod:"editor/set-play-mode-view"` and verified
+  GameView/SimulatorView, and ping reported `pluginVersion:"2.43.0"`. A detached
+  worktree of plugin 2.42.0 (feae0b3) was also tested; the server fell back
+  automatically (`switchMethod:"unity_execute_code"`) and still verified both
+  views. The temporary old-plugin worktree and fixture catalog entry were
+  removed afterward.
 - MCP stdio probe: `mano_view` exposed in a 92-tool `tools/list` with its input
   schema, simulator and game switches verified, reused the live fixture editor,
   and rejected an invalid view (`docs/evidence/phase-11/view-window-smoke.json`).
 - CLI checks on Windows 11 / Unity 6000.6.0f1 with a disposable registered
-  fixture: auto-launch with no Editor, switch to Simulator and back to GameView,
-  reuse of the live Editor, and automatic safe stop of an idle batch worker
-  before Editor launch. The release binary was used for the final reuse and
-  auto-launch checks.
+  fixture: auto-launch with no Editor (including with plugin 2.43.0), switch to
+  Simulator and back to GameView, reuse of the live Editor, and automatic safe
+  stop of an idle batch worker before Editor launch. The release binary was used
+  for the earlier reuse and auto-launch checks.
 - Full Rust verification: `cargo fmt --check`, Clippy `-D warnings`, all tests
-  and the release build passed after the change.
+  and the release build passed after the change (97 tests after the native
+  route preference and its validation test).

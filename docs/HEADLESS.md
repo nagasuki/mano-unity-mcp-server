@@ -477,11 +477,12 @@ MCP clients can call `mano_view` with `{"project":"MyGame","view":"game"}` (or
   unresponsive workers are refused, never force-killed. After an idle worker
   stops, the Unity Editor GUI is launched with `-projectPath` and `-logFile`.
 - The Editor's PlayModeView is switched and read back with
-  `UnityEditor.PlayModeWindow.SetViewType`/`GetViewType` on Unity 2022.2+
-  (the implementation uses reflection through the Editor's normal
-  `unity_execute_code` path). Older Editors without that API fall back to the
+  `UnityEditor.PlayModeWindow.SetViewType`/`GetViewType` on Unity 2022.2+.
+  Plugin 2.43.0 exposes this as the native `editor/set-play-mode-view` route;
+  the server prefers it and falls back to the equivalent `unity_execute_code`
+  snippet for plugin 2.42.0. Older Editors without the public API use the
   `Window/General/Game` and `Window/General/Device Simulator` menus and report
-  that verification is menu-only.
+  that verification is menu-only. The result reports `switchMethod`.
 - The Unity Editor GUI window is brought forward on Windows; a foreground-lock
   refusal is reported in `focus.warning` without undoing the view switch.
 - The Editor stays open, and the batch worker stays stopped. This is a GUI

@@ -2156,3 +2156,22 @@ from Phase 1, 2 new metrics tests). Evidence: `docs/evidence/phase-4/rust-checks
   Matrix is now **363 entries, 309 verified, 54 blocked** (the twelfth
   additive tool, `mano_view`, is verified). No plugin/package version changed;
   no new release package was built for this feature.
+
+## D-058 addendum — Plugin 2.43.0 native view route (2026-12-25)
+
+- Plugin upgraded 2.42.0 -> 2.43.0 with `editor/set-play-mode-view` (route
+  count 343; route registry regenerated and `--check` passes) and changelog /
+  P-019 decision/progress updates. Server `manou view open`/`mano_view` now
+  prefers the native route and falls back to the `unity_execute_code` snippet
+  for plugin 2.42.0; output includes `switchMethod`.
+- Native verification (Windows 11 x64, Unity 6000.6.0f1, fixture):
+  - plugin 2.43.0: auto-launch and `GameView` verified with
+    `switchMethod:"editor/set-play-mode-view"` (72.9 s), simulator -> game ->
+    simulator transitions verified, ping reported `pluginVersion:"2.43.0"`;
+  - plugin 2.42.0 (detached worktree at feae0b3): auto-launch and
+    `SimulatorView`/`GameView` verified with
+    `switchMethod:"unity_execute_code"` (76.7 s);
+  - temporary worktree and fixture catalog entry removed afterward.
+- Remaining: no release package was rebuilt and package bytes remain
+  non-reproducible; 6000.7.0f1 is still only statically checked for the
+  PlayModeWindow API/menu paths.

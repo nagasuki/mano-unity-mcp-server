@@ -220,8 +220,9 @@ pub async fn open_view(
         ))
     })?;
 
-    let code = view_switch_snippet(target);
-    let result = switch_view(&runtime, editor.port, &code).await.map_err(|error| match error {
+    let result = switch_view(&runtime, editor.port, target)
+        .await
+        .map_err(|error| match error {
         ManoError::OperationFailed(message) => ManoError::OperationFailed(format!(
             "Unity Editor is running (pid {}, port {}) but switching to the {} view failed: {message}",
             editor.pid.map_or_else(|| "unknown".to_string(), |pid| pid.to_string()),
@@ -281,6 +282,7 @@ pub async fn open_view(
         "focus": focus_info,
         "playModeWindowApi": api_available,
         "menuFallback": result.get("menuExecuted").cloned().unwrap_or(Value::Null),
+        "switchMethod": result.get("switchMethod").cloned().unwrap_or(Value::Null),
         "note": "Unity Editor GUI remains open after this command. The managed batch worker was left stopped; close the Editor normally when finished.",
     }))
 }
@@ -402,11 +404,56 @@ async fn wait_for_editor(
     }
 }
 
-/// Execute the view-switch snippet on the pinned interactive Editor port and
-/// return the snippet's `result` object.
-async fn switch_view(runtime: &Runtime, port: u16, code: &str) -> Result<Value, ManoError> {
+/// Ask the plugin's native `editor/set-play-mode-view` route first. Returns
+/// `None` when the running plugin predates that route (or the response is not
+/// a recognizable view result), so callers can use the execute-code fallback.
+async fn switch_view_native(runtime: &Runtime, port: u16, target: ViewTarget) -> Option<Value> {
     let mut arguments = serde_json::Map::new();
-    arguments.insert("code".into(), Value::String(code.to_string()));
+    arguments.insert(
+        "view".into(),
+        Value::String(target.play_mode_view_type().to_string()),
+    );
+    let mut meta = serde_json::Map::new();
+    meta.insert("port".into(), Value::from(port));
+    let response = runtime
+        .call_tool("mano_view_set", Some(arguments), Some(meta), None)
+        .await;
+    let payload = response_json(&response)?;
+    if crate::response::is_unknown_route_result(&payload) {
+        return None;
+    }
+    let data = payload.get("data").cloned().unwrap_or(payload);
+    if crate::response::is_unknown_route_result(&data) || data.get("target").is_none() {
+        return None;
+    }
+    Some(data)
+}
+
+fn validate_switch_result(result: Value, method: &str) -> Result<Value, ManoError> {
+    if result.get("success").and_then(Value::as_bool) != Some(true) {
+        let error = result
+            .get("error")
+            .and_then(Value::as_str)
+            .unwrap_or("Unity did not switch to the requested view");
+        return Err(ManoError::OperationFailed(error.to_string()));
+    }
+    let mut result = result;
+    if let Some(object) = result.as_object_mut() {
+        object.insert("switchMethod".into(), Value::String(method.to_string()));
+    }
+    Ok(result)
+}
+
+/// Switch the view with the native plugin route when the installed plugin
+/// supports it, otherwise with the execute-code snippet used for plugin 2.42.0.
+/// Returns the switch result containing `viewType`, `success` and method.
+async fn switch_view(runtime: &Runtime, port: u16, target: ViewTarget) -> Result<Value, ManoError> {
+    if let Some(result) = switch_view_native(runtime, port, target).await {
+        return validate_switch_result(result, "editor/set-play-mode-view");
+    }
+    let code = view_switch_snippet(target);
+    let mut arguments = serde_json::Map::new();
+    arguments.insert("code".into(), Value::String(code));
     let mut meta = serde_json::Map::new();
     meta.insert("port".into(), Value::from(port));
     let response = runtime
@@ -454,14 +501,7 @@ async fn switch_view(runtime: &Runtime, port: u16, code: &str) -> Result<Value, 
             payload
         ))
     })?;
-    if result.get("success").and_then(Value::as_bool) != Some(true) {
-        let error = result
-            .get("error")
-            .and_then(Value::as_str)
-            .unwrap_or("Unity did not switch to the requested view");
-        return Err(ManoError::OperationFailed(error.to_string()));
-    }
-    Ok(result)
+    validate_switch_result(result, "unity_execute_code")
 }
 
 fn response_text(response: &ToolResponse) -> String {
@@ -633,5 +673,21 @@ mod tests {
     fn slug_is_filesystem_safe() {
         assert_eq!(slug("Monster Delicious!"), "monster-delicious-");
         assert_eq!(slug(""), "project");
+    }
+
+    #[test]
+    fn validates_switch_result_and_records_method() {
+        let ok = validate_switch_result(
+            json!({ "success": true, "viewType": "GameView" }),
+            "editor/set-play-mode-view",
+        )
+        .expect("success result should validate");
+        assert_eq!(ok["switchMethod"], "editor/set-play-mode-view");
+        let error = validate_switch_result(
+            json!({ "success": false, "error": "simulator unavailable" }),
+            "unity_execute_code",
+        )
+        .expect_err("failed result should be an error");
+        assert!(error.message().contains("simulator unavailable"));
     }
 }

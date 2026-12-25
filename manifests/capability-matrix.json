@@ -12046,10 +12046,11 @@
       "nativeModes": [
         "interactive Unity Editor GUI (GameView / Device Simulator)",
         "MCP stdio",
-        "native CLI (manou view open)"
+        "native CLI (manou view open)",
+        "plugin 2.43.0 editor/set-play-mode-view route"
       ],
       "graphicsRequirement": "Requires an interactive Unity Editor GUI with a graphics device; batch workers and standalone players have no Editor GameView/Device Simulator view.",
-      "requirements": "Verified on Windows 11 x64 / Unity 6000.6.0f1: the release CLI auto-launched the Unity Editor GUI for a registered fixture and read back SimulatorView; an idle READY managed batch worker (generation 26) was safely stopped before launch and GameView was verified; reuse game->simulator->game verified both views without relaunching; MCP stdio listed 92 tools including mano_view with its schema, verified both views, reused the live fixture Editor and rejected an invalid view. Editor stays open; see evidence.",
+      "requirements": "Verified on Windows 11 x64 / Unity 6000.6.0f1: the release CLI auto-launched the Unity Editor GUI for a registered fixture and read back SimulatorView; an idle READY managed batch worker (generation 26) was safely stopped before launch and GameView was verified; reuse game->simulator->game verified both views without relaunching; MCP stdio listed 92 tools including mano_view with its schema, verified both views, reused the live fixture Editor and rejected an invalid view. Plugin 2.43.0 adds the native editor/set-play-mode-view route and the server prefers it (switchMethod:editor/set-play-mode-view, pluginVersion 2.43.0 verified); plugin 2.42.0 falls back to the execute-code snippet (switchMethod:unity_execute_code verified with a detached feae0b3 worktree). Editor stays open; see evidence.",
       "expectedContract": "Implemented and verified in its declared phase",
       "contractTestId": "mcp:tools-list:additive-mano",
       "nativeTestId": "native:phase11:view-window-smoke",
@@ -12060,13 +12061,16 @@
         "crates/mano-mcp/src/view.rs",
         "crates/mano-transport/src/process.rs",
         "crates/mano-cli/src/main.rs",
-        "manifests/mano-tools.json"
+        "manifests/mano-tools.json",
+        "crates/mano-mcp/src/executor.rs",
+        "mano-unity-mcp-plugin/Editor/MCPEditorCommands.cs"
       ],
       "knownLimitations": [
         "Unity Editor GUI only: a standalone player has no Simulator view and a managed batch worker has no GameView or Simulator view.",
         "Native verification used Unity 6000.6.0f1; the 6000.7.0f1 editor's PlayModeWindow API and both menu paths were checked statically but that version was not launched by this verification.",
         "A modal Editor dialog blocks bridge responses; the command reports a timeout with the Editor log path and tail and does not dismiss dialogs.",
-        "Focus activation is Windows-only; the Editor is not owned by the supervisor and stays open after the command."
+        "Focus activation is Windows-only; the Editor is not owned by the supervisor and stays open after the command.",
+        "Plugin 2.43.0 native route is preferred; plugin 2.42.0 still works through the unity_execute_code fallback, which requires Roslyn in the Editor."
       ],
       "platformRequirement": "Windows 11 x64 verified; other platforms unverified"
     }
